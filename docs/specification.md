@@ -298,7 +298,7 @@ Template fonts: Instrument Serif or Outfit (Latin) with Alexandria, Readex Pro o
 | Storage | Cloudflare R2 (S3 API). Fallback: Supabase Storage if a card cannot be added | Free up to 10 GB |
 | Styling | Tailwind CSS (logical properties), Radix primitives / shadcn-style components | Free |
 | Design system | UI UX Pro Max skill, committed into the repo under `.claude/skills` | Free |
-| i18n | next-intl, `/fr` and `/ar`, `dir="rtl"` | Free |
+| i18n | Next.js built-in i18n routing with typed FR/AR dictionaries (`/fr`, `/ar`, `dir="rtl"`); next-intl can be added later if pluralisation needs grow | Free |
 | Forms | React Hook Form + Zod (shared browser/server validation) | Free |
 | 3D | Three.js + React Three Fiber + Drei, glTF with Draco/meshopt | Free |
 | 2D animation | CSS/SVG + GSAP (free licence) | Free |
