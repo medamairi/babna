@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice"><style>
+@media (prefers-reduced-motion: no-preference) {
+  .sh,.tw,.gl{transform-box:fill-box;transform-origin:center}
+  .m-up .sh{animation:up 1.4s cubic-bezier(.2,.7,.2,1) both}
+  .m-rise .sh{animation:rise 2.2s cubic-bezier(.2,.7,.2,1) both, bob 6s ease-in-out 2.2s infinite alternate}
+  .m-fall .sh{animation:fall 1.8s cubic-bezier(.2,.7,.2,1) both, bob 5s ease-in-out 1.8s infinite alternate}
+  .m-sway .sh{animation:up 1.6s cubic-bezier(.2,.7,.2,1) both, sway 7s ease-in-out 1.6s infinite alternate}
+  .m-slide .sh{animation:slide 1.2s cubic-bezier(.2,.7,.2,1) both}
+  .dr{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2.6s ease-in-out .3s forwards}
+  .tw{animation:pop .8s ease-out both, tw 3.2s ease-in-out .8s infinite alternate}
+  .gl{animation:glow 9s ease-in-out infinite alternate}
+  .d1{animation-delay:.15s}.d2{animation-delay:.3s}.d3{animation-delay:.45s}.d4{animation-delay:.6s}.d5{animation-delay:.75s}
+}
+@keyframes up{from{opacity:0;transform:translateY(18px)}}
+@keyframes rise{from{opacity:0;transform:translateY(260px)}}
+@keyframes fall{from{opacity:0;transform:translateY(-120px) rotate(-30deg)}}
+@keyframes slide{from{opacity:0;transform:translateX(-40px)}}
+@keyframes bob{to{translate:0 -10px}}
+@keyframes sway{to{translate:14px 0}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pop{from{scale:.2}}
+@keyframes tw{to{opacity:.25}}
+@keyframes glow{to{translate:18px -14px;scale:1.12}}
+</style><g class="m-rise"><rect width="390" height="844" fill="#FBF8FC"/><defs><radialGradient id="bg1033" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".25" stop-color="#C9B8F0"/><stop offset="1" stop-color="#C9B8F0"/></radialGradient></defs><path class="dr d0" pathLength="1" d="M90 322 q-8 80 10 160 q-12 80 4 200" stroke="#2A2440" stroke-opacity=".35" stroke-width="1.5" fill="none"/><ellipse class="sh d0" cx="90" cy="250" rx="60" ry="72" fill="url(#bg1033)"/><path class="sh d1" d="M84 322 h12 l-6 10z" fill="#C9B8F0"/><defs><radialGradient id="bg1034" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".25" stop-color="#9AD7D3"/><stop offset="1" stop-color="#9AD7D3"/></radialGradient></defs><path class="dr d1" pathLength="1" d="M210 276.4 q-8 80 10 160 q-12 80 4 200" stroke="#2A2440" stroke-opacity=".35" stroke-width="1.5" fill="none"/><ellipse class="sh d2" cx="210" cy="190" rx="72" ry="86.39999999999999" fill="url(#bg1034)"/><path class="sh d3" d="M204 276.4 h12 l-6 10z" fill="#9AD7D3"/><defs><radialGradient id="bg1035" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".25" stop-color="#7A6BC9"/><stop offset="1" stop-color="#7A6BC9"/></radialGradient></defs><path class="dr d2" pathLength="1" d="M320 347.2 q-8 80 10 160 q-12 80 4 200" stroke="#2A2440" stroke-opacity=".35" stroke-width="1.5" fill="none"/><ellipse class="sh d4" cx="320" cy="280" rx="56" ry="67.2" fill="url(#bg1035)"/><path class="sh d5" d="M314 347.2 h12 l-6 10z" fill="#7A6BC9"/><defs><radialGradient id="bg1036" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".25" stop-color="#F6D3E3"/><stop offset="1" stop-color="#F6D3E3"/></radialGradient></defs><path class="dr d3" pathLength="1" d="M150 460 q-8 80 10 160 q-12 80 4 200" stroke="#2A2440" stroke-opacity=".35" stroke-width="1.5" fill="none"/><ellipse class="sh d0" cx="150" cy="400" rx="50" ry="60" fill="url(#bg1036)"/><path class="sh d1" d="M144 460 h12 l-6 10z" fill="#F6D3E3"/><defs><radialGradient id="bg1037" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".25" stop-color="#C9B8F0"/><stop offset="1" stop-color="#C9B8F0"/></radialGradient></defs><path class="dr d4" pathLength="1" d="M280 514.4 q-8 80 10 160 q-12 80 4 200" stroke="#2A2440" stroke-opacity=".35" stroke-width="1.5" fill="none"/><ellipse class="sh d2" cx="280" cy="440" rx="62" ry="74.39999999999999" fill="url(#bg1037)"/><path class="sh d3" d="M274 514.4 h12 l-6 10z" fill="#C9B8F0"/></g></svg>

@@ -12,6 +12,8 @@ type Phase = "closed" | "opening-2d" | "opening-3d" | "open";
 
 interface Props {
   title: string;
+  /** Small line in the top glass chip (families, host), optional. */
+  chip?: string;
   openLabel: string;
   hint: string;
   skipLabel: string;
@@ -29,6 +31,7 @@ interface Props {
  */
 export function OpeningGate({
   title,
+  chip,
   openLabel,
   hint,
   skipLabel,
@@ -66,20 +69,30 @@ export function OpeningGate({
             <ArchOpening2D opening={phase === "opening-2d"} onDone={done} />
           )}
           {phase === "closed" && (
-            <div className="relative z-10 mt-auto mb-16 flex flex-col items-center gap-3">
-              <p className="text-3xl [font-family:var(--inv-heading)]" style={{ color: "var(--inv-deep)" }}>
-                {title}
+            <>
+              <p className="inv-glass absolute inset-x-6 top-[max(1.5rem,env(safe-area-inset-top))] z-10 mx-auto w-fit max-w-full truncate rounded-full px-5 py-2 text-base [font-family:var(--inv-heading)] motion-safe:animate-[fadeIn_900ms_ease-out_both]">
+                {chip ?? title}
               </p>
-              <button
-                type="button"
-                onClick={open}
-                className="rounded-full px-8 py-3 text-lg font-medium text-white shadow-lg"
-                style={{ background: "var(--inv-deep)" }}
-              >
-                {openLabel}
-              </button>
-              <p className="text-sm opacity-70">{hint}</p>
-            </div>
+              <div className="inv-glass relative z-10 mt-auto mb-[max(2rem,env(safe-area-inset-bottom))] flex w-full max-w-sm flex-col items-center gap-3 rounded-[2rem] px-6 py-5 motion-safe:animate-[fadeIn_900ms_ease-out_400ms_both]">
+                {chip && (
+                  <p
+                    className="text-4xl leading-tight [font-family:var(--inv-heading)]"
+                    style={{ color: "var(--inv-deep)" }}
+                  >
+                    {title}
+                  </p>
+                )}
+                <button
+                  type="button"
+                  onClick={open}
+                  style={{ background: "var(--inv-ink)" }}
+                  className="rounded-full px-8 py-3 text-lg font-medium text-white shadow-md transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--inv-deep)]"
+                >
+                  {openLabel}
+                </button>
+                {songUrl && <p className="text-sm opacity-75">{hint}</p>}
+              </div>
+            </>
           )}
           {phase !== "closed" && (
             <button type="button" onClick={done} className="absolute bottom-6 z-10 text-sm underline opacity-70">

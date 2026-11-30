@@ -1,10 +1,9 @@
 import type { ThemeKey } from "./types";
 
+/** Groups of the light library v4, in catalogue order. */
 export const THEMES: { key: ThemeKey; fr: string; ar: string }[] = [
-  { key: "mer", fr: "Mer", ar: "البحر" },
-  { key: "nature", fr: "Nature", ar: "الطبيعة" },
-  { key: "ciel", fr: "Ciel & lumière", ar: "السماء والضوء" },
-  { key: "minimal", fr: "Minimal moderne", ar: "بسيط وعصري" },
-  { key: "fetes", fr: "Fêtes & semaine", ar: "الأفراح والأسبوع" },
-  { key: "lieux", fr: "Lieux de Tunisie", ar: "أماكن تونسية" },
+  { key: "mariage", fr: "Mariage · soirée", ar: "زفاف · سهرة" },
+  { key: "fiancailles", fr: "Fiançailles, henné & jour", ar: "خطوبة، حنّة ونهار" },
+  { key: "fetes", fr: "Fêtes & anniversaires", ar: "حفلات وأعياد ميلاد" },
+  { key: "entreprise", fr: "Conférences & entreprise", ar: "مؤتمرات وشركات" },
 ];

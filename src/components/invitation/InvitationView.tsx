@@ -37,20 +37,20 @@ export function InvitationView({ invitation, template, locale, t, preview = fals
       style={style}
       className="min-h-dvh bg-[var(--inv-light)] text-[var(--inv-ink)] [font-family:var(--inv-body)]"
     >
-      {illustration && (
-        // eslint-disable-next-line @next/next/no-img-element -- layered SVG, animated later with GSAP
-        <img
-          src={illustration}
-          alt=""
-          aria-hidden
-          className="pointer-events-none fixed inset-0 h-dvh w-full object-cover"
-        />
-      )}
+      {/* eslint-disable-next-line @next/next/no-img-element -- animated SVG scene: its CSS motion runs inside <img>, no JS */}
+      <img
+        src={illustration}
+        alt=""
+        aria-hidden
+        fetchPriority="high"
+        className="pointer-events-none fixed inset-0 h-dvh w-full object-cover"
+      />
       {!preview && <VersionWatcher slug={invitation.slug} version={invitation.version} label={t.updated} />}
       {invitation.status === "draft" && <DraftWatermark label={t.draft} />}
       <OpeningGate
         bypass={preview}
         title={invitationTitle(c, locale)}
+        chip={("families" in c && c.families && pickText(c.families, locale)) || undefined}
         openLabel={t.open}
         hint={t.openHint}
         skipLabel={t.skip}
@@ -59,7 +59,7 @@ export function InvitationView({ invitation, template, locale, t, preview = fals
         songStart={c.song?.startAt ?? 0}
       >
         <article className="relative mx-auto max-w-xl px-5 pb-16 pt-[28dvh]">
-          <header className="rounded-[2rem] border border-white/50 bg-white/55 px-6 pb-10 pt-8 text-center shadow-xl backdrop-blur-md">
+          <header className="rounded-[2rem] border border-white/60 bg-white/75 px-6 pb-10 pt-8 text-center shadow-xl backdrop-blur-md">
             {other && (
               <a
                 href={`?lang=${other}`}
@@ -80,7 +80,7 @@ export function InvitationView({ invitation, template, locale, t, preview = fals
           </header>
 
           {c.sections.programme && (
-            <section className="mt-10 rounded-[2rem] bg-white/55 p-5 backdrop-blur-md" aria-labelledby="programme">
+            <section className="mt-10 rounded-[2rem] bg-white/75 p-5 backdrop-blur-md" aria-labelledby="programme">
               <h2 id="programme" className="text-center text-2xl [font-family:var(--inv-heading)]">
                 {t.ceremonies}
               </h2>

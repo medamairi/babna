@@ -45,13 +45,15 @@
   },
   "catalogue": {
     "title": "Nos modèles",
-    "lead": "21 modèles modernes en 6 thèmes. Les modèles marqués « Lancement » sont disponibles en premier.",
+    "lead": "28 modèles clairs et doux pour les yeux, en 4 familles. Chaque modèle s'anime et s'ouvre comme une porte. Les modèles marqués « Lancement » sont disponibles en premier.",
     "launch": "Lancement",
     "try": "Voir la démo",
     "palettes": "palettes",
     "create": "Créer avec ce modèle",
     "favourite": "Ajouter aux favoris",
-    "unfavourite": "Retirer des favoris"
+    "unfavourite": "Retirer des favoris",
+    "soon": "Bientôt",
+    "soonHint": "Bientôt : invitations de conférence et de gala"
   },
   "invitation": {
     "open": "Ouvrir l'invitation",

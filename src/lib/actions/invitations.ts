@@ -5,7 +5,7 @@ import { z } from "zod";
 import { invitationContent, invitationTitle, type InvitationContent } from "@/lib/content/schemas";
 import { autoSlug } from "@/lib/slug";
 import { getSupabase } from "@/lib/supabase/server";
-import { getTemplate } from "@/lib/templates";
+import { DEFAULT_TEMPLATE_CODE, getTemplate } from "@/lib/templates";
 import type { EditorDraft } from "@/lib/invitations/draft";
 import { fail, ok, type ActionResult } from "./result";
 
@@ -116,7 +116,7 @@ export async function listMyInvitations(): Promise<ActionResult<InvitationSummar
       id: r.id as string,
       slug: r.slug as string,
       status: r.status as InvitationSummary["status"],
-      templateCode: (r.template_code as string) ?? "S1",
+      templateCode: (r.template_code as string) ?? DEFAULT_TEMPLATE_CODE,
       title: titleOf(r.content_draft as InvitationContent),
       updatedAt: r.updated_at as string,
     })),
@@ -137,7 +137,7 @@ export async function getMyInvitation(id: string): Promise<ActionResult<EditorDr
   return ok({
     id: data.id as string,
     slug: data.slug as string,
-    templateCode: (data.template_code as string) ?? "S1",
+    templateCode: (data.template_code as string) ?? DEFAULT_TEMPLATE_CODE,
     paletteIndex: data.palette_index as number,
     content: data.content_draft as InvitationContent,
     updatedAt: data.updated_at as string,

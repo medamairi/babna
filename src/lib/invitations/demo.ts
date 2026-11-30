@@ -1,5 +1,5 @@
 import type { InvitationContent } from "@/lib/content/schemas";
-import { getTemplate, LAUNCH_TEMPLATES } from "@/lib/templates";
+import { getTemplate, isAvailable, LAUNCH_TEMPLATES } from "@/lib/templates";
 
 export interface PublishedInvitation {
   slug: string;
@@ -96,7 +96,8 @@ const birthdayDemo: InvitationContent = {
 export function getDemoInvitation(slug: string): PublishedInvitation | undefined {
   if (!slug.startsWith("demo-")) return undefined;
   const template = getTemplate(slug.slice(5));
-  if (!template) return undefined;
+  // Corporate templates have no event type yet, so no demo content to show.
+  if (!template || !isAvailable(template)) return undefined;
   const birthday = template.eventTypes.length === 1 && template.eventTypes[0] === "birthday";
   return {
     slug,
@@ -109,4 +110,4 @@ export function getDemoInvitation(slug: string): PublishedInvitation | undefined
   };
 }
 
-export const DEMO_SLUGS = LAUNCH_TEMPLATES.map((t) => `demo-${t.slug}`);
+export const DEMO_SLUGS = LAUNCH_TEMPLATES.filter(isAvailable).map((t) => `demo-${t.slug}`);

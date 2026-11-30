@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getSupabase } from "@/lib/supabase/server";
-import { TEMPLATES } from "@/lib/templates";
+import { LEGACY_TEMPLATE_CODES, TEMPLATES } from "@/lib/templates";
 import { fail, ok, type ActionResult } from "./result";
 
 const codes = new Set(TEMPLATES.map((t) => t.code));
@@ -34,7 +34,7 @@ export async function setFavourite(templateCode: string, on: boolean): Promise<A
 
 /** Favourites collected in the browser before sign-up are merged into the account (F-TPL-02). */
 export async function mergeFavourites(list: string[]): Promise<ActionResult<number>> {
-  const valid = [...new Set(list)].filter((c) => codes.has(c)).slice(0, 50);
+  const valid = [...new Set(list.map((c) => LEGACY_TEMPLATE_CODES[c] ?? c))].filter((c) => codes.has(c)).slice(0, 50);
   if (!valid.length) return ok(0);
   const supabase = await getSupabase();
   if (!supabase) return fail("not_configured");

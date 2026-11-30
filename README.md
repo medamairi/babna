@@ -34,7 +34,7 @@ Try a demo invitation: http://localhost:3000/demo-lagune (any template slug work
 |---|---|
 | `/` | Redirects to `/fr` or `/ar` from the browser language |
 | `/fr`, `/ar` | Home |
-| `/fr/modeles`, `/ar/modeles` | Template catalogue (21 templates, 6 themes, 9 launch) |
+| `/fr/modeles`, `/ar/modeles` | Template catalogue (28 light templates, 4 groups, 12 launch; corporate ones "coming soon") |
 | `/<slug>` | Public invitation (rewritten by `src/proxy.ts` to `/i/<slug>`), `noindex` |
 | `/<slug>/g/<code>` | Personal guest link (V2) |
 | `/fr/creer` | Invitation editor (works without an account; `?modele=<code>&type=<event>`) |
@@ -63,12 +63,12 @@ src/
   messages/          fr.json, ar.json
 supabase/            migrations (schema + RLS) and seed data
 public/brand         logo kit (logo A "Bab mahloul")
-public/templates     HD layered illustrations for the 9 launch templates
+public/templates     animated SVG scenes, one per template and palette (generated, see below)
 ```
 
 ## Accounts still to create (all free)
 
-1. Supabase: two projects, `babna-staging` and `babna-production`, EU region. Run the files in `supabase/migrations/` in order, then `supabase/seed-templates.sql` (regenerate it with `node --experimental-strip-types scripts/gen-template-seed.mjs`). Enable Email OTP and Google in Auth, add `<site>/auth/callback` as a redirect URL. Then add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `SUPABASE_DB_URL` as GitHub Actions secrets (`SUPABASE_SERVICE_ROLE_KEY` only in Cloudflare, for account deletion).
+1. Supabase: two projects, `babna-staging` and `babna-production`, EU region. Run the files in `supabase/migrations/` in order, then `supabase/seed-templates.sql` (safe to run again after each catalogue change). The catalogue, scenes and seed are generated: `node scripts/gen-templates.mjs && node --experimental-strip-types scripts/gen-template-seed.mjs`. Enable Email OTP and Google in Auth, add `<site>/auth/callback` as a redirect URL. Then add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `SUPABASE_DB_URL` as GitHub Actions secrets (`SUPABASE_SERVICE_ROLE_KEY` only in Cloudflare, for account deletion).
 2. Cloudflare: Workers, R2 bucket `babna-media` and `babna-backups`, Turnstile.
 3. Google OAuth client (sign in with Google), Resend (email) once `babna.tn` exists.
 

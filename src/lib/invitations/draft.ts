@@ -1,5 +1,5 @@
 import type { Ceremony, EventTypeKey, InvitationContent } from "@/lib/content/schemas";
-import { getTemplate } from "@/lib/templates";
+import { DEFAULT_TEMPLATE_CODE, getTemplate, isAvailable } from "@/lib/templates";
 
 export interface EditorDraft {
   templateCode: string;
@@ -61,11 +61,13 @@ export function newContent(eventType: EventTypeKey): InvitationContent {
 }
 
 export function newDraft(templateCode: string, eventType?: EventTypeKey): EditorDraft {
-  const template = getTemplate(templateCode);
+  const chosen = getTemplate(templateCode);
+  // Corporate templates wait for a conference event type: fall back to the default template.
+  const template = chosen && isAvailable(chosen) ? chosen : getTemplate(DEFAULT_TEMPLATE_CODE);
   const type =
     eventType && template?.eventTypes.includes(eventType) ? eventType : (template?.eventTypes[0] ?? "wedding");
   return {
-    templateCode: template?.code ?? "S1",
+    templateCode: template?.code ?? DEFAULT_TEMPLATE_CODE,
     paletteIndex: 0,
     content: newContent(type),
     updatedAt: new Date().toISOString(),

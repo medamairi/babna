@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice"><style>
+@media (prefers-reduced-motion: no-preference) {
+  .sh,.tw,.gl{transform-box:fill-box;transform-origin:center}
+  .m-up .sh{animation:up 1.4s cubic-bezier(.2,.7,.2,1) both}
+  .m-rise .sh{animation:rise 2.2s cubic-bezier(.2,.7,.2,1) both, bob 6s ease-in-out 2.2s infinite alternate}
+  .m-fall .sh{animation:fall 1.8s cubic-bezier(.2,.7,.2,1) both, bob 5s ease-in-out 1.8s infinite alternate}
+  .m-sway .sh{animation:up 1.6s cubic-bezier(.2,.7,.2,1) both, sway 7s ease-in-out 1.6s infinite alternate}
+  .m-slide .sh{animation:slide 1.2s cubic-bezier(.2,.7,.2,1) both}
+  .dr{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2.6s ease-in-out .3s forwards}
+  .tw{animation:pop .8s ease-out both, tw 3.2s ease-in-out .8s infinite alternate}
+  .gl{animation:glow 9s ease-in-out infinite alternate}
+  .d1{animation-delay:.15s}.d2{animation-delay:.3s}.d3{animation-delay:.45s}.d4{animation-delay:.6s}.d5{animation-delay:.75s}
+}
+@keyframes up{from{opacity:0;transform:translateY(18px)}}
+@keyframes rise{from{opacity:0;transform:translateY(260px)}}
+@keyframes fall{from{opacity:0;transform:translateY(-120px) rotate(-30deg)}}
+@keyframes slide{from{opacity:0;transform:translateX(-40px)}}
+@keyframes bob{to{translate:0 -10px}}
+@keyframes sway{to{translate:14px 0}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pop{from{scale:.2}}
+@keyframes tw{to{opacity:.25}}
+@keyframes glow{to{translate:18px -14px;scale:1.12}}
+</style><g class="m-slide"><defs><linearGradient id="g63" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7F5FB" stop-opacity="1"/><stop offset="1" stop-color="#E3DDF3" stop-opacity="1"/></linearGradient></defs><rect width="390" height="844" fill="url(#g63)"/><rect class="sh d1" x="36" y="180" width="318" height="92" rx="24" fill="#fff" opacity=".75"/><rect class="sh d2" x="36" y="180" width="10" height="92" rx="5" fill="#5B4E9C"/><text class="sh d3" x="66" y="236" font-family="Instrument Serif" font-size="32" fill="#221E3A">Henné</text><text class="sh d4" x="340" y="234" text-anchor="end" font-family="Outfit" font-size="15" letter-spacing="2" fill="#5B4E9C">JEU 17</text><rect class="sh d5" x="42" y="288" width="306" height="92" rx="24" fill="#fff" opacity=".75"/><rect class="sh d0" x="42" y="288" width="10" height="92" rx="5" fill="#8FB9E8"/><text class="sh d1" x="72" y="344" font-family="Instrument Serif" font-size="32" fill="#221E3A">Harkous</text><text class="sh d2" x="334" y="342" text-anchor="end" font-family="Outfit" font-size="15" letter-spacing="2" fill="#8FB9E8">VEN 18</text><rect class="sh d3" x="48" y="396" width="294" height="92" rx="24" fill="#fff" opacity=".75"/><rect class="sh d4" x="48" y="396" width="10" height="92" rx="5" fill="#7FD1C7"/><text class="sh d5" x="78" y="452" font-family="Instrument Serif" font-size="32" fill="#221E3A">Outia</text><text class="sh d0" x="328" y="450" text-anchor="end" font-family="Outfit" font-size="15" letter-spacing="2" fill="#7FD1C7">SAM 19</text><rect class="sh d1" x="54" y="504" width="282" height="92" rx="24" fill="#fff" opacity=".75"/><rect class="sh d2" x="54" y="504" width="10" height="92" rx="5" fill="#5B4E9C"/><text class="sh d3" x="84" y="560" font-family="Instrument Serif" font-size="32" fill="#221E3A">Dokhla</text><text class="sh d4" x="322" y="558" text-anchor="end" font-family="Outfit" font-size="15" letter-spacing="2" fill="#5B4E9C">DIM 20</text><rect class="sh d5" x="60" y="612" width="270" height="92" rx="24" fill="#fff" opacity=".75"/><rect class="sh d0" x="60" y="612" width="10" height="92" rx="5" fill="#8FB9E8"/><text class="sh d1" x="90" y="668" font-family="Instrument Serif" font-size="32" fill="#221E3A">Sbah</text><text class="sh d2" x="316" y="666" text-anchor="end" font-family="Outfit" font-size="15" letter-spacing="2" fill="#8FB9E8">LUN 21</text><text class="sh d3" x="195" y="130" text-anchor="middle" font-family="Outfit" font-size="14" letter-spacing="5" fill="#221E3A">5 JOURS · 1 LIEN</text></g></svg>
