@@ -1,3 +1,4 @@
+import { formatNumber } from "@/lib/i18n/config";
 import type { OrderStatus } from "./types";
 
 type Event = "proof_uploaded" | "admin_confirmed" | "admin_rejected" | "webhook_paid" | "cancel" | "refund";
@@ -42,11 +43,10 @@ export function orderReference(seq: number): string {
 
 /** TND amounts are stored in millimes (1 TND = 1000 millimes). */
 export function formatTnd(millimes: number, locale: "fr" | "ar" = "fr"): string {
-  return new Intl.NumberFormat(locale === "ar" ? "ar-TN" : "fr-TN", {
+  return formatNumber(millimes / 1000, locale, {
     style: "currency",
     currency: "TND",
     minimumFractionDigits: 0,
     maximumFractionDigits: 3,
-    numberingSystem: "latn",
-  }).format(millimes / 1000);
+  });
 }

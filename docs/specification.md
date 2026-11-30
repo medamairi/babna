@@ -182,7 +182,7 @@ Launch offer: first 100 customers get Prestige at the Premium price.
 | NF-05 | Real-time | Published edits visible within 10 s (poll of cached version endpoint) |
 | NF-06 | Security | RLS on every table; HTTPS; HttpOnly secure cookies; unguessable draft tokens and guest codes; signed, time-limited upload URLs with server-side type and size checks; Turnstile and rate limits on RSVP, sign-up and checkout; admin 2FA; secrets never in the repo or browser; Dependabot; OWASP Top 10 review before launch |
 | NF-07 | Privacy | Tunisian law 2004-63 (INPDP declaration before scale), GDPR-ready (EU database region from day one); host is controller of the guest list, we are processor; minimal data, guests need no account; guest data deleted 12 months after the event |
-| NF-08 | Languages | FR and AR at launch, EN later; all text in message files; CSS logical properties only; mixed Arabic/Latin text handled; Western digits by default, Eastern Arabic optional; TND with 3 decimals; time zone per ceremony |
+| NF-08 | Languages | FR and AR at launch, EN later; all text in message files; CSS logical properties only; mixed Arabic/Latin text handled; Western digits (0123456789) everywhere, Arabic pages included (no Eastern Arabic digits); TND with 3 decimals; time zone per ceremony |
 | NF-09 | Accessibility | WCAG 2.1 AA for site, editor and the invitation's information layer; song never autoplays, visible play/pause |
 | NF-10 | Compatibility | Last 2 versions of Chrome, Safari, Samsung Internet, Firefox; WhatsApp, Facebook and Instagram in-app browsers; Android 9+, iOS 15+ |
 | NF-11 | Backups | Nightly `pg_dump` to R2 through GitHub Actions, encrypted, kept 30 days, restore tested monthly; daily ping prevents the free Supabase project from pausing |

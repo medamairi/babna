@@ -6,6 +6,19 @@ export const isLocale = (value: string): value is Locale => (LOCALES as readonly
 
 export const dirFor = (locale: Locale): "rtl" | "ltr" => (locale === "ar" ? "rtl" : "ltr");
 
+/**
+ * BCP 47 tag for Intl formatting. Western digits (0123456789) everywhere, Arabic included:
+ * Mohamed's rule (30 Nov 2026), and the usual practice in Tunisia. Always format dates,
+ * times, prices and counters through this tag (or the helpers below), never "ar" alone.
+ */
+export const intlLocale = (locale: Locale): string => (locale === "ar" ? "ar-TN-u-nu-latn" : "fr-TN-u-nu-latn");
+
+export const formatNumber = (n: number, locale: Locale, options?: Intl.NumberFormatOptions) =>
+  new Intl.NumberFormat(intlLocale(locale), { ...options, numberingSystem: "latn" }).format(n);
+
+export const formatDate = (d: Date, locale: Locale, options?: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat(intlLocale(locale), { ...options, numberingSystem: "latn" }).format(d);
+
 /** Bilingual text stored as JSON in the database: { fr, ar }. */
 export type I18nText = Partial<Record<Locale, string>>;
 

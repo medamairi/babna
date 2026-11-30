@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { fontVar } from "@/app/i/fonts";
 import { invitationTitle, type Ceremony, type InvitationContent } from "@/lib/content/schemas";
-import { dirFor, pickText, type Locale } from "@/lib/i18n/config";
+import { dirFor, formatDate, pickText, type Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { PublishedInvitation } from "@/lib/invitations/demo";
 import { illustrationUrl, paletteVars, type TemplateDefinition } from "@/lib/templates";
@@ -142,21 +142,18 @@ function CeremonyCard({
   title: string;
 }) {
   const start = new Date(c.startsAt);
-  const intl = locale === "ar" ? "ar-TN" : "fr-TN";
-  const date = new Intl.DateTimeFormat(intl, {
+  const date = formatDate(start, locale, {
     timeZone: c.timezone,
     weekday: "long",
     day: "numeric",
     month: "long",
-    numberingSystem: "latn",
-  }).format(start);
-  const time = new Intl.DateTimeFormat(intl, {
+  });
+  const time = formatDate(start, locale, {
     timeZone: c.timezone,
     hour: "2-digit",
     minute: "2-digit",
     hourCycle: "h23",
-    numberingSystem: "latn",
-  }).format(start);
+  });
   const where = c.lat !== undefined && c.lng !== undefined ? `${c.lat},${c.lng}` : `${c.venueName} ${c.address ?? ""}`;
   const gmaps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(where)}`;
   const waze =
