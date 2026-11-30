@@ -57,3 +57,15 @@ describe("catalogue and i18n", () => {
     expect(negotiateLocale("en-US,en;q=0.9")).toBe("fr");
   });
 });
+
+describe("translations", () => {
+  it("French and Arabic dictionaries have the same keys", async () => {
+    const fr = (await import("@/messages/fr.json")).default;
+    const ar = (await import("@/messages/ar.json")).default;
+    const keys = (o: object, p = ""): string[] =>
+      Object.entries(o).flatMap(([k, v]) =>
+        v && typeof v === "object" && !Array.isArray(v) ? keys(v, `${p}${k}.`) : [`${p}${k}`],
+      );
+    expect(keys(ar).sort()).toEqual(keys(fr).sort());
+  });
+});

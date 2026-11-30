@@ -12,6 +12,11 @@ Product decisions live in the specification (section 2). This file records engin
 | 2026-11-29 | Live updates: poll `/api/v/<slug>` every 10 s while visible | Free-tier friendly (no sockets), meets NF-05 |
 | 2026-11-29 | Money stored as integer minor units (millimes for TND) | TND has 3 decimals; no floating point |
 | 2026-11-29 | Order status changes only server-side; a DB trigger blocks hosts from changing status, plan or version | Hosts cannot self-publish without payment confirmation |
+| 2026-11-30 | Editor works without an account: the draft lives in `localStorage` (`babna:draft`), and is imported into the account after sign-in | Nobody has to sign up before seeing their invitation; matches the "try first" spec flow |
+| 2026-11-30 | Sign-in by email code (Supabase OTP) and Google; no passwords | Free, fewer support issues, works on any phone |
+| 2026-11-30 | Favourites keyed by `template_code`, invitations store `template_code` too | The catalogue lives in code; codes are stable, ids are not |
+| 2026-11-30 | Without Supabase keys the app runs in browser-only mode (editor and favourites in `localStorage`, account pages show a notice) | Lets us build and demo before the Supabase projects exist |
+| 2026-11-30 | Editor preview renders the real `InvitationView` with a `preview` flag (no polling, opening skipped, "Brouillon" watermark) | What the host sees is exactly what guests will see |
 
 ## M0 measurements (29 Nov 2026)
 

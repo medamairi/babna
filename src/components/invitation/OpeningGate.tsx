@@ -18,6 +18,8 @@ interface Props {
   allow3D: boolean;
   songUrl?: string;
   songStart: number;
+  /** Skip the gate entirely (editor preview). */
+  bypass?: boolean;
   children: ReactNode;
 }
 
@@ -25,7 +27,17 @@ interface Props {
  * "L'invitation qu'on ouvre": the guest taps to open. The tap is also the user gesture that
  * lets the host's song start, which is how we respect browser autoplay rules.
  */
-export function OpeningGate({ title, openLabel, hint, skipLabel, allow3D, songUrl, songStart, children }: Props) {
+export function OpeningGate({
+  title,
+  openLabel,
+  hint,
+  skipLabel,
+  allow3D,
+  songUrl,
+  songStart,
+  bypass = false,
+  children,
+}: Props) {
   const [phase, setPhase] = useState<Phase>("closed");
   const audio = useRef<HTMLAudioElement>(null);
 
@@ -38,6 +50,8 @@ export function OpeningGate({ title, openLabel, hint, skipLabel, allow3D, songUr
   }, [allow3D, songStart]);
 
   const done = useCallback(() => setPhase("open"), []);
+
+  if (bypass) return <>{children}</>;
 
   return (
     <>

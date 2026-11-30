@@ -3,14 +3,24 @@
     "title": "Babna · L'invitation qu'on ouvre",
     "description": "Créez une invitation digitale bilingue, avec une ouverture animée, la musique de votre choix, les confirmations de présence et des modifications en direct."
   },
-  "nav": { "templates": "Modèles", "pricing": "Tarifs", "signIn": "Se connecter", "switchLang": "العربية" },
+  "nav": {
+    "templates": "Modèles",
+    "pricing": "Tarifs",
+    "signIn": "Se connecter",
+    "switchLang": "العربية",
+    "account": "Mon espace",
+    "create": "Créer"
+  },
   "home": {
     "tagline": "L'invitation qu'on ouvre",
     "lead": "Une invitation digitale en français et en arabe, qui s'ouvre comme une porte, joue votre chanson et reste à jour jusqu'au dernier invité.",
     "cta": "Choisir un modèle",
     "demo": "Voir une démo",
     "features": [
-      { "title": "Elle s'ouvre", "text": "Une ouverture animée en 2D ou en 3D, adaptée à chaque téléphone." },
+      {
+        "title": "Elle s'ouvre",
+        "text": "Une ouverture animée en 2D ou en 3D, adaptée à chaque téléphone."
+      },
       {
         "title": "Une semaine, un lien",
         "text": "Henna, outia, contrat, fête, sbah : toutes les cérémonies dans un seul lien."
@@ -19,9 +29,18 @@
         "title": "Toujours à jour",
         "text": "Changez la salle ou l'heure, vos invités le voient en quelques secondes."
       },
-      { "title": "Mabrouk sur WhatsApp", "text": "Vos invités vous envoient leurs vœux sur WhatsApp en un geste." },
-      { "title": "Carte offerte", "text": "Une carte imprimable avec QR code offerte avec chaque lien payé." },
-      { "title": "Paiement simple", "text": "Flouci, D17 ou virement : envoyez la capture, on confirme." }
+      {
+        "title": "Mabrouk sur WhatsApp",
+        "text": "Vos invités vous envoient leurs vœux sur WhatsApp en un geste."
+      },
+      {
+        "title": "Carte offerte",
+        "text": "Une carte imprimable avec QR code offerte avec chaque lien payé."
+      },
+      {
+        "title": "Paiement simple",
+        "text": "Flouci, D17 ou virement : envoyez la capture, on confirme."
+      }
     ]
   },
   "catalogue": {
@@ -29,7 +48,10 @@
     "lead": "21 modèles modernes en 6 thèmes. Les modèles marqués « Lancement » sont disponibles en premier.",
     "launch": "Lancement",
     "try": "Voir la démo",
-    "palettes": "palettes"
+    "palettes": "palettes",
+    "create": "Créer avec ce modèle",
+    "favourite": "Ajouter aux favoris",
+    "unfavourite": "Retirer des favoris"
   },
   "invitation": {
     "open": "Ouvrir l'invitation",
@@ -37,7 +59,11 @@
     "skip": "Passer l'animation",
     "draft": "Brouillon",
     "updated": "Mis à jour",
-    "updatedFields": { "date": "date", "time": "heure", "venue": "lieu" },
+    "updatedFields": {
+      "date": "date",
+      "time": "heure",
+      "venue": "lieu"
+    },
     "ceremonies": "Programme",
     "directions": "Itinéraire",
     "calendar": "Ajouter au calendrier",
@@ -53,5 +79,141 @@
     "mabroukSend": "Envoyer sur WhatsApp",
     "music": "Musique",
     "madeWith": "Créé avec Babna"
+  },
+  "auth": {
+    "title": "Connexion à Babna",
+    "lead": "Recevez un code par e-mail. Pas de mot de passe à retenir.",
+    "email": "Adresse e-mail",
+    "sendCode": "Recevoir mon code",
+    "codeSent": "Un code à 6 chiffres a été envoyé à",
+    "code": "Code reçu par e-mail",
+    "verify": "Se connecter",
+    "google": "Continuer avec Google",
+    "or": "ou",
+    "changeEmail": "Changer d'adresse",
+    "notConfigured": "La connexion sera disponible dès que les comptes Babna seront activés. Vous pouvez déjà créer votre invitation : elle est gardée sur cet appareil.",
+    "errors": {
+      "email": "Adresse e-mail invalide.",
+      "code": "Code incorrect ou expiré.",
+      "server": "Une erreur est survenue. Réessayez dans un instant.",
+      "google": "La connexion avec Google a échoué.",
+      "callback": "Le lien de connexion a expiré. Demandez un nouveau code."
+    }
+  },
+  "account": {
+    "title": "Mon espace",
+    "tabs": {
+      "invitations": "Mes invitations",
+      "favourites": "Favoris",
+      "profile": "Profil"
+    },
+    "signOut": "Se déconnecter",
+    "empty": "Vous n'avez pas encore d'invitation.",
+    "new": "Nouvelle invitation",
+    "edit": "Modifier",
+    "untitled": "Sans titre",
+    "status": {
+      "draft": "Brouillon",
+      "awaiting_payment": "En attente de paiement",
+      "live": "En ligne",
+      "archived": "Archivée"
+    },
+    "updated": "Modifiée le",
+    "localDraft": "Vous avez une invitation commencée sur cet appareil.",
+    "importDraft": "L'enregistrer dans mon espace",
+    "favouritesEmpty": "Ajoutez des modèles en favoris depuis le catalogue.",
+    "merged": "modèle(s) favori(s) de cet appareil ajoutés à votre espace.",
+    "profile": {
+      "name": "Nom complet",
+      "phone": "Téléphone (WhatsApp)",
+      "language": "Langue de l'interface",
+      "save": "Enregistrer",
+      "saved": "Profil enregistré.",
+      "export": "Télécharger mes données",
+      "deleteTitle": "Supprimer mon compte",
+      "deleteText": "Toutes vos invitations, réponses et données seront supprimées définitivement. Tapez SUPPRIMER pour confirmer.",
+      "deleteButton": "Supprimer définitivement"
+    }
+  },
+  "editor": {
+    "title": "Créer mon invitation",
+    "steps": {
+      "details": "Détails",
+      "ceremonies": "Programme",
+      "design": "Design",
+      "options": "Options"
+    },
+    "eventType": "Type d'événement",
+    "eventTypes": {
+      "wedding": "Mariage",
+      "engagement": "Fiançailles",
+      "birthday": "Anniversaire"
+    },
+    "languages": "Langues de l'invitation",
+    "both": "Français et arabe",
+    "frOnly": "Français",
+    "arOnly": "Arabe",
+    "partnerA": "Prénom 1",
+    "partnerB": "Prénom 2",
+    "celebrant": "Prénom",
+    "age": "Âge",
+    "families": "Familles (facultatif)",
+    "message": "Message d'invitation",
+    "inFrench": "en français",
+    "inArabic": "en arabe",
+    "addCeremony": "Ajouter une cérémonie",
+    "remove": "Retirer",
+    "ceremonyKind": "Type",
+    "ceremonyKinds": {
+      "henna": "Henné",
+      "hammam": "Hammam",
+      "contract": "Contrat",
+      "outia": "Outia",
+      "party": "Fête",
+      "sabeh": "Sbah",
+      "engagement": "Fiançailles",
+      "birthday": "Anniversaire",
+      "custom": "Autre"
+    },
+    "ceremonyTitle": "Titre",
+    "when": "Date et heure",
+    "venue": "Lieu (nom de la salle)",
+    "address": "Adresse ou ville",
+    "template": "Modèle",
+    "palette": "Couleurs",
+    "hostWhatsapp": "Votre numéro WhatsApp (pour les Mabrouk)",
+    "songLink": "Votre chanson (lien YouTube ou SoundCloud)",
+    "songRights": "Je confirme avoir le droit d'utiliser cette musique.",
+    "songStart": "Démarrer à (secondes)",
+    "sections": "Sections affichées",
+    "sectionNames": {
+      "countdown": "Compte à rebours",
+      "programme": "Programme",
+      "map": "Plan",
+      "gallery": "Galerie",
+      "dressCode": "Tenue",
+      "gifts": "Cadeaux",
+      "contact": "Contact",
+      "rsvp": "Réponse (RSVP)",
+      "mabrouk": "Mabrouk sur WhatsApp"
+    },
+    "preview": "Aperçu",
+    "showPreview": "Voir l'aperçu",
+    "hidePreview": "Revenir au formulaire",
+    "savedLocal": "Enregistré sur cet appareil",
+    "savedCloud": "Enregistré dans votre espace",
+    "saving": "Enregistrement…",
+    "saveError": "Échec de l'enregistrement, nouvel essai bientôt",
+    "saveToAccount": "Enregistrer dans mon espace",
+    "missing": "À compléter avant le paiement :",
+    "complete": "Votre invitation est prête pour l'aperçu.",
+    "issues": {
+      "names": "les prénoms",
+      "venue": "le lieu de chaque cérémonie",
+      "date": "la date de chaque cérémonie",
+      "song": "la confirmation des droits de la chanson",
+      "phone": "un numéro WhatsApp valide",
+      "other": "quelques champs"
+    }
   }
 }

@@ -1,0 +1,594 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { InvitationView } from "@/components/invitation/InvitationView";
+import { createInvitation, saveDraft } from "@/lib/actions/invitations";
+import {
+  CEREMONY_KINDS,
+  EVENT_TYPES,
+  type Ceremony,
+  type EventTypeKey,
+  type InvitationContent,
+} from "@/lib/content/schemas";
+import type { Locale } from "@/lib/i18n/config";
+import type { Dictionary } from "@/lib/i18n/dictionaries";
+import { listIssues, maxCeremonies, switchEventType } from "@/lib/invitations/editor-logic";
+import {
+  isoToLocalInput,
+  LOCAL_DRAFT_KEY,
+  localInputToIso,
+  newCeremony,
+  type EditorDraft,
+} from "@/lib/invitations/draft";
+import { getTemplate, TEMPLATES } from "@/lib/templates";
+
+type Mode = { kind: "local" } | { kind: "cloud"; id: string };
+type SaveState = "idle" | "saving" | "savedLocal" | "savedCloud" | "error";
+type Step = "details" | "ceremonies" | "design" | "options";
+type I18n = { fr?: string; ar?: string };
+
+interface Props {
+  locale: Locale;
+  t: Dictionary["editor"];
+  tInvitation: Dictionary["invitation"];
+  initial: EditorDraft;
+  mode: Mode;
+  signedIn: boolean;
+}
+
+const STEPS: Step[] = ["details", "ceremonies", "design", "options"];
+const SAVE_DELAY_MS = 1200;
+
+/**
+ * Invitation editor (M3): a form driven by the event type, with a live preview that renders the
+ * real invitation component. Before sign-in the draft lives in this browser (localStorage); once
+ * the invitation exists in the account it autosaves to Supabase.
+ */
+export function InvitationEditor({ locale, t, tInvitation, initial, mode: initialMode, signedIn }: Props) {
+  const [draft, setDraft] = useState<EditorDraft>(initial);
+  const [mode, setMode] = useState<Mode>(initialMode);
+  const [step, setStep] = useState<Step>("details");
+  const [save, setSave] = useState<SaveState>("idle");
+  const [showPreview, setShowPreview] = useState(false);
+  const first = useRef(true);
+
+  const template = getTemplate(draft.templateCode) ?? TEMPLATES[0];
+  const c = draft.content;
+  const issues = useMemo(() => listIssues(c), [c]);
+
+  // Autosave: browser first, account when the invitation exists there.
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    const id = setTimeout(async () => {
+      if (mode.kind === "local") {
+        try {
+          localStorage.setItem(LOCAL_DRAFT_KEY, JSON.stringify(draft));
+          setSave("savedLocal");
+        } catch {
+          setSave("error");
+        }
+        return;
+      }
+      setSave("saving");
+      const res = await saveDraft(mode.id, draft);
+      setSave(res.ok ? "savedCloud" : "error");
+    }, SAVE_DELAY_MS);
+    return () => clearTimeout(id);
+  }, [draft, mode]);
+
+  const update = (fn: (content: InvitationContent) => InvitationContent) =>
+    setDraft((d) => ({ ...d, content: fn(structuredClone(d.content)), updatedAt: new Date().toISOString() }));
+
+  async function moveToAccount() {
+    setSave("saving");
+    const res = await createInvitation(draft);
+    if (res.ok) {
+      try {
+        localStorage.removeItem(LOCAL_DRAFT_KEY);
+      } catch {}
+      setMode({ kind: "cloud", id: res.data.id });
+      window.history.replaceState(null, "", `/${locale}/compte/invitations/${res.data.id}`);
+      setSave("savedCloud");
+    } else setSave("error");
+  }
+
+  const langs = c.languages;
+  const preview = (
+    <div className="mx-auto h-[720px] w-[360px] max-w-full overflow-y-auto rounded-[2.5rem] border-[10px] border-nuit shadow-2xl [transform:translateZ(0)]">
+      <InvitationView
+        preview
+        invitation={{
+          slug: "preview",
+          templateCode: template.code,
+          paletteIndex: draft.paletteIndex,
+          plan: "prestige",
+          status: "draft",
+          version: 0,
+          content: c,
+        }}
+        template={template}
+        locale={langs.includes(locale) ? locale : langs[0]}
+        t={tInvitation}
+      />
+    </div>
+  );
+
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-8">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-display text-2xl font-semibold sm:text-3xl">{t.title}</h1>
+        <div className="flex items-center gap-3 text-sm">
+          <SaveBadge state={save} t={t} />
+          {mode.kind === "local" &&
+            (signedIn ? (
+              <button type="button" onClick={moveToAccount} className="rounded-full bg-bleu px-4 py-2 text-white">
+                {t.saveToAccount}
+              </button>
+            ) : (
+              <Link
+                href={`/${locale}/connexion?next=${encodeURIComponent(`/${locale}/creer?import=1`)}`}
+                className="rounded-full bg-bleu px-4 py-2 text-white"
+              >
+                {t.saveToAccount}
+              </Link>
+            ))}
+        </div>
+      </div>
+
+      <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_380px]">
+        <div className={showPreview ? "hidden lg:block" : ""}>
+          <nav className="flex gap-2 overflow-x-auto" aria-label={t.title}>
+            {STEPS.map((s, i) => (
+              <button
+                key={s}
+                type="button"
+                onClick={() => setStep(s)}
+                aria-current={step === s ? "step" : undefined}
+                className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium ${step === s ? "bg-nuit text-white" : "bg-white text-nuit"}`}
+              >
+                {i + 1}. {t.steps[s]}
+              </button>
+            ))}
+          </nav>
+
+          <div className="mt-6 space-y-6 rounded-3xl border border-nuit/10 bg-white p-5 sm:p-6">
+            {step === "details" && (
+              <>
+                <Field label={t.eventType}>
+                  <select
+                    className={inputCls}
+                    value={c.eventType}
+                    onChange={(e) => update((old) => switchEventType(old, e.target.value as EventTypeKey))}
+                  >
+                    {EVENT_TYPES.filter((et) => template.eventTypes.includes(et)).map((et) => (
+                      <option key={et} value={et}>
+                        {t.eventTypes[et]}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                <Field label={t.languages}>
+                  <select
+                    className={inputCls}
+                    value={langs.join(",")}
+                    onChange={(e) =>
+                      update((old) => ({ ...old, languages: e.target.value.split(",") as ("fr" | "ar")[] }))
+                    }
+                  >
+                    <option value="fr,ar">{t.both}</option>
+                    <option value="ar,fr">
+                      {t.arOnly} + {t.frOnly}
+                    </option>
+                    <option value="fr">{t.frOnly}</option>
+                    <option value="ar">{t.arOnly}</option>
+                  </select>
+                </Field>
+                {c.eventType === "birthday" ? (
+                  <>
+                    <BiText
+                      label={t.celebrant}
+                      value={c.celebrant}
+                      langs={langs}
+                      t={t}
+                      onChange={(v) => update((o) => ({ ...o, celebrant: v }) as InvitationContent)}
+                    />
+                    <Field label={t.age}>
+                      <input
+                        type="number"
+                        inputMode="numeric"
+                        min={0}
+                        max={130}
+                        className={inputCls}
+                        value={c.age ?? ""}
+                        onChange={(e) =>
+                          update(
+                            (o) =>
+                              ({
+                                ...o,
+                                age: e.target.value === "" ? undefined : Number(e.target.value),
+                              }) as InvitationContent,
+                          )
+                        }
+                      />
+                    </Field>
+                  </>
+                ) : (
+                  <>
+                    <BiText
+                      label={t.partnerA}
+                      value={c.partnerA}
+                      langs={langs}
+                      t={t}
+                      onChange={(v) => update((o) => ({ ...o, partnerA: v }) as InvitationContent)}
+                    />
+                    <BiText
+                      label={t.partnerB}
+                      value={c.partnerB}
+                      langs={langs}
+                      t={t}
+                      onChange={(v) => update((o) => ({ ...o, partnerB: v }) as InvitationContent)}
+                    />
+                    <BiText
+                      label={t.families}
+                      value={c.families ?? {}}
+                      langs={langs}
+                      t={t}
+                      onChange={(v) => update((o) => ({ ...o, families: v }) as InvitationContent)}
+                    />
+                  </>
+                )}
+                <BiText
+                  label={t.message}
+                  value={c.message ?? {}}
+                  langs={langs}
+                  t={t}
+                  multiline
+                  onChange={(v) => update((o) => ({ ...o, message: v }))}
+                />
+              </>
+            )}
+
+            {step === "ceremonies" && (
+              <>
+                {c.ceremonies.map((cer, i) => (
+                  <CeremonyFields
+                    key={cer.id}
+                    ceremony={cer}
+                    langs={langs}
+                    t={t}
+                    canRemove={c.ceremonies.length > 1}
+                    onChange={(next) =>
+                      update((o) => ({ ...o, ceremonies: o.ceremonies.map((x, j) => (j === i ? next : x)) }))
+                    }
+                    onRemove={() => update((o) => ({ ...o, ceremonies: o.ceremonies.filter((_, j) => j !== i) }))}
+                  />
+                ))}
+                {c.ceremonies.length < maxCeremonies(c.eventType) && (
+                  <button
+                    type="button"
+                    className="rounded-full border border-dashed border-bleu px-4 py-2 text-sm font-medium text-bleu"
+                    onClick={() =>
+                      update((o) => ({
+                        ...o,
+                        ceremonies: [...o.ceremonies, newCeremony(o.eventType === "wedding" ? "henna" : "custom")],
+                      }))
+                    }
+                  >
+                    + {t.addCeremony}
+                  </button>
+                )}
+              </>
+            )}
+
+            {step === "design" && (
+              <>
+                <Field label={t.template}>
+                  <select
+                    className={inputCls}
+                    value={draft.templateCode}
+                    onChange={(e) => setDraft((d) => ({ ...d, templateCode: e.target.value, paletteIndex: 0 }))}
+                  >
+                    {TEMPLATES.filter((tp) => tp.eventTypes.includes(c.eventType)).map((tp) => (
+                      <option key={tp.code} value={tp.code}>
+                        {tp.code} · {tp.name}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                <fieldset>
+                  <legend className="text-sm font-medium">{t.palette}</legend>
+                  <div className="mt-2 flex gap-3">
+                    {template.palettes.map((p, i) => (
+                      <button
+                        key={p.name}
+                        type="button"
+                        onClick={() => setDraft((d) => ({ ...d, paletteIndex: i }))}
+                        aria-pressed={draft.paletteIndex === i}
+                        title={p.name}
+                        className={`h-12 w-12 rounded-full border-4 ${draft.paletteIndex === i ? "border-bleu" : "border-white"} shadow`}
+                        style={{ background: `linear-gradient(135deg, ${p.sky}, ${p.mid}, ${p.deep})` }}
+                      >
+                        <span className="sr-only">{p.name}</span>
+                      </button>
+                    ))}
+                  </div>
+                </fieldset>
+              </>
+            )}
+
+            {step === "options" && (
+              <>
+                <Field label={t.hostWhatsapp}>
+                  <input
+                    type="tel"
+                    dir="ltr"
+                    inputMode="tel"
+                    placeholder="+216 20 000 000"
+                    className={inputCls}
+                    value={c.hostWhatsapp ?? ""}
+                    onChange={(e) => update((o) => ({ ...o, hostWhatsapp: e.target.value || undefined }))}
+                  />
+                </Field>
+                <SongFields content={c} t={t} update={update} />
+                <fieldset>
+                  <legend className="text-sm font-medium">{t.sections}</legend>
+                  <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                    {(Object.keys(c.sections) as (keyof InvitationContent["sections"])[]).map((key) => (
+                      <label key={key} className="flex items-center gap-2 text-sm">
+                        <input
+                          type="checkbox"
+                          checked={c.sections[key]}
+                          onChange={(e) =>
+                            update((o) => ({ ...o, sections: { ...o.sections, [key]: e.target.checked } }))
+                          }
+                        />
+                        {t.sectionNames[key]}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              </>
+            )}
+          </div>
+
+          <div className="mt-4 rounded-2xl bg-ecume p-4 text-sm" role="status">
+            {issues.length ? (
+              <>
+                <span className="font-medium">{t.missing}</span> {issues.map((k) => t.issues[k]).join(", ")}
+              </>
+            ) : (
+              t.complete
+            )}
+          </div>
+        </div>
+
+        <aside className={showPreview ? "" : "hidden lg:block"} aria-label={t.preview}>
+          <p className="mb-3 text-center text-sm font-medium text-nuit/70">{t.preview}</p>
+          {preview}
+        </aside>
+      </div>
+
+      <button
+        type="button"
+        onClick={() => setShowPreview((v) => !v)}
+        className="fixed bottom-4 start-1/2 z-30 -translate-x-1/2 rounded-full bg-nuit px-5 py-3 text-sm font-medium text-white shadow-lg lg:hidden rtl:translate-x-1/2"
+      >
+        {showPreview ? t.hidePreview : t.showPreview}
+      </button>
+    </div>
+  );
+}
+
+const inputCls =
+  "mt-1 w-full rounded-xl border border-nuit/15 bg-chaux px-3 py-2.5 text-base focus:border-bleu focus:outline-none";
+
+function Field({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <label className="block text-sm font-medium">
+      {label}
+      {children}
+    </label>
+  );
+}
+
+function BiText({
+  label,
+  value,
+  langs,
+  t,
+  onChange,
+  multiline = false,
+}: {
+  label: string;
+  value: I18n;
+  langs: ("fr" | "ar")[];
+  t: Dictionary["editor"];
+  onChange: (v: I18n) => void;
+  multiline?: boolean;
+}) {
+  return (
+    <fieldset>
+      <legend className="text-sm font-medium">{label}</legend>
+      <div className={`mt-1 grid gap-2 ${langs.length > 1 ? "sm:grid-cols-2" : ""}`}>
+        {langs.map((l) => {
+          const common = {
+            lang: l,
+            dir: l === "ar" ? ("rtl" as const) : ("ltr" as const),
+            "aria-label": `${label} ${l === "fr" ? t.inFrench : t.inArabic}`,
+            placeholder: l === "fr" ? t.inFrench : t.inArabic,
+            className: inputCls.replace("mt-1 ", ""),
+            value: value[l] ?? "",
+          };
+          return multiline ? (
+            <textarea
+              key={l}
+              rows={3}
+              maxLength={600}
+              {...common}
+              onChange={(e) => onChange({ ...value, [l]: e.target.value })}
+            />
+          ) : (
+            <input key={l} maxLength={120} {...common} onChange={(e) => onChange({ ...value, [l]: e.target.value })} />
+          );
+        })}
+      </div>
+    </fieldset>
+  );
+}
+
+function CeremonyFields({
+  ceremony,
+  langs,
+  t,
+  canRemove,
+  onChange,
+  onRemove,
+}: {
+  ceremony: Ceremony;
+  langs: ("fr" | "ar")[];
+  t: Dictionary["editor"];
+  canRemove: boolean;
+  onChange: (c: Ceremony) => void;
+  onRemove: () => void;
+}) {
+  return (
+    <div className="space-y-4 rounded-2xl border border-nuit/10 p-4">
+      <div className="flex items-end justify-between gap-3">
+        <Field label={t.ceremonyKind}>
+          <select
+            className={inputCls}
+            value={ceremony.kind}
+            onChange={(e) => {
+              const kind = e.target.value as Ceremony["kind"];
+              onChange({ ...ceremony, kind, title: newCeremony(kind).title });
+            }}
+          >
+            {CEREMONY_KINDS.map((k) => (
+              <option key={k} value={k}>
+                {t.ceremonyKinds[k]}
+              </option>
+            ))}
+          </select>
+        </Field>
+        {canRemove && (
+          <button type="button" onClick={onRemove} className="pb-2.5 text-sm text-nuit/60 underline">
+            {t.remove}
+          </button>
+        )}
+      </div>
+      <BiText
+        label={t.ceremonyTitle}
+        value={ceremony.title}
+        langs={langs}
+        t={t}
+        onChange={(v) => onChange({ ...ceremony, title: v })}
+      />
+      <Field label={t.when}>
+        <input
+          type="datetime-local"
+          dir="ltr"
+          className={inputCls}
+          value={isoToLocalInput(ceremony.startsAt, ceremony.timezone)}
+          onChange={(e) =>
+            e.target.value && onChange({ ...ceremony, startsAt: localInputToIso(e.target.value, ceremony.timezone) })
+          }
+        />
+      </Field>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label={t.venue}>
+          <input
+            className={inputCls}
+            maxLength={200}
+            value={ceremony.venueName}
+            onChange={(e) => onChange({ ...ceremony, venueName: e.target.value })}
+          />
+        </Field>
+        <Field label={t.address}>
+          <input
+            className={inputCls}
+            maxLength={400}
+            value={ceremony.address ?? ""}
+            onChange={(e) => onChange({ ...ceremony, address: e.target.value || undefined })}
+          />
+        </Field>
+      </div>
+    </div>
+  );
+}
+
+function SongFields({
+  content: c,
+  t,
+  update,
+}: {
+  content: InvitationContent;
+  t: Dictionary["editor"];
+  update: (fn: (c: InvitationContent) => InvitationContent) => void;
+}) {
+  const song = c.song?.kind === "link" ? c.song : undefined;
+  const set = (patch: Partial<{ url: string; startAt: number; rightsConfirmed: boolean }>) =>
+    update((o) => {
+      const cur =
+        o.song?.kind === "link" ? o.song : { kind: "link" as const, url: "", startAt: 0, rightsConfirmed: false };
+      const next = { ...cur, ...patch };
+      if (!next.url) return { ...o, song: undefined };
+      return { ...o, song: next as InvitationContent["song"] };
+    });
+  return (
+    <div className="space-y-3">
+      <Field label={t.songLink}>
+        <input
+          type="url"
+          dir="ltr"
+          placeholder="https://youtu.be/…"
+          className={inputCls}
+          value={song?.url ?? ""}
+          onChange={(e) => set({ url: e.target.value })}
+        />
+      </Field>
+      {song && (
+        <div className="flex flex-wrap items-center gap-4">
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={Boolean(song.rightsConfirmed)}
+              onChange={(e) => set({ rightsConfirmed: e.target.checked })}
+            />
+            {t.songRights}
+          </label>
+          <label className="flex items-center gap-2 text-sm">
+            {t.songStart}
+            <input
+              type="number"
+              min={0}
+              inputMode="numeric"
+              className="w-20 rounded-lg border border-nuit/15 px-2 py-1"
+              value={song.startAt ?? 0}
+              onChange={(e) => set({ startAt: Math.max(0, Number(e.target.value) || 0) })}
+            />
+          </label>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function SaveBadge({ state, t }: { state: SaveState; t: Dictionary["editor"] }) {
+  const label = {
+    idle: "",
+    saving: t.saving,
+    savedLocal: t.savedLocal,
+    savedCloud: t.savedCloud,
+    error: t.saveError,
+  }[state];
+  if (!label) return null;
+  return (
+    <span className={state === "error" ? "text-red-700" : "text-nuit/60"} role="status">
+      {label}
+    </span>
+  );
+}
