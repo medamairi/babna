@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+/*
+ * Babna brand tokens (logo A "Bab mahloul", palette and fonts approved by Mohamed 29 Nov 2026).
+ * Templates use their own palettes via --inv-* variables.
+ */
+:root {
+  --nuit: #0e1b33;
+  --chaux: #f7f9fb;
+  --bleu-bab: #1f5fd6;
+  --lagune: #2ec4b6;
+  --ciel: #cfe6f5;
+  --ecume: #e6f5f3;
+  --soleil: #ffb86b; /* decoration only, never text */
+  --gradient-signature: linear-gradient(135deg, var(--ciel), var(--lagune) 55%, var(--bleu-bab));
+}
+
+@theme inline {
+  --color-nuit: var(--nuit);
+  --color-chaux: var(--chaux);
+  --color-bleu: var(--bleu-bab);
+  --color-lagune: var(--lagune);
+  --color-ciel: var(--ciel);
+  --color-ecume: var(--ecume);
+  --color-soleil: var(--soleil);
+  --font-sans: var(--font-plex), var(--font-plex-ar), system-ui, sans-serif;
+  --font-display: var(--font-readex), system-ui, sans-serif;
+  --font-accent: var(--font-instrument), serif;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--chaux);
+  color: var(--nuit);
+  font-family: var(--font-sans);
+}
+
+/* Arabic pages: Plex Sans Arabic first for UI text. */
+:lang(ar) body {
+  font-family: var(--font-plex-ar), var(--font-plex), system-ui, sans-serif;
+}
+
+:focus-visible {
+  outline: 3px solid var(--bleu-bab);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

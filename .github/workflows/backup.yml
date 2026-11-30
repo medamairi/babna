@@ -1,0 +1,39 @@
+name: Nightly database backup
+
+# Supabase free has no downloadable backups (spec NF-11): dump, encrypt, upload to R2, keep 30 days.
+# Does nothing until the secrets below are configured.
+on:
+  schedule:
+    - cron: "40 2 * * *"
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check secrets
+        id: cfg
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: echo "ready=$([ -n "$DB_URL" ] && echo yes || echo no)" >> "$GITHUB_OUTPUT"
+      - name: Install PostgreSQL client
+        if: steps.cfg.outputs.ready == 'yes'
+        run: sudo apt-get update -y && sudo apt-get install -y postgresql-client
+      - name: Dump, encrypt and upload
+        if: steps.cfg.outputs.ready == 'yes'
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+        run: |
+          set -euo pipefail
+          name="babna-$(date -u +%Y-%m-%d).sql.gz.gpg"
+          pg_dump "$DB_URL" --no-owner --no-privileges | gzip | gpg --batch --symmetric --cipher-algo AES256 --passphrase "$BACKUP_PASSPHRASE" -o "$name"
+          aws s3 cp "$name" "s3://babna-backups/$name" --endpoint-url "$R2_ENDPOINT"
+          cutoff=$(date -u -d '30 days ago' +%Y-%m-%d)
+          aws s3 ls s3://babna-backups/ --endpoint-url "$R2_ENDPOINT" | awk '{print $4}' | while read f; do
+            d=$(echo "$f" | grep -oP '\d{4}-\d{2}-\d{2}' || true)
+            if [ -n "$d" ] && [[ "$d" < "$cutoff" ]]; then aws s3 rm "s3://babna-backups/$f" --endpoint-url "$R2_ENDPOINT"; fi
+          done
