@@ -14,9 +14,11 @@ interface Props {
   template: TemplateDefinition;
   locale: Locale;
   t: Dictionary["invitation"];
+  /** Editor preview: no opening gate, no version polling. */
+  preview?: boolean;
 }
 
-export function InvitationView({ invitation, template, locale, t }: Props) {
+export function InvitationView({ invitation, template, locale, t, preview = false }: Props) {
   const palette = template.palettes[invitation.paletteIndex] ?? template.palettes[0];
   const c = invitation.content;
   const headingFont = locale === "ar" ? fontVar(template.fonts.arabic) : fontVar(template.fonts.latin);
@@ -44,9 +46,10 @@ export function InvitationView({ invitation, template, locale, t }: Props) {
           className="pointer-events-none fixed inset-0 h-dvh w-full object-cover"
         />
       )}
-      <VersionWatcher slug={invitation.slug} version={invitation.version} label={t.updated} />
+      {!preview && <VersionWatcher slug={invitation.slug} version={invitation.version} label={t.updated} />}
       {invitation.status === "draft" && <DraftWatermark label={t.draft} />}
       <OpeningGate
+        bypass={preview}
         title={invitationTitle(c, locale)}
         openLabel={t.open}
         hint={t.openHint}
@@ -142,6 +145,7 @@ function CeremonyCard({
   title: string;
 }) {
   const start = new Date(c.startsAt);
+  if (Number.isNaN(start.getTime())) return null;
   const date = formatDate(start, locale, {
     timeZone: c.timezone,
     weekday: "long",

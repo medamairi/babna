@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isLocale, negotiateLocale } from "@/lib/i18n/config";
 import { RESERVED_SLUGS } from "@/lib/slug";
+import { refreshSession } from "@/lib/supabase/proxy-session";
 
 /**
  * Routing:
@@ -9,7 +10,7 @@ import { RESERVED_SLUGS } from "@/lib/slug";
  *   /<slug>           -> invitation, rewritten to the internal /i/<slug> route
  *   /<slug>/g/<code>  -> personal guest link (V2), rewritten to /i/<slug>/g/<code>
  */
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const [first, ...rest] = pathname.split("/").filter(Boolean);
 
@@ -18,6 +19,9 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL(`/${locale}`, request.url));
   }
 
+  // Signed-in areas need a fresh session cookie; public pages stay cookie-free and cacheable.
+  if (isLocale(first) && (rest[0] === "compte" || rest[0] === "creer" || rest[0] === "connexion"))
+    return refreshSession(request, NextResponse.next());
   if (isLocale(first) || first === "i" || RESERVED_SLUGS.has(first)) return NextResponse.next();
 
   const url = request.nextUrl.clone();

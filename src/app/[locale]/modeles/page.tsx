@@ -1,14 +1,18 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { FavouriteButton } from "@/components/site/FavouriteButton";
 import { isLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { illustrationUrl, templatesByTheme } from "@/lib/templates";
 import { THEMES } from "@/lib/templates/themes";
+import { listFavourites } from "@/lib/actions/favourites";
 
 export default async function Catalogue({ params }: PageProps<"/[locale]/modeles">) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const t = await getDictionary(locale);
+  const [t, favs] = await Promise.all([getDictionary(locale), listFavourites()]);
+  const signedIn = favs.ok;
+  const favourites = new Set(favs.ok ? favs.data : []);
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
       <h1 className="font-display text-3xl font-semibold sm:text-4xl">{t.catalogue.title}</h1>
@@ -51,7 +55,18 @@ export default async function Catalogue({ params }: PageProps<"/[locale]/modeles
                         {tpl.palettes.length} {t.catalogue.palettes}
                       </p>
                     </div>
-                    <Link href={`/demo-${tpl.slug}`} className="text-sm font-medium text-bleu hover:underline">
+                    <FavouriteButton
+                      code={tpl.code}
+                      initial={favourites.has(tpl.code)}
+                      signedIn={signedIn}
+                      labels={{ add: t.catalogue.favourite, remove: t.catalogue.unfavourite }}
+                    />
+                  </div>
+                  <div className="flex gap-4 px-4 pb-4 text-sm font-medium">
+                    <Link href={`/${locale}/creer?modele=${tpl.code}`} className="text-bleu hover:underline">
+                      {t.catalogue.create}
+                    </Link>
+                    <Link href={`/demo-${tpl.slug}`} className="text-nuit/70 hover:underline">
                       {t.catalogue.try}
                     </Link>
                   </div>

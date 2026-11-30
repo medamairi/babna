@@ -1,0 +1,145 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { invitationContent, invitationTitle, type InvitationContent } from "@/lib/content/schemas";
+import { autoSlug } from "@/lib/slug";
+import { getSupabase } from "@/lib/supabase/server";
+import { getTemplate } from "@/lib/templates";
+import type { EditorDraft } from "@/lib/invitations/draft";
+import { fail, ok, type ActionResult } from "./result";
+
+export interface InvitationSummary {
+  id: string;
+  slug: string;
+  status: "draft" | "awaiting_payment" | "live" | "archived";
+  templateCode: string;
+  title: string;
+  updatedAt: string;
+}
+
+const MAX_DRAFT_BYTES = 200_000;
+
+/** A draft may be incomplete, but it must be the right shape and size. */
+const draftShape = z.object({
+  templateCode: z.string().refine((c) => Boolean(getTemplate(c))),
+  paletteIndex: z.number().int().min(0).max(2),
+  content: z.object({ eventType: z.enum(["wedding", "engagement", "birthday"]) }).passthrough(),
+});
+
+function checkDraft(draft: EditorDraft) {
+  const parsed = draftShape.safeParse(draft);
+  if (!parsed.success || JSON.stringify(draft).length > MAX_DRAFT_BYTES) return null;
+  return draft;
+}
+
+function titleOf(content: InvitationContent) {
+  try {
+    return invitationTitle(content, "fr") || invitationTitle(content, "ar");
+  } catch {
+    return "";
+  }
+}
+
+type Supa = NonNullable<Awaited<ReturnType<typeof getSupabase>>>;
+type Authed = { ok: false; error: ActionResult<never> } | { ok: true; supabase: Supa; user: { id: string } };
+
+async function authed(): Promise<Authed> {
+  const supabase = await getSupabase();
+  if (!supabase) return { ok: false, error: fail("not_configured") };
+  const { data } = await supabase.auth.getUser();
+  if (!data.user) return { ok: false, error: fail("unauthenticated") };
+  return { ok: true, supabase, user: data.user };
+}
+
+export async function createInvitation(draft: EditorDraft): Promise<ActionResult<{ id: string }>> {
+  if (!checkDraft(draft)) return fail("invalid");
+  const a = await authed();
+  if (!a.ok) return a.error;
+  const names = titleOf(draft.content);
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const { data, error } = await a.supabase
+      .from("invitations")
+      .insert({
+        owner_id: a.user.id,
+        event_type_key: draft.content.eventType,
+        template_code: draft.templateCode,
+        palette_index: draft.paletteIndex,
+        slug: autoSlug(names),
+        content_draft: draft.content,
+        languages: draft.content.languages,
+        host_whatsapp: draft.content.hostWhatsapp ?? null,
+      })
+      .select("id")
+      .single();
+    if (!error) {
+      revalidatePath("/[locale]/compte", "layout");
+      return ok({ id: data.id as string });
+    }
+    if (error.code !== "23505") return fail("server", error.message); // retry only on slug collision
+  }
+  return fail("server", "slug");
+}
+
+export async function saveDraft(id: string, draft: EditorDraft): Promise<ActionResult<{ complete: boolean }>> {
+  if (!z.uuid().safeParse(id).success || !checkDraft(draft)) return fail("invalid");
+  const a = await authed();
+  if (!a.ok) return a.error;
+  const { error, count } = await a.supabase
+    .from("invitations")
+    .update(
+      {
+        template_code: draft.templateCode,
+        palette_index: draft.paletteIndex,
+        content_draft: draft.content,
+        languages: draft.content.languages,
+        host_whatsapp: draft.content.hostWhatsapp ?? null,
+      },
+      { count: "exact" },
+    )
+    .eq("id", id);
+  if (error) return fail("server", error.message);
+  if (!count) return fail("not_found");
+  return ok({ complete: invitationContent.safeParse(draft.content).success });
+}
+
+export async function listMyInvitations(): Promise<ActionResult<InvitationSummary[]>> {
+  const a = await authed();
+  if (!a.ok) return a.error;
+  const { data, error } = await a.supabase
+    .from("invitations")
+    .select("id, slug, status, template_code, content_draft, updated_at")
+    .order("updated_at", { ascending: false });
+  if (error) return fail("server", error.message);
+  return ok(
+    data.map((r) => ({
+      id: r.id as string,
+      slug: r.slug as string,
+      status: r.status as InvitationSummary["status"],
+      templateCode: (r.template_code as string) ?? "S1",
+      title: titleOf(r.content_draft as InvitationContent),
+      updatedAt: r.updated_at as string,
+    })),
+  );
+}
+
+export async function getMyInvitation(id: string): Promise<ActionResult<EditorDraft & { id: string; slug: string }>> {
+  if (!z.uuid().safeParse(id).success) return fail("invalid");
+  const a = await authed();
+  if (!a.ok) return a.error;
+  const { data, error } = await a.supabase
+    .from("invitations")
+    .select("id, slug, template_code, palette_index, content_draft, updated_at")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) return fail("server", error.message);
+  if (!data) return fail("not_found");
+  return ok({
+    id: data.id as string,
+    slug: data.slug as string,
+    templateCode: (data.template_code as string) ?? "S1",
+    paletteIndex: data.palette_index as number,
+    content: data.content_draft as InvitationContent,
+    updatedAt: data.updated_at as string,
+  });
+}
