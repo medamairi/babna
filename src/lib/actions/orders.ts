@@ -1,0 +1,352 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { invitationTitle, type InvitationContent } from "@/lib/content/schemas";
+import { emailProvider } from "@/lib/email/provider";
+import { manualProviderFromEnv } from "@/lib/payments/manual";
+import type { PlanKey, PromoPreview } from "@/lib/payments/plans";
+import { PROOF_MAX_BYTES, sniffProof } from "@/lib/payments/proof";
+import type { ManualMethod, OrderStatus } from "@/lib/payments/types";
+import { getServiceSupabase, getSupabase } from "@/lib/supabase/server";
+import { fail, ok, type ActionError, type ActionResult } from "./result";
+
+type Supa = NonNullable<Awaited<ReturnType<typeof getSupabase>>>;
+type Authed = { ok: false; error: ActionResult<never> } | { ok: true; supabase: Supa; user: { id: string; email?: string } };
+
+async function authed(): Promise<Authed> {
+  const supabase = await getSupabase();
+  if (!supabase) return { ok: false, error: fail("not_configured") };
+  const { data } = await supabase.auth.getUser();
+  if (!data.user) return { ok: false, error: fail("unauthenticated") };
+  return { ok: true, supabase, user: data.user };
+}
+
+/** Admins only: checks the role in `profiles` (the SQL functions check it again). */
+async function adminAuthed(): Promise<Authed> {
+  const a = await authed();
+  if (!a.ok) return a;
+  const { data } = await a.supabase.from("profiles").select("role").eq("user_id", a.user.id).maybeSingle();
+  if (data?.role !== "admin") return { ok: false, error: fail("forbidden") };
+  return a;
+}
+
+export async function isAdmin(): Promise<boolean> {
+  return (await adminAuthed()).ok;
+}
+
+const KNOWN: ActionError[] = ["invalid_promo", "in_review", "not_an_upgrade", "proof_required", "invalid_status", "forbidden", "not_found"];
+function fromDb(message: string): ActionResult<never> {
+  const hit = KNOWN.find((k) => message.includes(k));
+  return hit ? fail(hit) : fail("server", message);
+}
+
+export interface OrderView {
+  id: string;
+  reference: string;
+  status: OrderStatus;
+  kind: "purchase" | "upgrade";
+  planKey: PlanKey;
+  amount: number;
+  listPrice: number;
+  discount: number;
+  launchOffer: boolean;
+  adminNote: string | null;
+  createdAt: string;
+  paidAt: string | null;
+  proofUploadedAt: string | null;
+  invitation: { id: string; slug: string; title: string; status: string };
+}
+
+const ORDER_FIELDS =
+  "id, reference, status, kind, plan_key, amount, list_price, discount, launch_offer, admin_note, created_at, paid_at, proof_uploaded_at, invitations ( id, slug, status, content_draft )";
+
+type OrderRow = Record<string, unknown> & { invitations: Record<string, unknown> | null };
+
+function titleOf(content: unknown) {
+  try {
+    const c = content as InvitationContent;
+    return invitationTitle(c, "fr") || invitationTitle(c, "ar");
+  } catch {
+    return "";
+  }
+}
+
+function toView(r: OrderRow): OrderView {
+  const inv = r.invitations ?? {};
+  return {
+    id: r.id as string,
+    reference: r.reference as string,
+    status: r.status as OrderStatus,
+    kind: r.kind as OrderView["kind"],
+    planKey: r.plan_key as PlanKey,
+    amount: r.amount as number,
+    listPrice: r.list_price as number,
+    discount: r.discount as number,
+    launchOffer: r.launch_offer as boolean,
+    adminNote: (r.admin_note as string) ?? null,
+    createdAt: r.created_at as string,
+    paidAt: (r.paid_at as string) ?? null,
+    proofUploadedAt: (r.proof_uploaded_at as string) ?? null,
+    invitation: {
+      id: inv.id as string,
+      slug: inv.slug as string,
+      status: inv.status as string,
+      title: titleOf(inv.content_draft),
+    },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Host
+// ---------------------------------------------------------------------------
+
+/** Places left in the launch offer (Prestige at the Premium price). 0 when off or not configured. */
+export async function launchOfferRemaining(): Promise<number> {
+  const supabase = await getSupabase();
+  if (!supabase) return 100;
+  const { data } = await supabase.rpc("launch_offer_remaining");
+  return typeof data === "number" ? data : 0;
+}
+
+export async function previewPromo(code: string): Promise<ActionResult<PromoPreview>> {
+  const parsed = z.string().trim().min(2).max(40).safeParse(code);
+  if (!parsed.success) return fail("invalid_promo");
+  const a = await authed();
+  if (!a.ok) return a.error;
+  const { data, error } = await a.supabase.rpc("promo_preview", { p_code: parsed.data });
+  if (error) return fail("server", error.message);
+  const row = (data as { kind: "percent" | "amount"; value: number }[] | null)?.[0];
+  return row ? ok(row) : fail("invalid_promo");
+}
+
+const orderInput = z.object({
+  invitationId: z.uuid(),
+  plan: z.enum(["essentiel", "premium", "prestige"]),
+  promo: z.string().trim().max(40).optional(),
+});
+
+export async function createOrder(input: z.infer<typeof orderInput>): Promise<ActionResult<{ reference: string }>> {
+  const parsed = orderInput.safeParse(input);
+  if (!parsed.success) return fail("invalid");
+  const a = await authed();
+  if (!a.ok) return a.error;
+  const { invitationId, plan, promo } = parsed.data;
+  const { data, error } = await a.supabase
+    .rpc("create_order", { p_invitation: invitationId, p_plan: plan, p_promo: promo || null })
+    .single();
+  if (error) return fromDb(error.message);
+  revalidatePath("/[locale]/compte", "layout");
+  return ok({ reference: (data as { reference: string }).reference });
+}
+
+export async function listMyOrders(): Promise<ActionResult<OrderView[]>> {
+  const a = await authed();
+  if (!a.ok) return a.error;
+  const { data, error } = await a.supabase
+    .from("orders")
+    .select(ORDER_FIELDS)
+    .eq("user_id", a.user.id)
+    .order("created_at", { ascending: false });
+  if (error) return fail("server", error.message);
+  return ok((data as unknown as OrderRow[]).map(toView));
+}
+
+export async function getMyOrder(reference: string): Promise<ActionResult<OrderView>> {
+  if (!/^BAB-\d{4,9}$/.test(reference)) return fail("invalid");
+  const a = await authed();
+  if (!a.ok) return a.error;
+  const { data, error } = await a.supabase
+    .from("orders")
+    .select(ORDER_FIELDS)
+    .eq("reference", reference)
+    .eq("user_id", a.user.id)
+    .maybeSingle();
+  if (error) return fail("server", error.message);
+  if (!data) return fail("not_found");
+  return ok(toView(data as unknown as OrderRow));
+}
+
+/** Payment destinations (Flouci, D17, RIB) come from server env settings, never from the browser. */
+export async function paymentMethods(): Promise<{ method: ManualMethod; destination: string }[]> {
+  const res = await manualProviderFromEnv().createCheckout({ id: "", reference: "", amount: 0, currency: "TND", status: "pending" });
+  return "methods" in res ? res.methods : [];
+}
+
+/** Host declares a payment: transaction number and/or a screenshot (checked by its bytes, 5 MB max). */
+export async function submitProof(formData: FormData): Promise<ActionResult<{ reference: string }>> {
+  const reference = String(formData.get("reference") ?? "");
+  const method = String(formData.get("method") ?? "");
+  const txRef = String(formData.get("txRef") ?? "").trim().slice(0, 120);
+  const file = formData.get("file");
+  if (!/^BAB-\d{4,9}$/.test(reference) || !["flouci", "d17", "transfer"].includes(method)) return fail("invalid");
+  const hasFile = file instanceof File && file.size > 0;
+  if (!txRef && !hasFile) return fail("proof_required");
+
+  const a = await authed();
+  if (!a.ok) return a.error;
+  const { data: order } = await a.supabase
+    .from("orders")
+    .select("id, invitation_id, status")
+    .eq("reference", reference)
+    .eq("user_id", a.user.id)
+    .maybeSingle();
+  if (!order) return fail("not_found");
+  if (order.status !== "pending" && order.status !== "rejected") return fail("invalid_status");
+
+  let assetId: string | null = null;
+  if (hasFile) {
+    if (file.size > PROOF_MAX_BYTES) return fail("file_too_large");
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const type = sniffProof(bytes);
+    if (!type) return fail("file_type");
+    const service = getServiceSupabase();
+    if (!service) return fail("not_configured");
+    const key = `${a.user.id}/${order.id}/${crypto.randomUUID()}.${type.ext}`;
+    const up = await service.storage.from("payment-proofs").upload(key, bytes, { contentType: type.mime });
+    if (up.error) return fail("server", up.error.message);
+    const { data: asset, error } = await a.supabase
+      .from("media_assets")
+      .insert({
+        owner_id: a.user.id,
+        invitation_id: order.invitation_id,
+        kind: "payment_proof",
+        storage_key: `payment-proofs/${key}`,
+        mime: type.mime,
+        size_bytes: bytes.length,
+      })
+      .select("id")
+      .single();
+    if (error) return fail("server", error.message);
+    assetId = asset.id as string;
+  }
+
+  const { error } = await a.supabase.rpc("submit_payment_proof", {
+    p_order: order.id,
+    p_method: method,
+    p_ref: txRef,
+    p_asset: assetId,
+  });
+  if (error) return fromDb(error.message);
+  revalidatePath("/[locale]/compte", "layout");
+  revalidatePath("/[locale]/admin", "layout");
+  return ok({ reference });
+}
+
+// ---------------------------------------------------------------------------
+// Admin
+// ---------------------------------------------------------------------------
+
+export interface AdminOrder extends OrderView {
+  customer: { name: string | null; phone: string | null; email: string | null };
+  hostWhatsapp: string | null;
+  /** Milliseconds since the proof was sent, measured when the list was read. */
+  waitedMs: number;
+  payment: { method: string | null; ref: string | null; proofUrl: string | null; proofMime: string | null } | null;
+}
+
+export type AdminFilter = "awaiting_confirmation" | "pending" | "paid" | "rejected" | "all";
+
+export async function listOrdersForAdmin(filter: AdminFilter): Promise<ActionResult<AdminOrder[]>> {
+  const a = await adminAuthed();
+  if (!a.ok) return a.error;
+  let q = a.supabase
+    .from("orders")
+    .select(
+      `${ORDER_FIELDS.replace("content_draft )", "content_draft, host_whatsapp )")}, user_id, payments ( method, provider_ref, status, created_at, media_assets ( storage_key, mime ) )`,
+    )
+    .order("proof_uploaded_at", { ascending: true, nullsFirst: false })
+    .order("created_at", { ascending: false })
+    .limit(100);
+  if (filter !== "all") q = q.eq("status", filter);
+  const { data, error } = await q;
+  if (error) return fail("server", error.message);
+  const rows = data as unknown as (OrderRow & {
+    user_id: string;
+    payments: { method: string; provider_ref: string | null; status: string; created_at: string; media_assets: { storage_key: string; mime: string } | null }[];
+  })[];
+
+  const userIds = [...new Set(rows.map((r) => r.user_id))];
+  const { data: profiles } = userIds.length
+    ? await a.supabase.from("profiles").select("user_id, full_name, phone").in("user_id", userIds)
+    : { data: [] };
+  const service = getServiceSupabase();
+
+  const now = Date.now();
+  const out: AdminOrder[] = [];
+  for (const r of rows) {
+    const last = [...(r.payments ?? [])].sort((x, y) => y.created_at.localeCompare(x.created_at))[0];
+    let proofUrl: string | null = null;
+    const key = last?.media_assets?.storage_key;
+    if (key && service) {
+      const path = key.replace(/^payment-proofs\//, "");
+      const signed = await service.storage.from("payment-proofs").createSignedUrl(path, 600);
+      proofUrl = signed.data?.signedUrl ?? null;
+    }
+    let email: string | null = null;
+    if (service) email = (await service.auth.admin.getUserById(r.user_id)).data.user?.email ?? null;
+    const p = profiles?.find((x) => x.user_id === r.user_id);
+    out.push({
+      ...toView(r),
+      customer: { name: (p?.full_name as string) ?? null, phone: (p?.phone as string) ?? null, email },
+      hostWhatsapp: (r.invitations?.host_whatsapp as string) ?? null,
+      waitedMs: r.proof_uploaded_at ? now - new Date(r.proof_uploaded_at as string).getTime() : 0,
+      payment: last
+        ? { method: last.method, ref: last.provider_ref, proofUrl, proofMime: last.media_assets?.mime ?? null }
+        : null,
+    });
+  }
+  return ok(out);
+}
+
+const decisionInput = z.object({ orderId: z.uuid(), note: z.string().trim().max(500).optional() });
+
+export async function confirmOrder(input: z.infer<typeof decisionInput>): Promise<ActionResult<{ slug: string }>> {
+  const parsed = decisionInput.safeParse(input);
+  if (!parsed.success) return fail("invalid");
+  const a = await adminAuthed();
+  if (!a.ok) return a.error;
+  const { data, error } = await a.supabase
+    .rpc("admin_confirm_order", { p_order: parsed.data.orderId, p_note: parsed.data.note || null })
+    .single();
+  if (error) return fromDb(error.message);
+  const inv = data as { slug: string; owner_id: string; content_draft: unknown };
+  await sendReceipt(parsed.data.orderId).catch((e) => console.error("[receipt]", e));
+  revalidatePath("/[locale]/admin", "layout");
+  revalidatePath(`/i/${inv.slug}`);
+  return ok({ slug: inv.slug });
+}
+
+export async function rejectOrder(input: z.infer<typeof decisionInput>): Promise<ActionResult> {
+  const parsed = decisionInput.safeParse(input);
+  if (!parsed.success || !parsed.data.note) return fail("invalid");
+  const a = await adminAuthed();
+  if (!a.ok) return a.error;
+  const { error } = await a.supabase.rpc("admin_reject_order", { p_order: parsed.data.orderId, p_note: parsed.data.note });
+  if (error) return fromDb(error.message);
+  revalidatePath("/[locale]/admin", "layout");
+  return ok(undefined);
+}
+
+/** Receipt email after confirmation (F-PAY-05). Uses the configured EmailProvider (console until Resend is set). */
+async function sendReceipt(orderId: string) {
+  const service = getServiceSupabase();
+  if (!service) return;
+  const { data: o } = await service
+    .from("orders")
+    .select("reference, amount, plan_key, user_id, invitations ( slug )")
+    .eq("id", orderId)
+    .single();
+  if (!o) return;
+  const { data: u } = await service.auth.admin.getUserById(o.user_id as string);
+  if (!u.user?.email) return;
+  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://babna.tn";
+  const slug = (o.invitations as unknown as { slug: string }).slug;
+  const tnd = (Number(o.amount) / 1000).toFixed(3);
+  await emailProvider().send({
+    to: u.user.email,
+    subject: `Babna · Paiement confirmé ${o.reference} / تم تأكيد الدفع`,
+    text: `Votre paiement ${o.reference} (${tnd} TND, ${o.plan_key}) est confirmé. Votre invitation est en ligne : ${site}/${slug}\n\nتم تأكيد دفعتكم ${o.reference}. دعوتكم متاحة الآن: ${site}/${slug}`,
+    html: `<p>Votre paiement <b>${o.reference}</b> (${tnd} TND, ${o.plan_key}) est confirmé. Votre invitation est en ligne : <a href="${site}/${slug}">${site}/${slug}</a></p><p>Votre carte imprimable est dans votre espace.</p><hr><p dir="rtl">تم تأكيد دفعتكم <b>${o.reference}</b>. دعوتكم متاحة الآن: <a href="${site}/${slug}">${site}/${slug}</a></p>`,
+  });
+}

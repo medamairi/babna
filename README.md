@@ -41,6 +41,11 @@ Try a demo invitation: http://localhost:3000/demo-lagune (any template slug work
 | `/fr/connexion` | Sign in (email code or Google) |
 | `/fr/compte` | My space: invitations, favourites, profile (export, delete account) |
 | `/fr/compte/invitations/<id>` | Editor for a saved invitation |
+| `/fr/tarifs` | Pricing (plans, launch offer, sample printable card) |
+| `/fr/compte/invitations/<id>/paiement` | Checkout: plan, promo code, total (also upgrades) |
+| `/fr/compte/commandes`, `/fr/compte/commandes/BAB-xxxx` | Orders: payment instructions, proof upload, receipt |
+| `/fr/compte/invitations/<id>/carte` | Printable card (PDF A5 + PNG) and share kit |
+| `/fr/admin/commandes` | Back-office: confirm or reject payments (admins only, 404 for others) |
 | `/auth/callback` | Supabase auth callback |
 | `/api/v/<slug>` | Tiny version number polled every 10 s by open invitations |
 
@@ -71,5 +76,9 @@ public/templates     HD layered illustrations for the 9 launch templates
 1. Supabase: two projects, `babna-staging` and `babna-production`, EU region. Run the files in `supabase/migrations/` in order, then `supabase/seed-templates.sql` (regenerate it with `node --experimental-strip-types scripts/gen-template-seed.mjs`). Enable Email OTP and Google in Auth, add `<site>/auth/callback` as a redirect URL. Then add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `SUPABASE_DB_URL` as GitHub Actions secrets (`SUPABASE_SERVICE_ROLE_KEY` only in Cloudflare, for account deletion).
 2. Cloudflare: Workers, R2 bucket `babna-media` and `babna-backups`, Turnstile.
 3. Google OAuth client (sign in with Google), Resend (email) once `babna.tn` exists.
+
+To make someone an admin, run in the Supabase SQL editor: `update profiles set role = 'admin' where user_id = (select id from auth.users where email = '...');`
+
+Payment details shown to customers come from `PAYMENT_FLOUCI_NUMBER`, `PAYMENT_D17_NUMBER` and `PAYMENT_RIB` (Cloudflare env).
 
 Never paste keys in chat or commit them. Put them in GitHub secrets, the Cloudflare dashboard, or `.env.local`.

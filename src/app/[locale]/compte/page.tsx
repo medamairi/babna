@@ -45,12 +45,28 @@ export default async function MyInvitations({ params }: PageProps<"/[locale]/com
                   <p className="text-xs text-nuit/50">
                     {t.account.updated} {formatDate(new Date(inv.updatedAt), locale, { dateStyle: "medium" })}
                   </p>
-                  <Link
-                    href={`/${locale}/compte/invitations/${inv.id}`}
-                    className="mt-2 inline-block text-sm font-medium text-bleu"
-                  >
-                    {t.account.edit}
-                  </Link>
+                  <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium">
+                    <Link href={`/${locale}/compte/invitations/${inv.id}`} className="text-bleu">
+                      {t.account.edit}
+                    </Link>
+                    {inv.status === "live" ? (
+                      <>
+                        <a href={`/${inv.slug}`} target="_blank" rel="noopener" className="text-bleu">
+                          {t.account.openLive}
+                        </a>
+                        <Link href={`/${locale}/compte/invitations/${inv.id}/carte`} className="text-bleu">
+                          {t.account.card}
+                        </Link>
+                        <Link href={`/${locale}/compte/invitations/${inv.id}/paiement`} className="text-nuit/60">
+                          {t.account.upgrade}
+                        </Link>
+                      </>
+                    ) : (
+                      <Link href={`/${locale}/compte/invitations/${inv.id}/paiement`} className="text-bleu">
+                        {inv.status === "awaiting_payment" ? t.account.seeOrder : t.account.pay}
+                      </Link>
+                    )}
+                  </div>
                 </div>
               </li>
             );

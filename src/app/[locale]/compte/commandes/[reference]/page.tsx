@@ -1,0 +1,132 @@
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { CopyButton } from "@/components/checkout/CopyButton";
+import { PrintButton } from "@/components/checkout/PrintButton";
+import { ProofForm } from "@/components/checkout/ProofForm";
+import { StatusPill } from "@/components/checkout/StatusPill";
+import { getMyOrder, paymentMethods } from "@/lib/actions/orders";
+import { formatDate, isLocale } from "@/lib/i18n/config";
+import { getDictionary } from "@/lib/i18n/dictionaries";
+import { formatTnd } from "@/lib/payments/order-state";
+import { VAT_RATE } from "@/lib/payments/plans";
+import { fill, invitationUrl } from "@/lib/site/url";
+
+export default async function OrderPage({ params }: PageProps<"/[locale]/compte/commandes/[reference]">) {
+  const { locale, reference } = await params;
+  if (!isLocale(locale)) notFound();
+  const res = await getMyOrder(reference);
+  if (!res.ok) {
+    if (res.error === "unauthenticated") redirect(`/${locale}/connexion?next=/${locale}/compte/commandes/${reference}`);
+    notFound();
+  }
+  const [t, methods] = await Promise.all([getDictionary(locale), paymentMethods()]);
+  const o = res.data;
+  const to = t.orders;
+  const amount = formatTnd(o.amount, locale);
+  const canPay = o.status === "pending" || o.status === "rejected";
+
+  return (
+    <div className="space-y-8">
+      <div className="flex flex-wrap items-center gap-3">
+        <h2 dir="ltr" className="font-mono text-2xl font-semibold">{o.reference}</h2>
+        <StatusPill status={o.status} label={to.status[o.status]} />
+        <span className="text-nuit/60">
+          {o.invitation.title || t.account.untitled} · {t.pricing.plans[o.planKey]}
+        </span>
+      </div>
+
+      {o.status === "rejected" && (
+        <p role="status" className="rounded-2xl bg-red-50 p-4 text-red-900">
+          {to.rejected} <strong>{o.adminNote}</strong> {to.tryAgain}
+        </p>
+      )}
+      {o.status === "awaiting_confirmation" && (
+        <p role="status" className="rounded-2xl bg-amber-50 p-4 text-amber-900">
+          {to.waiting}
+        </p>
+      )}
+
+      {canPay && (
+        <section className="grid gap-8 lg:grid-cols-2">
+          <div className="rounded-2xl bg-white p-6">
+            <h3 className="font-display text-xl font-semibold">{fill(to.payTitle, { amount, ref: o.reference })}</h3>
+            <p className="mt-2 text-sm text-nuit/70">{fill(to.payIntro, { ref: o.reference })}</p>
+            {methods.length === 0 ? (
+              <p className="mt-4 text-sm">{to.noMethods}</p>
+            ) : (
+              <ul className="mt-5 space-y-3">
+                {methods.map((m) => (
+                  <li key={m.method} className="flex items-center justify-between gap-3 rounded-xl border border-nuit/10 p-3">
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium">{to.methods[m.method]}</p>
+                      <p className="text-xs text-nuit/60">{to.destination[m.method]}</p>
+                      <p dir="ltr" className="break-all font-mono text-sm">{m.destination}</p>
+                    </div>
+                    <CopyButton value={m.destination} label={to.copy} done={to.copied} />
+                  </li>
+                ))}
+                <li className="flex items-center justify-between gap-3 rounded-xl bg-ciel/30 p-3">
+                  <div>
+                    <p className="text-xs text-nuit/60">{to.reference}</p>
+                    <p dir="ltr" className="font-mono font-semibold">{o.reference}</p>
+                  </div>
+                  <CopyButton value={o.reference} label={to.copy} done={to.copied} />
+                </li>
+              </ul>
+            )}
+          </div>
+          <div className="rounded-2xl bg-white p-6">
+            <h3 className="font-display text-xl font-semibold">{to.proofTitle}</h3>
+            <div className="mt-4">
+              <ProofForm reference={o.reference} methods={methods.map((m) => m.method)} t={to} />
+            </div>
+          </div>
+        </section>
+      )}
+
+      {o.status === "paid" && (
+        <>
+          <p role="status" className="rounded-2xl bg-emerald-50 p-4 text-emerald-900">
+            {to.paid}
+          </p>
+          <div className="flex flex-wrap gap-3 print:hidden">
+            <a href={invitationUrl(o.invitation.slug)} target="_blank" rel="noopener" className="rounded-full bg-bleu px-5 py-2.5 text-sm font-medium text-white">
+              {to.seeInvitation}
+            </a>
+            <Link href={`/${locale}/compte/invitations/${o.invitation.id}/carte`} className="rounded-full border border-nuit/15 bg-white px-5 py-2.5 text-sm font-medium">
+              {to.seeCard}
+            </Link>
+            <PrintButton label={to.printReceipt} />
+          </div>
+          <section className="rounded-2xl bg-white p-6 print:p-0">
+            <h3 className="font-display text-xl font-semibold">{to.receiptTitle}</h3>
+            <p className="text-sm text-nuit/60">{to.receiptSeller}</p>
+            <dl className="mt-4 grid max-w-md grid-cols-2 gap-y-2 text-sm">
+              <dt>{to.reference}</dt>
+              <dd dir="ltr" className="text-end font-mono">{o.reference}</dd>
+              <dt>{to.paidOn}</dt>
+              <dd className="text-end">{o.paidAt && formatDate(new Date(o.paidAt), locale, { dateStyle: "long" })}</dd>
+              <dt>{to.plan}</dt>
+              <dd className="text-end">
+                {t.pricing.plans[o.planKey]}
+                {o.kind === "upgrade" && ` (${to.kind.upgrade})`}
+              </dd>
+              <dt>{to.listPrice}</dt>
+              <dd className="text-end">{formatTnd(o.listPrice, locale)}</dd>
+              {o.listPrice - o.amount > 0 && (
+                <>
+                  <dt>{t.checkout.discount}</dt>
+                  <dd className="text-end">−{formatTnd(o.listPrice - o.amount, locale)}</dd>
+                </>
+              )}
+              <dt className="font-semibold">{to.total}</dt>
+              <dd className="text-end font-semibold">{amount}</dd>
+              <dt className="text-nuit/60">{to.vat}</dt>
+              <dd className="text-end text-nuit/60">{formatTnd(Math.round((o.amount * VAT_RATE) / (1 + VAT_RATE)), locale)}</dd>
+            </dl>
+          </section>
+        </>
+      )}
+    </div>
+  );
+}
