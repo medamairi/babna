@@ -24,7 +24,7 @@ const MAX_DRAFT_BYTES = 200_000;
 const draftShape = z.object({
   templateCode: z.string().refine((c) => Boolean(getTemplate(c))),
   paletteIndex: z.number().int().min(0).max(2),
-  content: z.object({ eventType: z.enum(["wedding", "engagement", "birthday"]) }).passthrough(),
+  content: z.object({ eventType: z.enum(["wedding", "engagement", "birthday", "conference"]) }).passthrough(),
 });
 
 function checkDraft(draft: EditorDraft) {

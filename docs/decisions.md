@@ -20,7 +20,8 @@ Product decisions live in the specification (section 2). This file records engin
 | 2026-12-01 | Template library v4 (28 light templates, 4 groups, 12 launch) is generated from the design files in `design/template-library-v4/_generator` by `scripts/gen-templates.mjs` (catalogue + scenes) and `scripts/gen-template-seed.mjs` (database seed) | One source for the designs, the app and the database; no hand-copied palettes |
 | 2026-12-01 | Scene motion is CSS inside each SVG (entrances use `transform`, endless motion uses `translate`/`scale`/`opacity`), wrapped in `prefers-reduced-motion: no-preference` | Animates as a plain `<img>`: no JavaScript, no animation library on the invitation's first load |
 | 2026-12-01 | Retired v2 template codes map to their closest v4 template (`src/lib/templates/legacy.ts`); the seed hides old rows and moves invitations and favourites | Old drafts, links and favourites keep working |
-| 2026-12-01 | Corporate templates (C1-C5) are listed as "coming soon" (no event type yet) | The content schema has wedding, engagement and birthday only; a conference/gala event type is a product decision |
+| 2026-12-01 | Conference event type (`eventType: "conference"`, ceremony kinds `conference` and `gala`) with agenda, speakers, organiser, logo and an optional external registration link; it powers templates C1-C5 | Mohamed wants pro events covered; competitors are wedding-only |
+| 2026-12-01 | Conference logos are re-encoded in the browser (max 360 px WebP) and stored in the content as a data URL; only https URLs or PNG/WebP/JPEG data URLs are accepted (no SVG) | Works before Supabase Storage exists and stays small; SVG excluded for safety. Move to Storage with the media work |
 
 ## M0 measurements (29 Nov 2026)
 

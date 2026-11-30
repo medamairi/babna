@@ -92,13 +92,81 @@ const birthdayDemo: InvitationContent = {
   },
 };
 
+const conferenceDemo: InvitationContent = {
+  eventType: "conference",
+  eventName: { fr: "Forum Tunisie Digitale 2027", ar: "منتدى تونس الرقمية 2027" },
+  organizer: { fr: "Médina Tech", ar: "ميدينا تك" },
+  message: {
+    fr: "Une journée pour imaginer les services numériques de demain, avec les acteurs tunisiens du secteur.",
+    ar: "يوم لتصوّر الخدمات الرقمية للغد مع الفاعلين التونسيين في القطاع.",
+  },
+  registrationUrl: "https://example.com/inscription",
+  languages: ["fr", "ar"],
+  gallery: [],
+  ceremonies: [
+    {
+      id: "forum",
+      kind: "conference",
+      title: { fr: "Forum", ar: "المنتدى" },
+      startsAt: "2027-10-14T09:00:00+01:00",
+      timezone: "Africa/Tunis",
+      venueName: "Palais des Congrès",
+      address: "Tunis",
+    },
+  ],
+  agenda: [
+    { id: "a1", time: "09:00", title: { fr: "Accueil et café", ar: "الاستقبال والقهوة" } },
+    { id: "a2", time: "10:00", title: { fr: "Keynote d'ouverture", ar: "الكلمة الافتتاحية" }, speaker: "Amira Gharbi" },
+    { id: "a3", time: "11:30", title: { fr: "Table ronde : la fintech en Tunisie", ar: "مائدة مستديرة: التكنولوجيا المالية في تونس" } },
+    { id: "a4", time: "14:00", title: { fr: "Ateliers", ar: "ورشات العمل" } },
+  ],
+  speakers: [
+    { id: "s1", name: "Amira Gharbi", role: { fr: "Directrice générale, Médina Tech", ar: "المديرة العامة، ميدينا تك" } },
+    { id: "s2", name: "Karim Ben Salah", role: { fr: "Fondateur, PayLab", ar: "مؤسس، باي لاب" } },
+  ],
+  sections: {
+    countdown: false,
+    programme: true,
+    map: true,
+    gallery: false,
+    dressCode: false,
+    gifts: false,
+    contact: true,
+    rsvp: true,
+    mabrouk: false,
+  },
+};
+
+const galaDemo: InvitationContent = {
+  ...conferenceDemo,
+  eventName: { fr: "Les 20 ans de Médina Tech", ar: "عشرون سنة ميدينا تك" },
+  message: {
+    fr: "Nous avons le plaisir de vous convier à notre dîner de gala.",
+    ar: "يسعدنا دعوتكم إلى عشاء الحفل الرسمي.",
+  },
+  registrationUrl: undefined,
+  ceremonies: [
+    {
+      id: "gala",
+      kind: "gala",
+      title: { fr: "Dîner de gala", ar: "عشاء الحفل" },
+      startsAt: "2027-12-11T20:00:00+01:00",
+      timezone: "Africa/Tunis",
+      venueName: "Hôtel Le Belvédère",
+      address: "Tunis",
+    },
+  ],
+  agenda: [],
+  speakers: [],
+};
+
 /** Demo invitations for every template: babna.tn/demo-<template-slug>. */
 export function getDemoInvitation(slug: string): PublishedInvitation | undefined {
   if (!slug.startsWith("demo-")) return undefined;
   const template = getTemplate(slug.slice(5));
   // Corporate templates have no event type yet, so no demo content to show.
   if (!template || !isAvailable(template)) return undefined;
-  const birthday = template.eventTypes.length === 1 && template.eventTypes[0] === "birthday";
+  const first = template.eventTypes[0];
   return {
     slug,
     templateCode: template.code,
@@ -106,7 +174,14 @@ export function getDemoInvitation(slug: string): PublishedInvitation | undefined
     plan: "prestige",
     status: "live",
     version: 1,
-    content: birthday ? birthdayDemo : weddingDemo,
+    content:
+      first === "conference"
+        ? template.event === "gala"
+          ? galaDemo
+          : conferenceDemo
+        : first === "birthday"
+          ? birthdayDemo
+          : weddingDemo,
   };
 }
 

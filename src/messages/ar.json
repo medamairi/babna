@@ -80,7 +80,12 @@
     "mabroukPlaceholder": "رسالتك للعروسين…",
     "mabroukSend": "أرسل على واتساب",
     "music": "الموسيقى",
-    "madeWith": "صُنعت مع بابنا"
+    "madeWith": "صُنعت مع بابنا",
+    "agenda": "البرنامج",
+    "speakers": "المتدخّلون",
+    "register": "سجّل الآن",
+    "registerHint": "يتم التسجيل على موقع الجهة المنظمة.",
+    "organizedBy": "تنظيم"
   },
   "auth": {
     "title": "الدخول إلى بابنا",
@@ -149,7 +154,8 @@
     "eventTypes": {
       "wedding": "زفاف",
       "engagement": "خطوبة",
-      "birthday": "عيد ميلاد"
+      "birthday": "عيد ميلاد",
+      "conference": "مؤتمر أو ندوة أو حفل رسمي"
     },
     "languages": "لغات الدعوة",
     "both": "العربية والفرنسية",
@@ -175,7 +181,9 @@
       "sabeh": "الصباح",
       "engagement": "الخطوبة",
       "birthday": "عيد الميلاد",
-      "custom": "أخرى"
+      "custom": "أخرى",
+      "conference": "مؤتمر",
+      "gala": "حفل رسمي"
     },
     "ceremonyTitle": "العنوان",
     "when": "التاريخ والوقت",
@@ -215,7 +223,29 @@
       "date": "تاريخ كل مناسبة",
       "song": "تأكيد حقوق الأغنية",
       "phone": "رقم واتساب صحيح",
-      "other": "بعض الخانات"
-    }
+      "other": "بعض الخانات",
+      "agenda": "وقت وعنوان كل فقرة من البرنامج",
+      "logo": "شعارًا صالحًا",
+      "registration": "رابط تسجيل صالحًا",
+      "eventName": "اسم الحدث",
+      "speakers": "اسم كل متدخّل"
+    },
+    "eventName": "اسم الحدث",
+    "organizer": "الجهة المنظمة (شركة أو جمعية)",
+    "logo": "الشعار",
+    "logoHint": "PNG أو JPG أو WebP. يُصغَّر على جهازك.",
+    "logoRemove": "أزل الشعار",
+    "logoError": "هذا الملف ليس صورة قابلة للاستعمال.",
+    "registrationUrl": "رابط التسجيل (اختياري، وإلا فالرد عبر الدعوة)",
+    "agenda": "البرنامج المفصّل",
+    "agendaTime": "الساعة",
+    "agendaTitle": "العنوان",
+    "agendaSpeaker": "المتدخّل (اختياري)",
+    "addAgenda": "أضف فقرة",
+    "speakers": "المتدخّلون",
+    "speakerName": "الاسم",
+    "speakerRole": "الصفة",
+    "addSpeaker": "أضف متدخّلًا",
+    "whereWhen": "المكان والتاريخ"
   }
 }

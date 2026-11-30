@@ -16,10 +16,9 @@ describe("editor drafts", () => {
     expect(newDraft("W1", "engagement").content.eventType).toBe("engagement");
     expect(newDraft("P1", "wedding").content.eventType).toBe("birthday");
   });
-  it("maps retired v2 codes and keeps corporate templates out of the editor", () => {
+  it("maps retired v2 codes and unknown codes to the default template", () => {
     expect(newDraft("S1").templateCode).toBe("J1");
     expect(newDraft("F2").content.eventType).toBe("birthday");
-    expect(newDraft("C1").templateCode).toBe("J1");
     expect(newDraft("nope").templateCode).toBe("J1");
   });
   it("a new draft is incomplete until names and venue are filled in", () => {

@@ -48,11 +48,12 @@ describe("light template library v4", () => {
       });
   });
 
-  it("keeps old links working and corporate templates as coming soon", () => {
+  it("keeps old links working and every template usable, pro ones for conferences", () => {
     for (const [from, to] of Object.entries(LEGACY_TEMPLATE_CODES)) expect(getTemplate(from)?.code, from).toBe(to);
-    expect(TEMPLATES.filter((t) => !isAvailable(t)).every((t) => t.theme === "entreprise")).toBe(true);
-    expect(DEMO_SLUGS).toHaveLength(9);
+    expect(TEMPLATES.every(isAvailable)).toBe(true);
+    expect(TEMPLATES.filter((t) => t.theme === "entreprise").every((t) => t.eventTypes[0] === "conference")).toBe(true);
+    expect(DEMO_SLUGS).toHaveLength(12);
     expect(DEMO_SLUGS.every((s) => getDemoInvitation(s))).toBe(true);
-    expect(getDemoInvitation("demo-agora")).toBeUndefined();
+    expect(getDemoInvitation("demo-agora")?.content.eventType).toBe("conference");
   });
 });

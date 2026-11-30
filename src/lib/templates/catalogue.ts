@@ -1182,7 +1182,9 @@ export const TEMPLATES: TemplateDefinition[] = [
       "latin": "Outfit",
       "arabic": "Readex Pro"
     },
-    "eventTypes": [],
+    "eventTypes": [
+      "conference"
+    ],
     "idea": "A clean grid with bold geometric blocks and a big year. Clear and professional, with the agenda and registration up front.",
     "opening": "The blocks slide into the grid, then the title and agenda appear.",
     "fit": "Conferences, seminars, forums, trainings",
@@ -1230,7 +1232,9 @@ export const TEMPLATES: TemplateDefinition[] = [
       "latin": "Outfit",
       "arabic": "Readex Pro"
     },
-    "eventTypes": [],
+    "eventTypes": [
+      "conference"
+    ],
     "idea": "A light, airy gradient with soft colour spheres and a strong title. Feels like a big international event, while staying bright and easy to read.",
     "opening": "The light spheres drift in and the title zooms gently into place.",
     "fit": "Summits, product launches, big conferences, startup events",
@@ -1278,7 +1282,9 @@ export const TEMPLATES: TemplateDefinition[] = [
       "latin": "Instrument Serif",
       "arabic": "Readex Pro"
     },
-    "eventTypes": [],
+    "eventTypes": [
+      "conference"
+    ],
     "idea": "White and minimal, with space for the company logo and its colours. For company events, inaugurations and end-of-year parties.",
     "opening": "The company logo appears first, then the title writes itself.",
     "fit": "Gala dinners, company anniversaries, end-of-year parties, inaugurations",
@@ -1326,7 +1332,9 @@ export const TEMPLATES: TemplateDefinition[] = [
       "latin": "Outfit",
       "arabic": "Readex Pro"
     },
-    "eventTypes": [],
+    "eventTypes": [
+      "conference"
+    ],
     "idea": "White background, fine dot grid, soft colour glows and circuit lines. For tech, startup and digital events, bright and clean.",
     "opening": "The dot grid lights up in a wave and the circuit lines draw to the title.",
     "fit": "Hackathons, tech meetups, startup demo days, webinars",
@@ -1374,7 +1382,9 @@ export const TEMPLATES: TemplateDefinition[] = [
       "latin": "Instrument Serif",
       "arabic": "Alexandria"
     },
-    "eventTypes": [],
+    "eventTypes": [
+      "conference"
+    ],
     "idea": "Ivory and gold for gala dinners, awards and prestige company evenings. Chic and luminous, with the company logo.",
     "opening": "The logo appears in gold, then the title writes itself.",
     "fit": "Gala dinners, awards, anniversaries, VIP evenings",

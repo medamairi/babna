@@ -20,7 +20,7 @@ const THEME = {
 };
 
 // Design event tag -> event types the editor supports today (spec: wedding, engagement, birthday).
-// Conference and gala templates wait for a corporate event type (empty list = "coming soon").
+// Conference and gala templates use the conference event type (agenda, speakers, logo, registration).
 const EVENTS = {
   wedding: ["wedding", "engagement"],
   kteb: ["wedding"],
@@ -30,8 +30,8 @@ const EVENTS = {
   birthday: ["birthday"],
   party: ["birthday"],
   baby: ["birthday"],
-  conference: [],
-  gala: [],
+  conference: ["conference"],
+  gala: ["conference"],
 };
 
 const slugify = (s) =>
@@ -64,6 +64,9 @@ const MOTION = {
 function animate(svgInner, scene) {
   let i = 0;
   let out = svgInner
+    // Sample words from the design previews ("LOGO", "2026", day names) never reach a real invitation:
+    // the host's own text is rendered by the page.
+    .replace(/<text[\s\S]*?<\/text>/g, "")
     // Outlines draw themselves (frames, arches, lines).
     .replace(/<(path|rect|line|circle|ellipse)((?:(?!\/?>)[\s\S])*?fill="none"(?:(?!\/?>)[\s\S])*?)(\/?>)/g, (m, tag, attrs, end) => {
       if (!/stroke=/.test(attrs)) return m;

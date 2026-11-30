@@ -80,7 +80,12 @@
     "mabroukPlaceholder": "Votre message pour les mariés…",
     "mabroukSend": "Envoyer sur WhatsApp",
     "music": "Musique",
-    "madeWith": "Créé avec Babna"
+    "madeWith": "Créé avec Babna",
+    "agenda": "Programme",
+    "speakers": "Intervenants",
+    "register": "S'inscrire",
+    "registerHint": "L'inscription se fait sur le site de l'organisateur.",
+    "organizedBy": "Organisé par"
   },
   "auth": {
     "title": "Connexion à Babna",
@@ -149,7 +154,8 @@
     "eventTypes": {
       "wedding": "Mariage",
       "engagement": "Fiançailles",
-      "birthday": "Anniversaire"
+      "birthday": "Anniversaire",
+      "conference": "Conférence, séminaire ou gala"
     },
     "languages": "Langues de l'invitation",
     "both": "Français et arabe",
@@ -175,7 +181,9 @@
       "sabeh": "Sbah",
       "engagement": "Fiançailles",
       "birthday": "Anniversaire",
-      "custom": "Autre"
+      "custom": "Autre",
+      "conference": "Conférence",
+      "gala": "Gala"
     },
     "ceremonyTitle": "Titre",
     "when": "Date et heure",
@@ -215,7 +223,29 @@
       "date": "la date de chaque cérémonie",
       "song": "la confirmation des droits de la chanson",
       "phone": "un numéro WhatsApp valide",
-      "other": "quelques champs"
-    }
+      "other": "quelques champs",
+      "agenda": "l'heure et le titre de chaque point du programme",
+      "logo": "un logo valide",
+      "registration": "un lien d'inscription valide",
+      "eventName": "le nom de l'événement",
+      "speakers": "le nom de chaque intervenant"
+    },
+    "eventName": "Nom de l'événement",
+    "organizer": "Organisateur (entreprise ou association)",
+    "logo": "Logo",
+    "logoHint": "PNG, JPG ou WebP. Il est réduit sur votre appareil.",
+    "logoRemove": "Retirer le logo",
+    "logoError": "Ce fichier n'est pas une image utilisable.",
+    "registrationUrl": "Lien d'inscription (facultatif, sinon réponse RSVP)",
+    "agenda": "Programme détaillé",
+    "agendaTime": "Heure",
+    "agendaTitle": "Intitulé",
+    "agendaSpeaker": "Intervenant (facultatif)",
+    "addAgenda": "Ajouter un point",
+    "speakers": "Intervenants",
+    "speakerName": "Nom",
+    "speakerRole": "Fonction",
+    "addSpeaker": "Ajouter un intervenant",
+    "whereWhen": "Lieu et date"
   }
 }
