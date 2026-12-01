@@ -4,7 +4,7 @@ import { invitationTitle, type Ceremony, type InvitationContent } from "@/lib/co
 import { dirFor, formatDate, pickText, type Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { PublishedInvitation } from "@/lib/invitations/demo";
-import { illustrationUrl, paletteVars, type TemplateDefinition } from "@/lib/templates";
+import { paletteVars, sceneLayers, type TemplateDefinition } from "@/lib/templates";
 import { MabroukBox } from "./MabroukBox";
 import { OpeningGate } from "./OpeningGate";
 import { VersionWatcher } from "./VersionWatcher";
@@ -28,7 +28,7 @@ export function InvitationView({ invitation, template, locale, t, preview = fals
     "--inv-body": locale === "ar" ? fontVar(template.fonts.arabic) : "var(--font-plex, system-ui)",
   } as CSSProperties;
   const other = c.languages.find((l) => l !== locale);
-  const illustration = illustrationUrl(template, invitation.paletteIndex);
+  const layers = sceneLayers(template, invitation.paletteIndex);
 
   return (
     <div
@@ -37,14 +37,29 @@ export function InvitationView({ invitation, template, locale, t, preview = fals
       style={style}
       className="min-h-dvh bg-[var(--inv-light)] text-[var(--inv-ink)] [font-family:var(--inv-body)]"
     >
-      {/* eslint-disable-next-line @next/next/no-img-element -- animated SVG scene: its CSS motion runs inside <img>, no JS */}
-      <img
-        src={illustration}
-        alt=""
-        aria-hidden
-        fetchPriority="high"
-        className="pointer-events-none fixed inset-0 h-dvh w-full object-cover"
-      />
+      {"hq" in layers ? (
+        <>
+          {/* eslint-disable-next-line @next/next/no-img-element -- HQ illustration, slow camera drift in CSS */}
+          <img
+            src={layers.hq}
+            alt=""
+            aria-hidden
+            fetchPriority="high"
+            className="inv-drift pointer-events-none fixed inset-0 h-dvh w-full object-cover"
+          />
+          {/* eslint-disable-next-line @next/next/no-img-element -- sparkles animated by CSS inside the SVG */}
+          <img src={layers.fx} alt="" aria-hidden className="pointer-events-none fixed inset-0 h-dvh w-full object-cover" />
+        </>
+      ) : (
+        // eslint-disable-next-line @next/next/no-img-element -- animated SVG scene: its CSS motion runs inside <img>, no JS
+        <img
+          src={layers.svg}
+          alt=""
+          aria-hidden
+          fetchPriority="high"
+          className="pointer-events-none fixed inset-0 h-dvh w-full object-cover"
+        />
+      )}
       {!preview && <VersionWatcher slug={invitation.slug} version={invitation.version} label={t.updated} />}
       {invitation.status === "draft" && <DraftWatermark label={t.draft} />}
       <OpeningGate
@@ -59,6 +74,7 @@ export function InvitationView({ invitation, template, locale, t, preview = fals
         hint={t.openHint}
         skipLabel={t.skip}
         allow3D={invitation.plan === "prestige"}
+        particles={template.theme === "fetes" ? "confetti" : "dust"}
         songUrl={c.song?.kind === "upload" ? c.song.url : undefined}
         songStart={c.song?.startAt ?? 0}
       >

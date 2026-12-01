@@ -24,6 +24,7 @@ export const TEMPLATES: TemplateDefinition[] = [
     "opening": "Golden lights glow in one by one, the gold frame draws itself, then the card appears.",
     "fit": "Evening weddings, hotel and salle des fêtes receptions",
     "sort": 1,
+    "hq": [],
     "palettes": [
       {
         "name": "Champagne",
@@ -75,6 +76,7 @@ export const TEMPLATES: TemplateDefinition[] = [
     "opening": "The gold arch draws itself in one line, then light fills it and the card rises.",
     "fit": "Evening weddings, engagements, kteb el ktab",
     "sort": 2,
+    "hq": [],
     "palettes": [
       {
         "name": "Ivory gold",
@@ -126,6 +128,7 @@ export const TEMPLATES: TemplateDefinition[] = [
     "opening": "The golden moon rises and its reflection draws a path to the card.",
     "fit": "Seaside evening weddings, hotel weddings",
     "sort": 3,
+    "hq": [],
     "palettes": [
       {
         "name": "Beige gold",
@@ -177,6 +180,7 @@ export const TEMPLATES: TemplateDefinition[] = [
     "opening": "The sky warms from white to golden, a door opens and the card comes out.",
     "fit": "Evening weddings, dokhla, hotel weddings",
     "sort": 4,
+    "hq": [],
     "palettes": [
       {
         "name": "Golden hour",
@@ -228,6 +232,7 @@ export const TEMPLATES: TemplateDefinition[] = [
     "opening": "Light slides across the satin, the gold monogram draws itself, then the card appears.",
     "fit": "Weddings, dokhla, kteb el ktab",
     "sort": 5,
+    "hq": [],
     "palettes": [
       {
         "name": "White satin",
@@ -279,6 +284,7 @@ export const TEMPLATES: TemplateDefinition[] = [
     "opening": "The gold circle draws itself, then the initials appear letter by letter.",
     "fit": "Weddings, engagements, kteb el ktab",
     "sort": 6,
+    "hq": [],
     "palettes": [
       {
         "name": "White gold",
@@ -330,6 +336,7 @@ export const TEMPLATES: TemplateDefinition[] = [
     "opening": "The bulbs light up one after another, then the card appears under them.",
     "fit": "Garden and villa weddings, outdoor receptions",
     "sort": 7,
+    "hq": [],
     "palettes": [
       {
         "name": "Peach sunset",
@@ -381,6 +388,7 @@ export const TEMPLATES: TemplateDefinition[] = [
     "opening": "The branches grow in from the corners, the gold frame draws itself, then the card appears.",
     "fit": "Weddings, engagements, garden receptions",
     "sort": 8,
+    "hq": [],
     "palettes": [
       {
         "name": "Sage",
@@ -432,6 +440,7 @@ export const TEMPLATES: TemplateDefinition[] = [
     "opening": "The curtains slide open to the sides and reveal the card. A natural fit for our opening concept.",
     "fit": "Weddings, dokhla, salle des fêtes",
     "sort": 9,
+    "hq": [],
     "palettes": [
       {
         "name": "White gold",
@@ -482,6 +491,7 @@ export const TEMPLATES: TemplateDefinition[] = [
     "opening": "The light warms behind the minaret, the arches glow softly, then the card appears.",
     "fit": "Kteb el ktab (contract), religious-leaning families, Kairouan families",
     "sort": 10,
+    "hq": [],
     "palettes": [
       {
         "name": "Sand gold",
@@ -533,6 +543,7 @@ export const TEMPLATES: TemplateDefinition[] = [
     "opening": "The caravan crosses the dunes under the stars; the names appear where it stops.",
     "fit": "Desert weddings, Tozeur and Douz hotels",
     "sort": 11,
+    "hq": [],
     "palettes": [
       {
         "name": "Cool sand",
@@ -584,6 +595,7 @@ export const TEMPLATES: TemplateDefinition[] = [
     "opening": "The waves roll in from the bottom of the screen, the light shimmers on the water, then the card floats up out of the sea.",
     "fit": "Summer weddings, beach and hotel parties, engagements",
     "sort": 12,
+    "hq": [],
     "palettes": [
       {
         "name": "Turquoise",
@@ -635,6 +647,7 @@ export const TEMPLATES: TemplateDefinition[] = [
     "opening": "The branch grows from the corner, leaf by leaf, and a few olives appear as the names fade in.",
     "fit": "Weddings, civil ceremonies, contract signing",
     "sort": 13,
+    "hq": [],
     "palettes": [
       {
         "name": "Sage",
@@ -686,6 +699,7 @@ export const TEMPLATES: TemplateDefinition[] = [
     "opening": "The flowers open petal by petal and gently fall into place around the names.",
     "fit": "Engagement (khotba), weddings, baby arrival",
     "sort": 14,
+    "hq": [],
     "palettes": [
       {
         "name": "Fresh green",
@@ -737,6 +751,7 @@ export const TEMPLATES: TemplateDefinition[] = [
     "opening": "The camera glides down the white alley; a blue door opens on the sea and the card appears.",
     "fit": "Weddings, engagements, diaspora couples who want Tunisia in one image",
     "sort": 15,
+    "hq": [],
     "palettes": [
       {
         "name": "Classic blue",
@@ -788,6 +803,7 @@ export const TEMPLATES: TemplateDefinition[] = [
     "opening": "The palms sway, the flamingos cross the lagoon, and the house door opens on the card.",
     "fit": "Djerba weddings, island and hotel weddings, summer parties",
     "sort": 16,
+    "hq": [],
     "palettes": [
       {
         "name": "Lagoon",
@@ -839,6 +855,7 @@ export const TEMPLATES: TemplateDefinition[] = [
     "opening": "The kasbah walls rise like a curtain, the sea appears behind them, then the card.",
     "fit": "Summer weddings, hotel parties, engagements",
     "sort": 17,
+    "hq": [],
     "palettes": [
       {
         "name": "Summer sea",
@@ -889,6 +906,7 @@ export const TEMPLATES: TemplateDefinition[] = [
     "opening": "The day cards slide in one by one; tap a day to open its details.",
     "fit": "The full wedding, sold as one pack",
     "sort": 18,
+    "hq": [],
     "palettes": [
       {
         "name": "Sea tones",
@@ -939,6 +957,7 @@ export const TEMPLATES: TemplateDefinition[] = [
     "opening": "Confetti bursts from the centre and settles around the name.",
     "fit": "Birthdays, baby arrival, graduation",
     "sort": 19,
+    "hq": [],
     "palettes": [
       {
         "name": "Pool party",
@@ -989,6 +1008,7 @@ export const TEMPLATES: TemplateDefinition[] = [
     "opening": "The balloons float up from the bottom and the name appears between them.",
     "fit": "Birthdays, baby arrival, gender reveal",
     "sort": 20,
+    "hq": [],
     "palettes": [
       {
         "name": "Sky",
@@ -1039,6 +1059,7 @@ export const TEMPLATES: TemplateDefinition[] = [
     "opening": "The shapes bounce in one after another, then line up to frame the card.",
     "fit": "Birthdays, graduation, company parties",
     "sort": 21,
+    "hq": [],
     "palettes": [
       {
         "name": "Cool pop",
@@ -1089,6 +1110,7 @@ export const TEMPLATES: TemplateDefinition[] = [
     "opening": "The neon tubes flicker on one by one with a small buzz effect (visual only).",
     "fit": "Birthday parties, 18 and 30 years, graduation nights, company parties",
     "sort": 22,
+    "hq": [],
     "palettes": [
       {
         "name": "Pink & cyan",
@@ -1139,6 +1161,7 @@ export const TEMPLATES: TemplateDefinition[] = [
     "opening": "The colours slowly move and blend, like the sky lightening, then the card fades in.",
     "fit": "Engagement, birthdays, baby arrival",
     "sort": 23,
+    "hq": [],
     "palettes": [
       {
         "name": "Lilac sky",
@@ -1189,6 +1212,7 @@ export const TEMPLATES: TemplateDefinition[] = [
     "opening": "The blocks slide into the grid, then the title and agenda appear.",
     "fit": "Conferences, seminars, forums, trainings",
     "sort": 24,
+    "hq": [],
     "palettes": [
       {
         "name": "Blue",
@@ -1239,6 +1263,7 @@ export const TEMPLATES: TemplateDefinition[] = [
     "opening": "The light spheres drift in and the title zooms gently into place.",
     "fit": "Summits, product launches, big conferences, startup events",
     "sort": 25,
+    "hq": [],
     "palettes": [
       {
         "name": "Sky",
@@ -1289,6 +1314,7 @@ export const TEMPLATES: TemplateDefinition[] = [
     "opening": "The company logo appears first, then the title writes itself.",
     "fit": "Gala dinners, company anniversaries, end-of-year parties, inaugurations",
     "sort": 26,
+    "hq": [],
     "palettes": [
       {
         "name": "Corporate blue",
@@ -1339,6 +1365,7 @@ export const TEMPLATES: TemplateDefinition[] = [
     "opening": "The dot grid lights up in a wave and the circuit lines draw to the title.",
     "fit": "Hackathons, tech meetups, startup demo days, webinars",
     "sort": 27,
+    "hq": [],
     "palettes": [
       {
         "name": "Electric",
@@ -1389,6 +1416,7 @@ export const TEMPLATES: TemplateDefinition[] = [
     "opening": "The logo appears in gold, then the title writes itself.",
     "fit": "Gala dinners, awards, anniversaries, VIP evenings",
     "sort": 28,
+    "hq": [],
     "palettes": [
       {
         "name": "Ivory gold",

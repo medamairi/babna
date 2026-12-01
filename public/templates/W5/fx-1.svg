@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice"><style>
+@media (prefers-reduced-motion: no-preference) {
+  .sh,.tw,.gl{transform-box:fill-box;transform-origin:center}
+  .m-up .sh{animation:up 1.4s cubic-bezier(.2,.7,.2,1) both}
+  .m-rise .sh{animation:rise 2.2s cubic-bezier(.2,.7,.2,1) both, bob 6s ease-in-out 2.2s infinite alternate}
+  .m-fall .sh{animation:fall 1.8s cubic-bezier(.2,.7,.2,1) both, bob 5s ease-in-out 1.8s infinite alternate}
+  .m-sway .sh{animation:up 1.6s cubic-bezier(.2,.7,.2,1) both, sway 7s ease-in-out 1.6s infinite alternate}
+  .m-slide .sh{animation:slide 1.2s cubic-bezier(.2,.7,.2,1) both}
+  .dr{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2.6s ease-in-out .3s forwards}
+  .tw{animation:pop .8s ease-out both, tw 3.2s ease-in-out .8s infinite alternate}
+  .gl{animation:glow 9s ease-in-out infinite alternate}
+  .d1{animation-delay:.15s}.d2{animation-delay:.3s}.d3{animation-delay:.45s}.d4{animation-delay:.6s}.d5{animation-delay:.75s}
+}
+@keyframes up{from{opacity:0;transform:translateY(18px)}}
+@keyframes rise{from{opacity:0;transform:translateY(260px)}}
+@keyframes fall{from{opacity:0;transform:translateY(-120px) rotate(-30deg)}}
+@keyframes slide{from{opacity:0;transform:translateX(-40px)}}
+@keyframes bob{to{translate:0 -10px}}
+@keyframes sway{to{translate:14px 0}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pop{from{scale:.2}}
+@keyframes tw{to{opacity:.25}}
+@keyframes glow{to{translate:18px -14px;scale:1.12}}
+</style><defs><linearGradient id="g1019" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity="1"/><stop offset="1" stop-color="#F4EFE6" stop-opacity="1"/></linearGradient><linearGradient id="g1021" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><filter id="b1020" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="22"/></filter></defs><g><circle class="tw d2" cx="149.08673940226436" cy="527.5062222173437" r="1.8166596237570047" fill="#A8823A" opacity="0.4017285818234086"/><circle class="tw d3" cx="176.07510971138254" cy="405.90952907688916" r="0.5377932682633401" fill="#A8823A" opacity="0.6190867972094565"/><circle class="tw d4" cx="27.79780535493046" cy="642.7960731135681" r="1.3714638795703649" fill="#A8823A" opacity="0.6094439818523825"/><circle class="tw d5" cx="348.0968533619307" cy="408.9786830358207" r="1.0040048949420453" fill="#A8823A" opacity="0.6595483116339892"/><circle class="tw d0" cx="289.2911772429943" cy="669.5489740883932" r="1.0692040596157313" fill="#A8823A" opacity="0.3743902368471026"/><circle class="tw d1" cx="35.887285724747926" cy="645.2865335624665" r="1.2281934320926666" fill="#A8823A" opacity="0.4438485509250313"/><circle class="tw d2" cx="338.98835888598114" cy="757.0751354144886" r="1.1743066038936378" fill="#A8823A" opacity="0.45408305516466496"/><circle class="tw d3" cx="122.875185997691" cy="424.1961864940822" r="1.6633245460689068" fill="#A8823A" opacity="0.525407788855955"/><circle class="tw d4" cx="384.40105743706226" cy="748.519776663743" r="1.7659364972263574" fill="#A8823A" opacity="0.5846579222008585"/><circle class="tw d5" cx="66.38537157559767" cy="738.2797950599343" r="1.1845986589789392" fill="#A8823A" opacity="0.522704628156498"/><circle class="tw d0" cx="333.3349361317232" cy="387.1412557037547" r="1.9803405579179527" fill="#A8823A" opacity="0.9293289261870086"/><circle class="tw d1" cx="144.62643924867734" cy="687.8459074534476" r="1.2727427683770656" fill="#A8823A" opacity="0.40034059691242874"/><circle class="tw d2" cx="210.4156886972487" cy="419.0872432431206" r="0.7675574902445078" fill="#A8823A" opacity="0.7284342484548687"/><circle class="tw d3" cx="265.8825807203539" cy="589.7200607787818" r="0.42731499671936035" fill="#A8823A" opacity="0.8272336436901241"/><circle class="tw d4" cx="307.06265694927424" cy="628.903846279718" r="1.1068692695349456" fill="#A8823A" opacity="0.4807180293835699"/><circle class="tw d5" cx="110.17530581681058" cy="738.595177270472" r="0.8597280122339725" fill="#A8823A" opacity="0.4802271911408752"/><circle class="tw d0" cx="12.402635626494884" cy="734.4506008690223" r="0.7604413960129023" fill="#A8823A" opacity="0.6846526747569441"/></g></svg>

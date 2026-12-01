@@ -2,8 +2,11 @@
 // Run: node scripts/gen-templates.mjs   (then: node --experimental-strip-types scripts/gen-template-seed.mjs)
 //
 // Input:  design/template-library-v4/_generator (data4.js + scenes*.js, CommonJS, from the design thread)
-// Output: src/lib/templates/catalogue.ts and public/templates/<code>/palette-<n>.svg
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+// Output: src/lib/templates/catalogue.ts, public/templates/<code>/palette-<n>.svg (animated scene) and
+//         public/templates/<code>/fx-<n>.svg (sparkles only, laid over an HQ illustration).
+// HQ illustrations live in public/templates-hq/<code>/palette-<n>.webp (added by scripts/import-hq.mjs,
+// never deleted here); the catalogue lists which palettes have one.
+import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
@@ -126,6 +129,7 @@ const templates = DATA.map((t, index) => ({
   opening: t.opening,
   fit: t.fit ?? "",
   sort: index + 1,
+  hq: t.pal.map((_, i) => i).filter((i) => existsSync(new URL(`../public/templates-hq/${t.code}/palette-${i + 1}.webp`, import.meta.url))),
   palettes: t.pal.map((p) => ({
     name: p.n,
     light: p.light,
@@ -151,9 +155,15 @@ for (const t of templates) {
   mkdirSync(dir, { recursive: true });
   t.palettes.forEach((_, i) => {
     const raw = DATA.find((d) => d.code === t.code).pal[i];
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">${STYLE}${animate(S[t.scene](raw), t.scene)}</svg>\n`;
+    const open = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">${STYLE}`;
+    const scene = animate(S[t.scene](raw), t.scene);
+    const svg = `${open}${scene}</svg>\n`;
+    // Sparkles and soft glows only (no background), to animate on top of an HQ illustration.
+    const defs = (scene.match(/<defs>[\s\S]*?<\/defs>/g) ?? []).join("");
+    const fx = `${open}${defs}<g>${(scene.match(/<circle class="(?:tw|gl) [^>]*?(?:\/>|>[\s\S]*?<\/circle>)/g) ?? []).join("")}</g></svg>\n`;
     bytes += svg.length;
     writeFileSync(new URL(`palette-${i + 1}.svg`, dir), svg);
+    writeFileSync(new URL(`fx-${i + 1}.svg`, dir), fx);
   });
 }
 

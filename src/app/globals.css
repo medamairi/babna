@@ -84,3 +84,19 @@ body {
   -webkit-backdrop-filter: blur(14px) saturate(1.15);
   box-shadow: 0 10px 30px rgb(0 0 0 / 0.06);
 }
+
+/* HQ illustration: a very slow camera drift so the still image feels alive. */
+@media (prefers-reduced-motion: no-preference) {
+  .inv-drift {
+    animation: inv-drift 28s ease-in-out infinite alternate;
+    transform-origin: 50% 40%;
+  }
+}
+@keyframes inv-drift {
+  from {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.08) translate3d(-1.2%, -1%, 0);
+  }
+}

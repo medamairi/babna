@@ -32,5 +32,7 @@ export interface TemplateDefinition {
   opening: string;
   fit: string;
   sort: number;
+  /** Palette indexes (0-based) that have an HQ illustration in public/templates-hq. */
+  hq: number[];
   palettes: Palette[];
 }
