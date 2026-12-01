@@ -17,6 +17,7 @@ export default async function AccountLayout({ children, params }: LayoutProps<"/
   const t = await getDictionary(locale);
   const tabs = [
     { href: `/${locale}/compte`, label: t.account.tabs.invitations },
+    { href: `/${locale}/compte/commandes`, label: t.account.tabs.orders },
     { href: `/${locale}/compte/favoris`, label: t.account.tabs.favourites },
     { href: `/${locale}/compte/profil`, label: t.account.tabs.profile },
   ];

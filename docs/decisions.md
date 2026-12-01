@@ -21,6 +21,11 @@ Product decisions live in the specification (section 2). This file records engin
 | 2026-12-01 | Scene motion is CSS inside each SVG (entrances use `transform`, endless motion uses `translate`/`scale`/`opacity`), wrapped in `prefers-reduced-motion: no-preference` | Animates as a plain `<img>`: no JavaScript, no animation library on the invitation's first load |
 | 2026-12-01 | Retired v2 template codes map to their closest v4 template (`src/lib/templates/legacy.ts`); the seed hides old rows and moves invitations and favourites | Old drafts, links and favourites keep working |
 | 2026-12-01 | Corporate templates (C1-C5) are listed as "coming soon" (no event type yet) | The content schema has wedding, engagement and birthday only; a conference/gala event type is a product decision |
+| 2026-12-01 | Orders are priced, confirmed and published only inside Postgres `security definer` functions (`create_order`, `submit_payment_proof`, `admin_confirm_order`, `admin_reject_order`) | One place enforces "only an admin marks paid" and makes publish atomic; hosts cannot bypass it through the API |
+| 2026-12-01 | Launch offer stored in `app_settings` (`launch_offer`: plan, priceOf, limit) | Configuration, not code; admins can stop it without a deploy |
+| 2026-12-01 | Payment proofs in a private Supabase Storage bucket (`payment-proofs`), uploaded by the server after a byte-level type check, viewed by admins through 10-minute signed URLs | R2 not set up yet (spec fallback); free 1 GB is plenty for screenshots |
+| 2026-12-01 | Printable card drawn on a `<canvas>` in the browser (template palette and fonts, QR via `qrcode`), PNG from the canvas, A5 PDF via `pdf-lib` loaded on click | Instead of Satori + resvg on the Worker: keeps the 3 MiB Worker bundle free, one renderer for preview, PNG and PDF, correct Arabic shaping by the browser |
+| 2026-12-01 | SQL behaviour tested with PGlite (in-memory Postgres) in Vitest (`tests/sql`) | Payment rules run on every CI build without a Supabase project or Docker |
 
 ## M0 measurements (29 Nov 2026)
 

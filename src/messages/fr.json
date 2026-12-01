@@ -9,7 +9,8 @@
     "signIn": "Se connecter",
     "switchLang": "العربية",
     "account": "Mon espace",
-    "create": "Créer"
+    "create": "Créer",
+    "admin": "Admin"
   },
   "home": {
     "tagline": "L'invitation qu'on ouvre",
@@ -107,7 +108,8 @@
     "tabs": {
       "invitations": "Mes invitations",
       "favourites": "Favoris",
-      "profile": "Profil"
+      "profile": "Profil",
+      "orders": "Commandes"
     },
     "signOut": "Se déconnecter",
     "empty": "Vous n'avez pas encore d'invitation.",
@@ -135,7 +137,12 @@
       "deleteTitle": "Supprimer mon compte",
       "deleteText": "Toutes vos invitations, réponses et données seront supprimées définitivement. Tapez SUPPRIMER pour confirmer.",
       "deleteButton": "Supprimer définitivement"
-    }
+    },
+    "pay": "Payer et publier",
+    "card": "Carte imprimable",
+    "openLive": "Ouvrir le lien",
+    "upgrade": "Changer de formule",
+    "seeOrder": "Suivre le paiement"
   },
   "editor": {
     "title": "Créer mon invitation",
@@ -217,5 +224,189 @@
       "phone": "un numéro WhatsApp valide",
       "other": "quelques champs"
     }
+  },
+  "card": {
+    "title": "Carte imprimable",
+    "subtitle": "Offerte avec votre lien : à imprimer en A5 ou à partager sur WhatsApp et Instagram.",
+    "alt": "Aperçu de la carte d'invitation",
+    "language": "Langue de la carte",
+    "languages": {
+      "both": "Français + arabe",
+      "fr": "Français",
+      "ar": "Arabe"
+    },
+    "download": "Télécharger",
+    "pdf": "PDF (impression A5)",
+    "png": "Image PNG",
+    "printHint": "Format A5 (14,8 × 21 cm), 300 dpi. Imprimez sans marges pour un meilleur résultat.",
+    "share": "Partager le lien",
+    "copy": "Copier le lien",
+    "copied": "Lien copié",
+    "whatsapp": "Envoyer sur WhatsApp",
+    "whatsappText": "Vous êtes invités ! Ouvrez notre invitation :",
+    "qr": "QR code (PNG)",
+    "afterPayment": "Votre carte sans filigrane est disponible dès que votre lien est en ligne.",
+    "watermark": "EXEMPLE",
+    "notLive": "Votre carte sera prête dès la confirmation du paiement.",
+    "draftWatermark": "BROUILLON"
+  },
+  "pricing": {
+    "title": "Tarifs",
+    "subtitle": "Un seul paiement par invitation, en dinars, TVA comprise. Modifications illimitées sur le même lien.",
+    "perInvitation": "par invitation",
+    "launch": "Offre de lancement : Prestige au prix de Premium pour les {n} prochains clients.",
+    "choose": "Créer mon invitation",
+    "features": {
+      "ceremonies": "{n} cérémonie(s)",
+      "ceremoniesUnlimited": "Jusqu'à {n} cérémonies",
+      "guests": "Réponses jusqu'à {n} invités",
+      "guestsUnlimited": "Invités illimités",
+      "gallery": "Galerie photos",
+      "opening3d": "Ouverture 3D de la porte",
+      "opening2d": "Ouverture animée 2D",
+      "customSlug": "Lien personnalisé au choix",
+      "removeFooter": "Sans mention « Créé avec Babna »",
+      "card": "Carte imprimable offerte (PDF + image)",
+      "song": "Votre chanson, carte, compte à rebours",
+      "edits": "Modifications illimitées",
+      "languages": "Français et arabe"
+    },
+    "cardTitle": "La carte offerte",
+    "cardText": "Avec chaque lien payé, nous vous offrons une carte au même design, avec un QR code vers votre invitation. Imprimez-la ou envoyez-la en image.",
+    "payTitle": "Comment payer",
+    "payText": "Flouci, D17 ou virement bancaire. Envoyez la capture du paiement, nous confirmons et votre lien passe en ligne.",
+    "popular": "Le plus choisi",
+    "plans": {
+      "essentiel": "Essentiel",
+      "premium": "Premium",
+      "prestige": "Prestige"
+    }
+  },
+  "checkout": {
+    "title": "Choisir une formule",
+    "for": "Pour l'invitation",
+    "upgradeTitle": "Passer à une formule supérieure",
+    "upgradeText": "Vous payez seulement la différence.",
+    "promo": "Code promo",
+    "promoApply": "Appliquer",
+    "promoOk": "Code appliqué",
+    "summary": "Récapitulatif",
+    "plan": "Formule",
+    "launchOffer": "Offre de lancement",
+    "discount": "Réduction",
+    "total": "Total TTC",
+    "vat": "dont TVA (19 %)",
+    "credit": "Déjà payé",
+    "submit": "Valider et voir comment payer",
+    "notLive": "Le lien passe en ligne dès que nous confirmons votre paiement.",
+    "errors": {
+      "invalid_promo": "Ce code promo n'est pas valide.",
+      "in_review": "Un paiement est déjà en cours de vérification pour cette invitation.",
+      "not_an_upgrade": "Choisissez une formule supérieure à la vôtre.",
+      "server": "Une erreur est survenue. Réessayez.",
+      "invalid": "Vérifiez vos choix.",
+      "unauthenticated": "Connectez-vous pour continuer.",
+      "not_configured": "Le paiement n'est pas encore activé sur ce site."
+    },
+    "payButton": "Payer et publier",
+    "upgradeButton": "Changer de formule"
+  },
+  "orders": {
+    "title": "Mes commandes",
+    "empty": "Aucune commande pour le moment.",
+    "reference": "Référence",
+    "amount": "Montant",
+    "date": "Date",
+    "open": "Voir",
+    "status": {
+      "pending": "À payer",
+      "awaiting_confirmation": "Paiement en vérification",
+      "paid": "Payée",
+      "rejected": "Paiement refusé",
+      "cancelled": "Annulée",
+      "refunded": "Remboursée"
+    },
+    "kind": {
+      "purchase": "Achat",
+      "upgrade": "Changement de formule"
+    },
+    "payTitle": "Payez {amount} avec la référence {ref}",
+    "payIntro": "Choisissez un moyen de paiement, indiquez la référence {ref} dans le motif, puis envoyez-nous la preuve ci-dessous.",
+    "methods": {
+      "flouci": "Flouci",
+      "d17": "D17 (La Poste)",
+      "transfer": "Virement bancaire"
+    },
+    "destination": {
+      "flouci": "Numéro Flouci",
+      "d17": "Numéro D17",
+      "transfer": "RIB"
+    },
+    "copy": "Copier",
+    "copied": "Copié",
+    "noMethods": "Les coordonnées de paiement seront bientôt affichées ici. Contactez-nous sur WhatsApp en attendant.",
+    "proofTitle": "J'ai payé",
+    "method": "Moyen utilisé",
+    "txRef": "Numéro de transaction",
+    "txRefHint": "Il apparaît dans le reçu Flouci, D17 ou de la banque.",
+    "file": "Capture d'écran ou reçu (JPG, PNG, PDF, 5 Mo max)",
+    "send": "Envoyer la preuve",
+    "sent": "Merci ! Nous vérifions votre paiement, en général en moins de 2 heures.",
+    "waiting": "Nous vérifions votre paiement. Vous recevrez un e-mail dès que votre lien est en ligne.",
+    "rejected": "Votre paiement n'a pas pu être vérifié :",
+    "tryAgain": "Envoyez une nouvelle preuve ci-dessous.",
+    "paid": "Paiement confirmé. Votre invitation est en ligne !",
+    "receipt": "Reçu",
+    "printReceipt": "Imprimer le reçu",
+    "seeInvitation": "Ouvrir mon invitation",
+    "seeCard": "Ma carte imprimable",
+    "errors": {
+      "proof_required": "Ajoutez le numéro de transaction ou une capture.",
+      "file_too_large": "Le fichier dépasse 5 Mo.",
+      "file_type": "Format accepté : JPG, PNG, WebP ou PDF.",
+      "invalid_status": "Cette commande n'attend plus de paiement.",
+      "server": "Une erreur est survenue. Réessayez.",
+      "invalid": "Vérifiez le formulaire.",
+      "not_configured": "L'envoi de preuves n'est pas encore activé."
+    },
+    "receiptTitle": "Reçu de paiement",
+    "receiptSeller": "Babna · babna.tn",
+    "paidOn": "Payé le",
+    "plan": "Formule",
+    "listPrice": "Prix",
+    "total": "Total TTC",
+    "vat": "dont TVA (19 %)"
+  },
+  "admin": {
+    "title": "Administration",
+    "orders": "Paiements",
+    "filters": {
+      "awaiting_confirmation": "À vérifier",
+      "pending": "Non payées",
+      "paid": "Payées",
+      "rejected": "Refusées",
+      "all": "Toutes"
+    },
+    "empty": "Rien à vérifier.",
+    "customer": "Client",
+    "invitation": "Invitation",
+    "proof": "Preuve",
+    "noProof": "Pas de capture",
+    "txRef": "Transaction",
+    "waitingFor": "en attente depuis",
+    "late": "plus de 2 h",
+    "note": "Note (obligatoire pour refuser)",
+    "confirm": "Confirmer et publier",
+    "reject": "Refuser",
+    "confirmed": "Paiement confirmé, lien en ligne.",
+    "rejectedDone": "Paiement refusé, le client est invité à renvoyer une preuve.",
+    "whatsapp": "WhatsApp",
+    "errors": {
+      "invalid": "Ajoutez une note pour expliquer le refus.",
+      "invalid_status": "Cette commande a déjà été traitée.",
+      "forbidden": "Réservé aux administrateurs.",
+      "server": "Une erreur est survenue."
+    },
+    "minutes": "{n} min"
   }
 }
