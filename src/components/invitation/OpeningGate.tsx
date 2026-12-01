@@ -18,6 +18,8 @@ interface Props {
   hint: string;
   skipLabel: string;
   allow3D: boolean;
+  /** 3D particles: gold dust, or confetti for parties. */
+  particles?: "dust" | "confetti";
   songUrl?: string;
   songStart: number;
   /** Skip the gate entirely (editor preview). */
@@ -36,6 +38,7 @@ export function OpeningGate({
   hint,
   skipLabel,
   allow3D,
+  particles = "dust",
   songUrl,
   songStart,
   bypass = false,
@@ -64,7 +67,7 @@ export function OpeningGate({
       ) : (
         <div className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden px-6 text-center">
           {phase === "opening-3d" ? (
-            <DoorScene3D onDone={done} />
+            <DoorScene3D onDone={done} particles={particles} />
           ) : (
             <ArchOpening2D opening={phase === "opening-2d"} onDone={done} />
           )}

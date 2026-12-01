@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice"><style>
+@media (prefers-reduced-motion: no-preference) {
+  .sh,.tw,.gl{transform-box:fill-box;transform-origin:center}
+  .m-up .sh{animation:up 1.4s cubic-bezier(.2,.7,.2,1) both}
+  .m-rise .sh{animation:rise 2.2s cubic-bezier(.2,.7,.2,1) both, bob 6s ease-in-out 2.2s infinite alternate}
+  .m-fall .sh{animation:fall 1.8s cubic-bezier(.2,.7,.2,1) both, bob 5s ease-in-out 1.8s infinite alternate}
+  .m-sway .sh{animation:up 1.6s cubic-bezier(.2,.7,.2,1) both, sway 7s ease-in-out 1.6s infinite alternate}
+  .m-slide .sh{animation:slide 1.2s cubic-bezier(.2,.7,.2,1) both}
+  .dr{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2.6s ease-in-out .3s forwards}
+  .tw{animation:pop .8s ease-out both, tw 3.2s ease-in-out .8s infinite alternate}
+  .gl{animation:glow 9s ease-in-out infinite alternate}
+  .d1{animation-delay:.15s}.d2{animation-delay:.3s}.d3{animation-delay:.45s}.d4{animation-delay:.6s}.d5{animation-delay:.75s}
+}
+@keyframes up{from{opacity:0;transform:translateY(18px)}}
+@keyframes rise{from{opacity:0;transform:translateY(260px)}}
+@keyframes fall{from{opacity:0;transform:translateY(-120px) rotate(-30deg)}}
+@keyframes slide{from{opacity:0;transform:translateX(-40px)}}
+@keyframes bob{to{translate:0 -10px}}
+@keyframes sway{to{translate:14px 0}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pop{from{scale:.2}}
+@keyframes tw{to{opacity:.25}}
+@keyframes glow{to{translate:18px -14px;scale:1.12}}
+</style><defs><linearGradient id="g5009" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FAFCFC" stop-opacity="1"/><stop offset="1" stop-color="#E9F0F0" stop-opacity="1"/></linearGradient></defs><g><circle class="tw d0" cx="94.0314002148807" cy="398.70973320212215" r="0.6385274473577738" fill="#C8AE7A" opacity="0.3788832331076264"/><circle class="tw d1" cx="133.39901614235714" cy="760.9334388654679" r="0.5937197387218476" fill="#C8AE7A" opacity="0.5471767774317413"/><circle class="tw d2" cx="271.1119794426486" cy="533.6916158953682" r="0.8139922093600035" fill="#C8AE7A" opacity="0.934997643623501"/><circle class="tw d3" cx="223.85557467816398" cy="577.0658549293876" r="0.824981240183115" fill="#C8AE7A" opacity="0.45369670852087435"/><circle class="tw d4" cx="198.5044698882848" cy="695.2754023997113" r="0.6870299238711596" fill="#C8AE7A" opacity="0.6731526494026183"/><circle class="tw d5" cx="3.5019901231862605" cy="633.3601703960449" r="1.9698950007557872" fill="#C8AE7A" opacity="0.44519066852517425"/><circle class="tw d0" cx="61.258341050706804" cy="519.5664448523894" r="1.773369983956218" fill="#C8AE7A" opacity="0.7438450549729168"/><circle class="tw d1" cx="183.15022577298805" cy="613.3327085524797" r="1.7919568069279195" fill="#C8AE7A" opacity="0.3806601693388074"/><circle class="tw d2" cx="364.0061504300684" cy="173.10827701818198" r="0.5236128557473422" fill="#C8AE7A" opacity="0.4499081004410982"/><circle class="tw d3" cx="47.14287676149979" cy="532.4766133073717" r="1.2901435539126398" fill="#C8AE7A" opacity="0.7162944473791868"/><circle class="tw d4" cx="4.525908823125064" cy="705.9826616058126" r="0.5795259606093168" fill="#C8AE7A" opacity="0.43523449236527084"/><circle class="tw d5" cx="185.27930601267144" cy="570.2342717722058" r="1.570437977463007" fill="#C8AE7A" opacity="0.8195545130874962"/><circle class="tw d0" cx="108.89953636564314" cy="691.5340855298564" r="1.3155685026198625" fill="#C8AE7A" opacity="0.8898245312273502"/><circle class="tw d1" cx="370.1632927567698" cy="737.275459067896" r="1.9977499142289163" fill="#C8AE7A" opacity="0.5951339912135154"/><circle class="tw d2" cx="388.9375492790714" cy="565.2497159736231" r="1.241767891868949" fill="#C8AE7A" opacity="0.3792207195423543"/><circle class="tw d3" cx="68.79637756152079" cy="102.5539842247963" r="1.6695525594055654" fill="#C8AE7A" opacity="0.6318699894007296"/><circle class="tw d4" cx="120.73622147552669" cy="783.1470891041681" r="1.0055329728871585" fill="#C8AE7A" opacity="0.48102640770375726"/></g></svg>

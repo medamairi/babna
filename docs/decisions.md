@@ -27,6 +27,8 @@ Product decisions live in the specification (section 2). This file records engin
 | 2026-12-01 | Payment proofs in a private Supabase Storage bucket (`payment-proofs`), uploaded by the server after a byte-level type check, viewed by admins through 10-minute signed URLs | R2 not set up yet (spec fallback); free 1 GB is plenty for screenshots |
 | 2026-12-01 | Printable card drawn on a `<canvas>` in the browser (template palette and fonts, QR via `qrcode`), PNG from the canvas, A5 PDF via `pdf-lib` loaded on click | Instead of Satori + resvg on the Worker: keeps the 3 MiB Worker bundle free, one renderer for preview, PNG and PDF, correct Arabic shaping by the browser |
 | 2026-12-01 | SQL behaviour tested with PGlite (in-memory Postgres) in Vitest (`tests/sql`) | Payment rules run on every CI build without a Supabase project or Docker |
+| 2026-12-01 | 3D door v2: transparent canvas, so the doorway shows the page's own template scene; camera framed like the 2D door, then walks through; light veil and gold dust (confetti for parties); still Prestige only and loaded after the tap | Stepping through hands over to the open invitation with no cut; procedural geometry, no model or texture download |
+| 2026-12-01 | HQ illustrations (Gemini renders) live in `public/templates-hq/<CODE>/palette-<n>.webp` (1170x2532, WebP q78), imported with `node scripts/import-hq.mjs <folder>` (sharp, attention crop); the generator lists them in each template's `hq` field and the invitation shows them with a slow CSS drift plus the scene's `fx-n.svg` sparkles. Without an HQ image the animated SVG scene stays | Richer backgrounds without slowing the first load (one image, CSS only); sharp is a free dev-only dependency |
 
 ## M0 measurements (29 Nov 2026)
 

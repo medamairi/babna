@@ -69,7 +69,19 @@ src/
 supabase/            migrations (schema + RLS) and seed data
 public/brand         logo kit (logo A "Bab mahloul")
 public/templates     animated SVG scenes, one per template and palette (generated, see below)
+public/templates-hq  HQ illustrations (Gemini renders), used instead of the SVG scene when present
 ```
+
+### Adding HQ illustrations
+
+Name each render `CODE_palette.png` (for example `W1_1.png`), put them in one folder, then run:
+
+```
+node scripts/import-hq.mjs <folder>
+node scripts/gen-templates.mjs
+```
+
+Each image is cropped and resized to 1170x2532 WebP in `public/templates-hq/<CODE>/palette-<n>.webp`.
 
 ## Accounts still to create (all free)
 

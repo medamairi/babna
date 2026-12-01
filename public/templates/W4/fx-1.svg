@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice"><style>
+@media (prefers-reduced-motion: no-preference) {
+  .sh,.tw,.gl{transform-box:fill-box;transform-origin:center}
+  .m-up .sh{animation:up 1.4s cubic-bezier(.2,.7,.2,1) both}
+  .m-rise .sh{animation:rise 2.2s cubic-bezier(.2,.7,.2,1) both, bob 6s ease-in-out 2.2s infinite alternate}
+  .m-fall .sh{animation:fall 1.8s cubic-bezier(.2,.7,.2,1) both, bob 5s ease-in-out 1.8s infinite alternate}
+  .m-sway .sh{animation:up 1.6s cubic-bezier(.2,.7,.2,1) both, sway 7s ease-in-out 1.6s infinite alternate}
+  .m-slide .sh{animation:slide 1.2s cubic-bezier(.2,.7,.2,1) both}
+  .dr{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2.6s ease-in-out .3s forwards}
+  .tw{animation:pop .8s ease-out both, tw 3.2s ease-in-out .8s infinite alternate}
+  .gl{animation:glow 9s ease-in-out infinite alternate}
+  .d1{animation-delay:.15s}.d2{animation-delay:.3s}.d3{animation-delay:.45s}.d4{animation-delay:.6s}.d5{animation-delay:.75s}
+}
+@keyframes up{from{opacity:0;transform:translateY(18px)}}
+@keyframes rise{from{opacity:0;transform:translateY(260px)}}
+@keyframes fall{from{opacity:0;transform:translateY(-120px) rotate(-30deg)}}
+@keyframes slide{from{opacity:0;transform:translateX(-40px)}}
+@keyframes bob{to{translate:0 -10px}}
+@keyframes sway{to{translate:14px 0}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pop{from{scale:.2}}
+@keyframes tw{to{opacity:.25}}
+@keyframes glow{to{translate:18px -14px;scale:1.12}}
+</style><defs><linearGradient id="g7" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6DDBE" stop-opacity="1"/><stop offset="1" stop-color="#FFF8EC" stop-opacity="1"/></linearGradient><linearGradient id="g8" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CFE6EE" stop-opacity="1"/><stop offset="1" stop-color="#8FB6C8" stop-opacity="1"/></linearGradient></defs><g><circle class="tw d4" cx="318.86615509167314" cy="477.5660619838163" r="4.290640853345394" fill="#E9A6B8" opacity="0.7088052763836458"/><circle class="tw d3" cx="1.3878319156356156" cy="461.39664655551314" r="4.318816803628579" fill="#E9A6B8" opacity=".85"/><circle class="tw d1" cx="59.81473251944408" cy="465.24096328765154" r="4.482387136435136" fill="#E9A6B8" opacity=".85"/></g></svg>
