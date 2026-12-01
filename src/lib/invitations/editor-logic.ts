@@ -3,7 +3,7 @@ import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { newContent } from "./draft";
 
 export function maxCeremonies(type: EventTypeKey) {
-  return type === "wedding" ? 10 : type === "engagement" ? 3 : 2;
+  return { wedding: 10, engagement: 3, birthday: 2, conference: 5 }[type];
 }
 
 /** Changing the event type keeps the ceremonies, message, options and the names where they map. */
@@ -19,14 +19,21 @@ export function switchEventType(old: InvitationContent, type: EventTypeKey): Inv
     gallery: old.gallery,
     ceremonies: old.ceremonies.slice(0, maxCeremonies(type)),
   };
+  if (type === "conference") {
+    const eventName = old.eventType === "conference" ? old.eventName : {};
+    return { ...fresh, ...keep, eventName, sections: { ...old.sections, mabrouk: false } } as InvitationContent;
+  }
   if (type === "birthday") {
-    const celebrant = old.eventType === "birthday" ? old.celebrant : old.partnerA;
+    const celebrant =
+      old.eventType === "birthday" ? old.celebrant : old.eventType === "conference" ? {} : old.partnerA;
     return { ...fresh, ...keep, celebrant } as InvitationContent;
   }
   const partners =
     old.eventType === "birthday"
       ? { partnerA: old.celebrant, partnerB: {} }
-      : { partnerA: old.partnerA, partnerB: old.partnerB, families: old.families };
+      : old.eventType === "conference"
+        ? { partnerA: {}, partnerB: {} }
+        : { partnerA: old.partnerA, partnerB: old.partnerB, families: old.families };
   return { ...fresh, ...keep, ...partners } as InvitationContent;
 }
 
@@ -40,6 +47,11 @@ export function listIssues(content: InvitationContent): IssueKey[] {
   for (const issue of res.error.issues) {
     const [head, , field] = issue.path.map(String);
     if (head === "partnerA" || head === "partnerB" || head === "celebrant") found.add("names");
+    else if (head === "eventName") found.add("eventName");
+    else if (head === "speakers") found.add("speakers");
+    else if (head === "agenda") found.add("agenda");
+    else if (head === "logoUrl") found.add("logo");
+    else if (head === "registrationUrl") found.add("registration");
     else if (head === "ceremonies" && field === "venueName") found.add("venue");
     else if (head === "ceremonies" && field === "startsAt") found.add("date");
     else if (head === "song") found.add("song");

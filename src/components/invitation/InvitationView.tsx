@@ -37,20 +37,24 @@ export function InvitationView({ invitation, template, locale, t, preview = fals
       style={style}
       className="min-h-dvh bg-[var(--inv-light)] text-[var(--inv-ink)] [font-family:var(--inv-body)]"
     >
-      {illustration && (
-        // eslint-disable-next-line @next/next/no-img-element -- layered SVG, animated later with GSAP
-        <img
-          src={illustration}
-          alt=""
-          aria-hidden
-          className="pointer-events-none fixed inset-0 h-dvh w-full object-cover"
-        />
-      )}
+      {/* eslint-disable-next-line @next/next/no-img-element -- animated SVG scene: its CSS motion runs inside <img>, no JS */}
+      <img
+        src={illustration}
+        alt=""
+        aria-hidden
+        fetchPriority="high"
+        className="pointer-events-none fixed inset-0 h-dvh w-full object-cover"
+      />
       {!preview && <VersionWatcher slug={invitation.slug} version={invitation.version} label={t.updated} />}
       {invitation.status === "draft" && <DraftWatermark label={t.draft} />}
       <OpeningGate
         bypass={preview}
         title={invitationTitle(c, locale)}
+        chip={
+          ("families" in c && c.families && pickText(c.families, locale)) ||
+          (c.eventType === "conference" && c.organizer && pickText(c.organizer, locale)) ||
+          undefined
+        }
         openLabel={t.open}
         hint={t.openHint}
         skipLabel={t.skip}
@@ -59,7 +63,7 @@ export function InvitationView({ invitation, template, locale, t, preview = fals
         songStart={c.song?.startAt ?? 0}
       >
         <article className="relative mx-auto max-w-xl px-5 pb-16 pt-[28dvh]">
-          <header className="rounded-[2rem] border border-white/50 bg-white/55 px-6 pb-10 pt-8 text-center shadow-xl backdrop-blur-md">
+          <header className="rounded-[2rem] border border-white/60 bg-white/75 px-6 pb-10 pt-8 text-center shadow-xl backdrop-blur-md">
             {other && (
               <a
                 href={`?lang=${other}`}
@@ -69,9 +73,18 @@ export function InvitationView({ invitation, template, locale, t, preview = fals
                 {other === "ar" ? "العربية" : "Français"}
               </a>
             )}
+            {c.eventType === "conference" && c.logoUrl && (
+              // eslint-disable-next-line @next/next/no-img-element -- host logo (data URL or https)
+              <img src={c.logoUrl} alt="" className="mx-auto mb-4 h-16 w-auto max-w-48 object-contain" />
+            )}
+            {c.eventType === "conference" && c.organizer && pickText(c.organizer, locale) && (
+              <p className="text-xs tracking-[0.2em] uppercase opacity-70">
+                {t.organizedBy} {pickText(c.organizer, locale)}
+              </p>
+            )}
             {"families" in c && c.families && <p className="text-sm opacity-75">{pickText(c.families, locale)}</p>}
             <h1
-              className="mt-3 text-5xl leading-tight [font-family:var(--inv-heading)]"
+              className={`mt-3 leading-tight [font-family:var(--inv-heading)] ${c.eventType === "conference" ? "text-4xl" : "text-5xl"}`}
               style={{ color: "var(--inv-deep)" }}
             >
               <Names content={c} locale={locale} />
@@ -80,7 +93,7 @@ export function InvitationView({ invitation, template, locale, t, preview = fals
           </header>
 
           {c.sections.programme && (
-            <section className="mt-10 rounded-[2rem] bg-white/55 p-5 backdrop-blur-md" aria-labelledby="programme">
+            <section className="mt-10 rounded-[2rem] bg-white/75 p-5 backdrop-blur-md" aria-labelledby="programme">
               <h2 id="programme" className="text-center text-2xl [font-family:var(--inv-heading)]">
                 {t.ceremonies}
               </h2>
@@ -92,7 +105,69 @@ export function InvitationView({ invitation, template, locale, t, preview = fals
             </section>
           )}
 
-          {c.sections.rsvp && (
+          {c.eventType === "conference" && c.agenda.length > 0 && (
+            <section className="mt-10 rounded-[2rem] bg-white/75 p-5 backdrop-blur-md" aria-labelledby="agenda">
+              <h2 id="agenda" className="text-center text-2xl [font-family:var(--inv-heading)]">
+                {t.agenda}
+              </h2>
+              <ol className="mt-5 divide-y divide-[var(--inv-mid)]/30">
+                {[...c.agenda]
+                  .sort((a, b) => a.time.localeCompare(b.time))
+                  .map((a) => (
+                    <li key={a.id} className="flex gap-4 py-3">
+                      <span dir="ltr" className="w-14 shrink-0 font-semibold" style={{ color: "var(--inv-deep)" }}>
+                        {a.time}
+                      </span>
+                      <span>
+                        {pickText(a.title, locale)}
+                        {a.speaker && <span className="block text-sm opacity-70">{a.speaker}</span>}
+                      </span>
+                    </li>
+                  ))}
+              </ol>
+            </section>
+          )}
+
+          {c.eventType === "conference" && c.speakers.length > 0 && (
+            <section className="mt-10 rounded-[2rem] bg-white/75 p-5 backdrop-blur-md" aria-labelledby="speakers">
+              <h2 id="speakers" className="text-center text-2xl [font-family:var(--inv-heading)]">
+                {t.speakers}
+              </h2>
+              <ul className="mt-5 grid grid-cols-2 gap-4">
+                {c.speakers.map((sp) => (
+                  <li key={sp.id} className="flex flex-col items-center text-center">
+                    <span
+                      aria-hidden
+                      className="flex h-14 w-14 items-center justify-center rounded-full text-lg font-semibold text-white"
+                      style={{ background: "var(--inv-deep)" }}
+                    >
+                      {initials(sp.name)}
+                    </span>
+                    <span className="mt-2 font-medium">{sp.name}</span>
+                    {sp.role && <span className="text-sm opacity-70">{pickText(sp.role, locale)}</span>}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {c.eventType === "conference" && c.registrationUrl ? (
+            <section className="mt-10 rounded-3xl bg-white/75 p-6 text-center" aria-labelledby="register">
+              <h2 id="register" className="sr-only">
+                {t.register}
+              </h2>
+              <a
+                href={c.registrationUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block rounded-full px-8 py-3 text-lg font-medium text-white shadow-md"
+                style={{ background: "var(--inv-ink)" }}
+              >
+                {t.register}
+              </a>
+              <p className="mt-3 text-sm opacity-70">{t.registerHint}</p>
+            </section>
+          ) : c.sections.rsvp && (
             <section className="mt-10 rounded-3xl bg-white/70 p-6" aria-labelledby="rsvp">
               <h2 id="rsvp" className="text-2xl [font-family:var(--inv-heading)]">
                 {t.rsvpTitle}
@@ -101,7 +176,7 @@ export function InvitationView({ invitation, template, locale, t, preview = fals
             </section>
           )}
 
-          {c.sections.mabrouk && c.hostWhatsapp && (
+          {c.sections.mabrouk && c.eventType !== "conference" && c.hostWhatsapp && (
             <MabroukBox
               hostPhone={c.hostWhatsapp}
               title={t.mabroukTitle}
@@ -122,8 +197,17 @@ export function InvitationView({ invitation, template, locale, t, preview = fals
   );
 }
 
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]!.toUpperCase())
+    .join("");
+
 function Names({ content, locale }: { content: InvitationContent; locale: Locale }) {
   if (content.eventType === "birthday") return <>{pickText(content.celebrant, locale)}</>;
+  if (content.eventType === "conference") return <>{pickText(content.eventName, locale)}</>;
   return (
     <>
       {pickText(content.partnerA, locale)}

@@ -7,6 +7,7 @@ import { createInvitation, saveDraft } from "@/lib/actions/invitations";
 import {
   CEREMONY_KINDS,
   EVENT_TYPES,
+  logoUrl as logoSchema,
   type Ceremony,
   type EventTypeKey,
   type InvitationContent,
@@ -19,6 +20,7 @@ import {
   LOCAL_DRAFT_KEY,
   localInputToIso,
   newCeremony,
+  newId,
   type EditorDraft,
 } from "@/lib/invitations/draft";
 import { getTemplate, TEMPLATES } from "@/lib/templates";
@@ -187,7 +189,9 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
                     <option value="ar">{t.arOnly}</option>
                   </select>
                 </Field>
-                {c.eventType === "birthday" ? (
+                {c.eventType === "conference" ? (
+                  <ConferenceDetails content={c} langs={langs} t={t} update={update} />
+                ) : c.eventType === "birthday" ? (
                   <>
                     <BiText
                       label={t.celebrant}
@@ -254,10 +258,12 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
 
             {step === "ceremonies" && (
               <>
+                {c.eventType === "conference" && <h2 className="text-base font-semibold">{t.whereWhen}</h2>}
                 {c.ceremonies.map((cer, i) => (
                   <CeremonyFields
                     key={cer.id}
                     ceremony={cer}
+                    eventType={c.eventType}
                     langs={langs}
                     t={t}
                     canRemove={c.ceremonies.length > 1}
@@ -274,12 +280,23 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
                     onClick={() =>
                       update((o) => ({
                         ...o,
-                        ceremonies: [...o.ceremonies, newCeremony(o.eventType === "wedding" ? "henna" : "custom")],
+                        ceremonies: [
+                          ...o.ceremonies,
+                          newCeremony(
+                            o.eventType === "wedding" ? "henna" : o.eventType === "conference" ? "conference" : "custom",
+                          ),
+                        ],
                       }))
                     }
                   >
                     + {t.addCeremony}
                   </button>
+                )}
+                {c.eventType === "conference" && (
+                  <>
+                    <AgendaFields content={c} langs={langs} t={t} update={update} />
+                    <SpeakerFields content={c} langs={langs} t={t} update={update} />
+                  </>
                 )}
               </>
             )}
@@ -440,8 +457,11 @@ function BiText({
   );
 }
 
+const PRO_KINDS: Ceremony["kind"][] = ["conference", "gala", "custom"];
+
 function CeremonyFields({
   ceremony,
+  eventType,
   langs,
   t,
   canRemove,
@@ -449,6 +469,7 @@ function CeremonyFields({
   onRemove,
 }: {
   ceremony: Ceremony;
+  eventType: EventTypeKey;
   langs: ("fr" | "ar")[];
   t: Dictionary["editor"];
   canRemove: boolean;
@@ -467,7 +488,9 @@ function CeremonyFields({
               onChange({ ...ceremony, kind, title: newCeremony(kind).title });
             }}
           >
-            {CEREMONY_KINDS.map((k) => (
+            {CEREMONY_KINDS.filter((k) =>
+              eventType === "conference" ? PRO_KINDS.includes(k) : k !== "conference" && k !== "gala",
+            ).map((k) => (
               <option key={k} value={k}>
                 {t.ceremonyKinds[k]}
               </option>
@@ -590,5 +613,218 @@ function SaveBadge({ state, t }: { state: SaveState; t: Dictionary["editor"] }) 
     <span className={state === "error" ? "text-red-700" : "text-nuit/60"} role="status">
       {label}
     </span>
+  );
+}
+
+type Conference = Extract<InvitationContent, { eventType: "conference" }>;
+type ConfProps = {
+  content: Conference;
+  langs: ("fr" | "ar")[];
+  t: Dictionary["editor"];
+  update: (fn: (c: InvitationContent) => InvitationContent) => void;
+};
+const conf = (fn: (c: Conference) => Conference) => (o: InvitationContent) =>
+  o.eventType === "conference" ? fn(o) : o;
+
+function ConferenceDetails({ content: c, langs, t, update }: ConfProps) {
+  return (
+    <>
+      <BiText
+        label={t.eventName}
+        value={c.eventName}
+        langs={langs}
+        t={t}
+        onChange={(v) => update(conf((o) => ({ ...o, eventName: v })))}
+      />
+      <BiText
+        label={t.organizer}
+        value={c.organizer ?? {}}
+        langs={langs}
+        t={t}
+        onChange={(v) => update(conf((o) => ({ ...o, organizer: v })))}
+      />
+      <LogoField value={c.logoUrl} t={t} onChange={(v) => update(conf((o) => ({ ...o, logoUrl: v })))} />
+      <Field label={t.registrationUrl}>
+        <input
+          type="url"
+          dir="ltr"
+          placeholder="https://"
+          className={inputCls}
+          value={c.registrationUrl ?? ""}
+          onChange={(e) => update(conf((o) => ({ ...o, registrationUrl: e.target.value.trim() || undefined })))}
+        />
+      </Field>
+    </>
+  );
+}
+
+/** Logo: re-encoded on the device (max 360 px, WebP) so the draft stays small and no upload service is needed. */
+function LogoField({
+  value,
+  t,
+  onChange,
+}: {
+  value?: string;
+  t: Dictionary["editor"];
+  onChange: (v: string | undefined) => void;
+}) {
+  const [error, setError] = useState(false);
+  async function pick(file: File | undefined) {
+    setError(false);
+    if (!file || !/^image\/(png|jpeg|webp)$/.test(file.type) || file.size > 8_000_000) return setError(true);
+    try {
+      const bitmap = await createImageBitmap(file);
+      const k = Math.min(1, 360 / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(bitmap.width * k));
+      canvas.height = Math.max(1, Math.round(bitmap.height * k));
+      canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      let url = canvas.toDataURL("image/webp", 0.85);
+      if (!url.startsWith("data:image/webp")) url = canvas.toDataURL("image/png");
+      if (!logoSchema.safeParse(url).success) return setError(true);
+      onChange(url);
+    } catch {
+      setError(true);
+    }
+  }
+  return (
+    <div className="text-sm">
+      <p className="font-medium">{t.logo}</p>
+      <div className="mt-2 flex flex-wrap items-center gap-4">
+        {value && (
+          // eslint-disable-next-line @next/next/no-img-element -- data URL preview
+          <img src={value} alt="" className="h-16 w-auto max-w-40 rounded-lg border border-nuit/10 bg-white object-contain p-1" />
+        )}
+        <input
+          type="file"
+          accept="image/png,image/jpeg,image/webp"
+          aria-label={t.logo}
+          className="text-sm file:me-3 file:rounded-full file:border-0 file:bg-ecume file:px-4 file:py-2 file:text-nuit"
+          onChange={(e) => pick(e.target.files?.[0])}
+        />
+        {value && (
+          <button type="button" onClick={() => onChange(undefined)} className="text-nuit/60 underline">
+            {t.logoRemove}
+          </button>
+        )}
+      </div>
+      <p className={`mt-1 ${error ? "text-red-700" : "text-nuit/60"}`} role={error ? "alert" : undefined}>
+        {error ? t.logoError : t.logoHint}
+      </p>
+    </div>
+  );
+}
+
+function AgendaFields({ content: c, langs, t, update }: ConfProps) {
+  const set = (i: number, patch: Partial<Conference["agenda"][number]>) =>
+    update(conf((o) => ({ ...o, agenda: o.agenda.map((a, j) => (j === i ? { ...a, ...patch } : a)) })));
+  return (
+    <fieldset className="space-y-3">
+      <legend className="text-base font-semibold">{t.agenda}</legend>
+      {c.agenda.map((a, i) => (
+        <div key={a.id} className="space-y-3 rounded-2xl border border-nuit/10 p-4">
+          <div className="flex items-end justify-between gap-3">
+            <Field label={t.agendaTime}>
+              <input
+                type="time"
+                dir="ltr"
+                className={`${inputCls} w-36`}
+                value={a.time}
+                onChange={(e) => set(i, { time: e.target.value })}
+              />
+            </Field>
+            <button
+              type="button"
+              onClick={() => update(conf((o) => ({ ...o, agenda: o.agenda.filter((_, j) => j !== i) })))}
+              className="pb-2.5 text-sm text-nuit/60 underline"
+            >
+              {t.remove}
+            </button>
+          </div>
+          <BiText label={t.agendaTitle} value={a.title} langs={langs} t={t} onChange={(v) => set(i, { title: v })} />
+          <Field label={t.agendaSpeaker}>
+            <input
+              className={inputCls}
+              maxLength={120}
+              value={a.speaker ?? ""}
+              onChange={(e) => set(i, { speaker: e.target.value || undefined })}
+            />
+          </Field>
+        </div>
+      ))}
+      {c.agenda.length < 30 && (
+        <button
+          type="button"
+          className="rounded-full border border-dashed border-bleu px-4 py-2 text-sm font-medium text-bleu"
+          onClick={() =>
+            update(
+              conf((o) => ({
+                ...o,
+                agenda: [...o.agenda, { id: newId(), time: nextTime(o.agenda), title: {} }],
+              })),
+            )
+          }
+        >
+          + {t.addAgenda}
+        </button>
+      )}
+    </fieldset>
+  );
+}
+
+/** Next agenda slot: one hour after the last one, 09:00 to start. */
+function nextTime(agenda: { time: string }[]): string {
+  const last = agenda.at(-1)?.time;
+  if (!last) return "09:00";
+  const h = Math.min(23, Number(last.slice(0, 2)) + 1);
+  return `${String(h).padStart(2, "0")}:${last.slice(3, 5)}`;
+}
+
+function SpeakerFields({ content: c, langs, t, update }: ConfProps) {
+  const set = (i: number, patch: Partial<Conference["speakers"][number]>) =>
+    update(conf((o) => ({ ...o, speakers: o.speakers.map((a, j) => (j === i ? { ...a, ...patch } : a)) })));
+  return (
+    <fieldset className="space-y-3">
+      <legend className="text-base font-semibold">{t.speakers}</legend>
+      {c.speakers.map((sp, i) => (
+        <div key={sp.id} className="space-y-3 rounded-2xl border border-nuit/10 p-4">
+          <div className="flex items-end gap-3">
+            <div className="min-w-0 flex-1">
+              <Field label={t.speakerName}>
+                <input
+                  className={inputCls}
+                  maxLength={120}
+                  value={sp.name}
+                  onChange={(e) => set(i, { name: e.target.value })}
+                />
+              </Field>
+            </div>
+            <button
+              type="button"
+              onClick={() => update(conf((o) => ({ ...o, speakers: o.speakers.filter((_, j) => j !== i) })))}
+              className="pb-2.5 text-sm text-nuit/60 underline"
+            >
+              {t.remove}
+            </button>
+          </div>
+          <BiText
+            label={t.speakerRole}
+            value={sp.role ?? {}}
+            langs={langs}
+            t={t}
+            onChange={(v) => set(i, { role: v })}
+          />
+        </div>
+      ))}
+      {c.speakers.length < 20 && (
+        <button
+          type="button"
+          className="rounded-full border border-dashed border-bleu px-4 py-2 text-sm font-medium text-bleu"
+          onClick={() => update(conf((o) => ({ ...o, speakers: [...o.speakers, { id: newId(), name: "" }] })))}
+        >
+          + {t.addSpeaker}
+        </button>
+      )}
+    </fieldset>
   );
 }

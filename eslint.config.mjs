@@ -16,6 +16,7 @@ const eslintConfig = defineConfig([
     ".wrangler/**",
     ".wrangler-dry/**",
     "cloudflare-env.d.ts",
+    "design/**",
   ]),
 ]);
 

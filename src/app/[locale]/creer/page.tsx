@@ -6,6 +6,7 @@ import { isLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { newDraft } from "@/lib/invitations/draft";
 import { getUser } from "@/lib/supabase/server";
+import { DEFAULT_TEMPLATE_CODE } from "@/lib/templates";
 
 export const metadata = { robots: { index: false } };
 
@@ -13,7 +14,7 @@ export default async function CreatePage({ params, searchParams }: PageProps<"/[
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const sp = await searchParams;
-  const template = typeof sp.modele === "string" ? sp.modele : "S1";
+  const template = typeof sp.modele === "string" ? sp.modele : DEFAULT_TEMPLATE_CODE;
   const type = typeof sp.type === "string" ? (sp.type as EventTypeKey) : undefined;
   const [t, user] = await Promise.all([getDictionary(locale), getUser()]);
   return (

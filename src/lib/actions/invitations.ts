@@ -5,7 +5,7 @@ import { z } from "zod";
 import { invitationContent, invitationTitle, type InvitationContent } from "@/lib/content/schemas";
 import { autoSlug } from "@/lib/slug";
 import { getSupabase } from "@/lib/supabase/server";
-import { getTemplate } from "@/lib/templates";
+import { DEFAULT_TEMPLATE_CODE, getTemplate } from "@/lib/templates";
 import type { EditorDraft } from "@/lib/invitations/draft";
 import { fail, ok, type ActionResult } from "./result";
 
@@ -24,7 +24,7 @@ const MAX_DRAFT_BYTES = 200_000;
 const draftShape = z.object({
   templateCode: z.string().refine((c) => Boolean(getTemplate(c))),
   paletteIndex: z.number().int().min(0).max(2),
-  content: z.object({ eventType: z.enum(["wedding", "engagement", "birthday"]) }).passthrough(),
+  content: z.object({ eventType: z.enum(["wedding", "engagement", "birthday", "conference"]) }).passthrough(),
 });
 
 function checkDraft(draft: EditorDraft) {
@@ -116,7 +116,7 @@ export async function listMyInvitations(): Promise<ActionResult<InvitationSummar
       id: r.id as string,
       slug: r.slug as string,
       status: r.status as InvitationSummary["status"],
-      templateCode: (r.template_code as string) ?? "S1",
+      templateCode: (r.template_code as string) ?? DEFAULT_TEMPLATE_CODE,
       title: titleOf(r.content_draft as InvitationContent),
       updatedAt: r.updated_at as string,
     })),
@@ -137,7 +137,7 @@ export async function getMyInvitation(id: string): Promise<ActionResult<EditorDr
   return ok({
     id: data.id as string,
     slug: data.slug as string,
-    templateCode: (data.template_code as string) ?? "S1",
+    templateCode: (data.template_code as string) ?? DEFAULT_TEMPLATE_CODE,
     paletteIndex: data.palette_index as number,
     content: data.content_draft as InvitationContent,
     updatedAt: data.updated_at as string,
@@ -197,7 +197,7 @@ export async function getMyInvitationMeta(id: string): Promise<ActionResult<Invi
     status: data.status as InvitationSummary["status"],
     planKey: (data.plan_key as InvitationMeta["planKey"]) ?? null,
     title: titleOf(draft),
-    templateCode: theme.templateCode ?? (data.template_code as string) ?? "S1",
+    templateCode: theme.templateCode ?? (data.template_code as string) ?? DEFAULT_TEMPLATE_CODE,
     paletteIndex: theme.paletteIndex ?? (data.palette_index as number) ?? 0,
     draft,
     published: (version.data?.content as InvitationContent) ?? null,

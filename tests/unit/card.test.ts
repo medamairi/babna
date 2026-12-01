@@ -40,4 +40,11 @@ describe("printable card content", () => {
         expect(lum(c.paper) - lum(c.text), `${t.code} ${p.name} contrast`).toBeGreaterThan(90);
       }
   });
+  it("prints a conference with its event name and organiser", () => {
+    const conf = getDemoInvitation("demo-agora")!.content;
+    const c = cardContent(conf, "both", "https://babna.tn/forum");
+    expect(c.names.map((n) => n.text)).toEqual(["Forum Tunisie Digitale 2027", "منتدى تونس الرقمية 2027"]);
+    expect(c.families.map((f) => f.text)).toEqual(["Médina Tech", "ميدينا تك"]);
+    expect(c.ceremonies[0].when.text).toMatch(/2027/);
+  });
 });

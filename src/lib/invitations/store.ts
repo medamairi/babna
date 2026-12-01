@@ -1,6 +1,7 @@
 import "server-only";
 import type { InvitationContent } from "@/lib/content/schemas";
 import { getServiceSupabase } from "@/lib/supabase/server";
+import { DEFAULT_TEMPLATE_CODE } from "@/lib/templates";
 import { getDemoInvitation, type PublishedInvitation } from "./demo";
 
 /**
@@ -29,7 +30,7 @@ export async function getPublishedInvitation(slug: string): Promise<PublishedInv
   const theme = (v.theme ?? {}) as { templateCode?: string; paletteIndex?: number };
   return {
     slug: inv.slug as string,
-    templateCode: theme.templateCode ?? "S1",
+    templateCode: theme.templateCode ?? DEFAULT_TEMPLATE_CODE,
     paletteIndex: theme.paletteIndex ?? 0,
     plan: (inv.plan_key as PublishedInvitation["plan"]) ?? "essentiel",
     status: "live",

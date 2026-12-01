@@ -18,6 +18,8 @@ export const CEREMONY_KINDS = [
   "sabeh",
   "engagement",
   "birthday",
+  "conference",
+  "gala",
   "custom",
 ] as const;
 
@@ -121,20 +123,56 @@ export const birthdayContent = z.object({
   ...common,
 });
 
+/** Logo as https URL or a small image re-encoded in the browser (PNG/WebP/JPEG data URL, max ~150 KB). */
+export const logoUrl = z
+  .string()
+  .max(200_000)
+  .refine((u) => /^https:\/\//.test(u) || /^data:image\/(png|webp|jpeg);base64,[A-Za-z0-9+/=]+$/.test(u), "invalid_logo");
+
+export const agendaItem = z.object({
+  id: z.string().min(1),
+  time: z.string().regex(/^([01][0-9]|2[0-3]):[0-5][0-9]$/, "invalid_time"),
+  title: i18nText,
+  speaker: z.string().trim().max(120).optional(),
+});
+export type AgendaItem = z.infer<typeof agendaItem>;
+
+export const speaker = z.object({
+  id: z.string().min(1),
+  name: z.string().trim().min(1).max(120),
+  role: optionalI18nText,
+});
+export type Speaker = z.infer<typeof speaker>;
+
+/** Conferences, seminars, product launches and gala dinners (pro templates C1-C5). */
+export const conferenceContent = z.object({
+  eventType: z.literal("conference"),
+  eventName: i18nText,
+  organizer: optionalI18nText,
+  logoUrl: logoUrl.optional(),
+  registrationUrl: z.url({ protocol: /^https?$/ }).optional(),
+  ceremonies: z.array(ceremony).min(1).max(5),
+  agenda: z.array(agendaItem).max(30).default([]),
+  speakers: z.array(speaker).max(20).default([]),
+  ...common,
+});
+
 export const invitationContent = z.discriminatedUnion("eventType", [
   weddingContent,
   engagementContent,
   birthdayContent,
+  conferenceContent,
 ]);
 
 export type InvitationContent = z.infer<typeof invitationContent>;
 export type EventTypeKey = InvitationContent["eventType"];
-export const EVENT_TYPES: EventTypeKey[] = ["wedding", "engagement", "birthday"];
+export const EVENT_TYPES: EventTypeKey[] = ["wedding", "engagement", "birthday", "conference"];
 
 /** Display title for an invitation, used in the page title and the WhatsApp preview. */
 export function invitationTitle(c: InvitationContent, locale: "fr" | "ar"): string {
   const pick = (t: { fr?: string; ar?: string }) => t[locale] || t.fr || t.ar || "";
   if (c.eventType === "birthday") return pick(c.celebrant);
+  if (c.eventType === "conference") return pick(c.eventName);
   const and = locale === "ar" ? " و" : " & ";
   return `${pick(c.partnerA)}${and}${pick(c.partnerB)}`;
 }

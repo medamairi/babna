@@ -46,13 +46,15 @@
   },
   "catalogue": {
     "title": "Nos modèles",
-    "lead": "21 modèles modernes en 6 thèmes. Les modèles marqués « Lancement » sont disponibles en premier.",
+    "lead": "28 modèles clairs et doux pour les yeux, en 4 familles. Chaque modèle s'anime et s'ouvre comme une porte. Les modèles marqués « Lancement » sont disponibles en premier.",
     "launch": "Lancement",
     "try": "Voir la démo",
     "palettes": "palettes",
     "create": "Créer avec ce modèle",
     "favourite": "Ajouter aux favoris",
-    "unfavourite": "Retirer des favoris"
+    "unfavourite": "Retirer des favoris",
+    "soon": "Bientôt",
+    "soonHint": "Bientôt : invitations de conférence et de gala"
   },
   "invitation": {
     "open": "Ouvrir l'invitation",
@@ -79,7 +81,12 @@
     "mabroukPlaceholder": "Votre message pour les mariés…",
     "mabroukSend": "Envoyer sur WhatsApp",
     "music": "Musique",
-    "madeWith": "Créé avec Babna"
+    "madeWith": "Créé avec Babna",
+    "agenda": "Programme",
+    "speakers": "Intervenants",
+    "register": "S'inscrire",
+    "registerHint": "L'inscription se fait sur le site de l'organisateur.",
+    "organizedBy": "Organisé par"
   },
   "auth": {
     "title": "Connexion à Babna",
@@ -154,7 +161,8 @@
     "eventTypes": {
       "wedding": "Mariage",
       "engagement": "Fiançailles",
-      "birthday": "Anniversaire"
+      "birthday": "Anniversaire",
+      "conference": "Conférence, séminaire ou gala"
     },
     "languages": "Langues de l'invitation",
     "both": "Français et arabe",
@@ -180,7 +188,9 @@
       "sabeh": "Sbah",
       "engagement": "Fiançailles",
       "birthday": "Anniversaire",
-      "custom": "Autre"
+      "custom": "Autre",
+      "conference": "Conférence",
+      "gala": "Gala"
     },
     "ceremonyTitle": "Titre",
     "when": "Date et heure",
@@ -220,8 +230,30 @@
       "date": "la date de chaque cérémonie",
       "song": "la confirmation des droits de la chanson",
       "phone": "un numéro WhatsApp valide",
-      "other": "quelques champs"
-    }
+      "other": "quelques champs",
+      "agenda": "l'heure et le titre de chaque point du programme",
+      "logo": "un logo valide",
+      "registration": "un lien d'inscription valide",
+      "eventName": "le nom de l'événement",
+      "speakers": "le nom de chaque intervenant"
+    },
+    "eventName": "Nom de l'événement",
+    "organizer": "Organisateur (entreprise ou association)",
+    "logo": "Logo",
+    "logoHint": "PNG, JPG ou WebP. Il est réduit sur votre appareil.",
+    "logoRemove": "Retirer le logo",
+    "logoError": "Ce fichier n'est pas une image utilisable.",
+    "registrationUrl": "Lien d'inscription (facultatif, sinon réponse RSVP)",
+    "agenda": "Programme détaillé",
+    "agendaTime": "Heure",
+    "agendaTitle": "Intitulé",
+    "agendaSpeaker": "Intervenant (facultatif)",
+    "addAgenda": "Ajouter un point",
+    "speakers": "Intervenants",
+    "speakerName": "Nom",
+    "speakerRole": "Fonction",
+    "addSpeaker": "Ajouter un intervenant",
+    "whereWhen": "Lieu et date"
   },
   "card": {
     "title": "Carte imprimable",

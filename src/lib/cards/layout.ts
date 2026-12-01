@@ -35,6 +35,7 @@ const EYEBROW: Record<InvitationContent["eventType"], Record<Locale, string>> = 
   wedding: { fr: "Invitation au mariage", ar: "دعوة زفاف" },
   engagement: { fr: "Invitation aux fiançailles", ar: "دعوة خطوبة" },
   birthday: { fr: "Invitation à l'anniversaire", ar: "دعوة عيد ميلاد" },
+  conference: { fr: "Invitation", ar: "دعوة" },
 };
 
 const SCAN: Record<Locale, string> = {
@@ -58,6 +59,7 @@ function texts(t: { fr?: string; ar?: string } | undefined, locales: Locale[], f
 function namesOf(c: InvitationContent, l: Locale): string {
   const pick = (t: { fr?: string; ar?: string }) => t[l] || t.fr || t.ar || "";
   if (c.eventType === "birthday") return pick(c.celebrant);
+  if (c.eventType === "conference") return pick(c.eventName);
   return `${pick(c.partnerA)}${l === "ar" ? " و" : " & "}${pick(c.partnerB)}`;
 }
 
@@ -70,7 +72,12 @@ export function cardContent(c: InvitationContent, lang: CardLanguage, url: strin
   return {
     eyebrow: locales.map((l) => ({ text: EYEBROW[c.eventType][l], lang: l })),
     names: uniqueNames,
-    families: c.eventType === "birthday" ? [] : texts(c.families, locales, false),
+    families:
+      c.eventType === "birthday"
+        ? []
+        : c.eventType === "conference"
+          ? texts(c.organizer, locales, false)
+          : texts(c.families, locales, false),
     message: texts(c.message, locales, false),
     ceremonies: [...c.ceremonies]
       .sort((a, b) => a.startsAt.localeCompare(b.startsAt))

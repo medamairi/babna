@@ -1,5 +1,5 @@
 import type { Ceremony, EventTypeKey, InvitationContent } from "@/lib/content/schemas";
-import { getTemplate } from "@/lib/templates";
+import { DEFAULT_TEMPLATE_CODE, getTemplate, isAvailable } from "@/lib/templates";
 
 export interface EditorDraft {
   templateCode: string;
@@ -33,20 +33,32 @@ export function newCeremony(kind: Ceremony["kind"], startsAt = defaultStart()): 
     sabeh: { fr: "Sbah", ar: "الصباح" },
     engagement: { fr: "Fiançailles", ar: "الخطوبة" },
     birthday: { fr: "Fête d'anniversaire", ar: "حفلة عيد الميلاد" },
+    conference: { fr: "Conférence", ar: "المؤتمر" },
+    gala: { fr: "Dîner de gala", ar: "عشاء الحفل" },
     custom: { fr: "Événement", ar: "مناسبة" },
   };
   return { id: newId(), kind, title: titles[kind], startsAt, timezone: "Africa/Tunis", venueName: "" };
 }
 
-function defaultStart(): string {
+function defaultStart(time = "20:00"): string {
   const d = new Date();
   d.setUTCMonth(d.getUTCMonth() + 3, 1);
-  return localInputToIso(`${d.toISOString().slice(0, 10)}T20:00`, "Africa/Tunis");
+  return localInputToIso(`${d.toISOString().slice(0, 10)}T${time}`, "Africa/Tunis");
 }
 
 /** A fresh, empty invitation for an event type. */
 export function newContent(eventType: EventTypeKey): InvitationContent {
   const common = { languages: ["fr", "ar"] as ("fr" | "ar")[], gallery: [], sections: { ...DEFAULT_SECTIONS } };
+  if (eventType === "conference")
+    return {
+      eventType,
+      eventName: {},
+      ceremonies: [newCeremony("conference", defaultStart("09:00"))],
+      agenda: [],
+      speakers: [],
+      ...common,
+      sections: { ...DEFAULT_SECTIONS, mabrouk: false, countdown: false },
+    } as InvitationContent;
   if (eventType === "birthday")
     return { eventType, celebrant: {}, ceremonies: [newCeremony("birthday")], ...common } as InvitationContent;
   if (eventType === "engagement")
@@ -61,11 +73,13 @@ export function newContent(eventType: EventTypeKey): InvitationContent {
 }
 
 export function newDraft(templateCode: string, eventType?: EventTypeKey): EditorDraft {
-  const template = getTemplate(templateCode);
+  const chosen = getTemplate(templateCode);
+  // Corporate templates wait for a conference event type: fall back to the default template.
+  const template = chosen && isAvailable(chosen) ? chosen : getTemplate(DEFAULT_TEMPLATE_CODE);
   const type =
     eventType && template?.eventTypes.includes(eventType) ? eventType : (template?.eventTypes[0] ?? "wedding");
   return {
-    templateCode: template?.code ?? "S1",
+    templateCode: template?.code ?? DEFAULT_TEMPLATE_CODE,
     paletteIndex: 0,
     content: newContent(type),
     updatedAt: new Date().toISOString(),

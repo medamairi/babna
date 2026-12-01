@@ -7,7 +7,7 @@ import { negotiateLocale, pickText } from "@/lib/i18n/config";
 
 describe("content schemas", () => {
   it("accepts every demo invitation", () => {
-    for (const t of TEMPLATES) {
+    for (const t of TEMPLATES.filter((t) => t.eventTypes.length > 0)) {
       const demo = getDemoInvitation(`demo-${t.slug}`);
       expect(demo, t.code).toBeDefined();
       expect(invitationContent.safeParse(demo!.content).success, t.code).toBe(true);
@@ -46,10 +46,12 @@ describe("change summary for the Updated banner", () => {
 });
 
 describe("catalogue and i18n", () => {
-  it("has 21 templates with 9 launch templates and 3 palettes each", () => {
-    expect(TEMPLATES).toHaveLength(21);
-    expect(LAUNCH_TEMPLATES.map((t) => t.code).sort()).toEqual(["F1", "F2", "K2", "M2", "N1", "S1", "S2", "T1", "T4"]);
-    expect(TEMPLATES.every((t) => t.palettes.length === 3)).toBe(true);
+  it("has 28 light templates with 12 launch templates and 3 palettes each", () => {
+    expect(TEMPLATES).toHaveLength(28);
+    expect(LAUNCH_TEMPLATES.map((t) => t.code).sort()).toEqual(
+      ["C1", "C2", "C3", "J1", "J2", "J7", "P1", "P2", "W1", "W2", "W3", "W4"],
+    );
+    expect(TEMPLATES.every((t) => t.palettes.length === 3 && !t.dark)).toBe(true);
   });
   it("falls back to the other language and negotiates the locale", () => {
     expect(pickText({ ar: "مرحبا" }, "fr")).toBe("مرحبا");

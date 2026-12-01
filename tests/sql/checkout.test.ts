@@ -26,7 +26,7 @@ async function newInvitation(slug: string) {
   await as(HOST);
   const [r] = await rows<{ id: string }>(
     `insert into public.invitations (owner_id, event_type_key, template_code, slug, content_draft)
-     values ($1, 'wedding', 'S1', $2, '{"eventType":"wedding"}') returning id`,
+     values ($1, 'wedding', 'J1', $2, '{"eventType":"wedding"}') returning id`,
     [HOST, slug],
   );
   return r.id;
@@ -86,7 +86,7 @@ describe("checkout and manual payment (database)", () => {
     const [live] = await rows("select status, plan_key, published_version from public.admin_confirm_order($1, null)", [o.id]);
     expect(live).toEqual({ status: "live", plan_key: "essentiel", published_version: 1 });
     const [v] = await rows("select version, theme from public.invitation_versions where invitation_id = $1", [inv]);
-    expect(v).toEqual({ version: 1, theme: { templateCode: "S1", paletteIndex: 0 } });
+    expect(v).toEqual({ version: 1, theme: { templateCode: "J1", paletteIndex: 0 } });
     const pays = await rows("select status from public.payments where order_id = $1 order by created_at", [o.id]);
     expect(pays.map((p) => p.status)).toEqual(["rejected", "verified"]);
     expect(await error("select public.admin_confirm_order($1, null)", [o.id])).toMatch(/invalid_status/);
