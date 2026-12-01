@@ -17,6 +17,11 @@ Product decisions live in the specification (section 2). This file records engin
 | 2026-11-30 | Favourites keyed by `template_code`, invitations store `template_code` too | The catalogue lives in code; codes are stable, ids are not |
 | 2026-11-30 | Without Supabase keys the app runs in browser-only mode (editor and favourites in `localStorage`, account pages show a notice) | Lets us build and demo before the Supabase projects exist |
 | 2026-11-30 | Editor preview renders the real `InvitationView` with a `preview` flag (no polling, opening skipped, "Brouillon" watermark) | What the host sees is exactly what guests will see |
+| 2026-12-01 | Orders are priced, confirmed and published only inside Postgres `security definer` functions (`create_order`, `submit_payment_proof`, `admin_confirm_order`, `admin_reject_order`) | One place enforces "only an admin marks paid" and makes publish atomic; hosts cannot bypass it through the API |
+| 2026-12-01 | Launch offer stored in `app_settings` (`launch_offer`: plan, priceOf, limit) | Configuration, not code; admins can stop it without a deploy |
+| 2026-12-01 | Payment proofs in a private Supabase Storage bucket (`payment-proofs`), uploaded by the server after a byte-level type check, viewed by admins through 10-minute signed URLs | R2 not set up yet (spec fallback); free 1 GB is plenty for screenshots |
+| 2026-12-01 | Printable card drawn on a `<canvas>` in the browser (template palette and fonts, QR via `qrcode`), PNG from the canvas, A5 PDF via `pdf-lib` loaded on click | Instead of Satori + resvg on the Worker: keeps the 3 MiB Worker bundle free, one renderer for preview, PNG and PDF, correct Arabic shaping by the browser |
+| 2026-12-01 | SQL behaviour tested with PGlite (in-memory Postgres) in Vitest (`tests/sql`) | Payment rules run on every CI build without a Supabase project or Docker |
 
 ## M0 measurements (29 Nov 2026)
 

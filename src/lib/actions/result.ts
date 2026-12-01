@@ -1,4 +1,18 @@
-export type ActionError = "not_configured" | "unauthenticated" | "invalid" | "not_found" | "server";
+export type ActionError =
+  | "not_configured"
+  | "unauthenticated"
+  | "forbidden"
+  | "invalid"
+  | "not_found"
+  | "server"
+  // Checkout and payment
+  | "invalid_promo"
+  | "in_review"
+  | "not_an_upgrade"
+  | "proof_required"
+  | "invalid_status"
+  | "file_too_large"
+  | "file_type";
 export type ActionResult<T = undefined> = { ok: true; data: T } | { ok: false; error: ActionError; message?: string };
 
 export const ok = <T>(data: T): ActionResult<T> => ({ ok: true, data });

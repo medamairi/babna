@@ -143,3 +143,64 @@ export async function getMyInvitation(id: string): Promise<ActionResult<EditorDr
     updatedAt: data.updated_at as string,
   });
 }
+
+export interface InvitationMeta {
+  id: string;
+  slug: string;
+  status: InvitationSummary["status"];
+  planKey: "essentiel" | "premium" | "prestige" | null;
+  title: string;
+  templateCode: string;
+  paletteIndex: number;
+  draft: InvitationContent;
+  /** Content of the published version (what guests see), when live. */
+  published: InvitationContent | null;
+  /** Unpaid or in-review order for this invitation, if any. */
+  openOrder: { reference: string; status: string } | null;
+}
+
+/** Everything the checkout and card pages need about one of the host's invitations. */
+export async function getMyInvitationMeta(id: string): Promise<ActionResult<InvitationMeta>> {
+  if (!z.uuid().safeParse(id).success) return fail("invalid");
+  const a = await authed();
+  if (!a.ok) return a.error;
+  const { data, error } = await a.supabase
+    .from("invitations")
+    .select("id, slug, status, plan_key, template_code, palette_index, content_draft, published_version")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) return fail("server", error.message);
+  if (!data) return fail("not_found");
+  const [version, order] = await Promise.all([
+    data.published_version
+      ? a.supabase
+          .from("invitation_versions")
+          .select("content, theme")
+          .eq("invitation_id", id)
+          .eq("version", data.published_version)
+          .maybeSingle()
+      : Promise.resolve({ data: null }),
+    a.supabase
+      .from("orders")
+      .select("reference, status")
+      .eq("invitation_id", id)
+      .in("status", ["pending", "awaiting_confirmation", "rejected"])
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+  ]);
+  const theme = (version.data?.theme ?? {}) as { templateCode?: string; paletteIndex?: number };
+  const draft = data.content_draft as InvitationContent;
+  return ok({
+    id: data.id as string,
+    slug: data.slug as string,
+    status: data.status as InvitationSummary["status"],
+    planKey: (data.plan_key as InvitationMeta["planKey"]) ?? null,
+    title: titleOf(draft),
+    templateCode: theme.templateCode ?? (data.template_code as string) ?? "S1",
+    paletteIndex: theme.paletteIndex ?? (data.palette_index as number) ?? 0,
+    draft,
+    published: (version.data?.content as InvitationContent) ?? null,
+    openOrder: order.data ? { reference: order.data.reference as string, status: order.data.status as string } : null,
+  });
+}
