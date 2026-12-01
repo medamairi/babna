@@ -1,0 +1,129 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { confirmOrder, rejectOrder, type AdminOrder } from "@/lib/actions/orders";
+import { formatDate, formatNumber, type Locale } from "@/lib/i18n/config";
+import type { Dictionary } from "@/lib/i18n/dictionaries";
+import { CONFIRMATION_ALERT_MS, formatTnd } from "@/lib/payments/order-state";
+import { normalisePhone } from "@/lib/whatsapp";
+import { StatusPill } from "@/components/checkout/StatusPill";
+
+interface Props {
+  order: AdminOrder;
+  locale: Locale;
+  liveUrl: string;
+  planName: string;
+  t: Dictionary["admin"];
+  tOrders: Dictionary["orders"];
+}
+
+export function AdminOrderCard({ order: o, locale, liveUrl, planName, t, tOrders }: Props) {
+  const router = useRouter();
+  const [note, setNote] = useState("");
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [pending, start] = useTransition();
+  const err = (k: string) => (t.errors as Record<string, string>)[k] ?? t.errors.server;
+  const waitedMs = o.waitedMs;
+  const late = o.status === "awaiting_confirmation" && waitedMs > CONFIRMATION_ALERT_MS;
+  const phone = o.customer.phone || o.hostWhatsapp;
+  const decidable = o.status === "awaiting_confirmation" || o.status === "pending";
+
+  function act(kind: "confirm" | "reject") {
+    setMsg(null);
+    start(async () => {
+      const r = kind === "confirm" ? await confirmOrder({ orderId: o.id, note }) : await rejectOrder({ orderId: o.id, note });
+      if (r.ok) {
+        setMsg({ ok: true, text: kind === "confirm" ? t.confirmed : t.rejectedDone });
+        router.refresh();
+      } else setMsg({ ok: false, text: err(r.error) });
+    });
+  }
+
+  return (
+    <article className={`grid gap-5 rounded-2xl bg-white p-5 md:grid-cols-[200px_1fr] ${late ? "ring-2 ring-amber-400" : ""}`}>
+      <div>
+        <p className="text-xs font-medium text-nuit/60">{t.proof}</p>
+        {o.payment?.proofUrl ? (
+          <a href={o.payment.proofUrl} target="_blank" rel="noopener noreferrer" className="mt-1 block">
+            {o.payment.proofMime === "application/pdf" ? (
+              <span className="flex h-40 items-center justify-center rounded-xl bg-nuit/5 text-sm">PDF ↗</span>
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element -- short-lived signed URL
+              <img src={o.payment.proofUrl} alt={t.proof} className="h-48 w-full rounded-xl object-cover object-top" />
+            )}
+          </a>
+        ) : (
+          <p className="mt-1 flex h-40 items-center justify-center rounded-xl bg-nuit/5 text-sm text-nuit/50">{t.noProof}</p>
+        )}
+      </div>
+      <div className="min-w-0 space-y-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <span dir="ltr" className="font-mono text-lg font-semibold">{o.reference}</span>
+          <StatusPill status={o.status} label={tOrders.status[o.status]} />
+          <span className="text-lg font-semibold">{formatTnd(o.amount, locale)}</span>
+          <span className="text-sm text-nuit/60">
+            {planName}
+            {o.kind === "upgrade" && ` · ${tOrders.kind.upgrade}`}
+          </span>
+          {late && <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-medium text-amber-900">{t.late}</span>}
+        </div>
+        <dl className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
+          <div>
+            <dt className="inline text-nuit/60">{t.customer} : </dt>
+            <dd className="inline">{[o.customer.name, o.customer.email].filter(Boolean).join(" · ") || "—"}</dd>
+          </div>
+          <div>
+            <dt className="inline text-nuit/60">{t.invitation} : </dt>
+            <dd className="inline">
+              <a href={liveUrl} target="_blank" rel="noopener" className="text-bleu">
+                {o.invitation.title || o.invitation.slug}
+              </a>
+            </dd>
+          </div>
+          <div>
+            <dt className="inline text-nuit/60">{t.txRef} : </dt>
+            <dd className="inline">
+              {o.payment ? `${tOrders.methods[o.payment.method as "d17"] ?? o.payment.method} · ` : ""}
+              <span dir="ltr" className="font-mono">{o.payment?.ref ?? "—"}</span>
+            </dd>
+          </div>
+          {o.proofUploadedAt && (
+            <div>
+              <dt className="inline text-nuit/60">{t.waitingFor} : </dt>
+              <dd className="inline">
+                {formatDate(new Date(o.proofUploadedAt), locale, { dateStyle: "short", timeStyle: "short", hourCycle: "h23" })} (
+                {t.minutes.replace("{n}", formatNumber(Math.floor(waitedMs / 60000), locale))})
+              </dd>
+            </div>
+          )}
+        </dl>
+        {o.adminNote && <p className="text-sm text-nuit/70">“{o.adminNote}”</p>}
+        {decidable && (
+          <div className="flex flex-wrap items-end gap-3">
+            <label className="min-w-56 flex-1 text-sm">
+              <span className="text-nuit/60">{t.note}</span>
+              <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} className="mt-1 block w-full rounded-xl border border-nuit/15 px-3 py-2" />
+            </label>
+            <button type="button" disabled={pending} onClick={() => act("confirm")} className="rounded-full bg-emerald-700 px-5 py-2.5 text-sm font-medium text-white disabled:opacity-60">
+              {t.confirm}
+            </button>
+            <button type="button" disabled={pending || !note.trim()} onClick={() => act("reject")} className="rounded-full border border-red-300 px-5 py-2.5 text-sm font-medium text-red-800 disabled:opacity-50">
+              {t.reject}
+            </button>
+            {phone && (
+              <a href={`https://wa.me/${normalisePhone(phone)}?text=${encodeURIComponent(o.reference)}`} target="_blank" rel="noopener noreferrer" className="rounded-full border border-nuit/15 px-4 py-2.5 text-sm">
+                {t.whatsapp}
+              </a>
+            )}
+          </div>
+        )}
+        {msg && (
+          <p role="status" className={`text-sm ${msg.ok ? "text-emerald-700" : "text-red-700"}`}>
+            {msg.text}
+          </p>
+        )}
+      </div>
+    </article>
+  );
+}

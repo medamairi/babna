@@ -17,6 +17,12 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary["nav"]
           <Link href={`/${locale}/modeles`} className="hover:text-bleu">
             {t.templates}
           </Link>
+          <Link href={`/${locale}/tarifs`} className="hover:text-bleu">
+            {t.pricing}
+          </Link>
+          <Link href={`/${locale}/compte`} className="hidden hover:text-bleu sm:inline">
+            {t.account}
+          </Link>
           <Link
             href={`/${other}`}
             hrefLang={other}
