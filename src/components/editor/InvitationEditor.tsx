@@ -100,7 +100,7 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
 
   const langs = c.languages;
   const preview = (
-    <div className="mx-auto h-[720px] w-[360px] max-w-full overflow-y-auto rounded-[2.5rem] border-[10px] border-nuit shadow-2xl [transform:translateZ(0)]">
+    <div className="mx-auto h-[720px] w-[360px] max-w-full overflow-y-auto rounded-[2.6rem] border-[10px] border-white shadow-[0_40px_80px_rgb(14_27_51/0.2)] ring-1 ring-nuit/5 [transform:translateZ(0)]">
       <InvitationView
         preview
         invitation={{
@@ -122,18 +122,18 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-2xl font-semibold sm:text-3xl">{t.title}</h1>
+        <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">{t.title}</h1>
         <div className="flex items-center gap-3 text-sm">
           <SaveBadge state={save} t={t} />
           {mode.kind === "local" &&
             (signedIn ? (
-              <button type="button" onClick={moveToAccount} className="rounded-full bg-bleu px-4 py-2 text-white">
+              <button type="button" onClick={moveToAccount} className="btn btn-primary !min-h-10 !py-2 text-sm">
                 {t.saveToAccount}
               </button>
             ) : (
               <Link
                 href={`/${locale}/connexion?next=${encodeURIComponent(`/${locale}/creer?import=1`)}`}
-                className="rounded-full bg-bleu px-4 py-2 text-white"
+                className="btn btn-primary !min-h-10 !py-2 text-sm"
               >
                 {t.saveToAccount}
               </Link>
@@ -143,21 +143,27 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
 
       <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_380px]">
         <div className={showPreview ? "hidden lg:block" : ""}>
-          <nav className="flex gap-2 overflow-x-auto" aria-label={t.title}>
+          <nav className="no-scrollbar glass flex gap-1 overflow-x-auto rounded-full p-1.5" aria-label={t.title}>
             {STEPS.map((s, i) => (
               <button
                 key={s}
                 type="button"
                 onClick={() => setStep(s)}
                 aria-current={step === s ? "step" : undefined}
-                className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium ${step === s ? "bg-nuit text-white" : "bg-white text-nuit"}`}
+                className={`flex min-h-10 shrink-0 items-center gap-2 rounded-full ps-1.5 pe-4 text-sm font-medium transition-colors ${step === s ? "bg-nuit text-white" : "text-nuit hover:bg-white"}`}
               >
-                {i + 1}. {t.steps[s]}
+                <span
+                  aria-hidden
+                  className={`grid size-7 place-items-center rounded-full text-xs ${step === s ? "bg-lagune text-white" : "bg-ecume text-[#0b7d72]"}`}
+                >
+                  {i + 1}
+                </span>
+                {t.steps[s]}
               </button>
             ))}
           </nav>
 
-          <div className="mt-6 space-y-6 rounded-3xl border border-nuit/10 bg-white p-5 sm:p-6">
+          <div className="card-soft mt-6 space-y-6 p-5 sm:p-8">
             {step === "details" && (
               <>
                 <Field label={t.eventType}>
@@ -276,14 +282,18 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
                 {c.ceremonies.length < maxCeremonies(c.eventType) && (
                   <button
                     type="button"
-                    className="rounded-full border border-dashed border-bleu px-4 py-2 text-sm font-medium text-bleu"
+                    className="min-h-11 rounded-full border border-dashed border-bleu px-4 py-2 text-sm font-medium text-bleu hover:bg-ecume"
                     onClick={() =>
                       update((o) => ({
                         ...o,
                         ceremonies: [
                           ...o.ceremonies,
                           newCeremony(
-                            o.eventType === "wedding" ? "henna" : o.eventType === "conference" ? "conference" : "custom",
+                            o.eventType === "wedding"
+                              ? "henna"
+                              : o.eventType === "conference"
+                                ? "conference"
+                                : "custom",
                           ),
                         ],
                       }))
@@ -383,7 +393,10 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
           </div>
         </div>
 
-        <aside className={showPreview ? "" : "hidden lg:block"} aria-label={t.preview}>
+        <aside
+          className={`lg:sticky lg:top-24 lg:self-start ${showPreview ? "" : "hidden lg:block"}`}
+          aria-label={t.preview}
+        >
           <p className="mb-3 text-center text-sm font-medium text-nuit/70">{t.preview}</p>
           {preview}
         </aside>
@@ -392,7 +405,7 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
       <button
         type="button"
         onClick={() => setShowPreview((v) => !v)}
-        className="fixed bottom-4 start-1/2 z-30 -translate-x-1/2 rounded-full bg-nuit px-5 py-3 text-sm font-medium text-white shadow-lg lg:hidden rtl:translate-x-1/2"
+        className="btn btn-primary fixed bottom-4 left-1/2 z-30 -translate-x-1/2 shadow-lg lg:hidden"
       >
         {showPreview ? t.hidePreview : t.showPreview}
       </button>
@@ -400,8 +413,7 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
   );
 }
 
-const inputCls =
-  "mt-1 w-full rounded-xl border border-nuit/15 bg-chaux px-3 py-2.5 text-base focus:border-bleu focus:outline-none";
+const inputCls = "field";
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -477,7 +489,7 @@ function CeremonyFields({
   onRemove: () => void;
 }) {
   return (
-    <div className="space-y-4 rounded-2xl border border-nuit/10 p-4">
+    <div className="space-y-4 rounded-2xl border border-nuit/8 bg-chaux/70 p-4">
       <div className="flex items-end justify-between gap-3">
         <Field label={t.ceremonyKind}>
           <select
@@ -693,7 +705,11 @@ function LogoField({
       <div className="mt-2 flex flex-wrap items-center gap-4">
         {value && (
           // eslint-disable-next-line @next/next/no-img-element -- data URL preview
-          <img src={value} alt="" className="h-16 w-auto max-w-40 rounded-lg border border-nuit/10 bg-white object-contain p-1" />
+          <img
+            src={value}
+            alt=""
+            className="h-16 w-auto max-w-40 rounded-lg border border-nuit/10 bg-white object-contain p-1"
+          />
         )}
         <input
           type="file"
@@ -722,7 +738,7 @@ function AgendaFields({ content: c, langs, t, update }: ConfProps) {
     <fieldset className="space-y-3">
       <legend className="text-base font-semibold">{t.agenda}</legend>
       {c.agenda.map((a, i) => (
-        <div key={a.id} className="space-y-3 rounded-2xl border border-nuit/10 p-4">
+        <div key={a.id} className="space-y-3 rounded-2xl border border-nuit/8 bg-chaux/70 p-4">
           <div className="flex items-end justify-between gap-3">
             <Field label={t.agendaTime}>
               <input
@@ -755,7 +771,7 @@ function AgendaFields({ content: c, langs, t, update }: ConfProps) {
       {c.agenda.length < 30 && (
         <button
           type="button"
-          className="rounded-full border border-dashed border-bleu px-4 py-2 text-sm font-medium text-bleu"
+          className="min-h-11 rounded-full border border-dashed border-bleu px-4 py-2 text-sm font-medium text-bleu hover:bg-ecume"
           onClick={() =>
             update(
               conf((o) => ({
@@ -787,7 +803,7 @@ function SpeakerFields({ content: c, langs, t, update }: ConfProps) {
     <fieldset className="space-y-3">
       <legend className="text-base font-semibold">{t.speakers}</legend>
       {c.speakers.map((sp, i) => (
-        <div key={sp.id} className="space-y-3 rounded-2xl border border-nuit/10 p-4">
+        <div key={sp.id} className="space-y-3 rounded-2xl border border-nuit/8 bg-chaux/70 p-4">
           <div className="flex items-end gap-3">
             <div className="min-w-0 flex-1">
               <Field label={t.speakerName}>
@@ -819,7 +835,7 @@ function SpeakerFields({ content: c, langs, t, update }: ConfProps) {
       {c.speakers.length < 20 && (
         <button
           type="button"
-          className="rounded-full border border-dashed border-bleu px-4 py-2 text-sm font-medium text-bleu"
+          className="min-h-11 rounded-full border border-dashed border-bleu px-4 py-2 text-sm font-medium text-bleu hover:bg-ecume"
           onClick={() => update(conf((o) => ({ ...o, speakers: [...o.speakers, { id: newId(), name: "" }] })))}
         >
           + {t.addSpeaker}

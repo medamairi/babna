@@ -10,7 +10,10 @@
     "switchLang": "العربية",
     "account": "Mon espace",
     "create": "Créer",
-    "admin": "Admin"
+    "admin": "Admin",
+    "howItWorks": "Comment ça marche",
+    "menu": "Menu",
+    "close": "Fermer"
   },
   "home": {
     "tagline": "L'invitation qu'on ouvre",
@@ -42,7 +45,51 @@
         "title": "Paiement simple",
         "text": "Flouci, D17 ou virement : envoyez la capture, on confirme."
       }
-    ]
+    ],
+    "eyebrowBadge": "Nouveau",
+    "eyebrow": "28 modèles pour mariage, henné, fête et conférence",
+    "titleStart": "Ouvrez la porte à vos ",
+    "titleAccent": "invités",
+    "titleEnd": ", d'un seul lien.",
+    "trust": [
+      "Brouillon gratuit",
+      "Français et arabe",
+      "Carte imprimable offerte"
+    ],
+    "chipMabrouk": "Mabrouk !",
+    "chipMabroukSub": "12 vœux reçus",
+    "chipCountdown": "J - 24",
+    "chipDate": "Samedi 18 juillet",
+    "galleryStart": "Un modèle pour chaque ",
+    "galleryAccent": "porte",
+    "galleryEnd": " qui s'ouvre",
+    "gallerySub": "Clairs, élégants et animés. Inspirés de la Tunisie d'aujourd'hui.",
+    "all": "Tous les modèles",
+    "stepsStart": "Prête en ",
+    "stepsAccent": "trois",
+    "stepsEnd": " étapes",
+    "steps": [
+      {
+        "title": "Choisissez",
+        "text": "Un modèle et sa palette. Gardez vos favoris pour plus tard."
+      },
+      {
+        "title": "Personnalisez",
+        "text": "Noms, date, lieu, programme. L'aperçu suit chaque mot que vous tapez."
+      },
+      {
+        "title": "Partagez",
+        "text": "Payez par Flouci, D17 ou virement, puis envoyez votre lien sur WhatsApp."
+      }
+    ],
+    "featuresStart": "Tout ce qu'une invitation ",
+    "featuresAccent": "tunisienne",
+    "featuresEnd": " mérite",
+    "bandStart": "Votre brouillon est ",
+    "bandAccent": "gratuit",
+    "bandEnd": ".",
+    "bandText": "Vous ne payez que pour publier le lien. À partir de {price}.",
+    "bandCta": "Commencer maintenant"
   },
   "catalogue": {
     "title": "Nos modèles",
@@ -438,5 +485,10 @@
       "server": "Une erreur est survenue."
     },
     "minutes": "{n} min"
+  },
+  "footer": {
+    "tagline": "L'invitation qu'on ouvre. Faite en Tunisie.",
+    "product": "Babna",
+    "legal": "Tous droits réservés."
   }
 }

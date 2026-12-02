@@ -15,22 +15,31 @@ export default async function MyInvitations({ params }: PageProps<"/[locale]/com
     <>
       <LocalDraftNotice locale={locale} text={t.account.localDraft} action={t.account.importDraft} />
       <div className="flex justify-end">
-        <Link href={`/${locale}/modeles`} className="rounded-full bg-bleu px-5 py-2.5 text-sm font-medium text-white">
+        <Link href={`/${locale}/modeles`} className="btn btn-primary">
           + {t.account.new}
         </Link>
       </div>
       {items.length === 0 ? (
-        <p className="mt-8 text-nuit/70">{t.account.empty}</p>
+        <div className="card-soft mt-8 flex flex-col items-center gap-4 p-10 text-center">
+          <svg aria-hidden width="56" height="64" viewBox="0 0 56 64" fill="none" stroke="#2ec4b6" strokeWidth="3">
+            <path d="M6 62V28a22 22 0 0 1 44 0v34M6 62h44" />
+            <circle cx="28" cy="40" r="4" fill="#2ec4b6" stroke="none" />
+          </svg>
+          <p className="text-nuit/70">{t.account.empty}</p>
+          <Link href={`/${locale}/modeles`} className="btn btn-primary">
+            {t.account.new}
+          </Link>
+        </div>
       ) : (
         <ul className="mt-6 grid gap-4 sm:grid-cols-2">
           {items.map((inv) => {
             const tpl = getTemplate(inv.templateCode);
             const art = tpl && illustrationUrl(tpl, 0);
             return (
-              <li key={inv.id} className="flex gap-4 rounded-2xl border border-nuit/10 bg-white p-4">
+              <li key={inv.id} className="card-soft flex gap-4 p-4">
                 <div
                   aria-hidden
-                  className="h-24 w-16 shrink-0 rounded-xl"
+                  className="arch h-28 w-20 shrink-0"
                   style={{
                     background: art
                       ? `url(${art}) center / cover`
