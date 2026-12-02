@@ -22,7 +22,7 @@ export interface CheckoutInstructions {
   reference: string;
   amount: number;
   currency: Currency;
-  methods: { method: ManualMethod; destination: string }[];
+  methods: { method: ManualMethod; destination: string; holder?: string }[];
 }
 
 export type VerifyResult =

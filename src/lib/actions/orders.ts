@@ -168,7 +168,7 @@ export async function getMyOrder(reference: string): Promise<ActionResult<OrderV
 }
 
 /** Payment destinations (Flouci, D17, RIB) come from server env settings, never from the browser. */
-export async function paymentMethods(): Promise<{ method: ManualMethod; destination: string }[]> {
+export async function paymentMethods(): Promise<{ method: ManualMethod; destination: string; holder?: string }[]> {
   const res = await manualProviderFromEnv().createCheckout({ id: "", reference: "", amount: 0, currency: "TND", status: "pending" });
   return "methods" in res ? res.methods : [];
 }

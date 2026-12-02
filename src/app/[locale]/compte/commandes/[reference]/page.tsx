@@ -61,6 +61,11 @@ export default async function OrderPage({ params }: PageProps<"/[locale]/compte/
                       <p className="text-sm font-medium">{to.methods[m.method]}</p>
                       <p className="text-xs text-nuit/60">{to.destination[m.method]}</p>
                       <p dir="ltr" className="break-all font-mono text-sm">{m.destination}</p>
+                      {m.holder && (
+                        <p className="mt-1 text-xs text-nuit/70">
+                          {to.holder} <span className="font-medium text-nuit">{m.holder}</span>
+                        </p>
+                      )}
                     </div>
                     <CopyButton value={m.destination} label={to.copy} done={to.copied} />
                   </li>
