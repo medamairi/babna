@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { invitationContent, invitationTitle, type InvitationContent } from "@/lib/content/schemas";
+import { changeSummary } from "@/lib/invitations/change-summary";
+import { publishKey } from "@/lib/invitations/publish-key";
 import { autoSlug } from "@/lib/slug";
 import { getSupabase } from "@/lib/supabase/server";
 import { DEFAULT_TEMPLATE_CODE, getTemplate } from "@/lib/templates";
@@ -123,18 +125,49 @@ export async function listMyInvitations(): Promise<ActionResult<InvitationSummar
   );
 }
 
-export async function getMyInvitation(id: string): Promise<ActionResult<EditorDraft & { id: string; slug: string }>> {
+/** Where the host's invitation stands, for the editor's "Get my link" / "Publish changes" bar. */
+export interface PublishState {
+  status: InvitationSummary["status"];
+  slug: string;
+  /** `publishKey` of what guests see now; null until the first publication. */
+  publishedKey: string | null;
+}
+
+export async function getMyInvitation(
+  id: string,
+): Promise<ActionResult<EditorDraft & { id: string; slug: string; publish: PublishState }>> {
   if (!z.uuid().safeParse(id).success) return fail("invalid");
   const a = await authed();
   if (!a.ok) return a.error;
   const { data, error } = await a.supabase
     .from("invitations")
-    .select("id, slug, template_code, palette_index, content_draft, updated_at")
+    .select("id, slug, status, published_version, template_code, palette_index, content_draft, updated_at")
     .eq("id", id)
     .maybeSingle();
   if (error) return fail("server", error.message);
   if (!data) return fail("not_found");
+  let publishedKey: string | null = null;
+  if (data.published_version) {
+    const { data: v } = await a.supabase
+      .from("invitation_versions")
+      .select("content, theme")
+      .eq("invitation_id", id)
+      .eq("version", data.published_version)
+      .maybeSingle();
+    const theme = (v?.theme ?? {}) as { templateCode?: string; paletteIndex?: number };
+    if (v)
+      publishedKey = publishKey({
+        templateCode: theme.templateCode ?? DEFAULT_TEMPLATE_CODE,
+        paletteIndex: theme.paletteIndex ?? 0,
+        content: v.content as InvitationContent,
+      });
+  }
   return ok({
+    publish: {
+      status: data.status as InvitationSummary["status"],
+      slug: data.slug as string,
+      publishedKey,
+    },
     id: data.id as string,
     slug: data.slug as string,
     templateCode: (data.template_code as string) ?? DEFAULT_TEMPLATE_CODE,
@@ -142,6 +175,48 @@ export async function getMyInvitation(id: string): Promise<ActionResult<EditorDr
     content: data.content_draft as InvitationContent,
     updatedAt: data.updated_at as string,
   });
+}
+
+/**
+ * "Publish changes" (spec section 8): saves the draft, then makes it the version guests see.
+ * Only for live invitations; the content must be complete. Open guest pages notice the new
+ * version through /api/v/<slug> within 10 seconds and show the "Updated" banner.
+ */
+export async function publishChanges(id: string, draft: EditorDraft): Promise<ActionResult<{ version: number }>> {
+  if (!z.uuid().safeParse(id).success || !checkDraft(draft)) return fail("invalid");
+  if (!invitationContent.safeParse(draft.content).success) return fail("incomplete");
+  const saved = await saveDraft(id, draft);
+  if (!saved.ok) return saved;
+  const a = await authed();
+  if (!a.ok) return a.error;
+  const { data: inv } = await a.supabase
+    .from("invitations")
+    .select("slug, published_version")
+    .eq("id", id)
+    .maybeSingle();
+  if (!inv) return fail("not_found");
+  let summary: ReturnType<typeof changeSummary> = [];
+  if (inv.published_version) {
+    const { data: prev } = await a.supabase
+      .from("invitation_versions")
+      .select("content")
+      .eq("invitation_id", id)
+      .eq("version", inv.published_version)
+      .maybeSingle();
+    try {
+      if (prev) summary = changeSummary(prev.content as InvitationContent, draft.content);
+    } catch {
+      summary = [];
+    }
+  }
+  const { data, error } = await a.supabase.rpc("publish_invitation", { p_invitation: id, p_summary: summary });
+  if (error) {
+    const known = (["not_live", "plan_limit", "not_found"] as const).find((k) => error.message.includes(k));
+    return known ? fail(known) : fail("server", error.message);
+  }
+  revalidatePath(`/i/${inv.slug as string}`);
+  revalidatePath("/[locale]/compte", "layout");
+  return ok({ version: data as number });
 }
 
 export interface InvitationMeta {

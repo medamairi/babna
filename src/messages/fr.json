@@ -253,7 +253,21 @@
     "speakerName": "Nom",
     "speakerRole": "Fonction",
     "addSpeaker": "Ajouter un intervenant",
-    "whereWhen": "Lieu et date"
+    "whereWhen": "Lieu et date",
+    "publish": {
+      "getLink": "Obtenir mon lien",
+      "viewLive": "Voir le lien en ligne",
+      "button": "Publier les modifications",
+      "publishing": "Publication…",
+      "upToDate": "À jour",
+      "pending": "Vos invités voient encore l'ancienne version. Publiez vos modifications quand vous avez terminé.",
+      "done": "Publié. Les invités qui ont le lien ouvert voient la nouvelle version dans les 10 secondes.",
+      "errors": {
+        "error": "La publication a échoué. Réessayez dans un instant.",
+        "incomplete": "Complétez d'abord les informations manquantes.",
+        "plan_limit": "Votre formule ne permet pas autant de cérémonies. Passez à une formule supérieure."
+      }
+    }
   },
   "card": {
     "title": "Carte imprimable",
@@ -372,6 +386,7 @@
       "d17": "Numéro D17",
       "transfer": "RIB"
     },
+    "holder": "Titulaire du compte :",
     "copy": "Copier",
     "copied": "Copié",
     "noMethods": "Les coordonnées de paiement seront bientôt affichées ici. Contactez-nous sur WhatsApp en attendant.",

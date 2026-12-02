@@ -9,7 +9,18 @@ import type { Dictionary } from "@/lib/i18n/dictionaries";
 const input =
   "mt-1 w-full rounded-xl border border-nuit/15 bg-white px-3 py-3 text-base focus:border-bleu focus:outline-none";
 
-export function SignInForm({ locale, next, t }: { locale: Locale; next: string; t: Dictionary["auth"] }) {
+export function SignInForm({
+  locale,
+  next,
+  t,
+  google,
+}: {
+  locale: Locale;
+  next: string;
+  t: Dictionary["auth"];
+  /** Shown only once Google is enabled in Supabase. */
+  google: boolean;
+}) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
@@ -91,14 +102,20 @@ export function SignInForm({ locale, next, t }: { locale: Locale; next: string; 
           {t.errors[error]}
         </p>
       )}
-      <div className="flex items-center gap-3 text-sm text-nuit/50">
-        <span className="h-px flex-1 bg-nuit/15" />
-        {t.or}
-        <span className="h-px flex-1 bg-nuit/15" />
-      </div>
-      <form action={signInWithGoogle.bind(null, locale, next)}>
-        <button className="w-full rounded-full border border-nuit/20 bg-white px-5 py-3 font-medium">{t.google}</button>
-      </form>
+      {google && (
+        <>
+          <div className="flex items-center gap-3 text-sm text-nuit/50">
+            <span className="h-px flex-1 bg-nuit/15" />
+            {t.or}
+            <span className="h-px flex-1 bg-nuit/15" />
+          </div>
+          <form action={signInWithGoogle.bind(null, locale, next)}>
+            <button className="w-full rounded-full border border-nuit/20 bg-white px-5 py-3 font-medium">
+              {t.google}
+            </button>
+          </form>
+        </>
+      )}
     </div>
   );
 }
