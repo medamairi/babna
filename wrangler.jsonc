@@ -9,6 +9,8 @@
     "binding": "ASSETS"
   },
   "observability": { "enabled": true },
+  // Pull request builds run `npx wrangler preview`, which needs this block (it can stay empty).
+  "previews": {},
   "env": {
     "staging": { "name": "babna-staging" }
   }
