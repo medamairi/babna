@@ -85,7 +85,13 @@ Each image is cropped and resized to 1170x2532 WebP in `public/templates-hq/<COD
 
 ## Accounts still to create (all free)
 
-1. Supabase: two projects, `babna-staging` and `babna-production`, EU region. Run the files in `supabase/migrations/` in order, then `supabase/seed-templates.sql` (safe to run again after each catalogue change). The catalogue, scenes and seed are generated: `node scripts/gen-templates.mjs && node --experimental-strip-types scripts/gen-template-seed.mjs`. Enable Email OTP and Google in Auth, add `<site>/auth/callback` as a redirect URL. Then add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `SUPABASE_DB_URL` as GitHub Actions secrets (`SUPABASE_SERVICE_ROLE_KEY` only in Cloudflare, for account deletion).
+1. Supabase (created 2026-12-02, free plan):
+   - `babna-dev` (eu-west-1, Ireland): https://noenxzjczabyagboasne.supabase.co. Its URL and publishable key are in the committed `.env.development`, so `npm run dev` uses it.
+   - `babna-prod` (eu-west-2, London): https://hxwzmilckzqgghgazzrl.supabase.co, publishable key `sb_publishable_zTFHHA_FvFD8W5KxFVW6KQ_1P1fgHCV`. These two go in the Cloudflare Worker variables `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` once Cloudflare is connected.
+   - Database setup of a new project: open SQL Editor > New query, paste the whole of `supabase/setup-all.sql`, Run. It runs every migration and seed in one transaction. Regenerate it after a migration or catalogue change with `node scripts/gen-setup-sql.mjs` (a test fails if it is stale). For a project that is already set up, run only the new migration file, then `supabase/seed-templates.sql` (safe to run again).
+   - Auth: enable Email OTP and Google, add `<site>/auth/callback` as a redirect URL.
+   - Secret keys (`sb_secret_...`, used as `SUPABASE_SERVICE_ROLE_KEY` for account deletion) go only in the Cloudflare dashboard as an encrypted secret, and in your own `.env.local` if you need them locally. Never in chat, GitHub or a committed file.
+   - The catalogue, scenes and seed are generated: `node scripts/gen-templates.mjs && node --experimental-strip-types scripts/gen-template-seed.mjs && node scripts/gen-setup-sql.mjs`.
 2. Cloudflare: Workers, R2 bucket `babna-media` and `babna-backups`, Turnstile.
 3. Google OAuth client (sign in with Google), Resend (email) once `babna.tn` exists.
 
