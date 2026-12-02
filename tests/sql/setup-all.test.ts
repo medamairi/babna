@@ -12,6 +12,7 @@ describe("supabase/setup-all.sql", () => {
   it("sets up a fresh database in one run", async () => {
     const db = new PGlite({ extensions: { pgcrypto } });
     await db.exec(`
+      create role anon; create role authenticated; create role service_role;
       create schema auth;
       create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb default '{}');
       create function auth.uid() returns uuid language sql as $$ select null::uuid $$;
@@ -21,5 +22,10 @@ describe("supabase/setup-all.sql", () => {
     expect(rows[0].n).toBeGreaterThan(0);
     const plans = await db.query<{ n: number }>("select count(*)::int as n from public.plans");
     expect(plans.rows[0].n).toBeGreaterThan(0);
+    // The API roles can reach the tables (newer Supabase projects do not grant this by default).
+    await db.exec("set role anon");
+    const visible = await db.query<{ n: number }>("select count(*)::int as n from public.plans");
+    expect(visible.rows[0].n).toBeGreaterThan(0);
+    await db.exec("reset role");
   });
 });

@@ -90,11 +90,11 @@
   },
   "auth": {
     "title": "Connexion à Babna",
-    "lead": "Recevez un code par e-mail. Pas de mot de passe à retenir.",
+    "lead": "Recevez un lien de connexion par e-mail. Pas de mot de passe à retenir.",
     "email": "Adresse e-mail",
-    "sendCode": "Recevoir mon code",
-    "codeSent": "Un code à 6 chiffres a été envoyé à",
-    "code": "Code reçu par e-mail",
+    "sendCode": "Recevoir mon lien",
+    "codeSent": "Ouvrez le lien de connexion sur cet appareil. Nous l'avons envoyé à",
+    "code": "Ou entrez le code de l'e-mail, s'il y en a un",
     "verify": "Se connecter",
     "google": "Continuer avec Google",
     "or": "ou",
@@ -105,7 +105,7 @@
       "code": "Code incorrect ou expiré.",
       "server": "Une erreur est survenue. Réessayez dans un instant.",
       "google": "La connexion avec Google a échoué.",
-      "callback": "Le lien de connexion a expiré. Demandez un nouveau code."
+      "callback": "Le lien de connexion a expiré ou a été ouvert sur un autre appareil. Demandez un nouveau lien."
     }
   },
   "account": {
