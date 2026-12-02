@@ -1,0 +1,11 @@
+<!-- Supabase > Authentication > Emails > Templates > "Magic Link". Subject: Votre code Babna · رمز بابنا -->
+<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;color:#12324a">
+  <p>Bonjour,</p>
+  <p>Votre code de connexion Babna :</p>
+  <p style="font-size:32px;letter-spacing:6px;font-weight:bold;color:#0e6e8c">{{ .Token }}</p>
+  <p>Ou cliquez ici : <a href="{{ .ConfirmationURL }}">se connecter</a>. Le code expire dans 1 heure.</p>
+  <hr style="border:none;border-top:1px solid #dde8ef">
+  <p dir="rtl" style="text-align:right">مرحبا، رمز الدخول إلى بابنا هو: <b>{{ .Token }}</b></p>
+  <p dir="rtl" style="text-align:right">أو اضغط هنا: <a href="{{ .ConfirmationURL }}">تسجيل الدخول</a></p>
+  <p style="font-size:12px;color:#6b8394">Si vous n'avez rien demandé, ignorez cet e-mail.</p>
+</div>
