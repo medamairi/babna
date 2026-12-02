@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { getDemoInvitation, DEMO_SLUGS } from "@/lib/invitations/demo";
-import { getTemplate, illustrationUrl, isAvailable, LEGACY_TEMPLATE_CODES, TEMPLATES } from "@/lib/templates";
+import { getTemplate, isAvailable, LEGACY_TEMPLATE_CODES, sceneLayers, sceneUrl, TEMPLATES } from "@/lib/templates";
 import { THEMES } from "@/lib/templates/themes";
 
 const hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
@@ -39,13 +39,22 @@ describe("light template library v4", () => {
   it("ships an animated scene for every template and palette, with reduced motion respected", () => {
     for (const t of TEMPLATES)
       t.palettes.forEach((_, i) => {
-        const file = `public${illustrationUrl(t, i)}`;
-        expect(existsSync(file), file).toBe(true);
-        const svg = readFileSync(file, "utf8");
-        expect(svg).toContain("@keyframes");
-        expect(svg).toContain("prefers-reduced-motion: no-preference");
-        expect(svg).not.toMatch(/<script/i);
+        const layers = sceneLayers(t, i);
+        const animated = [sceneUrl(t, i), ...("hq" in layers ? [layers.fx] : [])];
+        for (const url of animated) {
+          const file = `public${url}`;
+          expect(existsSync(file), file).toBe(true);
+          const svg = readFileSync(file, "utf8");
+          expect(svg).toContain("@keyframes");
+          expect(svg).toContain("prefers-reduced-motion: no-preference");
+          expect(svg).not.toMatch(/<script/i);
+        }
+        if ("hq" in layers) expect(existsSync(`public${layers.hq}`), layers.hq).toBe(true);
       });
+  });
+
+  it("has an HQ illustration for every palette of every launch template", () => {
+    for (const t of TEMPLATES.filter((t) => t.launch)) expect(t.hq, t.code).toEqual(t.palettes.map((_, i) => i));
   });
 
   it("keeps old links working and every template usable, pro ones for conferences", () => {
