@@ -11,6 +11,9 @@
   "observability": { "enabled": true },
   // Pull request builds run `npx wrangler preview`, which needs this block (it can stay empty).
   "previews": {},
+  // Keep the variables set in the Cloudflare dashboard (Supabase secret key, RIB...) on every
+  // deploy. Without this, each deploy from Git deletes the plain-text ones.
+  "keep_vars": true,
   "env": {
     "staging": { "name": "babna-staging" }
   }
