@@ -100,3 +100,184 @@ body {
     transform: scale(1.08) translate3d(-1.2%, -1%, 0);
   }
 }
+
+/* ------------------------------------------------------------------
+ * Site look v2 "Aurora lagune" (UI UX Pro Max: Soft UI Evolution + Aurora UI,
+ * recommended for wedding and event products). Light, soft depth, glass.
+ * ------------------------------------------------------------------ */
+:root {
+  --surface: #ffffff;
+  --ink-soft: rgb(14 27 51 / 0.68);
+  --line: rgb(14 27 51 / 0.08);
+  --shadow-soft: 0 1px 0 rgb(14 27 51 / 0.04), 0 18px 40px rgb(14 27 51 / 0.07);
+  --shadow-lift: 0 30px 60px rgb(14 27 51 / 0.16);
+}
+
+/* Soft moving blobs behind heroes. Decorative, hidden from assistive tech. */
+.aurora {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  /* Fade out at the bottom so the hero melts into the page. */
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent);
+}
+.aurora > i {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(70px);
+  opacity: 0.75;
+}
+.aurora > i:nth-child(1) {
+  width: 38rem;
+  height: 38rem;
+  background: var(--ciel);
+  top: -11rem;
+  inset-inline-start: -8rem;
+}
+.aurora > i:nth-child(2) {
+  width: 32rem;
+  height: 32rem;
+  background: #a6e6de;
+  top: 4rem;
+  inset-inline-end: -6rem;
+}
+.aurora > i:nth-child(3) {
+  width: 26rem;
+  height: 26rem;
+  background: #ffe0bd;
+  bottom: -10rem;
+  inset-inline-start: 35%;
+  opacity: 0.5;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .aurora > i {
+    animation: aurora-float 14s ease-in-out infinite alternate;
+  }
+  .aurora > i:nth-child(2) {
+    animation-delay: -5s;
+  }
+  .aurora > i:nth-child(3) {
+    animation-delay: -9s;
+  }
+  .reveal {
+    animation: fadeIn 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+}
+@keyframes aurora-float {
+  to {
+    transform: translate(2.5rem, 2rem) scale(1.08);
+  }
+}
+
+.glass {
+  background: rgb(255 255 255 / 0.66);
+  border: 1px solid rgb(255 255 255 / 0.85);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  box-shadow: 0 10px 30px rgb(14 27 51 / 0.07);
+}
+
+.card-soft {
+  background: var(--surface);
+  border-radius: 1.75rem;
+  box-shadow: var(--shadow-soft);
+}
+
+/* Buttons: one primary (night), one quiet. 44px minimum height for touch. */
+.btn {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  padding: 0.75rem 1.4rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s,
+    background-color 0.2s,
+    border-color 0.2s;
+}
+.btn:active {
+  transform: translateY(1px);
+}
+.btn-primary {
+  background: var(--nuit);
+  color: #fff;
+  box-shadow: 0 10px 24px rgb(14 27 51 / 0.22);
+}
+.btn-primary:hover {
+  background: var(--bleu-bab);
+  box-shadow: 0 12px 28px rgb(31 95 214 / 0.3);
+}
+.btn-quiet {
+  background: rgb(255 255 255 / 0.75);
+  color: var(--nuit);
+  border: 1px solid rgb(14 27 51 / 0.12);
+}
+.btn-quiet:hover {
+  border-color: var(--bleu-bab);
+}
+
+/* Arch window: the Babna door shape used for template thumbnails. */
+.arch {
+  border-radius: 999px 999px 1.1rem 1.1rem;
+  overflow: hidden;
+}
+
+.accent-serif {
+  font-family: var(--font-instrument), serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--bleu-bab);
+}
+/* Instrument Serif has no Arabic: keep the accent colour, use the heading font. */
+:lang(ar) .accent-serif {
+  font-family: var(--font-readex), sans-serif;
+  font-style: normal;
+  font-weight: 600;
+}
+
+.lift {
+  transition:
+    transform 0.25s,
+    box-shadow 0.25s;
+}
+.lift:hover {
+  transform: translateY(-6px);
+  box-shadow:
+    0 1px 0 rgb(14 27 51 / 0.04),
+    0 26px 50px rgb(14 27 51 / 0.12);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Form fields: soft, roomy, clear focus ring. */
+.field {
+  margin-top: 0.375rem;
+  width: 100%;
+  min-height: 3rem;
+  border-radius: 0.9rem;
+  border: 1px solid rgb(14 27 51 / 0.12);
+  background: #fff;
+  padding: 0.7rem 0.9rem;
+  font-size: 1rem;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.field:focus {
+  outline: none;
+  border-color: var(--bleu-bab);
+  box-shadow: 0 0 0 4px rgb(31 95 214 / 0.14);
+}

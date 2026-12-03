@@ -64,11 +64,19 @@ export function FavouriteButton({
       aria-pressed={on}
       aria-label={on ? labels.remove : labels.add}
       title={on ? labels.remove : labels.add}
-      className="rounded-full p-2 text-xl leading-none hover:bg-ecume"
+      className="glass grid size-11 place-items-center rounded-full transition-transform hover:scale-105"
     >
-      <span aria-hidden style={{ color: on ? "#e0457b" : "currentColor" }}>
-        {on ? "♥" : "♡"}
-      </span>
+      <svg
+        aria-hidden
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill={on ? "#e0457b" : "none"}
+        stroke={on ? "#e0457b" : "#0e1b33"}
+        strokeWidth="2"
+      >
+        <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
+      </svg>
     </button>
   );
 }

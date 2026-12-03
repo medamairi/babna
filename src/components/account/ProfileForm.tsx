@@ -5,8 +5,7 @@ import { deleteAccount, exportMyData, updateProfile } from "@/lib/actions/profil
 import type { Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 
-const input =
-  "mt-1 w-full rounded-xl border border-nuit/15 bg-white px-3 py-2.5 text-base focus:border-bleu focus:outline-none";
+const input = "field";
 
 interface Props {
   locale: Locale;
@@ -74,10 +73,7 @@ export function ProfileForm({ locale, email, initial, t }: Props) {
           </select>
         </label>
         <div className="flex items-center gap-4">
-          <button
-            disabled={pending}
-            className="rounded-full bg-bleu px-5 py-2.5 font-medium text-white disabled:opacity-60"
-          >
+          <button disabled={pending} className="btn btn-primary disabled:opacity-60">
             {t.save}
           </button>
           {status === "saved" && (

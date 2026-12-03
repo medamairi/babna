@@ -6,8 +6,7 @@ import { sendEmailCode, signInWithGoogle, verifyEmailCode } from "@/lib/actions/
 import type { Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 
-const input =
-  "mt-1 w-full rounded-xl border border-nuit/15 bg-white px-3 py-3 text-base focus:border-bleu focus:outline-none";
+const input = "field";
 
 export function SignInForm({
   locale,
@@ -60,10 +59,7 @@ export function SignInForm({
               onChange={(e) => setEmail(e.target.value)}
             />
           </label>
-          <button
-            disabled={pending}
-            className="w-full rounded-full bg-bleu px-5 py-3 font-medium text-white disabled:opacity-60"
-          >
+          <button disabled={pending} className="btn btn-primary w-full disabled:opacity-60">
             {t.sendCode}
           </button>
         </form>
@@ -86,10 +82,7 @@ export function SignInForm({
               onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
             />
           </label>
-          <button
-            disabled={pending}
-            className="w-full rounded-full bg-bleu px-5 py-3 font-medium text-white disabled:opacity-60"
-          >
+          <button disabled={pending} className="btn btn-primary w-full disabled:opacity-60">
             {t.verify}
           </button>
           <button type="button" onClick={() => setSent(false)} className="text-sm underline">
@@ -110,9 +103,7 @@ export function SignInForm({
             <span className="h-px flex-1 bg-nuit/15" />
           </div>
           <form action={signInWithGoogle.bind(null, locale, next)}>
-            <button className="w-full rounded-full border border-nuit/20 bg-white px-5 py-3 font-medium">
-              {t.google}
-            </button>
+            <button className="btn btn-quiet w-full">{t.google}</button>
           </form>
         </>
       )}

@@ -11,25 +11,23 @@ export default async function Favourites({ params }: PageProps<"/[locale]/compte
   if (!isLocale(locale)) notFound();
   const [t, res] = await Promise.all([getDictionary(locale), listFavourites()]);
   const templates = (res.ok ? res.data : []).map(getTemplate).filter((x) => x !== undefined);
-  if (!templates.length) return <p className="text-nuit/70">{t.account.favouritesEmpty}</p>;
+  if (!templates.length) return <p className="card-soft p-8 text-center text-nuit/70">{t.account.favouritesEmpty}</p>;
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3">
       {templates.map((tpl) => {
         const art = illustrationUrl(tpl, 0);
         const p = tpl.palettes[0];
         return (
-          <li key={tpl.code} className="overflow-hidden rounded-2xl border border-nuit/10 bg-white">
+          <li key={tpl.code} className="card-soft lift p-2">
             <div
               aria-hidden
-              className="aspect-[4/3]"
+              className="arch aspect-[3/4]"
               style={{
                 background: art ? `url(${art}) center 30% / cover` : `linear-gradient(160deg, ${p.sky}, ${p.deep})`,
               }}
             />
-            <div className="flex items-center justify-between gap-2 p-4">
-              <p className="font-medium">
-                {tpl.code} · {tpl.name}
-              </p>
+            <div className="flex items-center justify-between gap-2 px-2 pt-3">
+              <p className="font-semibold">{tpl.name}</p>
               <FavouriteButton
                 code={tpl.code}
                 initial
@@ -37,11 +35,14 @@ export default async function Favourites({ params }: PageProps<"/[locale]/compte
                 labels={{ add: t.catalogue.favourite, remove: t.catalogue.unfavourite }}
               />
             </div>
-            <div className="flex gap-4 px-4 pb-4 text-sm font-medium">
-              <Link href={`/${locale}/creer?modele=${tpl.code}`} className="text-bleu">
+            <div className="flex flex-col gap-1.5 px-2 pt-2 pb-2 text-sm font-medium">
+              <Link href={`/${locale}/creer?modele=${tpl.code}`} className="btn btn-primary !min-h-10 !py-2 text-sm">
                 {t.catalogue.create}
               </Link>
-              <Link href={`/demo-${tpl.slug}`} className="text-nuit/70">
+              <Link
+                href={`/demo-${tpl.slug}`}
+                className="flex min-h-10 items-center justify-center text-nuit/70 hover:text-bleu"
+              >
                 {t.catalogue.try}
               </Link>
             </div>

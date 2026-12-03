@@ -4,6 +4,7 @@ import "../globals.css";
 import { siteFontVars } from "../fonts";
 import { dirFor, isLocale, LOCALES } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
+import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
 
 export function generateStaticParams() {
@@ -32,6 +33,7 @@ export default async function SiteLayout({ children, params }: LayoutProps<"/[lo
       <body className="min-h-full flex flex-col">
         <SiteHeader locale={locale} t={t.nav} />
         <main className="flex-1">{children}</main>
+        <SiteFooter locale={locale} t={t.footer} nav={t.nav} />
       </body>
     </html>
   );
