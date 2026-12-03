@@ -139,7 +139,23 @@
       "scratch": "Grattez pour découvrir la date",
       "saveTheDate": "Réservez la date",
       "language": "Langue de l'invitation"
-    }
+    },
+    "scroll": "Faites défiler",
+    "bigDay": "Le grand jour",
+    "countdownIn": "dans",
+    "units": {
+      "days": "jours",
+      "hours": "heures",
+      "minutes": "minutes",
+      "seconds": "secondes"
+    },
+    "today": "C'est aujourd'hui !",
+    "confirm": "Je confirme",
+    "confirmText": "Bonjour, je confirme ma présence : {title}",
+    "rsvpWhatsapp": "Votre réponse part sur WhatsApp, directement chez les hôtes.",
+    "dressCode": "Tenue",
+    "moments": "Les moments",
+    "mabroukEyebrow": "Boîte à Mabrouk"
   },
   "auth": {
     "title": "Connexion à Babna",

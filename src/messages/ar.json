@@ -139,7 +139,23 @@
       "scratch": "امسح لتكتشف التاريخ",
       "saveTheDate": "احفظوا التاريخ",
       "language": "لغة الدعوة"
-    }
+    },
+    "scroll": "مرّروا للأسفل",
+    "bigDay": "اليوم الموعود",
+    "countdownIn": "بعد",
+    "units": {
+      "days": "يوم",
+      "hours": "ساعة",
+      "minutes": "دقيقة",
+      "seconds": "ثانية"
+    },
+    "today": "اليوم هو الموعد!",
+    "confirm": "أؤكّد حضوري",
+    "confirmText": "مرحبًا، أؤكّد حضوري: {title}",
+    "rsvpWhatsapp": "يصل ردّكم عبر واتساب مباشرة إلى أصحاب الدعوة.",
+    "dressCode": "اللباس",
+    "moments": "المواعيد",
+    "mabroukEyebrow": "صندوق مبروك"
   },
   "auth": {
     "title": "الدخول إلى بابنا",
