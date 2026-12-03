@@ -63,6 +63,9 @@ export default async function MyInvitations({ params }: PageProps<"/[locale]/com
                         <a href={`/${inv.slug}`} target="_blank" rel="noopener" className="text-bleu">
                           {t.account.openLive}
                         </a>
+                        <Link href={`/${locale}/compte/invitations/${inv.id}/reponses`} className="text-bleu">
+                          {t.account.responses}
+                        </Link>
                         <Link href={`/${locale}/compte/invitations/${inv.id}/carte`} className="text-bleu">
                           {t.account.card}
                         </Link>

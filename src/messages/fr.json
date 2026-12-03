@@ -123,7 +123,6 @@
     "rsvpYes": "Oui, avec joie",
     "rsvpNo": "Malheureusement non",
     "rsvpSend": "Envoyer ma réponse",
-    "rsvpSoon": "Les réponses en ligne arrivent bientôt.",
     "mabroukTitle": "Laissez un Mabrouk",
     "mabroukPlaceholder": "Votre message pour les mariés…",
     "mabroukSend": "Envoyer sur WhatsApp",
@@ -152,10 +151,30 @@
     "today": "C'est aujourd'hui !",
     "confirm": "Je confirme",
     "confirmText": "Bonjour, je confirme ma présence : {title}",
-    "rsvpWhatsapp": "Votre réponse part sur WhatsApp, directement chez les hôtes.",
     "dressCode": "Tenue",
     "moments": "Les moments",
-    "mabroukEyebrow": "Boîte à Mabrouk"
+    "mabroukEyebrow": "Boîte à Mabrouk",
+    "rsvpEyebrow": "Votre réponse",
+    "rsvpLess": "Une personne de moins",
+    "rsvpMore": "Une personne de plus",
+    "rsvpCeremonies": "Vous serez là pour",
+    "rsvpMessage": "Un mot pour les hôtes (facultatif)",
+    "rsvpSending": "Envoi…",
+    "rsvpThanksYes": "Merci {name}, à très bientôt !",
+    "rsvpThanksNo": "Merci {name}, vous allez nous manquer.",
+    "rsvpSaved": "Votre réponse est bien arrivée chez les hôtes.",
+    "rsvpSummaryYes": "{n} personne(s) attendue(s)",
+    "rsvpChange": "Modifier ma réponse",
+    "rsvpOrWhatsapp": "Ou répondre sur WhatsApp",
+    "rsvpPreview": "Aperçu : cette réponse n'est pas enregistrée.",
+    "rsvpErrors": {
+      "invalid": "Indiquez votre nom et votre réponse.",
+      "rate_limited": "Trop de réponses depuis ce téléphone. Réessayez dans une heure.",
+      "full": "La liste des invités est complète. Contactez directement les hôtes.",
+      "verification": "La vérification anti-robot a échoué. Réessayez.",
+      "not_found": "Les réponses en ligne sont fermées pour cette invitation.",
+      "server": "Une erreur est survenue. Réessayez dans un instant."
+    }
   },
   "auth": {
     "title": "Connexion à Babna",
@@ -216,7 +235,8 @@
     "card": "Carte imprimable",
     "openLive": "Ouvrir le lien",
     "upgrade": "Changer de formule",
-    "seeOrder": "Suivre le paiement"
+    "seeOrder": "Suivre le paiement",
+    "responses": "Réponses"
   },
   "editor": {
     "title": "Créer mon invitation",
@@ -550,6 +570,43 @@
       "server": "Une erreur est survenue."
     },
     "minutes": "{n} min"
+  },
+  "rsvps": {
+    "title": "Réponses des invités",
+    "lead": "Chaque réponse envoyée depuis votre lien arrive ici, avec le total des personnes attendues.",
+    "back": "Mes invitations",
+    "openLive": "Ouvrir le lien",
+    "people": "Personnes attendues",
+    "capacity": "sur {n} places de votre formule",
+    "unlimited": "Invités illimités",
+    "yes": "Viennent",
+    "no": "Ne viennent pas",
+    "replies": "Réponses",
+    "perCeremony": "Par cérémonie",
+    "empty": "Pas encore de réponse. Partagez votre lien pour recevoir les premières.",
+    "notLive": "Votre invitation n'est pas encore en ligne : vos invités pourront répondre dès sa publication.",
+    "off": "La section « Réponses » est désactivée dans votre invitation. Activez-la dans l'éditeur pour recevoir des réponses.",
+    "conference": "Pour une conférence, les inscriptions se font sur le site de l'organisateur.",
+    "name": "Nom",
+    "answer": "Réponse",
+    "seats": "Personnes",
+    "ceremonies": "Cérémonies",
+    "message": "Message",
+    "date": "Date",
+    "status": {
+      "yes": "Vient",
+      "no": "Ne vient pas",
+      "maybe": "Peut-être"
+    },
+    "allCeremonies": "Toutes",
+    "changed": "modifiée",
+    "export": "Télécharger (Excel, CSV)",
+    "exportLocked": "L'export Excel est inclus dans les formules Premium et Prestige.",
+    "upgrade": "Changer de formule",
+    "delete": "Supprimer",
+    "deleteConfirm": "Confirmer la suppression",
+    "deleteError": "Suppression impossible. Réessayez.",
+    "refresh": "Actualiser"
   },
   "footer": {
     "tagline": "L'invitation qu'on ouvre. Faite en Tunisie.",
