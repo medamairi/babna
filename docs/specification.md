@@ -11,7 +11,7 @@ Tool rule: only 100% free tools and free tiers, plus Claude and Gemini Pro (Gemi
 
 ## 1. Product in one paragraph
 
-A host picks a template, fills in a form adapted to the event type, sees a watermarked draft link, pays (manual payment at launch), and receives a live link that guests open on their phone. Opening it plays a short 2D or 3D "door opening" scene that also starts the host's song. Guests read the details, RSVP, and send a "Mabrouk" message to the host on WhatsApp. Every edit the host makes appears on the same live link within 10 seconds. Every paid link comes with a free printable and shareable invitation card (PDF + image) carrying a QR code to the link.
+A host picks a template, fills in a form adapted to the event type, sees a watermarked draft link, pays (manual payment at launch), and receives a live link that guests open on their phone. Opening it plays a short opening animation chosen from a library (door, envelope and wax seal, veil, folded card, jasmine, wave, scratch-to-reveal date, balloons, grid; the door also in 3D on Prestige) that also starts the host's song. Guests read the details, RSVP, and send a "Mabrouk" message to the host on WhatsApp. Every edit the host makes appears on the same live link within 10 seconds. Every paid link comes with a free printable and shareable invitation card (PDF + image) carrying a QR code to the link.
 
 **Positioning:** "L'invitation qu'on ouvre / الدعوة التي تُفتح". The brand name Babna ("our door") is the opening gesture.
 
@@ -40,6 +40,7 @@ A host picks a template, fills in a form adapted to the event type, sees a water
 | Availability target | 99.5% (v1) vs 99.9% (v2) | **99.9% for invitation pages** (edge cached). | The invitation page is sacred. |
 | Analytics | Cloudflare / Umami (v1) vs PostHog (v2) | **Cloudflare Web Analytics** (cookieless, no banner); PostHog free tier optional later for the funnel. | No consent banner needed. |
 | Template look | Heritage crafts (v1 design) | **Modern, cool colours** (v2 catalogue): 21 templates in 6 themes, 9 at launch. | Mohamed's feedback, 29 Nov. |
+| Opening animation | One door opening for every template | **Library of 9 openings** (door, envelope & wax seal, veil, folded card, jasmine, wave, scratch-to-reveal date, balloons, grid). Each template has a recommended one; the host can switch it in the editor at no extra cost. The door keeps its 3D version on Prestige. All drawn in code (CSS/SVG/canvas), light on every template. | Mohamed, 3 Dec: "all our templates open with a door, we need to diversify". Competitors play heavy pre-rendered videos; ours stay light and live-editable. |
 
 ---
 
@@ -86,11 +87,11 @@ Priority: **M** = MVP (launch), **V2** = before summer 2027, **V3** = later.
 ### 4.3 Templates and favourites
 | ID | Requirement | P |
 |---|---|---|
-| F-TPL-01 | A template declares its event types, languages, plans, palettes (3 curated), font pair, opening scene (2D and optional 3D) | M |
+| F-TPL-01 | A template declares its event types, languages, plans, palettes (3 curated), font pair, recommended opening from the opening library (2D, plus 3D for the door) | M |
 | F-TPL-02 | Favourites: add, remove, list; anonymous favourites kept in the browser and merged at sign-up | M |
 | F-TPL-03 | Preview any template with the host's own content before choosing | M |
 | F-TPL-04 | Switching template keeps all content | M |
-| F-TPL-05 | Theme options limited to what stays beautiful: palette, photo position, 2D or 3D opening | M |
+| F-TPL-05 | Theme options limited to what stays beautiful: palette, photo position, opening (any of the 9 in the library; the door in 3D on Prestige) | M |
 | F-TPL-06 | Admin publishes, hides and versions templates; configuration changes need no deploy | M |
 
 ### 4.4 Invitation editor
@@ -236,7 +237,7 @@ Launch offer: first 100 customers get Prestige at the Premium price.
 A template is data plus a small set of reusable components:
 1. **Manifest (JSON)**: id, code (for example `S1`), name FR/AR, theme, supported event types, languages, plans, 3 palettes (light, sky, mid, deep, accent, ink), font pair (Latin + Arabic), opening scene id (2D required, 3D optional), section layout and variants.
 2. **Sections**: hero, names, ceremonies, countdown, programme, map, gallery, music, RSVP, Mabrouk, dress code, gifts, FAQ, contact, footer.
-3. **Opening scenes**: a 2D CSS/SVG/GSAP animation per template (required) and an optional React Three Fiber scene with parameters (colours, names, monogram).
+3. **Opening scenes**: a shared library of 2D openings (CSS/SVG, one small canvas for the scratch card) parameterised by palette, monogram, names and date; each template recommends one and the host may pick another. The door also has a React Three Fiber scene for Prestige.
 4. **Assets**: motifs drawn from Gemini drafts, redrawn as vectors in Inkscape, optimised with SVGO.
 
 **Event type** = a Zod schema (with FR/AR labels) for the content form, plus the sections it needs.

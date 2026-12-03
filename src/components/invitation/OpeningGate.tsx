@@ -3,12 +3,20 @@
 import dynamic from "next/dynamic";
 import { useCallback, useRef, useState, type ReactNode } from "react";
 import { canUse3D, readDeviceSignals } from "@/lib/device";
-import { ArchOpening2D } from "@/scenes/fallback-2d/ArchOpening2D";
+import { has3D, type OpeningKey } from "@/lib/openings";
+import { OPENING_SCENES } from "@/scenes/openings";
 
 // The 3D scene (Three.js + R3F) is only downloaded after the guest taps "open" (NF-01).
 const DoorScene3D = dynamic(() => import("@/scenes/door-3d/DoorScene3D"), { ssr: false });
 
-type Phase = "closed" | "opening-2d" | "opening-3d" | "open";
+type Phase = "closed" | "opening" | "opening-3d" | "open";
+
+export interface CoverLanguage {
+  code: string;
+  label: string;
+  href: string;
+  current: boolean;
+}
 
 interface Props {
   title: string;
@@ -17,6 +25,15 @@ interface Props {
   openLabel: string;
   hint: string;
   skipLabel: string;
+  /** Which opening plays (host's choice or the template's default). */
+  opening: OpeningKey;
+  /** Initials for seals and covers. */
+  monogram: string;
+  /** First date, formatted (Western digits). */
+  date?: string;
+  labels: { seal: string; scratch: string; saveTheDate: string; language: string };
+  /** Language choice on the cover when the invitation has two languages. */
+  languages?: CoverLanguage[];
   allow3D: boolean;
   /** 3D particles: gold dust, or confetti for parties. */
   particles?: "dust" | "confetti";
@@ -24,12 +41,15 @@ interface Props {
   songStart: number;
   /** Skip the gate entirely (editor preview). */
   bypass?: boolean;
+  /** Fill the parent instead of the viewport (editor's phone preview). */
+  contained?: boolean;
   children: ReactNode;
 }
 
 /**
- * "L'invitation qu'on ouvre": the guest taps to open. The tap is also the user gesture that
- * lets the host's song start, which is how we respect browser autoplay rules.
+ * "L'invitation qu'on ouvre": the guest opens the invitation with a gesture (tap the seal, scratch the
+ * date, tap the door...). The gesture is also what lets the host's song start, which is how we respect
+ * browser autoplay rules. Every opening has a skip link and respects reduced motion.
  */
 export function OpeningGate({
   title,
@@ -37,39 +57,68 @@ export function OpeningGate({
   openLabel,
   hint,
   skipLabel,
+  opening,
+  monogram,
+  date,
+  labels,
+  languages,
   allow3D,
   particles = "dust",
   songUrl,
   songStart,
   bypass = false,
+  contained = false,
   children,
 }: Props) {
   const [phase, setPhase] = useState<Phase>("closed");
   const audio = useRef<HTMLAudioElement>(null);
+  const primed = useRef(false);
+
+  const prime = useCallback(() => {
+    if (primed.current || !audio.current) return;
+    primed.current = true;
+    audio.current.currentTime = songStart;
+    void audio.current.play().catch(() => {
+      primed.current = false;
+    });
+  }, [songStart]);
 
   const open = useCallback(() => {
-    if (audio.current) {
-      audio.current.currentTime = songStart;
-      void audio.current.play().catch(() => undefined);
-    }
-    setPhase(allow3D && canUse3D(readDeviceSignals()) ? "opening-3d" : "opening-2d");
-  }, [allow3D, songStart]);
+    prime();
+    setPhase((p) =>
+      p !== "closed" ? p : has3D(opening) && allow3D && canUse3D(readDeviceSignals()) ? "opening-3d" : "opening",
+    );
+  }, [allow3D, opening, prime]);
 
   const done = useCallback(() => setPhase("open"), []);
 
   if (bypass) return <>{children}</>;
 
+  const Scene = OPENING_SCENES[opening];
+  const height = contained ? "h-[700px]" : "min-h-dvh";
+
   return (
     <>
       {songUrl && <audio ref={audio} src={songUrl} preload="none" loop />}
       {phase === "open" ? (
-        <div className="animate-[fadeIn_600ms_ease-out]">{children}</div>
+        <div className="motion-safe:animate-[fadeIn_600ms_ease-out]">{children}</div>
       ) : (
-        <div className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden px-6 text-center">
+        <div
+          className={`relative flex ${height} flex-col items-center justify-center overflow-hidden px-6 text-center`}
+        >
           {phase === "opening-3d" ? (
             <DoorScene3D onDone={done} particles={particles} />
           ) : (
-            <ArchOpening2D opening={phase === "opening-2d"} onDone={done} />
+            <Scene
+              state={phase === "opening" ? "opening" : "closed"}
+              onOpen={open}
+              onDone={done}
+              onPrime={prime}
+              monogram={monogram}
+              title={title}
+              date={date}
+              labels={labels}
+            />
           )}
           {phase === "closed" && (
             <>
@@ -84,6 +133,23 @@ export function OpeningGate({
                   >
                     {title}
                   </p>
+                )}
+                {languages && languages.length > 1 && (
+                  <nav aria-label={labels.language} className="flex rounded-full bg-white/60 p-1 text-sm">
+                    {languages.map((l) => (
+                      <a
+                        key={l.code}
+                        href={l.href}
+                        hrefLang={l.code}
+                        lang={l.code}
+                        aria-current={l.current ? "true" : undefined}
+                        className={`rounded-full px-4 py-1 transition ${l.current ? "text-white shadow-sm" : "opacity-70 hover:opacity-100"}`}
+                        style={l.current ? { background: "var(--inv-deep)" } : undefined}
+                      >
+                        {l.label}
+                      </a>
+                    ))}
+                  </nav>
                 )}
                 <button
                   type="button"

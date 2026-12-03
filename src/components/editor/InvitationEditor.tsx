@@ -24,7 +24,9 @@ import {
   type EditorDraft,
 } from "@/lib/invitations/draft";
 import { publishKey } from "@/lib/invitations/publish-key";
+import { defaultOpening, resolveOpening } from "@/lib/openings";
 import { getTemplate, TEMPLATES } from "@/lib/templates";
+import { OpeningPicker } from "./OpeningPicker";
 
 type Mode = { kind: "local" } | { kind: "cloud"; id: string; publish?: PublishState };
 type PublishUi = "idle" | "publishing" | "published" | "error" | "incomplete" | "plan_limit";
@@ -55,6 +57,8 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
   const [step, setStep] = useState<Step>("details");
   const [save, setSave] = useState<SaveState>("idle");
   const [showPreview, setShowPreview] = useState(false);
+  /** Bumped to replay the opening in the phone preview (0 = show the open invitation). */
+  const [openingRun, setOpeningRun] = useState(0);
   const [publishedKey, setPublishedKey] = useState(initialMode.kind === "cloud" ? (initialMode.publish?.publishedKey ?? null) : null);
   const [publishUi, setPublishUi] = useState<PublishUi>("idle");
   const first = useRef(true);
@@ -124,7 +128,9 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
   const preview = (
     <div className="mx-auto h-[720px] w-[360px] max-w-full overflow-y-auto rounded-[2.6rem] border-[10px] border-white shadow-[0_40px_80px_rgb(14_27_51/0.2)] ring-1 ring-nuit/5 [transform:translateZ(0)]">
       <InvitationView
+        key={openingRun}
         preview
+        showOpening={openingRun > 0}
         invitation={{
           slug: "preview",
           templateCode: template.code,
@@ -402,6 +408,20 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
                     ))}
                   </div>
                 </fieldset>
+                <OpeningPicker
+                  value={resolveOpening(template, c.opening)}
+                  recommended={defaultOpening(template)}
+                  t={t.opening}
+                  onChange={(key) => {
+                    // Picking the template's own opening stores nothing, so it follows the template.
+                    update((o) => ({ ...o, opening: key === defaultOpening(template) ? undefined : key }));
+                    setOpeningRun((n) => n + 1);
+                  }}
+                  onPlay={() => {
+                    setOpeningRun((n) => n + 1);
+                    setShowPreview(true);
+                  }}
+                />
               </>
             )}
 

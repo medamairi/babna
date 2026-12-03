@@ -1,0 +1,135 @@
+.root {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(70% 45% at 50% 40%, rgb(255 255 255 / 0.75), transparent),
+    color-mix(in oklab, var(--inv-light) 60%, transparent);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+}
+
+.ringBtn {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  translate: -50% -50%;
+  width: min(92vw, 420px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.ringBtn:focus-visible {
+  outline: 2px solid var(--inv-deep);
+  outline-offset: -20px;
+}
+
+.ring {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 8px 14px color-mix(in oklab, var(--inv-deep) 14%, transparent));
+}
+
+.item {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: breathe var(--idle-dur) ease-in-out var(--idle) infinite alternate;
+}
+
+.mono {
+  font-family: var(--inv-heading);
+  fill: var(--inv-deep);
+}
+
+.petals {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.petal {
+  position: absolute;
+  top: -6%;
+  left: var(--x);
+  width: var(--size);
+  height: calc(var(--size) * 1.5);
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: linear-gradient(180deg, #fff, color-mix(in oklab, var(--inv-sky) 50%, white));
+  box-shadow: 0 2px 4px color-mix(in oklab, var(--inv-deep) 15%, transparent);
+  opacity: 0;
+}
+
+/* ---- opening timeline (2.3 s) ---- */
+.root[data-state="opening"] .item {
+  animation: burst 1.25s cubic-bezier(0.2, 0.7, 0.3, 1) var(--delay) forwards;
+}
+
+.root[data-state="opening"] .mono {
+  animation: fade 0.5s ease forwards;
+}
+
+.root[data-state="opening"] .ring circle {
+  animation: fade 0.6s ease forwards;
+}
+
+.root[data-state="opening"] .backdrop {
+  animation: fade 0.9s ease 0.9s forwards;
+}
+
+.root[data-state="opening"] .petal {
+  animation: fall var(--dur) cubic-bezier(0.3, 0.2, 0.6, 1) var(--delay) forwards;
+}
+
+@keyframes breathe {
+  from {
+    transform: scale(0.94) rotate(-4deg);
+  }
+  to {
+    transform: scale(1.05) rotate(4deg);
+  }
+}
+
+@keyframes burst {
+  0% {
+    transform: none;
+    opacity: 1;
+  }
+  20% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(1.5);
+    opacity: 0;
+  }
+}
+
+@keyframes fall {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0);
+  }
+  15% {
+    opacity: 0.95;
+  }
+  50% {
+    transform: translate(24px, 55dvh) rotate(calc(var(--spin) / 2));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-16px, 110dvh) rotate(var(--spin));
+  }
+}
+
+@keyframes fade {
+  to {
+    opacity: 0;
+  }
+}

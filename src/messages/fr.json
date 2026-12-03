@@ -133,7 +133,13 @@
     "speakers": "Intervenants",
     "register": "S'inscrire",
     "registerHint": "L'inscription se fait sur le site de l'organisateur.",
-    "organizedBy": "Organisé par"
+    "organizedBy": "Organisé par",
+    "openingLabels": {
+      "seal": "Touchez le cachet pour ouvrir",
+      "scratch": "Grattez pour découvrir la date",
+      "saveTheDate": "Réservez la date",
+      "language": "Langue de l'invitation"
+    }
   },
   "auth": {
     "title": "Connexion à Babna",
@@ -313,6 +319,34 @@
         "error": "La publication a échoué. Réessayez dans un instant.",
         "incomplete": "Complétez d'abord les informations manquantes.",
         "plan_limit": "Votre formule ne permet pas autant de cérémonies. Passez à une formule supérieure."
+      }
+    },
+    "opening": {
+      "title": "Ouverture",
+      "hint": "L'animation que vos invités voient en ouvrant le lien.",
+      "default": "conseillée",
+      "play": "Voir l'ouverture",
+      "names": {
+        "door": "Porte",
+        "envelope": "Enveloppe & cachet",
+        "veil": "Voile",
+        "unfold": "Carte pliée",
+        "jasmine": "Jasmin",
+        "wave": "Vague",
+        "scratch": "À gratter",
+        "balloons": "Ballons",
+        "grid": "Mosaïque"
+      },
+      "descriptions": {
+        "door": "L'arche Babna s'ouvre sur votre invitation (en 3D avec Prestige).",
+        "envelope": "Un cachet de cire à vos initiales, l'enveloppe s'ouvre et la carte monte.",
+        "veil": "Deux voiles légers s'écartent dans la lumière.",
+        "unfold": "Une carte pliée en trois se déplie : la date, puis vos noms.",
+        "jasmine": "Une couronne de jasmin s'épanouit puis s'envole en pétales.",
+        "wave": "La mer monte doucement puis se retire et dévoile l'invitation.",
+        "scratch": "Vos invités grattent la carte pour découvrir la date.",
+        "balloons": "Un bouquet de ballons s'envole et découvre l'invitation.",
+        "grid": "Une grille épurée se retourne en vague, idéale pour les événements pro."
       }
     }
   },

@@ -1,0 +1,117 @@
+.root {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(70% 45% at 50% 40%, rgb(255 255 255 / 0.65), transparent),
+    color-mix(in oklab, var(--inv-light) 55%, transparent);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.defs {
+  position: absolute;
+}
+
+.balloon {
+  position: absolute;
+  width: calc(min(30vw, 130px) * var(--k));
+  translate: -50% -38%;
+}
+
+.fly {
+  animation: bob var(--bob) ease-in-out infinite alternate;
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 10px 12px color-mix(in oklab, var(--inv-deep) 20%, transparent));
+}
+
+.mono {
+  position: absolute;
+  top: 41%;
+  left: 50%;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  width: 7rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  cursor: pointer;
+  font-family: var(--inv-heading);
+  font-size: 1.9rem;
+  color: var(--inv-deep);
+  background: rgb(255 255 255 / 0.78);
+  box-shadow:
+    0 12px 30px -12px color-mix(in oklab, var(--inv-deep) 40%, transparent),
+    0 0 0 6px rgb(255 255 255 / 0.4);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.mono:focus-visible {
+  outline: 2px solid var(--inv-deep);
+  outline-offset: 6px;
+}
+
+/* ---- opening timeline (2.4 s) ---- */
+.root[data-state="opening"] .fly {
+  animation: away 1.9s cubic-bezier(0.55, 0, 0.8, 0.4) var(--delay) forwards;
+}
+
+.root[data-state="opening"] .mono {
+  animation: pop 0.6s ease forwards;
+}
+
+.root[data-state="opening"] .backdrop {
+  animation: fade 0.9s ease 0.9s forwards;
+}
+
+@keyframes bob {
+  from {
+    transform: translateY(-7px) rotate(-3deg);
+  }
+  to {
+    transform: translateY(7px) rotate(3deg);
+  }
+}
+
+@keyframes away {
+  0% {
+    transform: translateY(0);
+  }
+  15% {
+    transform: translateY(10px);
+  }
+  55% {
+    transform: translate(var(--sway), -55dvh) rotate(4deg);
+  }
+  100% {
+    transform: translate(calc(var(--sway) * -0.5), -125dvh) rotate(-3deg);
+  }
+}
+
+@keyframes pop {
+  40% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+
+@keyframes fade {
+  to {
+    opacity: 0;
+  }
+}

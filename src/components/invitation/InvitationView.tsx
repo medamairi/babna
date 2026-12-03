@@ -4,6 +4,7 @@ import { invitationTitle, type Ceremony, type InvitationContent } from "@/lib/co
 import { dirFor, formatDate, pickText, type Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { PublishedInvitation } from "@/lib/invitations/demo";
+import { has3D, monogramOf, resolveOpening, type OpeningKey } from "@/lib/openings";
 import { paletteVars, sceneLayers, type TemplateDefinition } from "@/lib/templates";
 import { MabroukBox } from "./MabroukBox";
 import { OpeningGate } from "./OpeningGate";
@@ -16,9 +17,21 @@ interface Props {
   t: Dictionary["invitation"];
   /** Editor preview: no opening gate, no version polling. */
   preview?: boolean;
+  /** Editor preview of the opening: show the gate inside the phone frame. */
+  showOpening?: boolean;
+  /** Force an opening (demo links with ?opening=). */
+  openingOverride?: OpeningKey;
 }
 
-export function InvitationView({ invitation, template, locale, t, preview = false }: Props) {
+export function InvitationView({
+  invitation,
+  template,
+  locale,
+  t,
+  preview = false,
+  showOpening = false,
+  openingOverride,
+}: Props) {
   const palette = template.palettes[invitation.paletteIndex] ?? template.palettes[0];
   const c = invitation.content;
   const headingFont = locale === "ar" ? fontVar(template.fonts.arabic) : fontVar(template.fonts.latin);
@@ -29,6 +42,17 @@ export function InvitationView({ invitation, template, locale, t, preview = fals
   } as CSSProperties;
   const other = c.languages.find((l) => l !== locale);
   const layers = sceneLayers(template, invitation.paletteIndex);
+  const opening = openingOverride ?? resolveOpening(template, c.opening);
+  const firstDate = firstCeremonyDate(c, locale);
+  const languages =
+    c.languages.length > 1
+      ? c.languages.map((l) => ({
+          code: l,
+          label: l === "ar" ? "العربية" : "Français",
+          href: `?lang=${l}${openingOverride ? `&opening=${openingOverride}` : ""}`,
+          current: l === locale,
+        }))
+      : undefined;
 
   return (
     <div
@@ -63,7 +87,13 @@ export function InvitationView({ invitation, template, locale, t, preview = fals
       {!preview && <VersionWatcher slug={invitation.slug} version={invitation.version} label={t.updated} />}
       {invitation.status === "draft" && <DraftWatermark label={t.draft} />}
       <OpeningGate
-        bypass={preview}
+        bypass={preview && !showOpening}
+        contained={preview}
+        opening={opening}
+        monogram={monogram(c, locale)}
+        date={firstDate}
+        labels={t.openingLabels}
+        languages={preview ? undefined : languages}
         title={invitationTitle(c, locale)}
         chip={
           ("families" in c && c.families && pickText(c.families, locale)) ||
@@ -73,7 +103,7 @@ export function InvitationView({ invitation, template, locale, t, preview = fals
         openLabel={t.open}
         hint={t.openHint}
         skipLabel={t.skip}
-        allow3D={invitation.plan === "prestige"}
+        allow3D={invitation.plan === "prestige" && has3D(opening)}
         particles={template.theme === "fetes" ? "confetti" : "dust"}
         songUrl={c.song?.kind === "upload" ? c.song.url : undefined}
         songStart={c.song?.startAt ?? 0}
@@ -211,6 +241,32 @@ export function InvitationView({ invitation, template, locale, t, preview = fals
       </OpeningGate>
     </div>
   );
+}
+
+function monogram(c: InvitationContent, locale: Locale): string {
+  if (c.eventType === "birthday") return monogramOf([pickText(c.celebrant, locale)]);
+  if (c.eventType === "conference") {
+    const words = pickText(c.eventName, locale)
+      .split(/\s+/)
+      .filter((w) => w.length > 2 && !/^\d+$/.test(w));
+    return monogramOf(words.slice(0, 2)).replace(" & ", "");
+  }
+  return monogramOf([pickText(c.partnerA, locale), pickText(c.partnerB, locale)]);
+}
+
+/** First ceremony's date in full ("samedi 10 juillet 2027"), Western digits. */
+function firstCeremonyDate(c: InvitationContent, locale: Locale): string | undefined {
+  const first = [...c.ceremonies].sort((a, b) => a.startsAt.localeCompare(b.startsAt))[0];
+  if (!first) return undefined;
+  const d = new Date(first.startsAt);
+  if (Number.isNaN(d.getTime())) return undefined;
+  return formatDate(d, locale, {
+    timeZone: first.timezone,
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
 }
 
 const initials = (name: string) =>
