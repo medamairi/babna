@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { OPENING_KEYS } from "@/lib/openings";
 
 /** Bilingual text: French, Arabic or both (F-EDT-03). At least one language is required. */
 export const i18nText = z
@@ -95,6 +96,8 @@ const common = {
   song: song.optional(),
   gifts: optionalI18nText,
   sections,
+  /** Opening animation chosen by the host; absent = the template's default (src/lib/openings.ts). */
+  opening: z.enum(OPENING_KEYS).optional(),
 };
 
 export const weddingContent = z.object({

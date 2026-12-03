@@ -5,13 +5,14 @@ import { invitationTitle } from "@/lib/content/schemas";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getPublishedInvitation } from "@/lib/invitations/store";
+import { isOpeningKey } from "@/lib/openings";
 import { getTemplate } from "@/lib/templates";
 
 type Props = PageProps<"/i/[slug]">;
 
 async function load({ params, searchParams }: Props) {
   const { slug } = await params;
-  const { lang } = await searchParams;
+  const { lang, opening } = await searchParams;
   const invitation = await getPublishedInvitation(slug);
   if (!invitation) notFound();
   const template = getTemplate(invitation.templateCode);
@@ -19,7 +20,9 @@ async function load({ params, searchParams }: Props) {
   const wanted = typeof lang === "string" && isLocale(lang) ? lang : undefined;
   const locale: Locale =
     wanted && invitation.content.languages.includes(wanted) ? wanted : invitation.content.languages[0];
-  return { invitation, template, locale };
+  // Demo links can show any opening (/demo-lagune?opening=envelope) for the catalogue.
+  const openingOverride = slug.startsWith("demo-") && isOpeningKey(opening) ? opening : undefined;
+  return { invitation, template, locale, openingOverride };
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
@@ -34,7 +37,15 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 }
 
 export default async function InvitationPage(props: Props) {
-  const { invitation, template, locale } = await load(props);
+  const { invitation, template, locale, openingOverride } = await load(props);
   const t = await getDictionary(locale);
-  return <InvitationView invitation={invitation} template={template} locale={locale} t={t.invitation} />;
+  return (
+    <InvitationView
+      invitation={invitation}
+      template={template}
+      locale={locale}
+      t={t.invitation}
+      openingOverride={openingOverride}
+    />
+  );
 }

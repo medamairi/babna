@@ -1,0 +1,210 @@
+.root {
+  position: absolute;
+  inset: 0;
+  --w: min(80vw, 320px);
+  --h: calc(var(--w) * 0.44);
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in oklab, var(--inv-light) 60%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding-bottom: 18dvh;
+  perspective: 1100px;
+}
+
+.tilt {
+  cursor: pointer;
+  transform-style: preserve-3d;
+  animation: tilt 5s ease-in-out infinite alternate;
+  border-radius: 6px;
+}
+
+.tilt:focus-visible {
+  outline: 2px solid var(--inv-deep);
+  outline-offset: 10px;
+}
+
+.card {
+  position: relative;
+  width: var(--w);
+  height: calc(var(--h) * 3);
+  transform-style: preserve-3d;
+}
+
+.panel {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: var(--h);
+  transform-style: preserve-3d;
+}
+
+.panel[data-panel="top"] {
+  top: 0;
+  transform-origin: 50% 100%;
+  transform: translateZ(2px) rotateX(-180deg);
+}
+
+.panel[data-panel="middle"] {
+  top: var(--h);
+}
+
+.panel[data-panel="bottom"] {
+  top: calc(var(--h) * 2);
+  transform-origin: 50% 0;
+  transform: translateZ(1px) rotateX(180deg);
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0 1.25rem;
+  text-align: center;
+  color: var(--inv-deep);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background: linear-gradient(180deg, #fff, var(--inv-light));
+}
+
+.face[data-face="out"] {
+  transform: rotateX(180deg);
+  background: linear-gradient(160deg, var(--inv-light), color-mix(in oklab, var(--inv-sky) 55%, var(--inv-light)));
+  box-shadow: 0 30px 50px -24px color-mix(in oklab, var(--inv-deep) 45%, transparent);
+}
+
+.panel[data-panel="top"] .face[data-face="in"] {
+  justify-content: flex-end;
+  padding-bottom: 0.9rem;
+  border-radius: 6px 6px 0 0;
+  box-shadow: inset 0 -14px 18px -16px color-mix(in oklab, var(--inv-deep) 30%, transparent);
+}
+
+.panel[data-panel="middle"] .face {
+  box-shadow: 0 0 0 0.5px color-mix(in oklab, var(--inv-deep) 10%, transparent);
+}
+
+.panel[data-panel="bottom"] .face[data-face="in"] {
+  justify-content: flex-start;
+  padding-top: 0.9rem;
+  border-radius: 0 0 6px 6px;
+  box-shadow: inset 0 14px 18px -16px color-mix(in oklab, var(--inv-deep) 30%, transparent);
+}
+
+.frame {
+  position: absolute;
+  inset: 10px;
+  border: 1px solid color-mix(in oklab, var(--inv-accent) 70%, transparent);
+}
+
+.frame::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid color-mix(in oklab, var(--inv-accent) 30%, transparent);
+}
+
+.mono {
+  font-family: var(--inv-heading);
+  font-size: clamp(1.8rem, 8vw, 2.4rem);
+  letter-spacing: 0.06em;
+}
+
+.kicker {
+  font-size: 0.72rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.title {
+  font-family: var(--inv-heading);
+  font-size: clamp(1.5rem, 7vw, 2.1rem);
+  line-height: 1.1;
+}
+
+.date {
+  font-size: 0.95rem;
+  opacity: 0.8;
+}
+
+.ornament {
+  width: 54px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--inv-accent), transparent);
+}
+
+/* ---- opening timeline (2.7 s) ---- */
+.root[data-state="opening"] .tilt {
+  animation: settle 0.5s ease forwards;
+}
+
+.root[data-state="opening"] .panel[data-panel="top"] {
+  animation: unfoldTop 0.95s cubic-bezier(0.55, 0, 0.25, 1) 0.15s forwards;
+}
+
+.root[data-state="opening"] .panel[data-panel="bottom"] {
+  animation: unfoldBottom 0.95s cubic-bezier(0.55, 0, 0.25, 1) 0.8s forwards;
+}
+
+.root[data-state="opening"] .card {
+  animation: grow 0.9s cubic-bezier(0.5, 0, 0.75, 0) 1.85s forwards;
+}
+
+.root[data-state="opening"] .backdrop {
+  animation: fade 0.8s ease 1.9s forwards;
+}
+
+@keyframes tilt {
+  from {
+    transform: rotateX(8deg) rotateY(-7deg);
+  }
+  to {
+    transform: rotateX(4deg) rotateY(7deg);
+  }
+}
+
+@keyframes settle {
+  to {
+    transform: none;
+  }
+}
+
+@keyframes unfoldTop {
+  to {
+    transform: translateZ(0) rotateX(0deg);
+  }
+}
+
+@keyframes unfoldBottom {
+  to {
+    transform: translateZ(0) rotateX(0deg);
+  }
+}
+
+@keyframes grow {
+  to {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+@keyframes fade {
+  to {
+    opacity: 0;
+  }
+}

@@ -1,0 +1,310 @@
+.root {
+  position: absolute;
+  inset: 0;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 70% at 50% 40%, color-mix(in oklab, var(--inv-light) 70%, transparent), transparent),
+    color-mix(in oklab, var(--inv-light) 62%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 20dvh;
+  gap: 1.75rem;
+}
+
+.env {
+  position: relative;
+  width: min(82vw, 340px);
+  aspect-ratio: 1.45;
+  animation: float 4.5s ease-in-out infinite alternate;
+}
+
+.back,
+.front,
+.flap {
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+}
+
+.back {
+  z-index: 1;
+  background: linear-gradient(170deg, color-mix(in oklab, var(--inv-sky) 70%, var(--inv-light)), var(--inv-sky));
+  box-shadow:
+    0 34px 60px -26px color-mix(in oklab, var(--inv-deep) 55%, transparent),
+    0 2px 0 rgb(255 255 255 / 0.6) inset;
+}
+
+.card {
+  position: absolute;
+  z-index: 2;
+  inset: 6% 6% 6%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 1rem;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #fff, var(--inv-light));
+  box-shadow: 0 10px 30px -12px color-mix(in oklab, var(--inv-deep) 40%, transparent);
+  text-align: center;
+  color: var(--inv-deep);
+}
+
+.cardFrame {
+  position: absolute;
+  inset: 8px;
+  border: 1px solid color-mix(in oklab, var(--inv-accent) 70%, transparent);
+  border-radius: 2px;
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 0 4px color-mix(in oklab, var(--inv-accent) 40%, transparent);
+}
+
+.cardMono {
+  font-family: var(--inv-heading);
+  font-size: 0.85rem;
+  letter-spacing: 0.3em;
+  opacity: 0.7;
+}
+
+.cardTitle {
+  font-family: var(--inv-heading);
+  font-size: clamp(1.4rem, 6vw, 1.9rem);
+  line-height: 1.1;
+}
+
+.cardDate {
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+
+.front {
+  z-index: 3;
+  background: linear-gradient(175deg, var(--inv-light), color-mix(in oklab, var(--inv-sky) 55%, var(--inv-light)));
+  clip-path: polygon(0 0, 46% 53%, 54% 53%, 100% 0, 100% 100%, 0 100%);
+}
+
+.folds {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--inv-deep);
+  stroke-opacity: 0.12;
+  stroke-width: 0.4;
+}
+
+.flapWrap {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  filter: drop-shadow(0 6px 8px color-mix(in oklab, var(--inv-deep) 18%, transparent));
+}
+
+.flap {
+  transform-origin: 50% 0;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--inv-sky) 45%, var(--inv-light)), var(--inv-light));
+  clip-path: polygon(0 0, 100% 0, 54% 56%, 46% 56%);
+}
+
+.seal {
+  position: absolute;
+  z-index: 5;
+  top: 55%;
+  left: 50%;
+  width: 76px;
+  height: 76px;
+  margin: -38px 0 0 -38px;
+  border-radius: 50%;
+  cursor: pointer;
+  filter: drop-shadow(0 6px 8px color-mix(in oklab, var(--inv-deep) 35%, transparent));
+}
+
+.seal::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--inv-accent);
+  animation: ping 2.4s ease-out infinite;
+}
+
+.seal:focus-visible {
+  outline: 2px solid var(--inv-deep);
+  outline-offset: 6px;
+}
+
+.half {
+  position: absolute;
+  inset: 0;
+}
+
+.half svg {
+  width: 100%;
+  height: 100%;
+}
+
+.half[data-half="a"] {
+  clip-path: polygon(0 0, 56% 0, 44% 38%, 54% 62%, 42% 100%, 0 100%);
+}
+
+.half[data-half="b"] {
+  clip-path: polygon(56% 0, 100% 0, 100% 100%, 42% 100%, 54% 62%, 44% 38%);
+}
+
+.hint {
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  color: var(--inv-ink);
+  opacity: 0.7;
+  animation: breathe 2.4s ease-in-out infinite alternate;
+}
+
+/* ---- opening timeline (2.8 s) ---- */
+.root[data-state="opening"] .env {
+  animation: none;
+}
+
+.root[data-state="opening"] .seal::after,
+.root[data-state="opening"] .hint {
+  animation: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.root[data-state="opening"] .half[data-half="a"] {
+  animation: crackA 0.6s cubic-bezier(0.4, 0, 0.6, 1) forwards;
+}
+
+.root[data-state="opening"] .half[data-half="b"] {
+  animation: crackB 0.6s cubic-bezier(0.4, 0, 0.6, 1) forwards;
+}
+
+.root[data-state="opening"] .flap {
+  animation: flapOpen 0.8s cubic-bezier(0.45, 0, 0.3, 1) 0.3s forwards;
+}
+
+.root[data-state="opening"] .card {
+  animation: cardRise 1.9s cubic-bezier(0.3, 0.7, 0.2, 1) 0.95s forwards;
+}
+
+.root[data-state="opening"] .back,
+.root[data-state="opening"] .front {
+  animation: drop 0.9s cubic-bezier(0.5, 0, 0.75, 0) 1.75s forwards;
+}
+
+.root[data-state="opening"] .flapWrap {
+  animation:
+    flapLayer 0.8s linear 0.3s forwards,
+    drop 0.9s cubic-bezier(0.5, 0, 0.75, 0) 1.75s forwards;
+}
+
+.root[data-state="opening"] .backdrop {
+  animation: fadeOut 0.9s ease 1.9s forwards;
+}
+
+@keyframes float {
+  from {
+    transform: translateY(0) rotate(-0.6deg);
+  }
+  to {
+    transform: translateY(-8px) rotate(0.6deg);
+  }
+}
+
+@keyframes ping {
+  from {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+
+@keyframes breathe {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 0.8;
+  }
+}
+
+@keyframes crackA {
+  to {
+    transform: translate(-26px, 34px) rotate(-28deg);
+    opacity: 0;
+  }
+}
+
+@keyframes crackB {
+  to {
+    transform: translate(26px, 40px) rotate(24deg);
+    opacity: 0;
+  }
+}
+
+@keyframes flapOpen {
+  to {
+    transform: perspective(700px) rotateX(180deg);
+  }
+}
+
+/* Once the flap is past vertical it goes behind the card. */
+@keyframes flapLayer {
+  0%,
+  49% {
+    z-index: 4;
+  }
+  50%,
+  100% {
+    z-index: 1;
+  }
+}
+
+@keyframes cardRise {
+  0% {
+    transform: none;
+  }
+  45% {
+    transform: translateY(-62%);
+  }
+  70% {
+    transform: translateY(-38%) scale(1.25);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-30%) scale(1.6);
+    opacity: 0;
+  }
+}
+
+@keyframes drop {
+  to {
+    transform: translateY(45%);
+    opacity: 0;
+  }
+}
+
+@keyframes fadeOut {
+  to {
+    opacity: 0;
+  }
+}

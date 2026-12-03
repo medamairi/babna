@@ -6,7 +6,9 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   turbopack: {
     rules: {
-      "*.css": {
+      // Tailwind runs on the global stylesheet only, so `*.module.css` files stay CSS Modules
+      // (the invitation openings use them for scoped, per-opening styles).
+      "globals.css": {
         loaders: ["@tailwindcss/turbopack"],
         as: "*.css",
       },

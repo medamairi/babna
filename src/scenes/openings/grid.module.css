@@ -1,0 +1,120 @@
+.root {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.grid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-template-rows: repeat(12, 1fr);
+  gap: 2px;
+  padding: 2px;
+  background: color-mix(in oklab, var(--inv-mid) 30%, white);
+}
+
+.tile {
+  position: relative;
+  border-radius: 3px;
+  animation: shimmer 4.5s ease-in-out var(--w) infinite;
+}
+
+.tile[data-mark="line"]::after {
+  content: "";
+  position: absolute;
+  inset: 50% 22% auto;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--inv-accent);
+  opacity: 0.7;
+}
+
+.tile[data-mark="dot"]::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px;
+  border-radius: 50%;
+  background: var(--inv-deep);
+  opacity: 0.55;
+}
+
+.mono {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  width: 8rem;
+  aspect-ratio: 1;
+  border-radius: 1.25rem;
+  cursor: pointer;
+  font-family: var(--inv-heading);
+  font-size: 2rem;
+  letter-spacing: 0.04em;
+  color: var(--inv-deep);
+  background: rgb(255 255 255 / 0.82);
+  box-shadow:
+    0 20px 40px -20px color-mix(in oklab, var(--inv-deep) 45%, transparent),
+    inset 0 0 0 1px color-mix(in oklab, var(--inv-deep) 15%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.mono::before {
+  content: "";
+  position: absolute;
+  inset: auto 30% 1.4rem;
+  height: 2px;
+  background: var(--inv-accent);
+}
+
+.mono:focus-visible {
+  outline: 2px solid var(--inv-deep);
+  outline-offset: 6px;
+}
+
+/* ---- opening timeline (2 s) ---- */
+.root[data-state="opening"] .grid {
+  animation: clear 0.5s ease 0.1s forwards;
+}
+
+.root[data-state="opening"] .tile {
+  animation: flip 0.6s cubic-bezier(0.5, 0, 0.3, 1) var(--d) forwards;
+}
+
+.root[data-state="opening"] .mono {
+  animation: lift 0.5s ease forwards;
+}
+
+@keyframes shimmer {
+  50% {
+    opacity: 0.8;
+  }
+}
+
+@keyframes flip {
+  to {
+    transform: perspective(500px) rotateY(90deg) scale(0.6);
+    opacity: 0;
+  }
+}
+
+@keyframes clear {
+  to {
+    background-color: transparent;
+  }
+}
+
+@keyframes lift {
+  to {
+    transform: scale(1.15);
+    opacity: 0;
+  }
+}

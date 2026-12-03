@@ -1,0 +1,87 @@
+import type { TemplateDefinition, ThemeKey } from "@/lib/templates/types";
+
+/**
+ * Opening library (Dec 2026): how the invitation opens when the guest taps. The door is one choice
+ * among nine; each template has a default and the host can switch it in the editor.
+ * All openings are CSS/SVG (Scratch adds one small canvas), drawn in the template's palette,
+ * light on every template, and loaded only for the opening in use.
+ */
+export const OPENING_KEYS = [
+  "door",
+  "envelope",
+  "veil",
+  "unfold",
+  "jasmine",
+  "wave",
+  "scratch",
+  "balloons",
+  "grid",
+] as const;
+
+export type OpeningKey = (typeof OPENING_KEYS)[number];
+
+export const isOpeningKey = (value: unknown): value is OpeningKey =>
+  typeof value === "string" && (OPENING_KEYS as readonly string[]).includes(value);
+
+/** Default opening of each template, chosen for its mood. The door stays on the "doorway" templates only. */
+const TEMPLATE_OPENING: Record<string, OpeningKey> = {
+  W1: "envelope", // Champagne: gold wax seal
+  W2: "door", // Arche ivoire: the Babna arch
+  W3: "veil", // Lune dorée
+  W4: "door", // Sidi Bou Saïd doré
+  W5: "envelope", // Satin & or
+  W6: "envelope", // Monogramme doré: the seal carries the monogram
+  W7: "veil", // Guirlandes dorées
+  W8: "jasmine", // Eucalyptus
+  W9: "veil", // Voile
+  W10: "door", // Kairouan doré
+  W11: "unfold", // Sahara doré
+  J1: "wave", // Lagune
+  J2: "unfold", // Olivier
+  J3: "jasmine", // Jasmin
+  J4: "door", // Sidi Bou
+  J5: "wave", // Djerba
+  J6: "wave", // Hammamet
+  J7: "unfold", // Semaine de fête: one panel per day
+  P1: "scratch", // Confetti
+  P2: "balloons", // Ballons
+  P3: "scratch", // Pop
+  P4: "balloons", // Néon
+  P5: "jasmine", // Aube
+  C1: "grid", // Agora
+  C2: "unfold", // Summit
+  C3: "grid", // Corporate
+  C4: "grid", // Tech
+  C5: "envelope", // Gala doré
+};
+
+const THEME_OPENING: Record<ThemeKey, OpeningKey> = {
+  mariage: "envelope",
+  fiancailles: "jasmine",
+  fetes: "balloons",
+  entreprise: "grid",
+};
+
+export function defaultOpening(template: Pick<TemplateDefinition, "code" | "theme">): OpeningKey {
+  return TEMPLATE_OPENING[template.code] ?? THEME_OPENING[template.theme];
+}
+
+/** The opening guests see: the host's choice, else the template's default. */
+export function resolveOpening(
+  template: Pick<TemplateDefinition, "code" | "theme">,
+  chosen: string | undefined | null,
+): OpeningKey {
+  return isOpeningKey(chosen) ? chosen : defaultOpening(template);
+}
+
+/** Only the door has a 3D version (Prestige, capable devices). */
+export const has3D = (key: OpeningKey) => key === "door";
+
+/** Initials shown on seals and covers ("A & Y", "L", "FT"). */
+export function monogramOf(names: string[]): string {
+  const initial = (s: string) => Array.from(s.trim())[0]?.toLocaleUpperCase() ?? "";
+  const parts = names.map(initial).filter(Boolean);
+  if (parts.length === 0) return "";
+  if (parts.length === 1) return parts[0];
+  return parts.slice(0, 2).join(" & ");
+}
