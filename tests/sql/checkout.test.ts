@@ -107,6 +107,37 @@ describe("checkout and manual payment (database)", () => {
   });
 });
 
+describe("publish changes (database)", () => {
+  it("lets the owner of a live invitation publish a new version, within the plan", async () => {
+    const inv = await newInvitation("rim-omar");
+    expect(await error("select public.publish_invitation($1)", [inv])).toMatch(/not_live/);
+    const [o] = await rows<{ id: string }>("select id from public.create_order($1, 'essentiel', null)", [inv]);
+    await rows("select public.submit_payment_proof($1, 'transfer', 'TX-9', null)", [o.id]);
+    await as(ADMIN);
+    await rows("select public.admin_confirm_order($1, null)", [o.id]);
+
+    await as(HOST);
+    await rows(`update public.invitations set content_draft = '{"eventType":"wedding","ceremonies":[{"id":"a"}]}' where id = $1`, [inv]);
+    const [p] = await rows<{ v: number }>(`select public.publish_invitation($1, '[{"ceremonyId":"a","fields":["venue"]}]') as v`, [inv]);
+    expect(p.v).toBe(2);
+    const [v2] = await rows("select content, change_summary from public.invitation_versions where invitation_id = $1 and version = 2", [inv]);
+    expect(v2).toEqual({
+      content: { eventType: "wedding", ceremonies: [{ id: "a" }] },
+      change_summary: [{ ceremonyId: "a", fields: ["venue"] }],
+    });
+    const [i] = await rows("select published_version, status from public.invitations where id = $1", [inv]);
+    expect(i).toEqual({ published_version: 2, status: "live" });
+    // The trusted flag does not leak: a direct update of protected fields is still refused.
+    expect(await error("update public.invitations set published_version = 9 where id = $1", [inv])).toMatch(/server-side/);
+
+    await rows(`update public.invitations set content_draft = '{"eventType":"wedding","ceremonies":[{"id":"a"},{"id":"b"}]}' where id = $1`, [inv]);
+    expect(await error("select public.publish_invitation($1)", [inv])).toMatch(/plan_limit/);
+
+    await as("33333333-3333-4333-8333-333333333333");
+    expect(await error("select public.publish_invitation($1)", [inv])).toMatch(/not_found/);
+  });
+});
+
 describe("launch offer counter", () => {
   it("counts paid launch-offer orders against the limit", async () => {
     const [r] = await rows<{ n: number }>("select public.launch_offer_remaining() as n");

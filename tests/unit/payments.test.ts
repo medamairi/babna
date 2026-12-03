@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ManualProvider } from "@/lib/payments/manual";
+import { ManualProvider, manualProviderFromEnv } from "@/lib/payments/manual";
 import { formatTnd, InvalidTransition, needsAlert, nextStatus, orderReference } from "@/lib/payments/order-state";
 
 const order = { id: "o1", reference: "BAB-1001", amount: 129000, currency: "TND" as const, status: "pending" as const };
@@ -43,5 +43,17 @@ describe("ManualProvider", () => {
     expect(await provider.verify(order, { decision: "confirm" })).toEqual({ status: "pending" });
     expect(await provider.verify(order, { decision: "confirm", adminId: "a1" })).toMatchObject({ status: "paid" });
     expect(await provider.verify(order, { decision: "reject", adminId: "a1" })).toMatchObject({ status: "failed" });
+  });
+});
+
+describe("bank transfer details from the environment", () => {
+  const order = { id: "o", reference: "BAB-1001", amount: 129000, currency: "TND" as const, status: "pending" as const };
+  it("shows the account holder next to the RIB when set", async () => {
+    const res = await manualProviderFromEnv({ PAYMENT_RIB: "0403", PAYMENT_RIB_HOLDER: " MOHAMED AMAIRI " }).createCheckout(order);
+    expect("methods" in res && res.methods).toEqual([{ method: "transfer", destination: "0403", holder: "MOHAMED AMAIRI" }]);
+  });
+  it("leaves the holder out when not set", async () => {
+    const res = await manualProviderFromEnv({ PAYMENT_RIB: "0403" }).createCheckout(order);
+    expect("methods" in res && res.methods).toEqual([{ method: "transfer", destination: "0403" }]);
   });
 });

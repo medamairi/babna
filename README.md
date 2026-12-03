@@ -98,6 +98,6 @@ Each image is cropped and resized to 1170x2532 WebP in `public/templates-hq/<COD
 
 To make someone an admin, run in the Supabase SQL editor: `update profiles set role = 'admin' where user_id = (select id from auth.users where email = '...');`
 
-Payment details shown to customers come from `PAYMENT_FLOUCI_NUMBER`, `PAYMENT_D17_NUMBER` and `PAYMENT_RIB` (Cloudflare env).
+Payment details shown to customers come from `PAYMENT_FLOUCI_NUMBER`, `PAYMENT_D17_NUMBER` and `PAYMENT_RIB` (Cloudflare env), with the account holder name in `PAYMENT_RIB_HOLDER`.
 
 Never paste keys in chat or commit them. Put them in GitHub secrets, the Cloudflare dashboard, or `.env.local`.

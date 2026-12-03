@@ -4,6 +4,7 @@ import { safeNext } from "@/lib/actions/auth";
 import { isLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { isGoogleSignInEnabled } from "@/lib/supabase/providers";
 import { getUser } from "@/lib/supabase/server";
 import { getTemplate, illustrationUrl } from "@/lib/templates";
 
@@ -15,7 +16,7 @@ export default async function SignInPage({ params, searchParams }: PageProps<"/[
   const sp = await searchParams;
   const next = await safeNext(typeof sp.next === "string" ? sp.next : undefined, locale);
   if (await getUser()) redirect(next);
-  const t = await getDictionary(locale);
+  const [t, google] = await Promise.all([getDictionary(locale), isGoogleSignInEnabled()]);
   const tpl = getTemplate("W2");
   const art = tpl && { url: illustrationUrl(tpl, 0), light: tpl.palettes[0].light };
   const error =
@@ -37,7 +38,7 @@ export default async function SignInPage({ params, searchParams }: PageProps<"/[
             </p>
           )}
           {isSupabaseConfigured() ? (
-            <SignInForm locale={locale} next={next} t={t.auth} />
+            <SignInForm locale={locale} next={next} t={t.auth} google={google} />
           ) : (
             <p className="mt-8 rounded-2xl bg-ecume p-4 text-sm">{t.auth.notConfigured}</p>
           )}

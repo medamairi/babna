@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { InvitationView } from "@/components/invitation/InvitationView";
-import { createInvitation, saveDraft } from "@/lib/actions/invitations";
+import { createInvitation, publishChanges, saveDraft, type PublishState } from "@/lib/actions/invitations";
 import {
   CEREMONY_KINDS,
   EVENT_TYPES,
@@ -23,9 +23,11 @@ import {
   newId,
   type EditorDraft,
 } from "@/lib/invitations/draft";
+import { publishKey } from "@/lib/invitations/publish-key";
 import { getTemplate, TEMPLATES } from "@/lib/templates";
 
-type Mode = { kind: "local" } | { kind: "cloud"; id: string };
+type Mode = { kind: "local" } | { kind: "cloud"; id: string; publish?: PublishState };
+type PublishUi = "idle" | "publishing" | "published" | "error" | "incomplete" | "plan_limit";
 type SaveState = "idle" | "saving" | "savedLocal" | "savedCloud" | "error";
 type Step = "details" | "ceremonies" | "design" | "options";
 type I18n = { fr?: string; ar?: string };
@@ -53,6 +55,8 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
   const [step, setStep] = useState<Step>("details");
   const [save, setSave] = useState<SaveState>("idle");
   const [showPreview, setShowPreview] = useState(false);
+  const [publishedKey, setPublishedKey] = useState(initialMode.kind === "cloud" ? (initialMode.publish?.publishedKey ?? null) : null);
+  const [publishUi, setPublishUi] = useState<PublishUi>("idle");
   const first = useRef(true);
 
   const template = getTemplate(draft.templateCode) ?? TEMPLATES[0];
@@ -98,6 +102,24 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
     } else setSave("error");
   }
 
+  const live = mode.kind === "cloud" && mode.publish?.status === "live" ? mode.publish : null;
+  const currentKey = useMemo(
+    () => (live ? publishKey({ templateCode: draft.templateCode, paletteIndex: draft.paletteIndex, content: draft.content }) : ""),
+    [live, draft.templateCode, draft.paletteIndex, draft.content],
+  );
+  const unpublished = Boolean(live) && currentKey !== publishedKey;
+
+  async function publish() {
+    if (mode.kind !== "cloud") return;
+    setPublishUi("publishing");
+    const res = await publishChanges(mode.id, draft);
+    if (res.ok) {
+      setPublishedKey(currentKey);
+      setSave("savedCloud");
+      setPublishUi("published");
+    } else setPublishUi(res.error === "incomplete" || res.error === "plan_limit" ? res.error : "error");
+  }
+
   const langs = c.languages;
   const preview = (
     <div className="mx-auto h-[720px] w-[360px] max-w-full overflow-y-auto rounded-[2.6rem] border-[10px] border-white shadow-[0_40px_80px_rgb(14_27_51/0.2)] ring-1 ring-nuit/5 [transform:translateZ(0)]">
@@ -125,6 +147,29 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
         <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">{t.title}</h1>
         <div className="flex items-center gap-3 text-sm">
           <SaveBadge state={save} t={t} />
+          {mode.kind === "cloud" && !live && mode.publish && (
+            <Link
+              href={`/${locale}/compte/invitations/${mode.id}/paiement`}
+              className="rounded-full bg-bleu px-4 py-2 text-white"
+            >
+              {t.publish.getLink}
+            </Link>
+          )}
+          {live && (
+            <>
+              <a href={`/${live.slug}`} target="_blank" rel="noreferrer" className="text-bleu underline">
+                {t.publish.viewLive}
+              </a>
+              <button
+                type="button"
+                onClick={publish}
+                disabled={!unpublished || publishUi === "publishing"}
+                className="rounded-full bg-bleu px-4 py-2 text-white disabled:bg-nuit/20 disabled:text-nuit/60"
+              >
+                {publishUi === "publishing" ? t.publish.publishing : unpublished ? t.publish.button : t.publish.upToDate}
+              </button>
+            </>
+          )}
           {mode.kind === "local" &&
             (signedIn ? (
               <button type="button" onClick={moveToAccount} className="btn btn-primary !min-h-10 !py-2 text-sm">
@@ -140,6 +185,19 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
             ))}
         </div>
       </div>
+
+      {live && (publishUi !== "idle" || unpublished) && publishUi !== "publishing" && (
+        <p
+          role="status"
+          className={`mt-3 rounded-xl p-3 text-sm ${publishUi === "published" && !unpublished ? "bg-ecume" : publishUi === "idle" || publishUi === "published" ? "bg-ciel/30" : "bg-red-50 text-red-800"}`}
+        >
+          {publishUi === "published" && !unpublished
+            ? t.publish.done
+            : publishUi === "idle" || publishUi === "published"
+              ? t.publish.pending
+              : t.publish.errors[publishUi]}
+        </p>
+      )}
 
       <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_380px]">
         <div className={showPreview ? "hidden lg:block" : ""}>

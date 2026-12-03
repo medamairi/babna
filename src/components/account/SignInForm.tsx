@@ -8,7 +8,18 @@ import type { Dictionary } from "@/lib/i18n/dictionaries";
 
 const input = "field";
 
-export function SignInForm({ locale, next, t }: { locale: Locale; next: string; t: Dictionary["auth"] }) {
+export function SignInForm({
+  locale,
+  next,
+  t,
+  google,
+}: {
+  locale: Locale;
+  next: string;
+  t: Dictionary["auth"];
+  /** Shown only once Google is enabled in Supabase. */
+  google: boolean;
+}) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
@@ -84,14 +95,18 @@ export function SignInForm({ locale, next, t }: { locale: Locale; next: string; 
           {t.errors[error]}
         </p>
       )}
-      <div className="flex items-center gap-3 text-sm text-nuit/50">
-        <span className="h-px flex-1 bg-nuit/15" />
-        {t.or}
-        <span className="h-px flex-1 bg-nuit/15" />
-      </div>
-      <form action={signInWithGoogle.bind(null, locale, next)}>
-        <button className="btn btn-quiet w-full">{t.google}</button>
-      </form>
+      {google && (
+        <>
+          <div className="flex items-center gap-3 text-sm text-nuit/50">
+            <span className="h-px flex-1 bg-nuit/15" />
+            {t.or}
+            <span className="h-px flex-1 bg-nuit/15" />
+          </div>
+          <form action={signInWithGoogle.bind(null, locale, next)}>
+            <button className="btn btn-quiet w-full">{t.google}</button>
+          </form>
+        </>
+      )}
     </div>
   );
 }

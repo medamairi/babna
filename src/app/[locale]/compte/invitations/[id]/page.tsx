@@ -14,7 +14,7 @@ export default async function EditInvitationPage({ params }: PageProps<"/[locale
     notFound();
   }
   const t = await getDictionary(locale);
-  const { id: invitationId, templateCode, paletteIndex, content, updatedAt } = res.data;
+  const { id: invitationId, templateCode, paletteIndex, content, updatedAt, publish } = res.data;
   const draft = { templateCode, paletteIndex, content, updatedAt };
   return (
     <div className={templateFontVars}>
@@ -23,7 +23,7 @@ export default async function EditInvitationPage({ params }: PageProps<"/[locale
         t={t.editor}
         tInvitation={t.invitation}
         initial={draft}
-        mode={{ kind: "cloud", id: invitationId }}
+        mode={{ kind: "cloud", id: invitationId, publish }}
         signedIn
       />
     </div>
