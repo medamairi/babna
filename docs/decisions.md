@@ -38,3 +38,7 @@ Product decisions live in the specification (section 2). This file records engin
 - Cloudflare Worker (OpenNext) bundle: **5.85 MiB raw, 1.25 MiB gzip**, under the 3 MiB free limit. CI fails above 2.8 MiB.
 - Invitation page initial JavaScript: **~175 KiB gzip** (React + Next runtime + page). Under the 200 KiB ceiling (NF-01), above the 100 KiB goal: trimming is a M4/M7 task.
 - Three.js is not in the invitation's initial JavaScript; it loads only when a Prestige guest taps "open" on a capable device.
+
+## Invitation page layout "Cinéma" (2026-12-03)
+
+Mohamed found the guest page old-fashioned and disliked the framed white cards. Three directions were mocked up (Éditorial, Cinéma, Arche, see project files `design/invitation-layouts-v1/`); he chose Cinéma with A's circled calendar and C's floating confirm bar. One layout serves every template: the template illustration stays on screen (sticky stage) and zooms slowly with the scroll, each section is a full-screen scene with large type, no boxed cards. Motion is plain JS (`StoryMotion`, IntersectionObserver + one rAF scroll handler, no library), and everything is visible without JS or with reduced motion. RSVP "Je confirme" opens WhatsApp to the host with a prefilled message (free wa.me), same as the Mabrouk box, until online RSVP exists.

@@ -102,6 +102,168 @@ body {
 }
 
 /* ------------------------------------------------------------------
+ * Invitation page "Cinéma" (Dec 2026): full-bleed scenes over the template
+ * illustration, big type, no boxed cards. Motion is added by StoryMotion
+ * (data-motion="on"); without JS or with reduced motion all is visible.
+ * ------------------------------------------------------------------ */
+.inv-eyebrow {
+  font-size: 0.7rem;
+  letter-spacing: 0.38em;
+  text-transform: uppercase;
+  font-weight: 500;
+  color: var(--inv-deep);
+}
+:lang(ar) .inv-eyebrow,
+[lang="ar"] .inv-eyebrow {
+  letter-spacing: 0;
+  font-size: 0.9rem;
+}
+.inv-h2 {
+  font-family: var(--inv-heading);
+  font-size: clamp(2.6rem, 13vw, 4rem);
+  line-height: 1;
+  font-weight: 400;
+}
+.inv-scene {
+  position: relative;
+  display: flex;
+  min-height: var(--inv-screen, 100svh);
+  flex-direction: column;
+  justify-content: center;
+  padding: 5rem 1.75rem;
+}
+.inv-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  padding: 0.8rem 1.4rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  border: 1px solid color-mix(in srgb, var(--inv-deep) 40%, transparent);
+  background: color-mix(in srgb, var(--inv-light) 60%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+[lang="ar"] .inv-pill {
+  letter-spacing: 0;
+  font-size: 0.95rem;
+}
+.inv-pill-solid {
+  background: var(--inv-ink);
+  border-color: var(--inv-ink);
+  color: var(--inv-light);
+}
+.inv-outline {
+  color: transparent;
+  -webkit-text-stroke: 1px var(--inv-deep);
+}
+.inv-marquee > div {
+  display: inline-flex;
+  animation: inv-marquee 26s linear infinite;
+}
+[dir="rtl"] .inv-marquee > div {
+  animation-direction: reverse;
+}
+@keyframes inv-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.inv-cal-ring circle {
+  stroke-dasharray: 130;
+  stroke-dashoffset: 0;
+}
+.inv-dock {
+  transition: transform 0.6s cubic-bezier(0.19, 1, 0.22, 1);
+}
+.inv-cue {
+  animation: inv-bob 2s ease-in-out infinite;
+}
+@keyframes inv-bob {
+  50% {
+    transform: translateY(6px);
+  }
+}
+
+[data-motion="on"] [data-rv] {
+  opacity: 0;
+  transform: translateY(28px) scale(0.98);
+  filter: blur(8px);
+  transition:
+    opacity 1.1s ease,
+    transform 1.3s cubic-bezier(0.19, 1, 0.22, 1),
+    filter 1.1s ease;
+}
+[data-motion="on"] [data-rv][data-in] {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+[data-motion="on"] .inv-d1 {
+  transition-delay: 0.12s;
+}
+[data-motion="on"] .inv-d2 {
+  transition-delay: 0.24s;
+}
+[data-motion="on"] .inv-d3 {
+  transition-delay: 0.36s;
+}
+[data-motion="on"] .inv-d4 {
+  transition-delay: 0.48s;
+}
+/* Names rise out of a mask. */
+[data-motion="on"] .inv-mask {
+  display: block;
+  overflow: hidden;
+}
+[data-motion="on"] .inv-mask > span {
+  display: block;
+  transform: translateY(105%);
+  transition: transform 1.3s cubic-bezier(0.19, 1, 0.22, 1);
+}
+[data-motion="on"] [data-in] .inv-mask > span {
+  transform: none;
+}
+[data-motion="on"] [data-in] .inv-mask:nth-child(2) > span {
+  transition-delay: 0.15s;
+}
+[data-motion="on"] [data-in] .inv-mask:nth-child(3) > span {
+  transition-delay: 0.3s;
+}
+/* Message words light up with the scroll. */
+[data-motion="on"] [data-w] {
+  opacity: 0.14;
+  transition: opacity 0.5s;
+}
+[data-motion="on"] [data-w][data-lit] {
+  opacity: 1;
+}
+/* The day circled on the calendar draws itself. */
+[data-motion="on"] .inv-cal-ring circle {
+  stroke-dashoffset: 130;
+  transition: stroke-dashoffset 1.4s ease 0.5s;
+}
+[data-motion="on"] [data-in] .inv-cal-ring circle {
+  stroke-dashoffset: 0;
+}
+[data-motion="on"] .inv-dock {
+  transform: translateY(160%);
+}
+[data-motion="on"] .inv-dock[data-show] {
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .inv-marquee > div,
+  .inv-cue {
+    animation: none;
+  }
+}
+
+/* ------------------------------------------------------------------
  * Site look v2 "Aurora lagune" (UI UX Pro Max: Soft UI Evolution + Aurora UI,
  * recommended for wedding and event products). Light, soft depth, glass.
  * ------------------------------------------------------------------ */

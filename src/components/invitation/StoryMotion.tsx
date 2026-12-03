@@ -1,0 +1,106 @@
+"use client";
+
+import { useEffect, useRef, type ReactNode } from "react";
+
+/**
+ * Scroll motion of the invitation page ("Cinéma" layout), in plain JS (no library, ~1 kB):
+ * - the illustration stage slowly zooms and a light veil rises as the guest scrolls;
+ * - elements marked `data-rv` fade in when they enter the screen (`data-in`);
+ * - words of `[data-words]` light up one by one with the scroll;
+ * - the floating action dock appears after the first screen.
+ * Without JS or with reduced motion everything is simply visible.
+ */
+export function StoryMotion({ children, className }: { children: ReactNode; className?: string }) {
+  const root = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) return;
+    el.dataset.motion = "on";
+
+    // The editor preview scrolls inside its phone frame; the live page scrolls the window.
+    const scroller = scrollParent(el);
+    const viewportH = () => (scroller ? scroller.clientHeight : window.innerHeight);
+    const scrollTop = () => (scroller ? scroller.scrollTop : window.scrollY);
+    const scrollMax = () =>
+      Math.max(1, (scroller ? scroller.scrollHeight : document.documentElement.scrollHeight) - viewportH());
+
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            (e.target as HTMLElement).dataset.in = "";
+            io.unobserve(e.target);
+          }
+        }),
+      { root: scroller, threshold: 0.2 },
+    );
+    const stage = el.querySelector<HTMLElement>("[data-stage]");
+    const veil = el.querySelector<HTMLElement>("[data-veil]");
+    let dock: HTMLElement | null = null;
+    let lines: { p: HTMLElement; words: HTMLElement[] }[] = [];
+    // The story mounts after the opening gate: (re)scan when content appears.
+    const scan = () => {
+      el.querySelectorAll<HTMLElement>("[data-rv]:not([data-in])").forEach((n) => io.observe(n));
+      dock = el.querySelector<HTMLElement>("[data-dock]");
+      lines = [...el.querySelectorAll<HTMLElement>("[data-words]")].map((p) => ({
+        p,
+        words: [...p.querySelectorAll<HTMLElement>("[data-w]")],
+      }));
+    };
+    scan();
+    const mo = new MutationObserver(() => {
+      scan();
+      onScroll();
+    });
+    mo.observe(el, { childList: true, subtree: true });
+
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const y = scrollTop();
+      const h = viewportH();
+      const progress = Math.min(1, y / scrollMax());
+      if (stage) stage.style.transform = `scale(${1 + progress * 0.3}) translate3d(0, ${-progress * 5}%, 0)`;
+      if (veil) veil.style.opacity = String(Math.min(0.55, (y / h) * 0.7));
+      if (dock) dock.toggleAttribute("data-show", y > h * 0.9);
+      const top = scroller ? scroller.getBoundingClientRect().top : 0;
+      for (const { p, words } of lines) {
+        const r = p.getBoundingClientRect();
+        const t = Math.min(1, Math.max(0, (h * 0.85 - (r.top - top)) / (r.height + h * 0.3)));
+        const lit = Math.round(t * words.length);
+        words.forEach((w, i) => w.toggleAttribute("data-lit", i < lit));
+      }
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    const target: HTMLElement | Window = scroller ?? window;
+    target.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    update();
+    return () => {
+      io.disconnect();
+      mo.disconnect();
+      target.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  return (
+    <div ref={root} className={className}>
+      {children}
+    </div>
+  );
+}
+
+function scrollParent(el: HTMLElement): HTMLElement | null {
+  for (let n = el.parentElement; n; n = n.parentElement) {
+    const o = getComputedStyle(n).overflowY;
+    if ((o === "auto" || o === "scroll") && n.scrollHeight > n.clientHeight) return n;
+  }
+  return null;
+}

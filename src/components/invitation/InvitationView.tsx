@@ -1,13 +1,16 @@
 import type { CSSProperties } from "react";
 import { fontVar } from "@/app/i/fonts";
 import { invitationTitle, type Ceremony, type InvitationContent } from "@/lib/content/schemas";
-import { dirFor, formatDate, pickText, type Locale } from "@/lib/i18n/config";
+import { dirFor, formatDate, formatNumber, pickText, type Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { PublishedInvitation } from "@/lib/invitations/demo";
 import { has3D, monogramOf, resolveOpening, type OpeningKey } from "@/lib/openings";
 import { paletteVars, sceneLayers, type TemplateDefinition } from "@/lib/templates";
+import { mabroukLink } from "@/lib/whatsapp";
+import { Countdown } from "./Countdown";
 import { MabroukBox } from "./MabroukBox";
 import { OpeningGate } from "./OpeningGate";
+import { StoryMotion } from "./StoryMotion";
 import { VersionWatcher } from "./VersionWatcher";
 
 interface Props {
@@ -54,191 +57,388 @@ export function InvitationView({
         }))
       : undefined;
 
+  const big = bigDay(c);
+  const mainPlace = big ? cityOf(big) : undefined;
+  const shortDate = big ? numericDate(big) : undefined;
+  const title = invitationTitle(c, locale);
+  const isConference = c.eventType === "conference";
+  const confirmHref =
+    !isConference && c.sections.rsvp && c.hostWhatsapp
+      ? mabroukLink(c.hostWhatsapp, t.confirmText.replace("{title}", title))
+      : undefined;
+  const registerHref = isConference ? c.registrationUrl : undefined;
+  const dressCodes = c.sections.dressCode
+    ? c.ceremonies.map((cer) => pickText(cer.dressCode, locale)).filter(Boolean)
+    : [];
+  const ceremonies = [...c.ceremonies].sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+  const marquee = [title, shortDate, mainPlace].filter(Boolean) as string[];
+
   return (
     <div
       lang={locale}
       dir={dirFor(locale)}
-      style={style}
+      style={{ ...style, "--inv-screen": preview ? "700px" : "100svh" } as CSSProperties}
       className="min-h-dvh bg-[var(--inv-light)] text-[var(--inv-ink)] [font-family:var(--inv-body)]"
     >
-      {"hq" in layers ? (
-        <>
-          {/* eslint-disable-next-line @next/next/no-img-element -- HQ illustration, slow camera drift in CSS */}
-          <img
-            src={layers.hq}
-            alt=""
-            aria-hidden
-            fetchPriority="high"
-            className="inv-drift pointer-events-none fixed inset-0 h-dvh w-full object-cover"
-          />
-          {/* eslint-disable-next-line @next/next/no-img-element -- sparkles animated by CSS inside the SVG */}
-          <img src={layers.fx} alt="" aria-hidden className="pointer-events-none fixed inset-0 h-dvh w-full object-cover" />
-        </>
-      ) : (
-        // eslint-disable-next-line @next/next/no-img-element -- animated SVG scene: its CSS motion runs inside <img>, no JS
-        <img
-          src={layers.svg}
-          alt=""
+      <StoryMotion className="relative">
+        {/* The template illustration stays on screen (sticky stage) and slowly zooms with the scroll. */}
+        <div
           aria-hidden
-          fetchPriority="high"
-          className="pointer-events-none fixed inset-0 h-dvh w-full object-cover"
-        />
-      )}
-      {!preview && <VersionWatcher slug={invitation.slug} version={invitation.version} label={t.updated} />}
-      {invitation.status === "draft" && <DraftWatermark label={t.draft} />}
-      <OpeningGate
-        bypass={preview && !showOpening}
-        contained={preview}
-        opening={opening}
-        monogram={monogram(c, locale)}
-        date={firstDate}
-        labels={t.openingLabels}
-        languages={preview ? undefined : languages}
-        title={invitationTitle(c, locale)}
-        chip={
-          ("families" in c && c.families && pickText(c.families, locale)) ||
-          (c.eventType === "conference" && c.organizer && pickText(c.organizer, locale)) ||
-          undefined
-        }
-        openLabel={t.open}
-        hint={t.openHint}
-        skipLabel={t.skip}
-        allow3D={invitation.plan === "prestige" && has3D(opening)}
-        particles={template.theme === "fetes" ? "confetti" : "dust"}
-        songUrl={c.song?.kind === "upload" ? c.song.url : undefined}
-        songStart={c.song?.startAt ?? 0}
-      >
-        <article className="relative mx-auto max-w-xl px-5 pb-16 pt-[28dvh]">
-          <header className="rounded-[2rem] border border-white/60 bg-white/75 px-6 pb-10 pt-8 text-center shadow-xl backdrop-blur-md">
-            {other && (
-              <a
-                href={`?lang=${other}`}
-                hrefLang={other}
-                className="mb-8 inline-block rounded-full border border-current/20 px-3 py-1 text-sm"
+          className="pointer-events-none sticky top-0 z-0 -mb-[var(--inv-screen)] h-[var(--inv-screen)] overflow-hidden"
+        >
+          <div data-stage className="absolute inset-0 origin-[50%_35%] will-change-transform">
+            {"hq" in layers ? (
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element -- HQ illustration, slow camera drift in CSS */}
+                <img
+                  src={layers.hq}
+                  alt=""
+                  fetchPriority="high"
+                  className="inv-drift absolute inset-0 h-full w-full object-cover"
+                />
+                {/* eslint-disable-next-line @next/next/no-img-element -- sparkles animated by CSS inside the SVG */}
+                <img src={layers.fx} alt="" className="absolute inset-0 h-full w-full object-cover" />
+              </>
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element -- animated SVG scene: its CSS motion runs inside <img>, no JS
+              <img src={layers.svg} alt="" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
+            )}
+          </div>
+          <div data-veil className="absolute inset-0 bg-[var(--inv-light)] opacity-0" />
+        </div>
+        {!preview && <VersionWatcher slug={invitation.slug} version={invitation.version} label={t.updated} />}
+        {invitation.status === "draft" && <DraftWatermark label={t.draft} />}
+        <OpeningGate
+          bypass={preview && !showOpening}
+          contained={preview}
+          opening={opening}
+          monogram={monogram(c, locale)}
+          date={firstDate}
+          labels={t.openingLabels}
+          languages={preview ? undefined : languages}
+          title={title}
+          chip={
+            ("families" in c && c.families && pickText(c.families, locale)) ||
+            (isConference && c.organizer && pickText(c.organizer, locale)) ||
+            undefined
+          }
+          openLabel={t.open}
+          hint={t.openHint}
+          skipLabel={t.skip}
+          allow3D={invitation.plan === "prestige" && has3D(opening)}
+          particles={template.theme === "fetes" ? "confetti" : "dust"}
+          songUrl={c.song?.kind === "upload" ? c.song.url : undefined}
+          songStart={c.song?.startAt ?? 0}
+        >
+          <article className="relative z-10">
+            {/* 1. Hero: names over the illustration */}
+            <header data-rv className="inv-scene justify-end pb-24 text-center">
+              <div
+                aria-hidden
+                className="absolute inset-x-0 bottom-0 h-3/4"
+                style={{
+                  background:
+                    "linear-gradient(180deg, transparent, color-mix(in srgb, var(--inv-light) 70%, transparent) 55%, var(--inv-light))",
+                }}
+              />
+              {other && (
+                <a
+                  href={`?lang=${other}`}
+                  hrefLang={other}
+                  className="inv-pill absolute end-5 top-[max(1.25rem,env(safe-area-inset-top))] !px-4 !py-2 !tracking-normal normal-case"
+                >
+                  {other === "ar" ? "العربية" : "Français"}
+                </a>
+              )}
+              <div className="relative">
+                {isConference && c.logoUrl && (
+                  // eslint-disable-next-line @next/next/no-img-element -- host logo (data URL or https)
+                  <img src={c.logoUrl} alt="" className="mx-auto mb-6 h-16 w-auto max-w-48 object-contain" />
+                )}
+                <p className="inv-eyebrow">
+                  {isConference && c.organizer && pickText(c.organizer, locale)
+                    ? `${t.organizedBy} ${pickText(c.organizer, locale)}`
+                    : "families" in c && c.families
+                      ? pickText(c.families, locale)
+                      : t.openingLabels.saveTheDate}
+                </p>
+                <h1
+                  className={`mt-6 leading-[0.88] tracking-[-0.02em] [font-family:var(--inv-heading)] ${isConference ? "text-[clamp(2.75rem,12vw,4.5rem)]" : "text-[clamp(3.5rem,22vw,7.5rem)]"}`}
+                >
+                  <HeroNames content={c} locale={locale} />
+                </h1>
+                {shortDate && (
+                  <p className="mt-7 text-sm tracking-[0.3em] uppercase">
+                    <span dir="ltr">{shortDate}</span>
+                    {mainPlace && <span className="opacity-70"> · {mainPlace}</span>}
+                  </p>
+                )}
+              </div>
+              {!preview && (
+                <p className="inv-cue absolute inset-x-0 bottom-7 text-[0.65rem] tracking-[0.35em] uppercase opacity-60">
+                  {t.scroll}
+                </p>
+              )}
+            </header>
+
+            {/* 2. Moving band */}
+            {marquee.length > 1 && (
+              <div
+                aria-hidden
+                className="inv-marquee overflow-hidden border-y py-4 whitespace-nowrap backdrop-blur-md"
+                style={{
+                  borderColor: "color-mix(in srgb, var(--inv-deep) 40%, transparent)",
+                  background: "color-mix(in srgb, var(--inv-light) 55%, transparent)",
+                }}
               >
-                {other === "ar" ? "العربية" : "Français"}
-              </a>
+                <div>
+                  {[0, 1].map((k) => (
+                    <span key={k} className="flex items-center text-3xl italic [font-family:var(--inv-heading)]">
+                      {[...marquee, ...marquee].map((m, i) => (
+                        <span key={i} className="flex items-center">
+                          <span className="px-5">{m}</span>
+                          <span className="text-lg not-italic" style={{ color: "var(--inv-deep)" }}>
+                            ✦
+                          </span>
+                        </span>
+                      ))}
+                    </span>
+                  ))}
+                </div>
+              </div>
             )}
-            {c.eventType === "conference" && c.logoUrl && (
-              // eslint-disable-next-line @next/next/no-img-element -- host logo (data URL or https)
-              <img src={c.logoUrl} alt="" className="mx-auto mb-4 h-16 w-auto max-w-48 object-contain" />
-            )}
-            {c.eventType === "conference" && c.organizer && pickText(c.organizer, locale) && (
-              <p className="text-xs tracking-[0.2em] uppercase opacity-70">
-                {t.organizedBy} {pickText(c.organizer, locale)}
-              </p>
-            )}
-            {"families" in c && c.families && <p className="text-sm opacity-75">{pickText(c.families, locale)}</p>}
-            <h1
-              className={`mt-3 leading-tight [font-family:var(--inv-heading)] ${c.eventType === "conference" ? "text-4xl" : "text-5xl"}`}
-              style={{ color: "var(--inv-deep)" }}
-            >
-              <Names content={c} locale={locale} />
-            </h1>
-            {c.message && <p className="mt-4 text-lg">{pickText(c.message, locale)}</p>}
-          </header>
 
-          {c.sections.programme && (
-            <section className="mt-10 rounded-[2rem] bg-white/75 p-5 backdrop-blur-md" aria-labelledby="programme">
-              <h2 id="programme" className="text-center text-2xl [font-family:var(--inv-heading)]">
-                {t.ceremonies}
-              </h2>
-              <ol className="mt-6 space-y-4">
-                {c.ceremonies.map((cer) => (
-                  <CeremonyCard key={cer.id} ceremony={cer} locale={locale} t={t} title={invitationTitle(c, locale)} />
-                ))}
-              </ol>
-            </section>
-          )}
+            {/* 3. The message, lit word by word */}
+            {c.message && pickText(c.message, locale) && (
+              <section className="inv-scene items-center text-center">
+                <p
+                  data-words
+                  className="max-w-md text-[clamp(2rem,9vw,2.6rem)] leading-[1.15] [font-family:var(--inv-heading)]"
+                >
+                  <Words
+                    text={[
+                      "families" in c && c.families ? pickText(c.families, locale) : "",
+                      c.eventType === "birthday" ? pickText(c.celebrant, locale) : "",
+                      pickText(c.message, locale),
+                    ]
+                      .filter(Boolean)
+                      .join(" ")}
+                  />
+                </p>
+              </section>
+            )}
 
-          {c.eventType === "conference" && c.agenda.length > 0 && (
-            <section className="mt-10 rounded-[2rem] bg-white/75 p-5 backdrop-blur-md" aria-labelledby="agenda">
-              <h2 id="agenda" className="text-center text-2xl [font-family:var(--inv-heading)]">
-                {t.agenda}
-              </h2>
-              <ol className="mt-5 divide-y divide-[var(--inv-mid)]/30">
-                {[...c.agenda]
-                  .sort((a, b) => a.time.localeCompare(b.time))
-                  .map((a) => (
-                    <li key={a.id} className="flex gap-4 py-3">
-                      <span dir="ltr" className="w-14 shrink-0 font-semibold" style={{ color: "var(--inv-deep)" }}>
-                        {a.time}
+            {/* 4. The big day: calendar and countdown */}
+            {big && !isConference && (
+              <section className="inv-scene items-center text-center">
+                <p data-rv className="inv-eyebrow">
+                  {t.bigDay}
+                </p>
+                <MonthCalendar ceremony={big} locale={locale} />
+                {c.sections.countdown && (
+                  <Countdown target={big.startsAt} locale={locale} units={t.units} today={t.today} />
+                )}
+              </section>
+            )}
+
+            {/* 5. Programme: one full-screen chapter per moment */}
+            {c.sections.programme &&
+              ceremonies.map((cer, i) => (
+                <Chapter key={cer.id} ceremony={cer} index={i} locale={locale} t={t} title={title} />
+              ))}
+
+            {isConference && c.agenda.length > 0 && (
+              <section className="inv-scene" aria-labelledby="agenda">
+                <p data-rv className="inv-eyebrow">
+                  {t.moments}
+                </p>
+                <h2 id="agenda" data-rv className="inv-h2 inv-d1 mt-4">
+                  {t.agenda}
+                </h2>
+                <ol className="mt-10">
+                  {[...c.agenda]
+                    .sort((a, b) => a.time.localeCompare(b.time))
+                    .map((a) => (
+                      <li
+                        key={a.id}
+                        data-rv
+                        className="flex items-baseline gap-5 border-b py-5"
+                        style={{ borderColor: "color-mix(in srgb, var(--inv-deep) 30%, transparent)" }}
+                      >
+                        <span
+                          dir="ltr"
+                          className="w-20 shrink-0 text-3xl [font-family:var(--inv-heading)]"
+                          style={{ color: "var(--inv-deep)" }}
+                        >
+                          {a.time}
+                        </span>
+                        <span className="text-lg">
+                          {pickText(a.title, locale)}
+                          {a.speaker && <span className="block text-sm opacity-70">{a.speaker}</span>}
+                        </span>
+                      </li>
+                    ))}
+                </ol>
+              </section>
+            )}
+
+            {isConference && c.speakers.length > 0 && (
+              <section className="inv-scene" aria-labelledby="speakers">
+                <h2 id="speakers" data-rv className="inv-h2">
+                  {t.speakers}
+                </h2>
+                <ul className="mt-10 grid grid-cols-2 gap-x-6 gap-y-10">
+                  {c.speakers.map((sp, i) => (
+                    <li key={sp.id} data-rv className={`inv-d${(i % 4) + 1}`}>
+                      <span
+                        aria-hidden
+                        className="flex h-20 w-20 items-center justify-center rounded-full text-2xl text-[var(--inv-light)] [font-family:var(--inv-heading)]"
+                        style={{ background: "var(--inv-deep)" }}
+                      >
+                        {initials(sp.name)}
                       </span>
-                      <span>
-                        {pickText(a.title, locale)}
-                        {a.speaker && <span className="block text-sm opacity-70">{a.speaker}</span>}
-                      </span>
+                      <span className="mt-4 block text-xl [font-family:var(--inv-heading)]">{sp.name}</span>
+                      {sp.role && <span className="text-sm opacity-70">{pickText(sp.role, locale)}</span>}
                     </li>
                   ))}
-              </ol>
-            </section>
-          )}
+                </ul>
+              </section>
+            )}
 
-          {c.eventType === "conference" && c.speakers.length > 0 && (
-            <section className="mt-10 rounded-[2rem] bg-white/75 p-5 backdrop-blur-md" aria-labelledby="speakers">
-              <h2 id="speakers" className="text-center text-2xl [font-family:var(--inv-heading)]">
-                {t.speakers}
-              </h2>
-              <ul className="mt-5 grid grid-cols-2 gap-4">
-                {c.speakers.map((sp) => (
-                  <li key={sp.id} className="flex flex-col items-center text-center">
-                    <span
-                      aria-hidden
-                      className="flex h-14 w-14 items-center justify-center rounded-full text-lg font-semibold text-white"
-                      style={{ background: "var(--inv-deep)" }}
-                    >
-                      {initials(sp.name)}
-                    </span>
-                    <span className="mt-2 font-medium">{sp.name}</span>
-                    {sp.role && <span className="text-sm opacity-70">{pickText(sp.role, locale)}</span>}
-                  </li>
+            {dressCodes.length > 0 && (
+              <section className="inv-scene" aria-labelledby="dresscode">
+                <p data-rv className="inv-eyebrow">
+                  {t.dressCode}
+                </p>
+                <h2 id="dresscode" data-rv className="inv-h2 inv-d1 mt-4">
+                  {dressCodes[0]}
+                </h2>
+                {dressCodes.slice(1).map((d) => (
+                  <p key={d} data-rv className="mt-3 text-xl">
+                    {d}
+                  </p>
                 ))}
-              </ul>
-            </section>
-          )}
+                <div data-rv className="inv-d2 mt-10 flex gap-3">
+                  {[palette.light, palette.sky, palette.mid, palette.accent, palette.deep].map((col) => (
+                    <i
+                      key={col}
+                      className="h-12 w-12 rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.08)]"
+                      style={{ background: col }}
+                    />
+                  ))}
+                </div>
+              </section>
+            )}
 
-          {c.eventType === "conference" && c.registrationUrl ? (
-            <section className="mt-10 rounded-3xl bg-white/75 p-6 text-center" aria-labelledby="register">
-              <h2 id="register" className="sr-only">
-                {t.register}
-              </h2>
-              <a
-                href={c.registrationUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-block rounded-full px-8 py-3 text-lg font-medium text-white shadow-md"
-                style={{ background: "var(--inv-ink)" }}
+            {/* 6. Answer */}
+            {registerHref ? (
+              <section className="inv-scene items-center text-center" aria-labelledby="register">
+                <h2 id="register" data-rv className="inv-h2">
+                  {t.register}
+                </h2>
+                <a
+                  data-rv
+                  href={registerHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inv-d1 inv-pill inv-pill-solid mt-10 w-full max-w-xs !py-5 !text-sm"
+                >
+                  {t.register}
+                </a>
+                <p data-rv className="inv-d2 mt-4 text-sm opacity-70">
+                  {t.registerHint}
+                </p>
+              </section>
+            ) : (
+              c.sections.rsvp && (
+                <section className="inv-scene items-center text-center" aria-labelledby="rsvp">
+                  <h2 id="rsvp" data-rv className="inv-h2 max-w-sm">
+                    {t.rsvpTitle}
+                  </h2>
+                  {confirmHref ? (
+                    <>
+                      <a
+                        data-rv
+                        href={confirmHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inv-d1 inv-pill inv-pill-solid mt-10 w-full max-w-xs !py-5 !text-sm"
+                      >
+                        {t.rsvpYes}
+                      </a>
+                      <p data-rv className="inv-d2 mt-4 max-w-xs text-sm opacity-70">
+                        {t.rsvpWhatsapp}
+                      </p>
+                    </>
+                  ) : (
+                    <p data-rv className="inv-d1 mt-6 text-sm opacity-75">
+                      {t.rsvpSoon}
+                    </p>
+                  )}
+                </section>
+              )
+            )}
+
+            {c.sections.mabrouk && !isConference && c.hostWhatsapp && (
+              <MabroukBox
+                hostPhone={c.hostWhatsapp}
+                eyebrow={t.mabroukEyebrow}
+                title={t.mabroukTitle}
+                placeholder={t.mabroukPlaceholder}
+                sendLabel={t.mabroukSend}
+                nameLabel={t.rsvpName}
+              />
+            )}
+
+            {/* 7. Signature */}
+            <footer className="flex min-h-[60svh] flex-col items-center justify-center pb-32 text-center">
+              <p
+                data-rv
+                className="text-7xl italic [font-family:var(--inv-heading)]"
+                style={{ color: "var(--inv-deep)" }}
               >
-                {t.register}
-              </a>
-              <p className="mt-3 text-sm opacity-70">{t.registerHint}</p>
-            </section>
-          ) : c.sections.rsvp && (
-            <section className="mt-10 rounded-3xl bg-white/70 p-6" aria-labelledby="rsvp">
-              <h2 id="rsvp" className="text-2xl [font-family:var(--inv-heading)]">
-                {t.rsvpTitle}
-              </h2>
-              <p className="mt-2 text-sm opacity-75">{t.rsvpSoon}</p>
-            </section>
-          )}
-
-          {c.sections.mabrouk && c.eventType !== "conference" && c.hostWhatsapp && (
-            <MabroukBox
-              hostPhone={c.hostWhatsapp}
-              title={t.mabroukTitle}
-              placeholder={t.mabroukPlaceholder}
-              sendLabel={t.mabroukSend}
-              nameLabel={t.rsvpName}
-            />
-          )}
-
-          {invitation.plan !== "prestige" && (
-            <footer className="mt-12 text-center text-xs opacity-60">
-              <a href={`/${locale}`}>{t.madeWith}</a>
+                {monogram(c, locale)}
+              </p>
+              {invitation.plan !== "prestige" && (
+                <a data-rv href={`/${locale}`} className="inv-d1 mt-5 text-[0.65rem] tracking-[0.3em] uppercase opacity-60">
+                  {t.madeWith}
+                </a>
+              )}
             </footer>
-          )}
-        </article>
-      </OpeningGate>
+
+            {/* Floating actions */}
+            {(confirmHref || registerHref || big) && (
+              <nav
+                data-dock
+                className="inv-dock sticky bottom-[max(0.9rem,env(safe-area-inset-bottom))] z-20 mx-3.5 mt-[-4.5rem] mb-3.5 flex gap-2 rounded-full p-2 shadow-[0_10px_30px_rgb(0_0_0/0.12)] backdrop-blur-xl"
+                style={{ background: "color-mix(in srgb, white 72%, transparent)" }}
+              >
+                {(confirmHref || registerHref) && (
+                  <a
+                    href={confirmHref ?? registerHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 rounded-full py-3.5 text-center text-sm font-semibold text-[var(--inv-light)]"
+                    style={{ background: "var(--inv-ink)" }}
+                  >
+                    {confirmHref ? t.confirm : t.register}
+                  </a>
+                )}
+                {big && (
+                  <a
+                    href={mapsUrl(big)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 rounded-full py-3.5 text-center text-sm font-semibold"
+                  >
+                    {t.directions}
+                  </a>
+                )}
+              </nav>
+            )}
+          </article>
+        </OpeningGate>
+      </StoryMotion>
     </div>
   );
 }
@@ -277,45 +477,155 @@ const initials = (name: string) =>
     .map((w) => w[0]!.toUpperCase())
     .join("");
 
-function Names({ content, locale }: { content: InvitationContent; locale: Locale }) {
-  if (content.eventType === "birthday") return <>{pickText(content.celebrant, locale)}</>;
-  if (content.eventType === "conference") return <>{pickText(content.eventName, locale)}</>;
+/** The main day: the last moment of the programme (the wedding party closes the wedding week). */
+function bigDay(c: InvitationContent): Ceremony | undefined {
+  const valid = c.ceremonies.filter((cer) => !Number.isNaN(new Date(cer.startsAt).getTime()));
+  return [...valid].sort((a, b) => b.startsAt.localeCompare(a.startsAt))[0];
+}
+
+const cityOf = (cer: Ceremony) => (cer.address ? cer.address.split(",").pop()!.trim() : cer.venueName);
+
+/** 10.07.2027, Western digits in every language (built from parts so Arabic bidi marks never reorder it). */
+function numericDate(cer: Ceremony): string {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-GB", { timeZone: cer.timezone, day: "2-digit", month: "2-digit", year: "numeric" })
+      .formatToParts(new Date(cer.startsAt))
+      .map((p) => [p.type, p.value]),
+  );
+  return `${parts.day}.${parts.month}.${parts.year}`;
+}
+
+function mapsUrl(c: Ceremony): string {
+  const where = c.lat !== undefined && c.lng !== undefined ? `${c.lat},${c.lng}` : `${c.venueName} ${c.address ?? ""}`;
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(where)}`;
+}
+
+function Words({ text }: { text: string }) {
+  const words = text.split(/\s+/).filter(Boolean);
   return (
     <>
-      {pickText(content.partnerA, locale)}
-      <span className="mx-3 inline-block opacity-60">{locale === "ar" ? "و" : "&"}</span>
-      {pickText(content.partnerB, locale)}
+      {words.map((w, i) => (
+        <span key={i} data-w>
+          {w}
+          {i < words.length - 1 ? " " : ""}
+        </span>
+      ))}
     </>
   );
 }
 
-function CeremonyCard({
+function HeroNames({ content, locale }: { content: InvitationContent; locale: Locale }) {
+  if (content.eventType === "birthday")
+    return (
+      <span className="inv-mask">
+        <span>{pickText(content.celebrant, locale)}</span>
+      </span>
+    );
+  if (content.eventType === "conference")
+    return (
+      <span className="inv-mask">
+        <span>{pickText(content.eventName, locale)}</span>
+      </span>
+    );
+  return (
+    <>
+      <span className="inv-mask">
+        <span>{pickText(content.partnerA, locale)}</span>
+      </span>
+      <span className="inv-mask">
+        <span className="my-2 text-[0.45em] italic" style={{ color: "var(--inv-deep)" }}>
+          {locale === "ar" ? "و" : "&"}
+        </span>
+      </span>
+      <span className="inv-mask">
+        <span>{pickText(content.partnerB, locale)}</span>
+      </span>
+    </>
+  );
+}
+
+/** Month of the big day with the day circled (Monday first, Western digits). */
+function MonthCalendar({ ceremony, locale }: { ceremony: Ceremony; locale: Locale }) {
+  const date = new Date(ceremony.startsAt);
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: ceremony.timezone,
+      year: "numeric",
+      month: "numeric",
+      day: "numeric",
+    })
+      .formatToParts(date)
+      .map((p) => [p.type, p.value]),
+  );
+  const year = Number(parts.year);
+  const month = Number(parts.month);
+  const day = Number(parts.day);
+  const lead = (new Date(Date.UTC(year, month - 1, 1)).getUTCDay() + 6) % 7;
+  const days = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  // 1 Jan 2024 was a Monday.
+  const weekdays = Array.from({ length: 7 }, (_, i) =>
+    formatDate(new Date(Date.UTC(2024, 0, 1 + i)), locale, { weekday: "narrow", timeZone: "UTC" }),
+  );
+  const weekday = formatDate(date, locale, { timeZone: ceremony.timezone, weekday: "long" });
+  const monthTitle = formatDate(date, locale, { timeZone: ceremony.timezone, month: "long", year: "numeric" });
+  return (
+    <div data-rv className="inv-d1 w-full max-w-xs">
+      <p className="mt-3 text-xl capitalize">{weekday}</p>
+      <p
+        dir="ltr"
+        className="inv-outline text-[clamp(8rem,44vw,12rem)] leading-[0.85] [font-family:var(--inv-heading)]"
+      >
+        {formatNumber(day, locale)}
+      </p>
+      <p className="text-3xl capitalize italic [font-family:var(--inv-heading)]">{monthTitle}</p>
+      <div className="mt-8 grid grid-cols-7 gap-y-1 text-sm" aria-hidden>
+        {weekdays.map((w, i) => (
+          <b key={i} className="pb-2 text-[0.65rem] font-medium" style={{ color: "var(--inv-deep)" }}>
+            {w}
+          </b>
+        ))}
+        {Array.from({ length: lead }, (_, i) => (
+          <span key={`e${i}`} />
+        ))}
+        {Array.from({ length: days }, (_, i) => (
+          <span
+            key={i}
+            className={`relative py-1.5 ${i + 1 === day ? "font-semibold" : "opacity-75"}`}
+            style={i + 1 === day ? { color: "var(--inv-deep)" } : undefined}
+          >
+            {formatNumber(i + 1, locale)}
+            {i + 1 === day && (
+              <svg
+                viewBox="0 0 40 40"
+                className="inv-cal-ring absolute top-1/2 left-1/2 h-10 w-10 -translate-x-1/2 -translate-y-1/2 -rotate-[100deg] overflow-visible"
+              >
+                <circle cx="20" cy="20" r="19" fill="none" stroke="var(--inv-deep)" strokeWidth="1.2" />
+              </svg>
+            )}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Chapter({
   ceremony: c,
+  index,
   locale,
   t,
   title,
 }: {
   ceremony: Ceremony;
+  index: number;
   locale: Locale;
   t: Dictionary["invitation"];
   title: string;
 }) {
   const start = new Date(c.startsAt);
   if (Number.isNaN(start.getTime())) return null;
-  const date = formatDate(start, locale, {
-    timeZone: c.timezone,
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  });
-  const time = formatDate(start, locale, {
-    timeZone: c.timezone,
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  });
-  const where = c.lat !== undefined && c.lng !== undefined ? `${c.lat},${c.lng}` : `${c.venueName} ${c.address ?? ""}`;
-  const gmaps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(where)}`;
+  const date = formatDate(start, locale, { timeZone: c.timezone, weekday: "long", day: "numeric", month: "long" });
+  const time = formatDate(start, locale, { timeZone: c.timezone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
   const waze =
     c.lat !== undefined && c.lng !== undefined ? `https://waze.com/ul?ll=${c.lat},${c.lng}&navigate=yes` : undefined;
   const end = c.endsAt ? new Date(c.endsAt) : new Date(start.getTime() + 4 * 3600_000);
@@ -327,47 +637,50 @@ function CeremonyCard({
   const gcal = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(`${pickText(c.title, locale)} · ${title}`)}&dates=${fmt(start)}/${fmt(end)}&location=${encodeURIComponent(`${c.venueName}, ${c.address ?? ""}`)}`;
 
   return (
-    <li className="rounded-3xl border border-[var(--inv-mid)]/40 bg-white/80 p-5">
-      <h3 className="text-xl [font-family:var(--inv-heading)]" style={{ color: "var(--inv-deep)" }}>
+    <section className="inv-scene" aria-label={pickText(c.title, locale)}>
+      <p
+        data-rv
+        dir="ltr"
+        className="inv-outline mb-4 text-[10rem] leading-[0.75] [font-family:var(--inv-heading)] rtl:text-end"
+      >
+        {formatNumber(index + 1, locale, { minimumIntegerDigits: 2 })}
+      </p>
+      <p data-rv className="inv-eyebrow inv-d1">
+        {date}
+      </p>
+      <h3 data-rv className="inv-d1 mt-3 text-[clamp(2.6rem,13vw,3.6rem)] leading-none [font-family:var(--inv-heading)]">
         {pickText(c.title, locale)}
       </h3>
-      <p className="mt-1 capitalize">
-        {date} · <span dir="ltr">{time}</span>
+      <p data-rv dir="ltr" className="inv-d2 mt-7 text-7xl leading-none [font-family:var(--inv-heading)] rtl:text-end">
+        {time}
       </p>
-      <p className="mt-1 opacity-80">
+      <p data-rv className="inv-d2 mt-3 text-xl">
         {c.venueName}
-        {c.address ? `, ${c.address}` : ""}
       </p>
-      <div className="mt-4 flex flex-wrap gap-2 text-sm">
-        <a
-          className="rounded-full px-3 py-1.5 text-white"
-          style={{ background: "var(--inv-deep)" }}
-          href={gmaps}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
+      {c.address && (
+        <p data-rv className="inv-d2 opacity-70">
+          {c.address}
+        </p>
+      )}
+      {c.note && pickText(c.note, locale) && (
+        <p data-rv className="inv-d2 mt-3 max-w-sm opacity-80">
+          {pickText(c.note, locale)}
+        </p>
+      )}
+      <div data-rv className="inv-d3 mt-8 flex flex-wrap gap-2.5">
+        <a className="inv-pill inv-pill-solid" href={mapsUrl(c)} target="_blank" rel="noopener noreferrer">
           {t.directions}
         </a>
         {waze && (
-          <a
-            className="rounded-full border border-current/25 px-3 py-1.5"
-            href={waze}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+          <a className="inv-pill" href={waze} target="_blank" rel="noopener noreferrer">
             Waze
           </a>
         )}
-        <a
-          className="rounded-full border border-current/25 px-3 py-1.5"
-          href={gcal}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
+        <a className="inv-pill" href={gcal} target="_blank" rel="noopener noreferrer">
           {t.calendar}
         </a>
       </div>
-    </li>
+    </section>
   );
 }
 
