@@ -1,4 +1,4 @@
-import { Alexandria, Instrument_Serif, Outfit, Readex_Pro, Tajawal } from "next/font/google";
+import { Alexandria, Amiri, Aref_Ruqaa, Instrument_Serif, Outfit, Readex_Pro, Tajawal } from "next/font/google";
 
 // Template font pairs (catalogue v2). Not preloaded: only the pair a template uses is applied.
 const instrument = Instrument_Serif({
@@ -24,7 +24,23 @@ const tajawal = Tajawal({
   display: "swap",
 });
 
-export const templateFontVars = [instrument, outfit, alexandria, readex, tajawal].map((f) => f.variable).join(" ");
+// Arabic display pair for weddings and engagements (Dec 2026 polish): Ruqaa calligraphy for names, Amiri naskh for text.
+const ruqaa = Aref_Ruqaa({
+  subsets: ["arabic"],
+  weight: ["400", "700"],
+  variable: "--tf-ruqaa",
+  preload: false,
+  display: "swap",
+});
+const amiri = Amiri({
+  subsets: ["arabic"],
+  weight: ["400", "700"],
+  variable: "--tf-amiri",
+  preload: false,
+  display: "swap",
+});
+
+export const templateFontVars = [instrument, outfit, alexandria, readex, tajawal, ruqaa, amiri].map((f) => f.variable).join(" ");
 
 const VAR_BY_FONT: Record<string, string> = {
   "Instrument Serif": "var(--tf-instrument)",
@@ -32,6 +48,8 @@ const VAR_BY_FONT: Record<string, string> = {
   Alexandria: "var(--tf-alexandria)",
   "Readex Pro": "var(--tf-readex)",
   Tajawal: "var(--tf-tajawal)",
+  "Aref Ruqaa": "var(--tf-ruqaa)",
+  Amiri: "var(--tf-amiri)",
 };
 
 export const fontVar = (name: string) => VAR_BY_FONT[name] ?? "system-ui";

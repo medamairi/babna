@@ -4,6 +4,7 @@ import { invitationTitle, type Ceremony, type InvitationContent } from "@/lib/co
 import { dirFor, formatDate, formatNumber, pickText, type Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { PublishedInvitation } from "@/lib/invitations/demo";
+import { bakedDoor } from "@/lib/door-models";
 import { has3D, monogramOf, resolveOpening, type OpeningKey } from "@/lib/openings";
 import { paletteVars, sceneLayers, type TemplateDefinition } from "@/lib/templates";
 import { mabroukLink } from "@/lib/whatsapp";
@@ -126,6 +127,7 @@ export function InvitationView({
           hint={t.openHint}
           skipLabel={t.skip}
           allow3D={invitation.plan === "prestige" && has3D(opening)}
+          baked={bakedDoor(template.code, invitation.paletteIndex)}
           particles={template.theme === "fetes" ? "confetti" : "dust"}
           songUrl={c.song?.kind === "upload" ? c.song.url : undefined}
           songStart={c.song?.startAt ?? 0}
