@@ -16,7 +16,11 @@ export type ActionError =
   // Publishing
   | "incomplete"
   | "not_live"
-  | "plan_limit";
+  | "plan_limit"
+  // Guest RSVP
+  | "rate_limited"
+  | "full"
+  | "verification";
 export type ActionResult<T = undefined> = { ok: true; data: T } | { ok: false; error: ActionError; message?: string };
 
 export const ok = <T>(data: T): ActionResult<T> => ({ ok: true, data });

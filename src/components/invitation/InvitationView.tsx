@@ -10,6 +10,7 @@ import { mabroukLink } from "@/lib/whatsapp";
 import { Countdown } from "./Countdown";
 import { MabroukBox } from "./MabroukBox";
 import { OpeningGate } from "./OpeningGate";
+import { RsvpForm } from "./RsvpForm";
 import { StoryMotion } from "./StoryMotion";
 import { VersionWatcher } from "./VersionWatcher";
 
@@ -62,10 +63,11 @@ export function InvitationView({
   const shortDate = big ? numericDate(big) : undefined;
   const title = invitationTitle(c, locale);
   const isConference = c.eventType === "conference";
-  const confirmHref =
-    !isConference && c.sections.rsvp && c.hostWhatsapp
-      ? mabroukLink(c.hostWhatsapp, t.confirmText.replace("{title}", title))
-      : undefined;
+  // Online RSVP (F-GST-01); WhatsApp to the host stays as a second way to answer.
+  const rsvpOn = !isConference && c.sections.rsvp;
+  const confirmHref = rsvpOn ? "#rsvp" : undefined;
+  const whatsappHref =
+    rsvpOn && c.hostWhatsapp ? mabroukLink(c.hostWhatsapp, t.confirmText.replace("{title}", title)) : undefined;
   const registerHref = isConference ? c.registrationUrl : undefined;
   const dressCodes = c.sections.dressCode
     ? c.ceremonies.map((cer) => pickText(cer.dressCode, locale)).filter(Boolean)
@@ -350,32 +352,23 @@ export function InvitationView({
                 </p>
               </section>
             ) : (
-              c.sections.rsvp && (
-                <section className="inv-scene items-center text-center" aria-labelledby="rsvp">
-                  <h2 id="rsvp" data-rv className="inv-h2 max-w-sm">
-                    {t.rsvpTitle}
-                  </h2>
-                  {confirmHref ? (
-                    <>
-                      <a
-                        data-rv
-                        href={confirmHref}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inv-d1 inv-pill inv-pill-solid mt-10 w-full max-w-xs !py-5 !text-sm"
-                      >
-                        {t.rsvpYes}
-                      </a>
-                      <p data-rv className="inv-d2 mt-4 max-w-xs text-sm opacity-70">
-                        {t.rsvpWhatsapp}
-                      </p>
-                    </>
-                  ) : (
-                    <p data-rv className="inv-d1 mt-6 text-sm opacity-75">
-                      {t.rsvpSoon}
-                    </p>
-                  )}
-                </section>
+              rsvpOn && (
+                <RsvpForm
+                  slug={invitation.slug}
+                  locale={locale}
+                  t={t}
+                  preview={preview || invitation.status === "draft"}
+                  whatsappHref={whatsappHref}
+                  ceremonies={ceremonies.map((cer) => ({
+                    id: cer.id,
+                    label: `${pickText(cer.title, locale)} · ${formatDate(new Date(cer.startsAt), locale, {
+                      weekday: "short",
+                      day: "numeric",
+                      month: "short",
+                      timeZone: cer.timezone,
+                    })}`,
+                  }))}
+                />
               )
             )}
 
@@ -416,8 +409,7 @@ export function InvitationView({
                 {(confirmHref || registerHref) && (
                   <a
                     href={confirmHref ?? registerHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    {...(confirmHref ? {} : { target: "_blank", rel: "noopener noreferrer" })}
                     className="flex-1 rounded-full py-3.5 text-center text-sm font-semibold text-[var(--inv-light)]"
                     style={{ background: "var(--inv-ink)" }}
                   >
