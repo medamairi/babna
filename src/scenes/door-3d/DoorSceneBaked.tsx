@@ -1,18 +1,19 @@
 "use client";
 
 import { Canvas, useFrame, useLoader } from "@react-three/fiber";
-import { Suspense, useEffect, useMemo, useRef } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { CINEMATIC_REVEAL, cinematicPose } from "./cinematic";
 
 /**
  * HQ 3D opening (Dec 2026): a door modelled and lit in Blender Cycles, with all its light (soft sun,
  * sky bounce, contact shadows) baked into small WebP textures. Here it is drawn unlit, so it looks
  * like a photoreal render yet costs almost nothing on a phone (no realtime lights or shadows).
  *
- * Timeline (seconds): 0-1.2 slow push in, 0.5-2.2 the leaves swing inward, 1.5-3.7 the camera
- * walks through the doorway, 3.3-3.8 the canvas fades out onto the page. The canvas is transparent:
- * what is seen through the doorway is the page's own illustration.
+ * The shot itself (establishing glide, doors opening, flight through the arch into the light) is
+ * scripted in cinematic.ts. The canvas is transparent: what is seen through the doorway is the page's
+ * own illustration. The invitation starts under the warm light, right after the camera has passed.
  */
 export default function DoorSceneBaked({
   modelUrl,
@@ -24,29 +25,46 @@ export default function DoorSceneBaked({
   onReady?: () => void;
   onDone: () => void;
 }) {
+  const flash = useRef<HTMLDivElement>(null);
+  const setVeil = useCallback((v: number) => {
+    if (flash.current) flash.current.style.opacity = String(v);
+  }, []);
   return (
     <div aria-hidden className="absolute inset-0">
       <Canvas
         flat
         dpr={[1, 2]}
-        camera={{ position: [0, 1.5, 4.9], fov: 62, near: 0.05, far: 100 }}
+        camera={{ position: [0.7, 2.7, 6.2], fov: 50, near: 0.05, far: 100 }}
         gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       >
         <Suspense fallback={null}>
-          <Door url={modelUrl} onReady={onReady} onDone={onDone} />
+          <Door url={modelUrl} onVeil={setVeil} onReady={onReady} onDone={onDone} />
         </Suspense>
       </Canvas>
+      {/* Warm light at the threshold, in the page's own light colour so the hand-over is seamless. */}
+      <div
+        ref={flash}
+        className="pointer-events-none absolute inset-0 opacity-0"
+        style={{ background: "radial-gradient(circle at 50% 45%, #FFFDF7, var(--inv-light) 70%)" }}
+      />
     </div>
   );
 }
 
 const GAIN = 1.05; // bakes are lit at 0.42x and shown at this gain (matches the Blender preview exposure)
 const DUST = 220;
-const clamp = (v: number) => Math.min(1, Math.max(0, v));
-const inOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-const out = (t: number) => 1 - Math.pow(1 - t, 3);
 
-function Door({ url, onReady, onDone }: { url: string; onReady?: () => void; onDone: () => void }) {
+function Door({
+  url,
+  onVeil,
+  onReady,
+  onDone,
+}: {
+  url: string;
+  onVeil: (opacity: number) => void;
+  onReady?: () => void;
+  onDone: () => void;
+}) {
   const gltf = useLoader(GLTFLoader, url);
   const rig = useMemo(() => createRig(gltf.scene), [gltf]);
   const start = useRef<number | null>(null);
@@ -60,8 +78,8 @@ function Door({ url, onReady, onDone }: { url: string; onReady?: () => void; onD
       onReady?.();
     }
     const t = clock.elapsedTime - start.current;
-    rig.update(t, camera as THREE.PerspectiveCamera, gl.domElement);
-    if (t > 3.8 && !finished.current) {
+    onVeil(rig.update(t, camera as THREE.PerspectiveCamera, gl.domElement));
+    if (t > CINEMATIC_REVEAL && !finished.current) {
       finished.current = true;
       onDone();
     }
@@ -121,29 +139,30 @@ function createRig(scene: THREE.Object3D) {
   const root = new THREE.Group();
   root.add(scene, sprite, new THREE.Points(geo, dustMat));
 
+  /** Poses the scene for time t (seconds) and returns the opacity of the warm light veil. */
   function update(t: number, cam: THREE.PerspectiveCamera, canvas: HTMLCanvasElement) {
-    const open = inOut(clamp((t - 0.5) / 1.7));
-    if (left) left.rotation.y = open * 1.95;
-    if (right) right.rotation.y = -open * 1.95;
+    const P = cinematicPose(t);
+    if (left) left.rotation.y = P.open * 1.95;
+    if (right) right.rotation.y = -P.open * 1.95;
     // Leaves turning away from the light get a little darker.
-    for (const m of leafMats) m.color.setScalar(GAIN * (1 - 0.28 * open));
+    for (const m of leafMats) m.color.setScalar(GAIN * (1 - 0.28 * P.open));
 
-    const walk = inOut(clamp((t - 1.5) / 2.2));
-    const pre = out(clamp(t / 1.2)) * 0.35;
-    cam.position.set(0, 1.5 + Math.sin(t * 1.3) * 0.01 - walk * 0.1, 4.9 - pre - walk * 5.6);
-    cam.lookAt(0, 1.5 + walk * 0.25, -6);
-    cam.fov = 62 - walk * 6;
+    cam.position.set(...P.cam);
+    cam.lookAt(...P.look);
+    cam.rotateZ(P.roll);
+    cam.fov = P.fov;
     cam.updateProjectionMatrix();
 
-    glow.opacity = 0.9 * Math.sin(Math.PI * clamp((t - 0.6) / 2.6));
-    dustMat.opacity = 0.9 * clamp((t - 0.7) / 0.6) * (1 - clamp((t - 3.2) / 0.6));
+    glow.opacity = P.glow;
+    dustMat.opacity = 0.9 * P.dust;
     const p = geo.attributes.position.array as Float32Array;
     for (let i = 0; i < DUST; i++) {
       p[i * 3 + 1] = base[i * 3 + 1] + ((t * 0.12 * (0.5 + seed[i])) % 1) * 0.6;
       p[i * 3] = base[i * 3] + Math.sin(t * 0.8 + seed[i] * 9) * 0.05;
     }
     geo.attributes.position.needsUpdate = true;
-    canvas.style.opacity = String(1 - clamp((t - 3.3) / 0.5));
+    canvas.style.opacity = String(P.canvas);
+    return 0.92 * P.flash;
   }
 
   function dispose() {

@@ -140,7 +140,8 @@ export function InvitationView({
                 className="absolute inset-x-0 bottom-0 h-3/4"
                 style={{
                   background:
-                    "linear-gradient(180deg, transparent, color-mix(in srgb, var(--inv-light) 70%, transparent) 55%, var(--inv-light))",
+                    // Ends at the scroll veil's strength (55%), so no hard edge shows where the next scene starts.
+                    "linear-gradient(180deg, transparent, color-mix(in srgb, var(--inv-light) 62%, transparent) 55%, color-mix(in srgb, var(--inv-light) 55%, transparent))",
                 }}
               />
               {other && (
