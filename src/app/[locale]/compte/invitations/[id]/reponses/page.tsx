@@ -133,6 +133,7 @@ export default async function RsvpPage({ params }: PageProps<"/[locale]/compte/i
                 month: "short",
                 hour: "2-digit",
                 minute: "2-digit",
+                hourCycle: "h23",
                 timeZone: "Africa/Tunis",
               }),
               changed: new Date(r.updatedAt).getTime() - new Date(r.createdAt).getTime() > 60_000,
