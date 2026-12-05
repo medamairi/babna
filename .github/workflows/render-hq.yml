@@ -1,0 +1,101 @@
+# Renders the HQ template backgrounds and the baked 3D entrances with Blender (free, `pip install bpy`)
+# and commits them to the branch. Long renders run here instead of on a laptop (decided 2026-12-05).
+# Start it by changing scripts/blender/render-request.json on a claude/* branch, or by hand.
+name: Render HQ (Blender)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/**"]
+    paths: ["scripts/blender/render-request.json"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: render-hq-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      codes: ${{ steps.r.outputs.codes }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: r
+        run: echo "codes=$(jq -c .codes scripts/blender/render-request.json)" >> "$GITHUB_OUTPUT"
+
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        code: ${{ fromJson(needs.plan.outputs.codes) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: scripts/blender/requirements.txt
+      - name: Blender as a Python module
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libsm6 libxkbcommon0 > /dev/null
+          pip install -q -r scripts/blender/requirements.txt
+      - name: Render ${{ matrix.code }}
+        run: |
+          req=scripts/blender/render-request.json
+          samples=$(jq -r .samples $req)
+          mkdir -p out/bg out/entrance
+          for p in $(jq -r '.palettes[]' $req); do
+            if [ "$(jq -r .backgrounds $req)" = "true" ]; then
+              python scripts/blender/backgrounds.py ${{ matrix.code }} $p out/bg/${{ matrix.code }}_$p.png 1170 2532 $samples | grep -E "^done|Error" || exit 1
+            fi
+            if [ "$(jq -r .entrances $req)" = "true" ]; then
+              python scripts/blender/entrance.py ${{ matrix.code }} $p out/entrance $samples | grep -E "^(cover|exported)|Error" || exit 1
+            fi
+          done
+          ls -la out/bg out/entrance
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hq-${{ matrix.code }}
+          path: out/
+          retention-days: 7
+
+  commit:
+    needs: render
+    if: always() && needs.render.result != 'cancelled'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: hq-*
+          merge-multiple: true
+          path: out
+      - name: Import into the app
+        run: |
+          if ls out/bg/*.png > /dev/null 2>&1; then node --experimental-strip-types scripts/import-hq.mjs out/bg; fi
+          mkdir -p public/models/entrance
+          if ls out/entrance/*.glb > /dev/null 2>&1; then cp out/entrance/*.glb out/entrance/*.webp public/models/entrance/; fi
+          du -sh public/models/entrance public/templates-hq | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Commit to the branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/templates-hq public/models/entrance
+          git diff --cached --quiet && { echo "Nothing new"; exit 0; }
+          git commit -m "HQ renders from Blender (render-hq workflow run ${{ github.run_id }})"
+          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done
+          exit 1

@@ -4,6 +4,7 @@ import { invitationTitle, type Ceremony, type InvitationContent } from "@/lib/co
 import { dirFor, formatDate, formatNumber, pickText, type Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { PublishedInvitation } from "@/lib/invitations/demo";
+import { entranceFor } from "@/lib/entrances";
 import { has3D, monogramOf, resolveOpening, type OpeningKey } from "@/lib/openings";
 import { paletteVars, sceneLayers, type TemplateDefinition } from "@/lib/templates";
 import { mabroukLink } from "@/lib/whatsapp";
@@ -48,6 +49,7 @@ export function InvitationView({
   const layers = sceneLayers(template, invitation.paletteIndex);
   const opening = openingOverride ?? resolveOpening(template, c.opening);
   const firstDate = firstCeremonyDate(c, locale);
+  const entrance = entranceFor(template, invitation.paletteIndex, opening, invitation.plan);
   const languages =
     c.languages.length > 1
       ? c.languages.map((l) => ({
@@ -127,7 +129,8 @@ export function InvitationView({
           openLabel={t.open}
           hint={t.openHint}
           skipLabel={t.skip}
-          allow3D={invitation.plan === "prestige" && has3D(opening)}
+          allow3D={invitation.plan === "prestige" && (has3D(opening) || !!entrance)}
+          entrance={entrance}
           particles={template.theme === "fetes" ? "confetti" : "dust"}
           songUrl={c.song?.kind === "upload" ? c.song.url : undefined}
           songStart={c.song?.startAt ?? 0}
@@ -140,7 +143,8 @@ export function InvitationView({
                 className="absolute inset-x-0 bottom-0 h-3/4"
                 style={{
                   background:
-                    "linear-gradient(180deg, transparent, color-mix(in srgb, var(--inv-light) 70%, transparent) 55%, var(--inv-light))",
+                    // Ends at the scroll veil's strength (55%), so no hard edge shows where the next scene starts.
+                    "linear-gradient(180deg, transparent, color-mix(in srgb, var(--inv-light) 62%, transparent) 55%, color-mix(in srgb, var(--inv-light) 55%, transparent))",
                 }}
               />
               {other && (
