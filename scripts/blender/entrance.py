@@ -17,7 +17,7 @@ import bmesh
 from mathutils import Euler, Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(__file__))
-from lib import (arch_points, cyl, foliage, mat, mix_hex, palette, put, rect_points, reset, srgb,  # noqa: E402
+from lib import (arch_points, cyl, emissive, foliage, mat, mix_hex, palette, put, rect_points, reset, srgb,  # noqa: E402
                  wall_with_opening)
 
 CODE, PAL, OUT = sys.argv[1], int(sys.argv[2]) - 1, sys.argv[3]
@@ -45,11 +45,11 @@ STYLES = {
                panel=mix_hex(P["mid"], "#FFFFFF", 0.2), metal="#E8E8EC"),
     "P2": dict(shape="arch", leaf="lacquer", decor="balloons", wall=P["light"], leafc=mix_hex(P["sky"], "#FFFFFF", 0.15),
                panel=mix_hex(P["mid"], "#FFFFFF", 0.3), metal="#E8E8EC"),
-    "C1": dict(shape="rect", leaf="glass", decor="boxwood", wall="#FFFFFF", leafc=mix_hex(P["ink"], "#FFFFFF", 0.5), panel=P["sky"],
+    "C1": dict(shape="rect", leaf="glass", decor="boxwood", wall="#FFFFFF", leafc=mix_hex(P["ink"], "#FFFFFF", 0.66), panel=P["sky"],
                metal=mix_hex(P["ink"], "#FFFFFF", 0.5)),
-    "C2": dict(shape="rect", leaf="glass", decor="boxwood", wall="#FFFFFF", leafc=mix_hex(P["ink"], "#FFFFFF", 0.5), panel=P["sky"],
+    "C2": dict(shape="rect", leaf="glass", decor="boxwood", wall="#FFFFFF", leafc=mix_hex(P["ink"], "#FFFFFF", 0.66), panel=P["sky"],
                metal=mix_hex(P["ink"], "#FFFFFF", 0.5)),
-    "C3": dict(shape="rect", leaf="glass", decor="boxwood", wall="#FFFFFF", leafc=mix_hex(P["ink"], "#FFFFFF", 0.5), panel=P["sky"],
+    "C3": dict(shape="rect", leaf="glass", decor="boxwood", wall="#FFFFFF", leafc=mix_hex(P["ink"], "#FFFFFF", 0.66), panel=P["sky"],
                metal=mix_hex(P["ink"], "#FFFFFF", 0.5)),
 }
 S = STYLES[CODE]
@@ -390,6 +390,12 @@ sc.render.film_transparent = False
 sc.render.image_settings.file_format = "WEBP"
 sc.render.image_settings.quality = 84
 sc.render.filepath = os.path.join(OUT, f"{CODE}-{PAL + 1}.webp")
+# The app draws the glass at 32 % over the bright light beyond the door: show the cover glass the same
+# way (flat, unlit) rather than as real glass, which reads grey against the dark lobby behind it.
+glass_look = emissive("glass_cover", mix_hex(mix_hex(P["light"], "#FFFFFF", 0.6), mix_hex(P["sky"], "#FFFFFF", 0.25), 0.45), 0.93)
+for g in glasses:
+    g.data.materials.clear()
+    g.data.materials.append(glass_look)
 bpy.ops.render.render(write_still=True)
 print("cover", CODE, PAL + 1, flush=True)
 
