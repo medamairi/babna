@@ -43,3 +43,15 @@ Product decisions live in the specification (section 2). This file records engin
 ## Invitation page layout "Cinéma" (2026-12-03)
 
 Mohamed found the guest page old-fashioned and disliked the framed white cards. Three directions were mocked up (Éditorial, Cinéma, Arche, see project files `design/invitation-layouts-v1/`); he chose Cinéma with A's circled calendar and C's floating confirm bar. One layout serves every template: the template illustration stays on screen (sticky stage) and zooms slowly with the scroll, each section is a full-screen scene with large type, no boxed cards. Motion is plain JS (`StoryMotion`, IntersectionObserver + one rAF scroll handler, no library), and everything is visible without JS or with reduced motion. RSVP "Je confirme" opens WhatsApp to the host with a prefilled message (free wa.me), same as the Mabrouk box, until online RSVP exists.
+
+## HQ renders and the cinematic entrance (2026-12-05)
+
+Mohamed asked for "very HQ" images and 3D, then approved the cinematic entrance on Arche ivoire (the camera glides to the door, the doors open, the camera flies through the arch into warm light and the invitation starts).
+
+| Date | Decision | Why |
+|---|---|---|
+| 2026-12-05 | Template backgrounds are 3D scenes rendered with Blender Cycles (`scripts/blender/backgrounds.py`, Blender as the free `bpy` Python module), one scene per launch template and the palette colours read from the catalogue; they replace the code-drawn SVG renders in `public/templates-hq/` | Real light, depth of field, glass and soft shadows; still 100% free and reproducible from the repo |
+| 2026-12-05 | Every launch template has its own 3D entrance (`scripts/blender/entrance.py`): carved studded doors for weddings, painted doors for engagements, a lacquered door with balloons for parties, a glass portal for conferences. All light is baked into WebP textures and drawn unlit in Three.js (`DoorSceneBaked`); leaves are single cards drawn double-sided; files ~1 MB in `public/models/entrance/<CODE>-<n>.glb` with a cover still rendered at the same light | Looks like a film render at 60 fps on phones; one camera script (`src/scenes/door-3d/cinematic.ts`) for every template |
+| 2026-12-05 | The HQ door is used whenever the opening is "door", and Prestige invitations get the cinematic entrance in place of the template's default opening (a host who picked another opening keeps it). Without 3D (other plans, weak phones, reduced motion) the door still fades onto the page | Prestige keeps its 3D promise on every template; other plans keep their light CSS openings |
+| 2026-12-05 | Long renders (36 backgrounds + 36 entrances) run on GitHub Actions (`render-hq.yml`, started by changing `scripts/blender/render-request.json`), which commits the files back to the branch | Mohamed's choice for long runs; 12 templates render in parallel |
+| 2026-12-05 | No Draco/meshopt compression for now: the `bpy` wheel has no Draco encoder and new npm dependencies were not added; size is kept down in Blender (card leaves, fewer vertices, no normals) | Each entrance stays around 1 MB, downloaded only after the tap |

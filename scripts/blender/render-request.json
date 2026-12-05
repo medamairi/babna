@@ -1,0 +1,7 @@
+{
+  "codes": ["W1", "W2", "W3", "W4", "J1", "J2", "J7", "P1", "P2", "C1", "C2", "C3"],
+  "palettes": [1, 2, 3],
+  "backgrounds": true,
+  "entrances": true,
+  "samples": 64
+}

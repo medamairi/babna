@@ -17,10 +17,13 @@ import { CINEMATIC_REVEAL, cinematicPose } from "./cinematic";
  */
 export default function DoorSceneBaked({
   modelUrl,
+  particles = "dust",
   onReady,
   onDone,
 }: {
   modelUrl: string;
+  /** Gold dust in the light, or pastel confetti falling (parties). */
+  particles?: "dust" | "confetti";
   /** Called on the first rendered frame (the static cover can then fade away). */
   onReady?: () => void;
   onDone: () => void;
@@ -38,7 +41,7 @@ export default function DoorSceneBaked({
         gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       >
         <Suspense fallback={null}>
-          <Door url={modelUrl} onVeil={setVeil} onReady={onReady} onDone={onDone} />
+          <Door url={modelUrl} particles={particles} onVeil={setVeil} onReady={onReady} onDone={onDone} />
         </Suspense>
       </Canvas>
       {/* Warm light at the threshold, in the page's own light colour so the hand-over is seamless. */}
@@ -56,17 +59,19 @@ const DUST = 220;
 
 function Door({
   url,
+  particles,
   onVeil,
   onReady,
   onDone,
 }: {
   url: string;
+  particles: "dust" | "confetti";
   onVeil: (opacity: number) => void;
   onReady?: () => void;
   onDone: () => void;
 }) {
   const gltf = useLoader(GLTFLoader, url);
-  const rig = useMemo(() => createRig(gltf.scene), [gltf]);
+  const rig = useMemo(() => createRig(gltf.scene, particles), [gltf, particles]);
   const start = useRef<number | null>(null);
   const finished = useRef(false);
 
@@ -89,7 +94,8 @@ function Door({
 }
 
 /** Builds the scene once (unlit baked materials, glow, dust) and returns its per-frame update. */
-function createRig(scene: THREE.Object3D) {
+function createRig(scene: THREE.Object3D, particles: "dust" | "confetti") {
+  const confetti = particles === "confetti";
   const leafMats: THREE.MeshBasicMaterial[] = [];
   scene.traverse((o) => {
     const mesh = o as THREE.Mesh;
@@ -99,7 +105,14 @@ function createRig(scene: THREE.Object3D) {
       map.colorSpace = THREE.SRGBColorSpace;
       map.anisotropy = 4;
     }
-    const m = new THREE.MeshBasicMaterial({ map, color: new THREE.Color(GAIN, GAIN, GAIN) });
+    if (mesh.name.startsWith("glass")) {
+      // Glass doors (conference entrances): a light tint, the page shows through.
+      const c = (mesh.material as THREE.MeshStandardMaterial).color;
+      mesh.material = new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.32, depthWrite: false });
+      return;
+    }
+    // Leaves and flowers are single cards in the model: draw both sides.
+    const m = new THREE.MeshBasicMaterial({ map, color: new THREE.Color(GAIN, GAIN, GAIN), side: THREE.DoubleSide });
     mesh.material = m;
     if (mesh.name.startsWith("leaf")) leafMats.push(m);
   });
@@ -127,12 +140,21 @@ function createRig(scene: THREE.Object3D) {
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute("position", new THREE.BufferAttribute(base.slice(), 3));
+  if (confetti) {
+    const palette = ["#FF8F7A", "#7FD1C7", "#FFD6A5", "#9AB8F0", "#F6D3E3", "#FFFFFF"].map((h) => new THREE.Color(h));
+    const colors = new Float32Array(DUST * 3);
+    for (let i = 0; i < DUST; i++) palette[i % palette.length].toArray(colors, i * 3);
+    geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+  }
   const dustMat = new THREE.PointsMaterial({
-    size: 0.035,
-    map: radialTexture(["rgba(255,230,170,1)", "rgba(255,220,160,0.6)", "rgba(255,210,140,0)"]),
+    size: confetti ? 0.05 : 0.035,
+    map: confetti
+      ? radialTexture(["rgba(255,255,255,1)", "rgba(255,255,255,1)", "rgba(255,255,255,0)"])
+      : radialTexture(["rgba(255,230,170,1)", "rgba(255,220,160,0.6)", "rgba(255,210,140,0)"]),
+    vertexColors: confetti,
     transparent: true,
     depthWrite: false,
-    blending: THREE.AdditiveBlending,
+    blending: confetti ? THREE.NormalBlending : THREE.AdditiveBlending,
     opacity: 0,
   });
 
@@ -157,7 +179,10 @@ function createRig(scene: THREE.Object3D) {
     dustMat.opacity = 0.9 * P.dust;
     const p = geo.attributes.position.array as Float32Array;
     for (let i = 0; i < DUST; i++) {
-      p[i * 3 + 1] = base[i * 3 + 1] + ((t * 0.12 * (0.5 + seed[i])) % 1) * 0.6;
+      // Dust drifts up in the light; confetti flutters down.
+      p[i * 3 + 1] = confetti
+        ? 2.9 - ((base[i * 3 + 1] + t * 0.35 * (0.6 + seed[i])) % 2.9)
+        : base[i * 3 + 1] + ((t * 0.12 * (0.5 + seed[i])) % 1) * 0.6;
       p[i * 3] = base[i * 3] + Math.sin(t * 0.8 + seed[i] * 9) * 0.05;
     }
     geo.attributes.position.needsUpdate = true;
