@@ -3,11 +3,13 @@
 import dynamic from "next/dynamic";
 import { useCallback, useRef, useState, type ReactNode } from "react";
 import { canUse3D, readDeviceSignals } from "@/lib/device";
-import { has3D, type OpeningKey } from "@/lib/openings";
+import type { Entrance } from "@/lib/entrances";
+import type { OpeningKey } from "@/lib/openings";
 import { OPENING_SCENES } from "@/scenes/openings";
 
 // The 3D scene (Three.js + R3F) is only downloaded after the guest taps "open" (NF-01).
 const DoorScene3D = dynamic(() => import("@/scenes/door-3d/DoorScene3D"), { ssr: false });
+const DoorSceneBaked = dynamic(() => import("@/scenes/door-3d/DoorSceneBaked"), { ssr: false });
 
 type Phase = "closed" | "opening" | "opening-3d" | "open";
 
@@ -35,6 +37,8 @@ interface Props {
   /** Language choice on the cover when the invitation has two languages. */
   languages?: CoverLanguage[];
   allow3D: boolean;
+  /** Cinematic HQ entrance (Blender door): its closed still is the cover, its baked model plays the opening. */
+  entrance?: Entrance;
   /** 3D particles: gold dust, or confetti for parties. */
   particles?: "dust" | "confetti";
   songUrl?: string;
@@ -63,6 +67,7 @@ export function OpeningGate({
   labels,
   languages,
   allow3D,
+  entrance,
   particles = "dust",
   songUrl,
   songStart,
@@ -71,6 +76,7 @@ export function OpeningGate({
   children,
 }: Props) {
   const [phase, setPhase] = useState<Phase>("closed");
+  const [coverGone, setCoverGone] = useState(false);
   const audio = useRef<HTMLAudioElement>(null);
   const primed = useRef(false);
 
@@ -85,12 +91,14 @@ export function OpeningGate({
 
   const open = useCallback(() => {
     prime();
-    setPhase((p) =>
-      p !== "closed" ? p : has3D(opening) && allow3D && canUse3D(readDeviceSignals()) ? "opening-3d" : "opening",
-    );
-  }, [allow3D, opening, prime]);
+    const can3D = allow3D && canUse3D(readDeviceSignals());
+    // Without 3D, the HQ door still simply fades onto the page (no switch to a drawn opening).
+    setPhase((p) => (p !== "closed" ? p : can3D ? "opening-3d" : entrance ? "open" : "opening"));
+  }, [allow3D, entrance, prime]);
 
   const done = useCallback(() => setPhase("open"), []);
+  const hideCover = useCallback(() => setCoverGone(true), []);
+  const hq = entrance;
 
   if (bypass) return <>{children}</>;
 
@@ -106,9 +114,21 @@ export function OpeningGate({
         <div
           className={`relative flex ${height} flex-col items-center justify-center overflow-hidden px-6 text-center`}
         >
-          {phase === "opening-3d" ? (
+          {hq && (phase === "closed" || (phase === "opening-3d" && !coverGone)) && (
+            // eslint-disable-next-line @next/next/no-img-element -- still of the HQ door, shown until the 3D takes over
+            <img
+              src={hq.cover}
+              alt=""
+              fetchPriority="high"
+              onClick={open}
+              className="absolute inset-0 h-full w-full cursor-pointer object-cover motion-safe:animate-[fadeIn_700ms_ease-out]"
+            />
+          )}
+          {phase === "opening-3d" && hq ? (
+            <DoorSceneBaked modelUrl={hq.model} particles={particles} onReady={hideCover} onDone={done} />
+          ) : phase === "opening-3d" ? (
             <DoorScene3D onDone={done} particles={particles} />
-          ) : (
+          ) : hq && phase === "closed" ? null : (
             <Scene
               state={phase === "opening" ? "opening" : "closed"}
               onOpen={open}
