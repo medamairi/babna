@@ -1,0 +1,66 @@
+{
+ "mode": "candidates",
+ "queries": {
+  "W1": [
+   "champagne glasses",
+   "champagne tower",
+   "wedding table white flowers"
+  ],
+  "W2": [
+   "white arch",
+   "wedding arch flowers",
+   "mediterranean arch"
+  ],
+  "W3": [
+   "moon sea",
+   "sunset calm sea",
+   "golden hour sea"
+  ],
+  "W4": [
+   "sidi bou said",
+   "tunisia blue door",
+   "bougainvillea white wall"
+  ],
+  "J1": [
+   "lagoon",
+   "turquoise sea pier",
+   "djerba"
+  ],
+  "J2": [
+   "olive branch",
+   "olive tree",
+   "eucalyptus leaves"
+  ],
+  "J7": [
+   "courtyard fountain",
+   "riad",
+   "andalusian patio"
+  ],
+  "P1": [
+   "confetti",
+   "party confetti",
+   "celebration colorful"
+  ],
+  "P2": [
+   "balloons",
+   "pastel balloons",
+   "party balloons"
+  ],
+  "C1": [
+   "conference hall",
+   "auditorium",
+   "lecture hall"
+  ],
+  "C2": [
+   "modern architecture white",
+   "glass building sky",
+   "atrium"
+  ],
+  "C3": [
+   "office lobby",
+   "modern office",
+   "reception desk"
+  ]
+ },
+ "picks": {}
+}

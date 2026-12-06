@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { entranceFiles, entranceFor } from "@/lib/entrances";
+import { ENTRANCE_KIND, entranceFiles, entranceFor } from "@/lib/entrances";
 import { defaultOpening } from "@/lib/openings";
 import { getTemplate } from "@/lib/templates";
 
@@ -12,6 +12,7 @@ describe("cinematic entrances", () => {
         expect(entranceFiles(code, i)).toEqual({
           model: `/models/entrance/${code}-${i + 1}.glb`,
           cover: `/models/entrance/${code}-${i + 1}.webp`,
+          kind: ENTRANCE_KIND[code],
         });
       }
     }
@@ -19,15 +20,22 @@ describe("cinematic entrances", () => {
     expect(entranceFiles("W1", 3)).toBeUndefined();
   });
 
-  it("plays for the door on every plan, and for Prestige in place of the template's own opening", () => {
-    const j1 = getTemplate("J1")!;
+  it("plays for its matching opening on every plan, and for Prestige in place of the template's own opening", () => {
+    const j1 = getTemplate("J1")!; // envelope entrance, own opening is not the envelope
     const own = defaultOpening(j1);
-    expect(own).not.toBe("door");
-    expect(entranceFor(j1, 0, "door", "essentiel")).toBeDefined();
+    expect(ENTRANCE_KIND.J1).toBe("envelope");
+    expect(own).not.toBe("envelope");
+    expect(entranceFor(j1, 0, "envelope", "essentiel")?.kind).toBe("envelope");
+    expect(entranceFor(j1, 0, "door", "essentiel")).toBeUndefined();
     expect(entranceFor(j1, 0, own, "prestige")).toBeDefined();
     expect(entranceFor(j1, 0, own, "premium")).toBeUndefined();
     // A host who picked another opening keeps it.
-    const other = own === "envelope" ? "veil" : "envelope";
-    expect(entranceFor(j1, 0, other, "prestige")).toBeUndefined();
+    expect(entranceFor(j1, 0, "veil", "prestige")).toBeUndefined();
+    // Conference glass doors stand for the door opening.
+    expect(entranceFor(getTemplate("C1")!, 1, "door", "premium")?.kind).toBe("sliding");
+  });
+
+  it("varies the entrance across the launch templates", () => {
+    expect(new Set(LAUNCH.map((c) => ENTRANCE_KIND[c]))).toEqual(new Set(["door", "sliding", "curtain", "envelope"]));
   });
 });
