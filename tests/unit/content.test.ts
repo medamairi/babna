@@ -46,12 +46,14 @@ describe("change summary for the Updated banner", () => {
 });
 
 describe("catalogue and i18n", () => {
-  it("has 28 light templates with 12 launch templates and 3 palettes each", () => {
-    expect(TEMPLATES).toHaveLength(28);
-    expect(LAUNCH_TEMPLATES.map((t) => t.code).sort()).toEqual(
+  it("has 28 light library templates plus the Signature flagships, 3 palettes each in the library", () => {
+    const library = TEMPLATES.filter((t) => t.layout !== "signature");
+    expect(library).toHaveLength(28);
+    expect(LAUNCH_TEMPLATES.filter((t) => t.layout !== "signature").map((t) => t.code).sort()).toEqual(
       ["C1", "C2", "C3", "J1", "J2", "J7", "P1", "P2", "W1", "W2", "W3", "W4"],
     );
-    expect(TEMPLATES.every((t) => t.palettes.length === 3 && !t.dark)).toBe(true);
+    expect(library.every((t) => t.palettes.length === 3 && !t.dark)).toBe(true);
+    expect(TEMPLATES.filter((t) => t.layout === "signature").every((t) => t.signature && !t.dark)).toBe(true);
   });
   it("falls back to the other language and negotiates the locale", () => {
     expect(pickText({ ar: "مرحبا" }, "fr")).toBe("مرحبا");

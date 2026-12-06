@@ -1,4 +1,4 @@
-import type { EventTypeKey } from "@/lib/content/schemas";
+import type { EventTypeKey, VerseChoice } from "@/lib/content/schemas";
 
 /** Catalogue groups of the light library v4. */
 export type ThemeKey = "mariage" | "fiancailles" | "fetes" | "entreprise";
@@ -11,6 +11,58 @@ export interface Palette {
   deep: string;
   accent: string;
   ink: string;
+}
+
+/** One botanical cut-out placed on the page (px on a 390 px wide phone; negative = bleeds off the edge). */
+export interface FloraPiece {
+  /** File in public/signature/flora, without extension. */
+  src: string;
+  w: number;
+  top?: number;
+  bottom?: number;
+  left?: number;
+  right?: number;
+  /** Rotation in degrees (plates are drawn stem down). */
+  rot: number;
+  /** Seconds of one gentle sway (0 = still). */
+  sway?: number;
+  /** CSS filter, for leaves that print too dark. */
+  filter?: string;
+}
+
+/**
+ * "Signature" collection (Dec 2026): few templates at stationery level. Ivory cotton paper, real botanical
+ * watercolours (public domain), a gatefold card closed by a satin ribbon and a wax seal, Quran verse,
+ * families side by side, calligraphy names in gold foil.
+ */
+export interface SignatureStyle {
+  paper: string;
+  ink: string;
+  inkSoft: string;
+  /** Gold foil gradient: dark, mid, light. */
+  gold: [string, string, string];
+  ribbon: string;
+  ribbonEdge: string;
+  /** Wax seal render in public/signature (seal-<name>.webp). */
+  seal: string;
+  /** Initials colour pressed into the wax. */
+  sealInk: string;
+  /** Verse shown when the host has not chosen. */
+  verse: VerseChoice;
+  /** Dress-code swatches suggested with the template. */
+  swatches: string[];
+  /** Arabic display font for names and titles, Latin script font for names. */
+  fonts: { arDisplay: string; frDisplay: string };
+  flora: {
+    coverLeft: FloraPiece[];
+    coverRight: FloraPiece[];
+    heroTop: FloraPiece[];
+    heroBottom: FloraPiece[];
+    calendar: FloraPiece[];
+    programme: FloraPiece[];
+    dress: FloraPiece[];
+    closing: FloraPiece[];
+  };
 }
 
 export interface TemplateDefinition {
@@ -35,4 +87,7 @@ export interface TemplateDefinition {
   /** Palette indexes (0-based) that have an HQ illustration in public/templates-hq. */
   hq: number[];
   palettes: Palette[];
+  /** Page layout: the "Cinéma" story (default) or the Signature stationery layout. */
+  layout?: "story" | "signature";
+  signature?: SignatureStyle;
 }

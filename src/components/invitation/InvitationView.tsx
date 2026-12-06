@@ -12,6 +12,7 @@ import { Countdown } from "./Countdown";
 import { MabroukBox } from "./MabroukBox";
 import { OpeningGate } from "./OpeningGate";
 import { RsvpForm } from "./RsvpForm";
+import { SignatureView } from "./signature/SignatureView";
 import { StoryMotion } from "./StoryMotion";
 import { VersionWatcher } from "./VersionWatcher";
 
@@ -37,6 +38,19 @@ export function InvitationView({
   showOpening = false,
   openingOverride,
 }: Props) {
+  if (template.layout === "signature" && template.signature) {
+    return (
+      <SignatureView
+        invitation={invitation}
+        template={{ ...template, signature: template.signature }}
+        locale={locale}
+        t={t}
+        preview={preview}
+        showOpening={showOpening}
+        draftLabel={invitation.status === "draft" ? <DraftWatermark label={t.draft} /> : undefined}
+      />
+    );
+  }
   const palette = template.palettes[invitation.paletteIndex] ?? template.palettes[0];
   const c = invitation.content;
   const headingFont = locale === "ar" ? fontVar(template.fonts.arabic) : fontVar(template.fonts.latin);

@@ -174,6 +174,24 @@
       "verification": "La vérification anti-robot a échoué. Réessayez.",
       "not_found": "Les réponses en ligne sont fermées pour cette invitation.",
       "server": "Une erreur est survenue. Réessayez dans un instant."
+    },
+    "signature": {
+      "kicker": "Faire-part de mariage",
+      "kickerEngagement": "Fiançailles",
+      "to": "À l'attention de",
+      "touchSeal": "Touchez le sceau pour ouvrir",
+      "family": "Famille",
+      "saveDate": "Réservez la date",
+      "weMeet": "Rendez-vous le",
+      "programmeEyebrow": "Le programme",
+      "programme": "Déroulé de la journée",
+      "venueEyebrow": "Le lieu",
+      "venue": "Nous vous attendons",
+      "dressEyebrow": "Dress code",
+      "dress": "Les couleurs de la fête",
+      "rsvpEyebrow": "Réponse",
+      "rsvp": "Serez-vous des nôtres ?",
+      "closing": "Votre présence fera notre bonheur"
     }
   },
   "auth": {
@@ -371,7 +389,8 @@
         "wave": "Vague",
         "scratch": "À gratter",
         "balloons": "Ballons",
-        "grid": "Mosaïque"
+        "grid": "Mosaïque",
+        "seal": "Carte & ruban"
       },
       "descriptions": {
         "door": "L'arche Babna s'ouvre sur votre invitation (en 3D avec Prestige).",
@@ -382,7 +401,23 @@
         "wave": "La mer monte doucement puis se retire et dévoile l'invitation.",
         "scratch": "Vos invités grattent la carte pour découvrir la date.",
         "balloons": "Un bouquet de ballons s'envole et découvre l'invitation.",
-        "grid": "Une grille épurée se retourne en vague, idéale pour les événements pro."
+        "grid": "Une grille épurée se retourne en vague, idéale pour les événements pro.",
+        "seal": "Une carte pliée fermée par un ruban de satin et un cachet de cire à vos initiales."
+      }
+    },
+    "familyA": "Famille du marié (facultatif)",
+    "familyB": "Famille de la mariée (facultatif)",
+    "familiesHint": "Sur les modèles Signature, les deux familles s'affichent côte à côte.",
+    "verse": {
+      "title": "Verset du Coran",
+      "hint": "Affiché en haut de l'invitation, en écriture coranique.",
+      "options": {
+        "rum-21": "Ar-Rum 21 : l'affection et la miséricorde",
+        "dhariyat-49": "Adh-Dhariyat 49 : toute chose créée en couple",
+        "furqan-74": "Al-Furqan 74 : une joie pour nos yeux",
+        "naba-8": "An-Naba 8 : créés en couples",
+        "bismillah": "Bismillah seule",
+        "none": "Aucun verset"
       }
     }
   },

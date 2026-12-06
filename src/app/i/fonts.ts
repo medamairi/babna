@@ -1,4 +1,15 @@
-import { Alexandria, Amiri, Aref_Ruqaa, Instrument_Serif, Outfit, Readex_Pro, Tajawal } from "next/font/google";
+import {
+  Alexandria,
+  Amiri,
+  Amiri_Quran,
+  Aref_Ruqaa,
+  Cormorant_Garamond,
+  Instrument_Serif,
+  Outfit,
+  Pinyon_Script,
+  Readex_Pro,
+  Tajawal,
+} from "next/font/google";
 
 // Template font pairs (catalogue v2). Not preloaded: only the pair a template uses is applied.
 const instrument = Instrument_Serif({
@@ -40,7 +51,33 @@ const amiri = Amiri({
   display: "swap",
 });
 
-export const templateFontVars = [instrument, outfit, alexandria, readex, tajawal, ruqaa, amiri].map((f) => f.variable).join(" ");
+// Signature collection (Dec 2026): Quranic script for the verse, Garamond and a copperplate script for French.
+const amiriQuran = Amiri_Quran({
+  subsets: ["arabic"],
+  weight: "400",
+  variable: "--tf-amiri-quran",
+  preload: false,
+  display: "swap",
+});
+const cormorant = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  style: ["normal", "italic"],
+  variable: "--tf-cormorant",
+  preload: false,
+  display: "swap",
+});
+const pinyon = Pinyon_Script({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--tf-pinyon",
+  preload: false,
+  display: "swap",
+});
+
+export const templateFontVars = [instrument, outfit, alexandria, readex, tajawal, ruqaa, amiri, amiriQuran, cormorant, pinyon]
+  .map((f) => f.variable)
+  .join(" ");
 
 const VAR_BY_FONT: Record<string, string> = {
   "Instrument Serif": "var(--tf-instrument)",
@@ -50,6 +87,9 @@ const VAR_BY_FONT: Record<string, string> = {
   Tajawal: "var(--tf-tajawal)",
   "Aref Ruqaa": "var(--tf-ruqaa)",
   Amiri: "var(--tf-amiri)",
+  "Amiri Quran": "var(--tf-amiri-quran)",
+  "Cormorant Garamond": "var(--tf-cormorant)",
+  "Pinyon Script": "var(--tf-pinyon)",
 };
 
 export const fontVar = (name: string) => VAR_BY_FONT[name] ?? "system-ui";

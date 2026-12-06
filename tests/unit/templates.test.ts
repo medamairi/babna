@@ -37,7 +37,8 @@ describe("light template library v4", () => {
   });
 
   it("ships an animated scene for every template and palette, with reduced motion respected", () => {
-    for (const t of TEMPLATES)
+    // Signature templates are paper and watercolours, not scenes (tests/unit/signature.test.ts).
+    for (const t of TEMPLATES.filter((t) => t.layout !== "signature"))
       t.palettes.forEach((_, i) => {
         const layers = sceneLayers(t, i);
         const animated = [sceneUrl(t, i), ...("hq" in layers ? [layers.fx] : [])];
@@ -61,7 +62,7 @@ describe("light template library v4", () => {
     for (const [from, to] of Object.entries(LEGACY_TEMPLATE_CODES)) expect(getTemplate(from)?.code, from).toBe(to);
     expect(TEMPLATES.every(isAvailable)).toBe(true);
     expect(TEMPLATES.filter((t) => t.theme === "entreprise").every((t) => t.eventTypes[0] === "conference")).toBe(true);
-    expect(DEMO_SLUGS).toHaveLength(12);
+    expect(DEMO_SLUGS).toHaveLength(TEMPLATES.filter((t) => t.launch).length);
     expect(DEMO_SLUGS.every((s) => getDemoInvitation(s))).toBe(true);
     expect(getDemoInvitation("demo-agora")?.content.eventType).toBe("conference");
   });

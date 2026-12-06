@@ -1,9 +1,13 @@
-import { TEMPLATES } from "./catalogue";
+import { TEMPLATES as LIBRARY } from "./catalogue";
 import { LEGACY_TEMPLATE_CODES } from "./legacy";
-import type { Palette, TemplateDefinition, ThemeKey } from "./types";
+import { SIGNATURE_TEMPLATES } from "./signature";
+import type { FloraPiece, Palette, SignatureStyle, TemplateDefinition, ThemeKey } from "./types";
 
-export { LEGACY_TEMPLATE_CODES, TEMPLATES };
-export type { Palette, TemplateDefinition, ThemeKey };
+/** Signature collection first (flagships), then the v4 library. */
+const TEMPLATES: TemplateDefinition[] = [...SIGNATURE_TEMPLATES, ...LIBRARY];
+
+export { LEGACY_TEMPLATE_CODES, SIGNATURE_TEMPLATES, TEMPLATES };
+export type { FloraPiece, Palette, SignatureStyle, TemplateDefinition, ThemeKey };
 
 /** Template used when none is chosen (J1 Lagune). */
 export const DEFAULT_TEMPLATE_CODE = "J1";

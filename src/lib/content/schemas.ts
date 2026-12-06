@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { OPENING_KEYS } from "@/lib/openings";
+import { VERSE_KEYS } from "@/lib/verses";
 
 /** Bilingual text: French, Arabic or both (F-EDT-03). At least one language is required. */
 export const i18nText = z
@@ -100,11 +101,23 @@ const common = {
   opening: z.enum(OPENING_KEYS).optional(),
 };
 
+/** Quran verse at the top (Signature templates): a verse, the bismillah alone, or nothing. Absent = template default. */
+export const VERSE_CHOICES = [...VERSE_KEYS, "bismillah", "none"] as const;
+export type VerseChoice = (typeof VERSE_CHOICES)[number];
+
+/** Both families, shown side by side on Signature templates (the single `families` line stays for the others). */
+const familyFields = {
+  families: optionalI18nText,
+  familyA: optionalI18nText,
+  familyB: optionalI18nText,
+  verse: z.enum(VERSE_CHOICES).optional(),
+};
+
 export const weddingContent = z.object({
   eventType: z.literal("wedding"),
   partnerA: i18nText,
   partnerB: i18nText,
-  families: optionalI18nText,
+  ...familyFields,
   ceremonies: z.array(ceremony).min(1).max(10),
   ...common,
 });
@@ -113,7 +126,7 @@ export const engagementContent = z.object({
   eventType: z.literal("engagement"),
   partnerA: i18nText,
   partnerB: i18nText,
-  families: optionalI18nText,
+  ...familyFields,
   ceremonies: z.array(ceremony).min(1).max(3),
   ...common,
 });

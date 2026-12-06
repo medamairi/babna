@@ -8,9 +8,11 @@ import {
   CEREMONY_KINDS,
   EVENT_TYPES,
   logoUrl as logoSchema,
+  VERSE_CHOICES,
   type Ceremony,
   type EventTypeKey,
   type InvitationContent,
+  type VerseChoice,
 } from "@/lib/content/schemas";
 import type { Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
@@ -306,13 +308,49 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
                       t={t}
                       onChange={(v) => update((o) => ({ ...o, partnerB: v }) as InvitationContent)}
                     />
-                    <BiText
-                      label={t.families}
-                      value={c.families ?? {}}
-                      langs={langs}
-                      t={t}
-                      onChange={(v) => update((o) => ({ ...o, families: v }) as InvitationContent)}
-                    />
+                    {template.layout === "signature" ? (
+                      <>
+                        <BiText
+                          label={t.familyA}
+                          value={c.familyA ?? {}}
+                          langs={langs}
+                          t={t}
+                          onChange={(v) => update((o) => ({ ...o, familyA: v }) as InvitationContent)}
+                        />
+                        <BiText
+                          label={t.familyB}
+                          value={c.familyB ?? {}}
+                          langs={langs}
+                          t={t}
+                          onChange={(v) => update((o) => ({ ...o, familyB: v }) as InvitationContent)}
+                        />
+                        <p className="-mt-2 text-xs text-nuit/60">{t.familiesHint}</p>
+                        <Field label={t.verse.title}>
+                          <select
+                            className={inputCls}
+                            value={c.verse ?? template.signature?.verse ?? "none"}
+                            onChange={(e) =>
+                              update((o) => ({ ...o, verse: e.target.value as VerseChoice }) as InvitationContent)
+                            }
+                          >
+                            {VERSE_CHOICES.map((v) => (
+                              <option key={v} value={v}>
+                                {t.verse.options[v]}
+                              </option>
+                            ))}
+                          </select>
+                          <span className="mt-1 block text-xs text-nuit/60">{t.verse.hint}</span>
+                        </Field>
+                      </>
+                    ) : (
+                      <BiText
+                        label={t.families}
+                        value={c.families ?? {}}
+                        langs={langs}
+                        t={t}
+                        onChange={(v) => update((o) => ({ ...o, families: v }) as InvitationContent)}
+                      />
+                    )}
                   </>
                 )}
                 <BiText
@@ -408,6 +446,7 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
                     ))}
                   </div>
                 </fieldset>
+                {template.layout !== "signature" && (
                 <OpeningPicker
                   value={resolveOpening(template, c.opening)}
                   recommended={defaultOpening(template)}
@@ -422,6 +461,7 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
                     setShowPreview(true);
                   }}
                 />
+                )}
               </>
             )}
 
