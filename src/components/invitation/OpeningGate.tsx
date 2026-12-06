@@ -125,7 +125,7 @@ export function OpeningGate({
             />
           )}
           {phase === "opening-3d" && hq ? (
-            <DoorSceneBaked modelUrl={hq.model} particles={particles} onReady={hideCover} onDone={done} />
+            <DoorSceneBaked modelUrl={hq.model} kind={hq.kind} particles={particles} onReady={hideCover} onDone={done} />
           ) : phase === "opening-3d" ? (
             <DoorScene3D onDone={done} particles={particles} />
           ) : hq && phase === "closed" ? null : (
