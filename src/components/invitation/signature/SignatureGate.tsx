@@ -13,6 +13,8 @@ interface Props {
   /** Text above the seal (kicker, names, date). */
   top: ReactNode;
   monogram: string;
+  /** Folder of the rendered palace entrance (hall, door leaves, frame). */
+  palace?: string;
   sealSrc: string;
   sealLabel: string;
   hint: string;
@@ -42,6 +44,7 @@ export function SignatureGate({
   right,
   top,
   monogram,
+  palace,
   sealSrc,
   sealLabel,
   hint,
@@ -90,7 +93,24 @@ export function SignatureGate({
       {state !== "open" && (
         <div className={s.gate} data-kind={kind} data-state={state} data-contained={contained ? "" : undefined}>
           <div className={s.gateInner}>
-            {kind === "badge" ? (
+            {kind === "palace" && palace ? (
+              <div className={s.palStage}>
+                {/* eslint-disable-next-line @next/next/no-img-element -- rendered set, above the fold */}
+                <img className={s.palHall} src={`${palace}/hall.webp`} alt="" fetchPriority="high" />
+                <div className={s.palDoorway}>
+                  {(["l", "r"] as const).map((side) => (
+                    <div key={side} className={s.palLeaf} data-side={side}>
+                      {/* eslint-disable-next-line @next/next/no-img-element -- rendered door leaf */}
+                      <img src={`${palace}/door-${side}.webp`} alt="" fetchPriority="high" />
+                      <span className={s.palRibbon} />
+                    </div>
+                  ))}
+                </div>
+                {/* eslint-disable-next-line @next/next/no-img-element -- rendered frame and garland */}
+                <img className={s.palFrame} src={`${palace}/frame.webp`} alt="" fetchPriority="high" />
+                <div className={s.palPlaque}>{top}</div>
+              </div>
+            ) : kind === "badge" ? (
               <div className={s.badgeBg} aria-hidden>
                 <span className={s.badgeGrid} />
                 <span className={s.badgeGlow} />
@@ -168,7 +188,7 @@ export function SignatureGate({
                   <span className={s.badgeCode} aria-hidden />
                 </span>
               </button>
-            ) : (
+            ) : kind === "palace" ? null : (
               <div className={s.gateTop}>{top}</div>
             )}
             {kind !== "badge" && (
@@ -179,7 +199,7 @@ export function SignatureGate({
                 aria-label={sealLabel}
                 disabled={state !== "closed"}
               >
-                {kind === "door" ? (
+                {kind === "door" || kind === "palace" ? (
                   <Bow />
                 ) : (
                   (["a", "b"] as const).map((h) => (

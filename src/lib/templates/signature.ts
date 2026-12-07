@@ -558,6 +558,43 @@ const roseRouge: SignatureStyle = {
   },
 };
 
+/**
+ * SG13 Palais (Dec 7 2026, after Invetini's first model): ivory palace doors with gilt laurel carving under a
+ * garland of white flowers, tied with a satin bow; they open onto a marble hall with a double staircase and
+ * crystal chandeliers. Rendered in Blender (design/signature/_generator/palais.py), stacked in CSS.
+ */
+const palais: SignatureStyle = {
+  paper: "#F7F2E9",
+  ink: "#3A3027",
+  inkSoft: "#6E6155",
+  gold: ["#80602E", "#BF9A57", "#EBD39C"],
+  ribbon: "#F3ECE1",
+  ribbonEdge: "#D2BFA2",
+  seal: "gold",
+  sealInk: "#7E5A2A",
+  verse: "rum-21",
+  swatches: [],
+  gate: "palace",
+  palace: "/signature/palais",
+  fonts: { arDisplay: "Aref Ruqaa", frDisplay: "Pinyon Script" },
+  flora: {
+    coverLeft: [],
+    coverRight: [],
+    heroTop: [],
+    heroBottom: [
+      { src: "rose-alba", w: 200, left: -80, bottom: -80, rot: 26, sway: 11 },
+      { src: "magnolia", w: 180, right: -80, bottom: -70, rot: -26, sway: 9 },
+    ],
+    calendar: [{ src: "rose-muscosa", w: 130, right: -60, top: -10, rot: -30, sway: 12 }],
+    programme: [{ src: "rose-alba", w: 130, left: -60, top: 20, rot: 38, sway: 9 }],
+    dress: [],
+    closing: [
+      { src: "magnolia", w: 200, left: -50, bottom: -40, rot: 14, sway: 10 },
+      { src: "rose-alba", w: 190, right: -60, bottom: -40, rot: -18, sway: 12 },
+    ],
+  },
+};
+
 export const SIGNATURE_TEMPLATES: TemplateDefinition[] = [
   {
     code: "SG1",
@@ -921,6 +958,37 @@ export const SIGNATURE_TEMPLATES: TemplateDefinition[] = [
     ],
     layout: "signature",
     signature: roseRouge,
+  },
+  {
+    code: "SG13",
+    slug: "palais",
+    name: "Palais",
+    theme: "mariage",
+    launch: true,
+    dark: false,
+    scene: "palais",
+    event: "wedding",
+    fonts: { latin: "Cormorant Garamond", arabic: "Amiri" },
+    eventTypes: ["wedding", "engagement"],
+    idea: "Ivory palace doors with gilt laurel carving and a garland of white flowers, opening onto a marble hall.",
+    opening:
+      "A satin bow unties, the carved doors swing open and guests walk into a palace hall with a double staircase and chandeliers.",
+    fit: "Grand weddings and soirées",
+    sort: 12,
+    hq: [0],
+    palettes: [
+      {
+        name: "Ivoire & or",
+        light: "#F7F2E9",
+        sky: "#F3ECE1",
+        mid: "#EBD39C",
+        deep: "#A8834A",
+        accent: "#BF9A57",
+        ink: "#3A3027",
+      },
+    ],
+    layout: "signature",
+    signature: palais,
   },
 ];
 

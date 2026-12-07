@@ -28,5 +28,7 @@ Source files on Wikimedia Commons, cut out by design/signature/_generator/cutout
 | flora/orange-blossom.webp | *Citrus Bigaradia Sinensis*, Risso & Poiteau, Histoire naturelle des orangers | NYPL b14485031-1110821 (public domain) |
 | flora/olive.webp | W. Miller, *Olea europaea*, Loddiges Botanical Cabinet 456 | commons.wikimedia.org/wiki/File:Loddiges_456_Olea_europaea_drawn_by_W_Miller.jpg (public domain) |
 
-seal-gold.webp (Blender render) and grain.webp (generated paper grain) are Babna's own.
+seal-gold.webp and seal-red.webp (Blender renders) and grain.webp (generated paper grain) are Babna's own.
+flora/*-d.webp are opaque versions of the plates above (same sources), cut out for dark paper.
+palais/*.webp (hall, door leaves, garland frame) are Babna's own Blender renders (design/signature/_generator/palais.py); the garland uses the Redouté lily, magnolia and rose cut-outs listed above.
 Quran text: Uthmani script from the Noble Qur'an Encyclopedia (quranenc.com), via npm quran-json 3.1.2.

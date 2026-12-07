@@ -17,6 +17,9 @@ describe("Signature collection", () => {
         expect(existsSync(`public/signature/flora/${piece.src}.webp`), `${t.code} ${piece.src}`).toBe(true);
       t.palettes.forEach((_, i) => expect(existsSync(`public${illustrationUrl(t, i)}`), t.code).toBe(true));
       expect(defaultOpening(t)).toBe("seal");
+      if (sg.palace)
+        for (const f of ["hall", "door-l", "door-r", "frame"])
+          expect(existsSync(`public${sg.palace}/${f}.webp`), `${t.code} ${f}`).toBe(true);
       expect(getDemoInvitation(`demo-${t.slug}`)?.templateCode).toBe(t.code);
     }
   });

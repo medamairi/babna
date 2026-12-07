@@ -160,9 +160,12 @@ export function SignatureView({
           </>
         }
         monogram={mono}
+        palace={sg.palace}
         sealSrc={`/signature/seal-${sg.seal}.webp`}
         sealLabel={t.openingLabels.seal}
-        hint={sg.gate === "badge" ? L.touchBadge : sg.gate === "door" ? L.touchBow : L.touchSeal}
+        hint={
+          sg.gate === "badge" ? L.touchBadge : sg.gate === "door" || sg.gate === "palace" ? L.touchBow : L.touchSeal
+        }
         skipLabel={t.skip}
         languages={languages}
         languageLabel={t.openingLabels.language}
@@ -172,6 +175,9 @@ export function SignatureView({
         <StoryMotion className={s.page}>
           {/* 1. Verse, families, names, date */}
           <header className={`${s.section} ${s.hero}`}>
+            {sg.palace && (
+              <div className={s.heroHall} style={{ backgroundImage: `url(${sg.palace}/hall.webp)` }} aria-hidden />
+            )}
             <Flora pieces={sg.flora.heroTop} eager />
             {sg.deco && <Deco side="both" />}
             {sg.confetti && <Confetti seed={7} />}
