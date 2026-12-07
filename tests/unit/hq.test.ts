@@ -4,7 +4,7 @@ import { join } from "node:path";
 import sharp from "sharp";
 import { afterAll, describe, expect, it } from "vitest";
 import { HQ_HEIGHT, HQ_WIDTH, importHq, parseHqName } from "../../scripts/import-hq.mjs";
-import { illustrationUrl, sceneLayers, TEMPLATES } from "@/lib/templates";
+import { illustrationUrl, sceneLayers, ALL_TEMPLATES } from "@/lib/templates";
 
 const dir = mkdtempSync(join(tmpdir(), "babna-hq-"));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
@@ -30,7 +30,7 @@ describe("HQ illustrations", () => {
   });
 
   it("uses the HQ picture with animated sparkles when a palette has one, else the animated scene", () => {
-    const base = TEMPLATES.find((t) => t.code === "W1")!;
+    const base = ALL_TEMPLATES.find((t) => t.code === "W1")!;
     const withHq = { ...base, hq: [0] };
     expect(sceneLayers(withHq, 0)).toEqual({ hq: "/templates-hq/W1/palette-1.webp", fx: "/templates/W1/fx-1.svg" });
     expect(sceneLayers(withHq, 1)).toEqual({ svg: "/templates/W1/palette-2.svg" });

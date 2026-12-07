@@ -74,8 +74,8 @@ export function newContent(eventType: EventTypeKey): InvitationContent {
 
 export function newDraft(templateCode: string, eventType?: EventTypeKey): EditorDraft {
   const chosen = getTemplate(templateCode);
-  // Corporate templates wait for a conference event type: fall back to the default template.
-  const template = chosen && isAvailable(chosen) ? chosen : getTemplate(DEFAULT_TEMPLATE_CODE);
+  // Unavailable or retired templates fall back to the default template.
+  const template = chosen && isAvailable(chosen) && !chosen.retired ? chosen : getTemplate(DEFAULT_TEMPLATE_CODE);
   const type =
     eventType && template?.eventTypes.includes(eventType) ? eventType : (template?.eventTypes[0] ?? "wedding");
   return {

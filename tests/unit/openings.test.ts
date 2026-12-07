@@ -2,25 +2,25 @@ import { describe, expect, it } from "vitest";
 import { invitationContent } from "@/lib/content/schemas";
 import { getDemoInvitation } from "@/lib/invitations/demo";
 import { defaultOpening, has3D, isOpeningKey, monogramOf, OPENING_KEYS, resolveOpening } from "@/lib/openings";
-import { TEMPLATES } from "@/lib/templates";
+import { ALL_TEMPLATES } from "@/lib/templates";
 import fr from "@/messages/fr.json";
 import ar from "@/messages/ar.json";
 
 describe("opening library", () => {
   it("gives every template a valid default opening", () => {
-    for (const t of TEMPLATES) expect(OPENING_KEYS).toContain(defaultOpening(t));
+    for (const t of ALL_TEMPLATES) expect(OPENING_KEYS).toContain(defaultOpening(t));
   });
 
   it("keeps the door as one option among many, not the default everywhere", () => {
-    const doors = TEMPLATES.filter((t) => defaultOpening(t) === "door").length;
+    const doors = ALL_TEMPLATES.filter((t) => defaultOpening(t) === "door").length;
     expect(doors).toBeGreaterThan(0);
-    expect(doors).toBeLessThan(TEMPLATES.length / 4);
+    expect(doors).toBeLessThan(ALL_TEMPLATES.length / 4);
     // Every opening is the default of at least one template.
-    for (const key of OPENING_KEYS) expect(TEMPLATES.some((t) => defaultOpening(t) === key)).toBe(true);
+    for (const key of OPENING_KEYS) expect(ALL_TEMPLATES.some((t) => defaultOpening(t) === key)).toBe(true);
   });
 
   it("uses the host's choice, else the template default", () => {
-    const lagune = TEMPLATES.find((t) => t.code === "J1")!;
+    const lagune = ALL_TEMPLATES.find((t) => t.code === "J1")!;
     expect(resolveOpening(lagune, undefined)).toBe("wave");
     expect(resolveOpening(lagune, "envelope")).toBe("envelope");
     expect(resolveOpening(lagune, "fireworks")).toBe("wave");

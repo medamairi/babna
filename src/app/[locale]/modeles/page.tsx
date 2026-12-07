@@ -30,7 +30,7 @@ export default async function Catalogue({ params }: PageProps<"/[locale]/modeles
       {/* Family shortcuts, sticky under the header */}
       <nav aria-label={t.nav.templates} className="sticky top-[5.25rem] z-20 px-4">
         <ul className="no-scrollbar glass mx-auto flex max-w-6xl gap-2 overflow-x-auto rounded-full p-1.5">
-          {THEMES.map((theme) => (
+          {THEMES.filter((th) => templatesByTheme(th.key).length > 0).map((theme) => (
             <li key={theme.key} className="shrink-0">
               <a
                 href={`#theme-${theme.key}`}
@@ -44,7 +44,7 @@ export default async function Catalogue({ params }: PageProps<"/[locale]/modeles
       </nav>
 
       <div className="mx-auto max-w-6xl px-4 pb-8">
-        {THEMES.map((theme) => (
+        {THEMES.filter((th) => templatesByTheme(th.key).length > 0).map((theme) => (
           <section
             key={theme.key}
             id={`theme-${theme.key}`}

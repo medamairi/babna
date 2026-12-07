@@ -27,7 +27,8 @@ describe("Signature collection", () => {
     expect(VERSES["rum-21"].text.startsWith("وَمِنۡ ءَايَٰتِهِۦٓ أَنۡ")).toBe(true);
     expect(verseReference("rum-21", "ar")).toBe("سورة الروم · الآية 21");
     expect(verseReference("rum-21", "fr")).toBe("Sourate Ar-Rum · verset 21");
-    for (const key of Object.keys(VERSES)) expect(verseReference(key as keyof typeof VERSES, "ar")).not.toMatch(/[٠-٩]/);
+    for (const key of Object.keys(VERSES))
+      expect(verseReference(key as keyof typeof VERSES, "ar")).not.toMatch(/[٠-٩]/);
   });
 
   it("accepts a verse choice and both families on a wedding", () => {

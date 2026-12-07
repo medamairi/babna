@@ -100,6 +100,8 @@ export interface TemplateDefinition {
   hq: number[];
   palettes: Palette[];
   /** Page layout: the "Cinéma" story (default) or the Signature stationery layout. */
+  /** Hidden from the catalogue and the editor; kept so existing invitations still render. */
+  retired?: boolean;
   layout?: "story" | "signature";
   signature?: SignatureStyle;
 }

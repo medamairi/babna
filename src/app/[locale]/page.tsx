@@ -95,15 +95,15 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
           {/* Phones with real templates */}
           <div aria-hidden className="relative mx-auto h-[30rem] w-full max-w-md sm:h-[36rem]">
             <Scene
-              code="J1"
+              code="SG4"
               className="absolute start-0 top-24 h-[19rem] w-[9.5rem] -rotate-[10deg] overflow-hidden rounded-[2rem] border-[6px] border-white shadow-[var(--shadow-lift)] sm:h-[24rem] sm:w-[12rem]"
             />
             <Scene
-              code="P1"
+              code="SG3"
               className="absolute end-0 top-28 h-[19rem] w-[9.5rem] rotate-[9deg] overflow-hidden rounded-[2rem] border-[6px] border-white shadow-[var(--shadow-lift)] sm:h-[24rem] sm:w-[12rem]"
             />
             <div className="absolute left-1/2 top-0 h-[29rem] w-[14rem] -translate-x-1/2 -rotate-3 rounded-[2.6rem] bg-white p-2.5 shadow-[0_40px_80px_rgb(14_27_51/0.22)] sm:h-[35rem] sm:w-[17rem]">
-              <Scene code="W2" className="h-full w-full overflow-hidden rounded-[2.1rem]" />
+              <Scene code="SG1" className="h-full w-full overflow-hidden rounded-[2.1rem]" />
             </div>
             <div className="glass absolute end-0 top-10 z-10 flex items-center gap-3 rounded-2xl px-4 py-3 text-sm">
               <span className="grid size-9 place-items-center rounded-xl bg-lagune text-white">

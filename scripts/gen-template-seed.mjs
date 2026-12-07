@@ -4,15 +4,28 @@ import { writeFileSync } from "node:fs";
 
 const { TEMPLATES: library } = await import("../src/lib/templates/catalogue.ts");
 const { SIGNATURE_TEMPLATES: signature } = await import("../src/lib/templates/signature.ts");
-const templates = [...signature, ...library];
+// Retired themes (src/lib/templates/index.ts RETIRED_THEMES) stay in the table, hidden, for existing invitations.
+const RETIRED_THEMES = ["mariage", "fiancailles"];
+const templates = [
+  ...signature,
+  ...library.map((t) => (RETIRED_THEMES.includes(t.theme) || !t.launch ? { ...t, launch: false, retired: true } : t)),
+];
 const { LEGACY_TEMPLATE_CODES: legacy } = await import("../src/lib/templates/legacy.ts");
 const q = (s) => `'${String(s).replace(/'/g, "''")}'`;
 const rows = templates.map((t, i) => {
-  const manifest = { fonts: t.fonts, palettes: t.palettes, scene: t.scene, dark: t.dark, ...(t.layout ? { layout: t.layout } : {}) };
-  return `  (${q(t.code)}, ${q(t.slug)}, ${q(JSON.stringify({ fr: t.name, ar: t.name }))}, ${q(t.theme)}, ${q(JSON.stringify(manifest))}, ${q(`{${t.eventTypes.join(",")}}`)}, ${t.launch}, ${t.launch}, ${t.launch ? q("published") : q("draft")}, ${i + 1})`;
+  const manifest = {
+    fonts: t.fonts,
+    palettes: t.palettes,
+    scene: t.scene,
+    dark: t.dark,
+    ...(t.layout ? { layout: t.layout } : {}),
+  };
+  return `  (${q(t.code)}, ${q(t.slug)}, ${q(JSON.stringify({ fr: t.name, ar: t.name }))}, ${q(t.theme)}, ${q(JSON.stringify(manifest))}, ${q(`{${t.eventTypes.join(",")}}`)}, ${t.launch}, ${t.launch}, ${t.retired ? q("hidden") : t.launch ? q("published") : q("draft")}, ${i + 1})`;
 });
 const codes = templates.map((t) => q(t.code)).join(", ");
-const map = Object.entries(legacy).map(([from, to]) => `when ${q(from)} then ${q(to)}`).join(" ");
+const map = Object.entries(legacy)
+  .map(([from, to]) => `when ${q(from)} then ${q(to)}`)
+  .join(" ");
 const mapped = `case template_code ${map} else 'J1' end`;
 const moves = `update public.invitations set template_code = ${mapped}, template_id = null
 where template_code is not null and template_code not in (${codes});
