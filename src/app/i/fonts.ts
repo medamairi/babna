@@ -1,6 +1,7 @@
 import {
   Alexandria,
   Allura,
+  Bodoni_Moda,
   Great_Vibes,
   Gulzar,
   Italianno,
@@ -121,6 +122,14 @@ const italianno = Italianno({
   display: "swap",
 });
 
+const bodoni = Bodoni_Moda({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  variable: "--tf-bodoni",
+  preload: false,
+  display: "swap",
+});
+
 export const templateFontVars = [
   instrument,
   outfit,
@@ -139,6 +148,7 @@ export const templateFontVars = [
   parisienne,
   allura,
   italianno,
+  bodoni,
 ]
   .map((f) => f.variable)
   .join(" ");
@@ -161,6 +171,7 @@ const VAR_BY_FONT: Record<string, string> = {
   Parisienne: "var(--tf-parisienne)",
   Allura: "var(--tf-allura)",
   Italianno: "var(--tf-italianno)",
+  "Bodoni Moda": "var(--tf-bodoni)",
 };
 
 export const fontVar = (name: string) => VAR_BY_FONT[name] ?? "system-ui";

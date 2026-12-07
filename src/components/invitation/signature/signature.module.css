@@ -1496,3 +1496,347 @@
   font-style: italic;
   font-size: 15px;
 }
+
+/* ---------- dark paper (Dec 7 2026: Émeraude, Bordeaux, pro events) ---------- */
+/* Ivory ink on emerald, burgundy or navy. The grain is lightened instead of multiplied, paper pieces of the
+   openings take the paper colour itself, and gold reads warmer with a dark shadow instead of a light edge. */
+.root[data-tone="dark"] .foil {
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.45));
+}
+.root[data-tone="dark"] .gateInner::before {
+  background: color-mix(in srgb, var(--sg-paper) 80%, black);
+}
+.root[data-tone="dark"] .flap {
+  background-color: color-mix(in srgb, var(--sg-paper) 94%, white);
+}
+.root[data-tone="dark"] .flapL {
+  box-shadow: inset -14px 0 22px -16px rgb(0 0 0 / 0.55);
+}
+.root[data-tone="dark"] .flapR {
+  box-shadow: inset 14px 0 22px -16px rgb(0 0 0 / 0.55);
+}
+.root[data-tone="dark"] .ribbon {
+  box-shadow:
+    0 3px 6px rgb(0 0 0 / 0.35),
+    0 10px 22px -6px rgb(0 0 0 / 0.4);
+}
+.root[data-tone="dark"] .half img {
+  filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.5));
+}
+.root[data-tone="dark"] .langs a,
+.root[data-tone="dark"] .btn {
+  background: color-mix(in srgb, var(--sg-ink) 8%, transparent);
+  color: var(--sg-ink);
+}
+.root[data-tone="dark"] .langs a[aria-current],
+.root[data-tone="dark"] .btnSolid {
+  background: var(--sg-gold-2);
+  border-color: var(--sg-gold-2);
+  color: color-mix(in srgb, var(--sg-paper) 70%, black);
+}
+.root[data-tone="dark"] .gate[data-kind="envelope"] .gateInner::before {
+  background: color-mix(in srgb, var(--sg-paper) 80%, black);
+}
+.root[data-tone="dark"] .env::before {
+  background-color: color-mix(in srgb, var(--sg-paper) 90%, black);
+}
+.root[data-tone="dark"] .envBottom {
+  background-color: color-mix(in srgb, var(--sg-paper) 96%, white);
+  filter: drop-shadow(0 -2px 3px rgb(0 0 0 / 0.35));
+}
+.root[data-tone="dark"] .envShadow {
+  background: rgb(0 0 0 / 0.35);
+}
+.root[data-tone="dark"] .envFlapFront {
+  background-color: color-mix(in srgb, var(--sg-paper) 92%, white);
+  background-image:
+    linear-gradient(to bottom, rgb(255 255 255 / 0.06), transparent 40%, rgb(0 0 0 / 0.12)),
+    url(/signature/grain.webp);
+}
+/* ivory liner with a gold dot print, as on a lined envelope */
+.root[data-tone="dark"] .envFlapBack {
+  background:
+    radial-gradient(circle at 50% 50%, var(--sg-gold-2) 0 1.2px, transparent 1.6px) 0 0 / 16px 16px,
+    var(--sg-ribbon);
+}
+
+/* ---------- gold arch around the names (Rose rouge) ---------- */
+.root[data-arch] .names {
+  position: relative;
+  max-width: 300px;
+  margin: 26px auto 8px;
+  padding: 84px 18px 46px;
+}
+.root[data-arch] .names::before,
+.root[data-arch] .names::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  border: 1px solid var(--sg-gold-2);
+  border-radius: 150px 150px 4px 4px;
+}
+.root[data-arch] .names::before {
+  inset: 0;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--sg-gold-3) 40%, transparent);
+}
+.root[data-arch] .names::after {
+  inset: 7px;
+  border-width: 0.5px;
+  border-radius: 143px 143px 2px 2px;
+  opacity: 0.8;
+}
+
+/* ---------- opening: conference badge on a lanyard (Dec 7 2026, pro events) ---------- */
+.badgeBg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background-color: var(--sg-paper);
+  background-image: url(/signature/grain.webp);
+  background-size: 384px;
+  background-blend-mode: multiply;
+}
+.badgeGrid {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(0deg, color-mix(in srgb, var(--sg-gold-2) 9%, transparent) 0 1px, transparent 1px 32px),
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--sg-gold-2) 9%, transparent) 0 1px, transparent 1px 32px);
+  mask-image: radial-gradient(ellipse at 50% 40%, black, transparent 75%);
+}
+.badgeGlow {
+  position: absolute;
+  inset: -20% -20% auto;
+  height: 70%;
+  background: radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--sg-gold-3) 22%, transparent), transparent 65%);
+}
+.badgeWrap {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 252px;
+  height: 78%;
+  margin-left: -126px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform-origin: 50% 0;
+  animation: badgeSway 5s ease-in-out infinite alternate;
+  -webkit-tap-highlight-color: transparent;
+  z-index: 5;
+}
+.badgeWrap:focus-visible {
+  outline: 2px solid var(--sg-gold-2);
+  outline-offset: 6px;
+  border-radius: 20px;
+}
+@keyframes badgeSway {
+  from {
+    transform: rotate(-1.2deg);
+  }
+  to {
+    transform: rotate(1.2deg);
+  }
+}
+.lanyard {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 30px;
+  height: calc(22% + 6px);
+  margin-left: -15px;
+  background:
+    repeating-linear-gradient(180deg, rgb(255 255 255 / 0.07) 0 2px, transparent 2px 5px),
+    linear-gradient(90deg, var(--sg-gold-1), var(--sg-gold-2) 35%, var(--sg-gold-3) 50%, var(--sg-gold-2) 65%, var(--sg-gold-1));
+  box-shadow: 0 4px 10px rgb(0 0 0 / 0.35);
+}
+.lanyard::after {
+  /* metal clip */
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -16px;
+  width: 22px;
+  height: 22px;
+  margin-left: -11px;
+  border-radius: 4px 4px 8px 8px;
+  background: linear-gradient(135deg, #f4f1ea, #a9a59c 45%, #e7e3da 60%, #8e8a82);
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.4);
+}
+.badge {
+  position: absolute;
+  top: 22%;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  height: 372px;
+  margin-top: 12px;
+  border-radius: 18px;
+  overflow: hidden;
+  background:
+    linear-gradient(160deg, rgb(255 255 255 / 0.6), transparent 40%),
+    #f7f4ee;
+  color: color-mix(in srgb, var(--sg-paper) 85%, black);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.7) inset,
+    0 26px 50px -12px rgb(0 0 0 / 0.6),
+    0 8px 16px -6px rgb(0 0 0 / 0.4);
+}
+.badgeClip {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  width: 44px;
+  height: 8px;
+  margin-left: -22px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--sg-paper) 70%, black);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.5);
+  z-index: 2;
+}
+.badgeHead {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 132px;
+  background-color: color-mix(in srgb, var(--sg-paper) 92%, white);
+  background-image:
+    repeating-linear-gradient(135deg, color-mix(in srgb, var(--sg-gold-2) 14%, transparent) 0 1px, transparent 1px 9px),
+    url(/signature/grain.webp);
+  background-size:
+    auto,
+    384px;
+  background-blend-mode: normal, multiply;
+  border-bottom: 2px solid var(--sg-gold-2);
+}
+.badgeMono {
+  display: grid;
+  place-items: center;
+  width: 70px;
+  height: 70px;
+  margin-top: 14px;
+  border-radius: 50%;
+  border: 1px solid var(--sg-gold-2);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--sg-paper) 92%, white), 0 0 0 6px var(--sg-gold-1);
+  font-family: var(--sg-fr-display);
+  font-size: 26px;
+  letter-spacing: 0.06em;
+  color: var(--sg-gold-3);
+}
+.badgeBody {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 10px 20px;
+}
+.badgeBody .kicker {
+  color: color-mix(in srgb, var(--sg-gold-1) 80%, black);
+}
+.badgeBody .gateNames,
+.badgeBody .gateTo {
+  color: inherit;
+}
+.badgeCode {
+  display: block;
+  height: 30px;
+  margin: 0 40px 22px;
+  background: repeating-linear-gradient(
+    90deg,
+    currentColor 0 2px,
+    transparent 2px 4px,
+    currentColor 4px 5px,
+    transparent 5px 8px,
+    currentColor 8px 11px,
+    transparent 11px 13px
+  );
+  opacity: 0.75;
+}
+.gate[data-kind="badge"] .gateHint {
+  top: auto;
+  bottom: calc(max(1.5rem, env(safe-area-inset-bottom)) + 52px);
+}
+.gate[data-kind="badge"][data-state="opening"] .badgeWrap {
+  animation: badgeOut 1.35s cubic-bezier(0.55, 0, 0.25, 1) forwards;
+}
+@keyframes badgeOut {
+  0% {
+    transform: rotate(0);
+  }
+  22% {
+    transform: translateY(14px) rotate(-3deg);
+  }
+  100% {
+    transform: translateY(-125%) rotate(5deg);
+  }
+}
+.gate[data-kind="badge"][data-state="opening"] {
+  animation: gateOut 0.55s ease 1.1s forwards;
+}
+
+/* ---------- opening: art-deco sliding doors (gala) ---------- */
+.slab {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.5%;
+  overflow: hidden;
+  color: color-mix(in srgb, var(--sg-gold-2) 75%, transparent);
+  background-color: color-mix(in srgb, var(--sg-paper) 96%, white);
+  background-image: url(/signature/grain.webp);
+  background-size: 384px;
+  background-blend-mode: multiply;
+  transition: transform 1.7s cubic-bezier(0.65, 0, 0.25, 1) 0.35s;
+}
+.slabL {
+  left: 0;
+  box-shadow: inset -1px 0 0 var(--sg-gold-1);
+}
+.slabR {
+  right: 0;
+  box-shadow: inset 1px 0 0 var(--sg-gold-1);
+}
+.slabArt {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.slabR .slabArt {
+  transform: scaleX(-1);
+}
+.gate[data-kind="slide"][data-state="opening"] .slabL {
+  transform: translateX(-102%);
+}
+.gate[data-kind="slide"][data-state="opening"] .slabR {
+  transform: translateX(102%);
+}
+.gate[data-kind="slide"][data-state="opening"] {
+  animation: gateOut 0.5s ease 1.9s forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .badgeWrap,
+  .slab {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* ---------- professional type: spaced capitals instead of a script (Horizon, Gala) ---------- */
+.root[data-upper][data-lang="fr"] .names .n {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  line-height: 1.12;
+  font-size: calc(clamp(34px, 11vw, 46px) * var(--sg-scale, 1));
+  margin: 0;
+}
+.root[data-upper][data-lang="fr"] .title,
+.root[data-upper][data-lang="fr"] .bye,
+.root[data-upper][data-lang="fr"] .gateNames {
+  letter-spacing: 0.01em;
+}
+.root[data-upper] .names .n {
+  margin: 0;
+}

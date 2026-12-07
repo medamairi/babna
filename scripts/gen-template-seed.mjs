@@ -3,7 +3,8 @@
 import { writeFileSync } from "node:fs";
 
 const { TEMPLATES: library } = await import("../src/lib/templates/catalogue.ts");
-const { SIGNATURE_TEMPLATES: signature } = await import("../src/lib/templates/signature.ts");
+const { SIGNATURE_TEMPLATES, HIDDEN_SIGNATURE_CODES } = await import("../src/lib/templates/signature.ts");
+const signature = SIGNATURE_TEMPLATES.map((t) => (HIDDEN_SIGNATURE_CODES.includes(t.code) ? { ...t, retired: true } : t));
 // The v4 library is retired (src/lib/templates/index.ts): kept in the table, hidden, for existing invitations.
 const templates = [...signature, ...library.map((t) => ({ ...t, launch: false, retired: true }))];
 const { LEGACY_TEMPLATE_CODES: legacy } = await import("../src/lib/templates/legacy.ts");

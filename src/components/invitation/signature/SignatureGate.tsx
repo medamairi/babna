@@ -1,11 +1,12 @@
 "use client";
 
+import type { SignatureStyle } from "@/lib/templates";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import s from "./signature.module.css";
 
 interface Props {
   /** gatefold: two panels tied by a ribbon. envelope: a pointed flap sealed with wax, the envelope slides away. */
-  kind?: "gatefold" | "envelope" | "door";
+  kind?: NonNullable<SignatureStyle["gate"]>;
   /** Botanical cut-outs printed on each panel of the card (server-rendered). */
   left: ReactNode;
   right: ReactNode;
@@ -89,7 +90,23 @@ export function SignatureGate({
       {state !== "open" && (
         <div className={s.gate} data-kind={kind} data-state={state} data-contained={contained ? "" : undefined}>
           <div className={s.gateInner}>
-            {kind === "door" ? (
+            {kind === "badge" ? (
+              <div className={s.badgeBg} aria-hidden>
+                <span className={s.badgeGrid} />
+                <span className={s.badgeGlow} />
+              </div>
+            ) : kind === "slide" ? (
+              <>
+                {(["L", "R"] as const).map((side) => (
+                  <div key={side} className={`${s.slab} ${side === "L" ? s.slabL : s.slabR}`}>
+                    <svg className={s.slabArt} viewBox="0 0 200 844" preserveAspectRatio="xMidYMid slice" aria-hidden>
+                      <DecoPanel />
+                    </svg>
+                    {side === "L" ? left : right}
+                  </div>
+                ))}
+              </>
+            ) : kind === "door" ? (
               <>
                 <div className={s.arch}>
                   {(["L", "R"] as const).map((side) => (
@@ -133,28 +150,50 @@ export function SignatureGate({
                 </div>
               </>
             )}
-            <div className={s.gateTop}>{top}</div>
-            <button
-              type="button"
-              className={s.seal}
-              onClick={open}
-              aria-label={sealLabel}
-              disabled={state !== "closed"}
-            >
-              {kind === "door" ? (
-                <Bow />
-              ) : (
-                (["a", "b"] as const).map((h) => (
-                  <span key={h} className={s.half} data-half={h}>
-                    {/* eslint-disable-next-line @next/next/no-img-element -- wax seal render, tiny and above the fold */}
-                    <img src={sealSrc} alt="" fetchPriority="high" />
-                    <span className={s.mono} aria-hidden>
-                      {monogram}
-                    </span>
+            {kind === "badge" ? (
+              <button
+                type="button"
+                className={s.badgeWrap}
+                onClick={open}
+                aria-label={sealLabel}
+                disabled={state !== "closed"}
+              >
+                <span className={s.lanyard} aria-hidden />
+                <span className={s.badge}>
+                  <span className={s.badgeClip} aria-hidden />
+                  <span className={s.badgeHead}>
+                    <span className={s.badgeMono}>{monogram}</span>
                   </span>
-                ))
-              )}
-            </button>
+                  <span className={s.badgeBody}>{top}</span>
+                  <span className={s.badgeCode} aria-hidden />
+                </span>
+              </button>
+            ) : (
+              <div className={s.gateTop}>{top}</div>
+            )}
+            {kind !== "badge" && (
+              <button
+                type="button"
+                className={s.seal}
+                onClick={open}
+                aria-label={sealLabel}
+                disabled={state !== "closed"}
+              >
+                {kind === "door" ? (
+                  <Bow />
+                ) : (
+                  (["a", "b"] as const).map((h) => (
+                    <span key={h} className={s.half} data-half={h}>
+                      {/* eslint-disable-next-line @next/next/no-img-element -- wax seal render, tiny and above the fold */}
+                      <img src={sealSrc} alt="" fetchPriority="high" />
+                      <span className={s.mono} aria-hidden>
+                        {monogram}
+                      </span>
+                    </span>
+                  ))
+                )}
+              </button>
+            )}
             <p className={s.gateHint}>{hint}</p>
             {languages && languages.length > 1 && state === "closed" && (
               <nav className={s.langs} aria-label={languageLabel}>
@@ -215,5 +254,32 @@ function Bow() {
         </g>
       </svg>
     </span>
+  );
+}
+
+/** Art-deco panel of the gala sliding doors: a sunburst and stepped gold lines, drawn once per panel. */
+function DecoPanel() {
+  // Centred on the seal (56% of a 844 px screen): rays stop short of it, two arcs frame it.
+  const cy = 473;
+  const rays = Array.from({ length: 11 }, (_, i) => 105 + i * 15);
+  // Rounded so the server and the browser print the same attribute values (hydration).
+  const at = (a: number, r: number) =>
+    [200 + r * Math.cos((a * Math.PI) / 180), cy + r * Math.sin((a * Math.PI) / 180)].map(
+      (v) => Math.round(v * 10) / 10,
+    );
+  return (
+    <g fill="none" stroke="currentColor" strokeWidth="1">
+      <rect x="14" y="14" width="172" height="816" />
+      <rect x="22" y="22" width="156" height="800" strokeWidth=".5" />
+      {rays.map((a) => {
+        const [x1, y1] = at(a, 70);
+        const [x2, y2] = at(a, 150);
+        return <line key={a} x1={x1} y1={y1} x2={x2} y2={y2} strokeWidth=".7" />;
+      })}
+      <path d={`M200 ${cy - 165} A165 165 0 0 0 200 ${cy + 165}`} />
+      <path d={`M200 ${cy - 178} A178 178 0 0 0 200 ${cy + 178}`} strokeWidth=".5" />
+      <path d="M22 120 H120 L140 100 H178 M22 744 H120 L140 764 H178" />
+      <path d="M22 132 H114 L134 112 H178 M22 732 H114 L134 752 H178" strokeWidth=".5" />
+    </g>
   );
 }

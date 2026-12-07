@@ -60,6 +60,8 @@ export function SignatureView({
     "--sg-heart": sg.heart ?? "#C79A9A",
     "--sg-ar-display": `${fontVar(sg.fonts.arDisplay)}, serif`,
     "--sg-fr-display": `${fontVar(sg.fonts.frDisplay)}, cursive`,
+    ...(sg.fonts.arText ? { "--sg-ar-text": `${fontVar(sg.fonts.arText)}, sans-serif` } : {}),
+    ...(sg.fonts.frText ? { "--sg-fr-text": `${fontVar(sg.fonts.frText)}, sans-serif` } : {}),
     "--sg-ar-weight": sg.fonts.arWeight ?? 700,
     "--sg-scale-ar": sg.fonts.scaleAr ?? 1,
     "--sg-scale-fr": sg.fonts.scaleFr ?? 1,
@@ -118,6 +120,9 @@ export function SignatureView({
       dir={dirFor(locale)}
       data-lang={locale}
       data-event={c.eventType}
+      data-tone={sg.tone ?? "light"}
+      data-upper={sg.fonts.upper ? "" : undefined}
+      data-arch={sg.arch ? "" : undefined}
       className={s.root}
       style={style}
     >
@@ -129,13 +134,13 @@ export function SignatureView({
         contained={preview}
         left={
           <>
-            {sg.deco && <Deco side="start" />}
+            {sg.deco && sg.gate !== "slide" && <Deco side="start" />}
             <Flora pieces={sg.flora.coverLeft} eager still />
           </>
         }
         right={
           <>
-            {sg.deco && <Deco side="end" />}
+            {sg.deco && sg.gate !== "slide" && <Deco side="end" />}
             {sg.confetti && <Confetti seed={3} />}
             <Flora pieces={sg.flora.coverRight} eager still />
           </>
@@ -157,7 +162,7 @@ export function SignatureView({
         monogram={mono}
         sealSrc={`/signature/seal-${sg.seal}.webp`}
         sealLabel={t.openingLabels.seal}
-        hint={L.touchSeal}
+        hint={sg.gate === "badge" ? L.touchBadge : sg.gate === "door" ? L.touchBow : L.touchSeal}
         skipLabel={t.skip}
         languages={languages}
         languageLabel={t.openingLabels.language}

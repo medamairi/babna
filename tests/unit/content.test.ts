@@ -51,13 +51,16 @@ describe("catalogue and i18n", () => {
     expect(library).toHaveLength(28);
     // Dec 7 2026: the library is retired, the Signature collection covers every event type.
     expect(TEMPLATES.every((t) => t.layout === "signature")).toBe(true);
-    for (const type of ["wedding", "engagement", "birthday", "conference"] as const)
+    for (const type of ["wedding", "engagement", "conference"] as const)
       expect(
         TEMPLATES.some((t) => t.eventTypes.includes(type)),
         type,
       ).toBe(true);
+    // Birthdays are hidden from the catalogue for now, but their Signature templates still render.
+    expect(TEMPLATES.some((t) => t.eventTypes.includes("birthday"))).toBe(false);
+    expect(ALL_TEMPLATES.some((t) => t.layout === "signature" && t.eventTypes.includes("birthday"))).toBe(true);
     expect(library.every((t) => t.palettes.length === 3 && !t.dark)).toBe(true);
-    expect(TEMPLATES.filter((t) => t.layout === "signature").every((t) => t.signature && !t.dark)).toBe(true);
+    expect(TEMPLATES.every((t) => t.signature && t.dark === (t.signature.tone === "dark"))).toBe(true);
   });
   it("falls back to the other language and negotiates the locale", () => {
     expect(pickText({ ar: "مرحبا" }, "fr")).toBe("مرحبا");

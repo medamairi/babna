@@ -23,17 +23,29 @@ describe("light template library v4", () => {
     expect(new Set(TEMPLATES.map((t) => t.slug)).size).toBe(TEMPLATES.length);
   });
 
-  it("is light and eye-friendly: light backgrounds, readable ink", () => {
+  // Dec 7 2026, Mohamed: deep emerald and burgundy weddings (after ChungDoi) and darker professional events
+  // are wanted. Every other template stays light, and ink stays readable on every paper.
+  it("is light unless it is a dark Signature paper, with readable ink everywhere", () => {
     for (const t of TEMPLATES)
       for (const p of t.palettes) {
-        expect(lum(p.light), `${t.code} ${p.name} background`).toBeGreaterThan(0.75);
+        if (t.signature?.tone === "dark") expect(t.dark, t.code).toBe(true);
+        else expect(lum(p.light), `${t.code} ${p.name} background`).toBeGreaterThan(0.75);
         expect(contrast(p.ink, p.light), `${t.code} ${p.name} ink`).toBeGreaterThan(7);
       }
   });
 
-  it("weddings and professional events never use a dark blue or purple background", () => {
-    for (const t of TEMPLATES.filter((t) => t.theme === "mariage" || t.theme === "entreprise"))
-      for (const p of t.palettes) expect(lum(p.light), `${t.code} ${p.name}`).toBeGreaterThan(0.85);
+  it("weddings never use a dark blue or purple background; dark ones are emerald or burgundy", () => {
+    const hue = (h: string) => {
+      const [r, g, b] = hex(h);
+      const max = Math.max(r, g, b);
+      const d = max - Math.min(r, g, b);
+      if (!d) return 0;
+      const x = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+      return (x * 60 + 360) % 360;
+    };
+    for (const t of TEMPLATES.filter((t) => t.theme === "mariage" || t.theme === "fiancailles"))
+      for (const p of t.palettes)
+        if (lum(p.light) < 0.85) expect(hue(p.light) < 180 || hue(p.light) > 330, `${t.code} ${p.name}`).toBe(true);
   });
 
   it("ships an animated scene for every template and palette, with reduced motion respected", () => {

@@ -1,6 +1,6 @@
 import { TEMPLATES as LIBRARY } from "./catalogue";
 import { LEGACY_TEMPLATE_CODES } from "./legacy";
-import { SIGNATURE_TEMPLATES } from "./signature";
+import { HIDDEN_SIGNATURE_CODES, SIGNATURE_TEMPLATES } from "./signature";
 import type { FloraPiece, Palette, SignatureStyle, TemplateDefinition, ThemeKey } from "./types";
 
 /**
@@ -11,7 +11,10 @@ import type { FloraPiece, Palette, SignatureStyle, TemplateDefinition, ThemeKey 
 const retire = (t: TemplateDefinition): TemplateDefinition => ({ ...t, launch: false, retired: true });
 
 /** Every template, retired ones included: use for lookups by code. */
-const ALL_TEMPLATES: TemplateDefinition[] = [...SIGNATURE_TEMPLATES, ...LIBRARY.map(retire)];
+const ALL_TEMPLATES: TemplateDefinition[] = [
+  ...SIGNATURE_TEMPLATES.map((t) => (HIDDEN_SIGNATURE_CODES.includes(t.code) ? retire(t) : t)),
+  ...LIBRARY.map(retire),
+];
 /** Templates offered to hosts: Signature collection first (flagships), then the rest of the library. */
 const TEMPLATES: TemplateDefinition[] = ALL_TEMPLATES.filter((t) => !t.retired);
 

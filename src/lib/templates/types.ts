@@ -60,9 +60,18 @@ export interface SignatureStyle {
     scaleFr?: number;
     /** Arabic face with tall ascenders (Nastaliq): titles get more line height. */
     tallAr?: boolean;
+    /** Reading faces, when the template does not use Amiri / Cormorant Garamond (professional events). */
+    arText?: string;
+    frText?: string;
+    /** Names and titles in spaced capitals instead of a script (professional events). */
+    upper?: boolean;
   };
+  /** Dark paper (emerald, bordeaux, navy) with ivory ink; light by default. */
+  tone?: "light" | "dark";
+  /** Gold arch drawn around the names, as on a framed stationery card. */
+  arch?: boolean;
   /** Opening: gatefold card with ribbon (default) or an envelope whose flap is sealed. */
-  gate?: "gatefold" | "envelope" | "door";
+  gate?: "gatefold" | "envelope" | "door" | "badge" | "slide";
   /** Art-deco gold corners (pro events). */
   deco?: boolean;
   /** Gold foil confetti on the cover and the hero (birthdays). */

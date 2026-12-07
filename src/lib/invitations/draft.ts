@@ -1,5 +1,6 @@
 import type { Ceremony, EventTypeKey, InvitationContent } from "@/lib/content/schemas";
-import { DEFAULT_TEMPLATE_CODE, getTemplate, isAvailable, TEMPLATES } from "@/lib/templates";
+import { DEFAULT_TEMPLATE_CODE, getTemplate, isAvailable, SIGNATURE_TEMPLATES, TEMPLATES } from "@/lib/templates";
+import type { TemplateDefinition } from "@/lib/templates";
 
 export interface EditorDraft {
   templateCode: string;
@@ -75,7 +76,9 @@ export function newContent(eventType: EventTypeKey): InvitationContent {
 export function newDraft(templateCode: string, eventType?: EventTypeKey): EditorDraft {
   const chosen = getTemplate(templateCode);
   // A retired template gives way to a current one for the same event; unknown codes to the default template.
-  const current = chosen?.retired && TEMPLATES.find((t) => isAvailable(t) && t.eventTypes[0] === chosen.eventTypes[0]);
+  // When no current template covers that event (birthdays are hidden for now), a Signature one still serves it.
+  const sameEvent = (t: TemplateDefinition) => isAvailable(t) && t.eventTypes[0] === chosen?.eventTypes[0];
+  const current = chosen?.retired ? (TEMPLATES.find(sameEvent) ?? SIGNATURE_TEMPLATES.find(sameEvent)) : undefined;
   const template =
     chosen && isAvailable(chosen) && !chosen.retired ? chosen : current || getTemplate(DEFAULT_TEMPLATE_CODE);
   const type =

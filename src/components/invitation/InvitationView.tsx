@@ -6,7 +6,7 @@ import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { PublishedInvitation } from "@/lib/invitations/demo";
 import { entranceFor } from "@/lib/entrances";
 import { has3D, monogramOf, resolveOpening, type OpeningKey } from "@/lib/openings";
-import { paletteVars, sceneLayers, type TemplateDefinition } from "@/lib/templates";
+import { paletteVars, sceneLayers, type SignatureStyle, type TemplateDefinition } from "@/lib/templates";
 import { mabroukLink } from "@/lib/whatsapp";
 import { Countdown } from "./Countdown";
 import { MabroukBox } from "./MabroukBox";
@@ -30,7 +30,7 @@ interface Props {
   /** Signature templates: guest name from a personal link (?to=). */
   guestName?: string;
   /** Signature templates: force the cover style (demo links with ?gate=). */
-  gateOverride?: "gatefold" | "envelope" | "door";
+  gateOverride?: NonNullable<SignatureStyle["gate"]>;
 }
 
 export function InvitationView({
