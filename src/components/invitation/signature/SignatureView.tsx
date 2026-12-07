@@ -70,6 +70,16 @@ export function SignatureView({
   const nameA = couple ? pickText(couple.partnerA, locale) : invitationTitle(c, locale);
   const nameB = couple ? pickText(couple.partnerB, locale) : "";
   const title = invitationTitle(c, locale);
+  const conf = c.eventType === "conference" ? c : undefined;
+  const age = c.eventType === "birthday" ? c.age : undefined;
+  const kicker =
+    c.eventType === "engagement"
+      ? L.kickerEngagement
+      : c.eventType === "birthday"
+        ? L.kickerBirthday
+        : c.eventType === "conference"
+          ? L.kickerConference
+          : L.kicker;
   const ceremonies = [...c.ceremonies]
     .filter((cer) => !Number.isNaN(new Date(cer.startsAt).getTime()))
     .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
@@ -99,18 +109,36 @@ export function SignatureView({
   const dp = big ? dateParts(big, locale) : undefined;
 
   return (
-    <div lang={locale} dir={dirFor(locale)} data-lang={locale} className={s.root} style={style}>
+    <div
+      lang={locale}
+      dir={dirFor(locale)}
+      data-lang={locale}
+      data-event={c.eventType}
+      className={s.root}
+      style={style}
+    >
       {!preview && <VersionWatcher slug={invitation.slug} version={invitation.version} label={t.updated} />}
       {draftLabel}
       <SignatureGate
         kind={sg.gate ?? "gatefold"}
         bypass={preview && !showOpening}
         contained={preview}
-        left={<Flora pieces={sg.flora.coverLeft} eager still />}
-        right={<Flora pieces={sg.flora.coverRight} eager still />}
+        left={
+          <>
+            {sg.deco && <Deco side="start" />}
+            <Flora pieces={sg.flora.coverLeft} eager still />
+          </>
+        }
+        right={
+          <>
+            {sg.deco && <Deco side="end" />}
+            {sg.confetti && <Confetti seed={3} />}
+            <Flora pieces={sg.flora.coverRight} eager still />
+          </>
+        }
         top={
           <>
-            <p className={s.kicker}>{c.eventType === "engagement" ? L.kickerEngagement : L.kicker}</p>
+            <p className={s.kicker}>{kicker}</p>
             <p className={s.gateNames}>
               {nameA}
               {nameB && ` ${locale === "ar" ? "و" : "&"} ${nameB}`}
@@ -136,6 +164,8 @@ export function SignatureView({
           {/* 1. Verse, families, names, date */}
           <header className={`${s.section} ${s.hero}`}>
             <Flora pieces={sg.flora.heroTop} eager />
+            {sg.deco && <Deco side="both" />}
+            {sg.confetti && <Confetti seed={7} />}
             {other && !preview && (
               <a
                 href={`?lang=${other}`}
@@ -160,7 +190,7 @@ export function SignatureView({
                 )}
               </div>
             )}
-            <Ornament />
+            {!sg.deco && <Ornament />}
             {famA && famB ? (
               <div data-rv className={s.families}>
                 <p>
@@ -180,6 +210,21 @@ export function SignatureView({
                 </p>
               )
             )}
+            {sg.deco && <Crest />}
+            {conf && (conf.logoUrl || conf.organizer) && (
+              <div data-rv className={s.organizer}>
+                {conf.logoUrl && (
+                  // eslint-disable-next-line @next/next/no-img-element -- host logo, small data URL or https
+                  <img src={conf.logoUrl} alt="" />
+                )}
+                {conf.organizer && (
+                  <p>
+                    <small>{L.organizedBy}</small>
+                    {pickText(conf.organizer, locale)}
+                  </p>
+                )}
+              </div>
+            )}
             {message && (
               <p data-rv className={s.inviteLine}>
                 {message}
@@ -194,6 +239,12 @@ export function SignatureView({
                 </>
               )}
             </h1>
+            {age !== undefined && (
+              <p data-rv className={s.age}>
+                <span className={s.foil}>{formatNumber(age, locale)}</span>
+                <small>{locale === "ar" && age >= 3 && age <= 10 ? L.yearsFew : L.years}</small>
+              </p>
+            )}
             {dp && (
               <>
                 <div data-rv className={s.dateline}>
@@ -219,7 +270,7 @@ export function SignatureView({
               <p className={s.eyebrow}>{L.saveDate}</p>
               <h2 className={s.title}>{L.weMeet}</h2>
               <p className={s.month}>{dp.monthYear}</p>
-              <MonthGrid ceremony={big} locale={locale} />
+              <MonthGrid ceremony={big} locale={locale} ring={!!conf} />
               {c.sections.countdown && (
                 <SignatureCountdown target={big.startsAt} locale={locale} units={t.units} today={t.today} />
               )}
@@ -227,7 +278,7 @@ export function SignatureView({
           )}
 
           {/* 3. Programme */}
-          {c.sections.programme && ceremonies.length > 0 && (
+          {c.sections.programme && ceremonies.length > (conf?.agenda.length ? 1 : 0) && (
             <section data-rv className={`${s.section} ${s.programme}`}>
               <Flora pieces={sg.flora.programme} />
               <p className={s.eyebrow}>{L.programmeEyebrow}</p>
@@ -274,6 +325,60 @@ export function SignatureView({
                 )}
                 <a className={s.btn} href={calendarUrl(big, locale, title)} target="_blank" rel="noopener noreferrer">
                   {t.calendar}
+                </a>
+              </div>
+            </section>
+          )}
+
+          {/* 4b. Conference: agenda, speakers, registration */}
+          {conf && conf.agenda.length > 0 && (
+            <section data-rv className={`${s.section} ${s.programme}`}>
+              <Flora pieces={sg.flora.programme} />
+              <p className={s.eyebrow}>{L.agendaEyebrow}</p>
+              <h2 className={s.title}>{L.agenda}</h2>
+              <ol className={s.agendaList}>
+                {conf.agenda.map((a) => (
+                  <li key={a.id}>
+                    <time dir="ltr">{a.time}</time>
+                    <p>
+                      {pickText(a.title, locale)}
+                      {a.speaker && <small>{a.speaker}</small>}
+                    </p>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+          {conf && conf.speakers.length > 0 && (
+            <section data-rv className={`${s.section} ${s.speakers}`}>
+              <Ornament diamond />
+              <p className={s.eyebrow}>{L.speakersEyebrow}</p>
+              <h2 className={s.title}>{L.speakers}</h2>
+              <ul>
+                {conf.speakers.map((sp) => (
+                  <li key={sp.id}>
+                    <span className={s.monoRing} aria-hidden>
+                      {monogramOf([sp.name]).slice(0, 2)}
+                    </span>
+                    <strong>{sp.name}</strong>
+                    {sp.role && <small>{pickText(sp.role, locale)}</small>}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {conf?.registrationUrl && (
+            <section data-rv className={`${s.section} ${s.register}`}>
+              <p className={s.eyebrow}>{L.registerEyebrow}</p>
+              <h2 className={s.title}>{L.registerTitle}</h2>
+              <div className={s.buttons}>
+                <a
+                  className={`${s.btn} ${s.btnSolid}`}
+                  href={conf.registrationUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {L.register}
                 </a>
               </div>
             </section>
@@ -332,7 +437,7 @@ export function SignatureView({
           <footer className={`${s.section} ${s.closing}`}>
             <Ornament />
             <p data-rv className={`${s.bye} ${s.foil}`}>
-              {L.closing}
+              {conf ? L.closingConference : L.closing}
             </p>
             <p data-rv className={s.sig}>
               {nameA}
@@ -387,6 +492,99 @@ function Flora({ pieces, eager = false, still = false }: { pieces: FloraPiece[];
   );
 }
 
+/** Art-deco corners in gold hairline (pro templates). */
+function Deco({ side }: { side: "start" | "end" | "both" }) {
+  const corner = (
+    <svg viewBox="0 0 120 120" fill="none" stroke="currentColor" strokeWidth=".8">
+      <path d="M6 114V6h108" />
+      <path d="M14 114V14h100" opacity=".6" />
+      <path d="M14 58A44 44 0 0 1 58 14" />
+      <path d="M14 44A30 30 0 0 1 44 14" />
+      <path d="M14 30A16 16 0 0 1 30 14" />
+      <path d="M14 14l30 30M14 30l18 18M30 14l18 18" opacity=".55" />
+      <circle cx="52" cy="52" r="2.2" fill="currentColor" stroke="none" />
+    </svg>
+  );
+  return (
+    <div className={s.deco} data-side={side} aria-hidden>
+      {side !== "end" && <span data-c="ts">{corner}</span>}
+      {side !== "start" && <span data-c="te">{corner}</span>}
+      {side === "both" && (
+        <>
+          <span data-c="bs">{corner}</span>
+          <span data-c="be">{corner}</span>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** Art-deco sunburst crest above the title (pro templates). */
+function Crest() {
+  const rays = Array.from({ length: 13 }, (_, i) => -90 + (i * 180) / 12);
+  return (
+    <svg data-rv className={s.crest} viewBox="0 0 160 84" fill="none" stroke="currentColor" aria-hidden>
+      <path d="M8 80h144" strokeWidth=".8" />
+      <path d="M30 80a50 50 0 0 1 100 0" strokeWidth=".8" />
+      <path d="M44 80a36 36 0 0 1 72 0" strokeWidth=".6" opacity=".7" />
+      {rays.map((a) => {
+        const r = (a * Math.PI) / 180;
+        return (
+          <path
+            key={a}
+            d={`M${80 + Math.sin(r) * 14} ${80 - Math.cos(r) * 14}L${80 + Math.sin(r) * 34} ${80 - Math.cos(r) * 34}`}
+            strokeWidth=".7"
+          />
+        );
+      })}
+      <circle cx="80" cy="80" r="9" strokeWidth=".8" />
+      <path d="M80 4l4 6-4 6-4-6z" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+/** Gold foil confetti scattered by a fixed seed (same on server and client). */
+function Confetti({ seed }: { seed: number }) {
+  // Deterministic pseudo-random sequence (same on server and client).
+  const seq = Array.from({ length: 34 * 6 }).reduce<number[]>((acc) => {
+    const prev = acc.length ? acc[acc.length - 1] : seed * 9301 + 49297;
+    return [...acc, (prev * 9301 + 49297) % 233280];
+  }, []);
+  const at = (k: number) => seq[k] / 233280;
+  const bits = Array.from({ length: 34 }, (_, i) => {
+    const r = (j: number) => at(i * 6 + j);
+    return {
+      i,
+      left: r(0) * 100,
+      top: r(1) * 60,
+      size: 3 + r(2) * 6,
+      shape: r(3) > 0.6 ? "d" : r(4) > 0.5 ? "r" : "c",
+      rot: r(5) * 180,
+      delay: r(4) * 4,
+    };
+  });
+  return (
+    <div className={s.confetti} aria-hidden>
+      {bits.map((b) => (
+        <i
+          key={b.i}
+          data-shape={b.shape}
+          style={
+            {
+              left: `${b.left}%`,
+              top: `${b.top}%`,
+              width: b.size,
+              height: b.shape === "r" ? b.size * 2.2 : b.size,
+              "--r": `${b.rot}deg`,
+              animationDelay: `${b.delay}s`,
+            } as CSSProperties
+          }
+        />
+      ))}
+    </div>
+  );
+}
+
 function Ornament({ diamond = false }: { diamond?: boolean }) {
   return (
     <svg className={s.orn} viewBox="0 0 180 18" fill="none" stroke="currentColor" strokeWidth=".8" aria-hidden>
@@ -430,7 +628,7 @@ function dateParts(cer: Ceremony, locale: Locale) {
 }
 
 /** Month of the big day, Monday first, the day inside a hand-drawn heart. */
-function MonthGrid({ ceremony, locale }: { ceremony: Ceremony; locale: Locale }) {
+function MonthGrid({ ceremony, locale, ring = false }: { ceremony: Ceremony; locale: Locale; ring?: boolean }) {
   const parts = Object.fromEntries(
     new Intl.DateTimeFormat("en-US", { timeZone: ceremony.timezone, year: "numeric", month: "numeric", day: "numeric" })
       .formatToParts(new Date(ceremony.startsAt))
@@ -461,14 +659,23 @@ function MonthGrid({ ceremony, locale }: { ceremony: Ceremony; locale: Locale })
         i + 1 === day ? (
           <span key={i} className={s.on}>
             <svg viewBox="0 0 44 42">
-              <path
-                className={s.heartFill}
-                d="M22 38C10 29 3 22 3 13.5 3 7.7 7.6 3.5 13 3.5c4 0 7 2.2 9 5.5 2-3.3 5-5.5 9-5.5 5.4 0 10 4.2 10 10C41 22 34 29 22 38z"
-              />
-              <path
-                className={s.heartLine}
-                d="M22 40C9 30.5 1 23 1 13.5 1 6.6 6.4 1.5 13 1.5c4.2 0 7.3 2 9 4.8 1.7-2.8 4.8-4.8 9-4.8 6.6 0 12 5.1 12 12 0 9.5-8 17-21 26.5z"
-              />
+              {ring ? (
+                <>
+                  <circle className={s.heartFill} cx="22" cy="21" r="17" />
+                  <circle className={s.heartLine} cx="22" cy="21" r="20" />
+                </>
+              ) : (
+                <>
+                  <path
+                    className={s.heartFill}
+                    d="M22 38C10 29 3 22 3 13.5 3 7.7 7.6 3.5 13 3.5c4 0 7 2.2 9 5.5 2-3.3 5-5.5 9-5.5 5.4 0 10 4.2 10 10C41 22 34 29 22 38z"
+                  />
+                  <path
+                    className={s.heartLine}
+                    d="M22 40C9 30.5 1 23 1 13.5 1 6.6 6.4 1.5 13 1.5c4.2 0 7.3 2 9 4.8 1.7-2.8 4.8-4.8 9-4.8 6.6 0 12 5.1 12 12 0 9.5-8 17-21 26.5z"
+                  />
+                </>
+              )}
             </svg>
             <em>{formatNumber(i + 1, locale)}</em>
           </span>

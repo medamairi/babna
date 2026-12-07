@@ -191,7 +191,20 @@
       "dress": "ألوان الحفل",
       "rsvpEyebrow": "تأكيد الحضور",
       "rsvp": "هل ستكونون معنا؟",
-      "closing": "بحضوركم تكتمل فرحتنا"
+      "closing": "بحضوركم تكتمل فرحتنا",
+      "kickerBirthday": "عيد ميلاد",
+      "kickerConference": "دعوة",
+      "years": "سنة",
+      "yearsFew": "سنوات",
+      "organizedBy": "تنظيم",
+      "agendaEyebrow": "البرنامج",
+      "agenda": "جدول أعمال اليوم",
+      "speakersEyebrow": "المتدخلون",
+      "speakers": "يتحدّثون معنا",
+      "registerEyebrow": "التسجيل",
+      "registerTitle": "احجزوا مقعدكم",
+      "register": "سجّلوا الآن",
+      "closingConference": "يسعدنا استقبالكم"
     }
   },
   "auth": {

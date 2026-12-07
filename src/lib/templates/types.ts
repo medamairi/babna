@@ -63,6 +63,10 @@ export interface SignatureStyle {
   };
   /** Opening: gatefold card with ribbon (default) or an envelope whose flap is sealed. */
   gate?: "gatefold" | "envelope";
+  /** Art-deco gold corners (pro events). */
+  deco?: boolean;
+  /** Gold foil confetti on the cover and the hero (birthdays). */
+  confetti?: boolean;
   /** Calendar heart colour. */
   heart?: string;
   flora: {

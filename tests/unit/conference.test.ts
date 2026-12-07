@@ -6,8 +6,8 @@ import { getDemoInvitation } from "@/lib/invitations/demo";
 
 describe("conference and gala invitations", () => {
   it("pro templates start a conference draft without the WhatsApp Mabrouk box", () => {
-    const d = newDraft("C1");
-    expect(d.templateCode).toBe("C1");
+    const d = newDraft("SG8");
+    expect(d.templateCode).toBe("SG8");
     expect(d.content.eventType).toBe("conference");
     expect(d.content.sections.mabrouk).toBe(false);
     expect(d.content.ceremonies[0].kind).toBe("conference");
@@ -15,7 +15,7 @@ describe("conference and gala invitations", () => {
   });
 
   it("needs an event name and a venue before checkout", () => {
-    const issues = listIssues(newDraft("C2").content);
+    const issues = listIssues(newDraft("SG9").content);
     expect(issues).toContain("eventName");
     expect(issues).toContain("venue");
   });

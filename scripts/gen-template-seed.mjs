@@ -4,12 +4,8 @@ import { writeFileSync } from "node:fs";
 
 const { TEMPLATES: library } = await import("../src/lib/templates/catalogue.ts");
 const { SIGNATURE_TEMPLATES: signature } = await import("../src/lib/templates/signature.ts");
-// Retired themes (src/lib/templates/index.ts RETIRED_THEMES) stay in the table, hidden, for existing invitations.
-const RETIRED_THEMES = ["mariage", "fiancailles"];
-const templates = [
-  ...signature,
-  ...library.map((t) => (RETIRED_THEMES.includes(t.theme) || !t.launch ? { ...t, launch: false, retired: true } : t)),
-];
+// The v4 library is retired (src/lib/templates/index.ts): kept in the table, hidden, for existing invitations.
+const templates = [...signature, ...library.map((t) => ({ ...t, launch: false, retired: true }))];
 const { LEGACY_TEMPLATE_CODES: legacy } = await import("../src/lib/templates/legacy.ts");
 const q = (s) => `'${String(s).replace(/'/g, "''")}'`;
 const rows = templates.map((t, i) => {

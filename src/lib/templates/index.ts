@@ -4,15 +4,11 @@ import { SIGNATURE_TEMPLATES } from "./signature";
 import type { FloraPiece, Palette, SignatureStyle, TemplateDefinition, ThemeKey } from "./types";
 
 /**
- * Dec 7 2026, Mohamed: the older wedding and engagement scenes are not at the Signature level (images, fonts,
- * unrealistic sea). The Signature collection replaces them in the catalogue and the editor. They stay
- * resolvable by code so invitations already made with them keep rendering. Birthday and conference
- * templates that shipped stay until their Signature versions are ready; unlaunched drafts are retired too.
+ * Dec 7 2026, Mohamed: the older library templates are not at the Signature level (images, fonts, an
+ * unrealistic sea). The Signature collection replaces them for every event type, in the catalogue and the
+ * editor. They stay resolvable by code so invitations already made with them keep rendering.
  */
-export const RETIRED_THEMES: readonly ThemeKey[] = ["mariage", "fiancailles"];
-/** Library templates that were never launched are retired too: only finished templates are shown. */
-const retire = (t: TemplateDefinition): TemplateDefinition =>
-  RETIRED_THEMES.includes(t.theme) || !t.launch ? { ...t, launch: false, retired: true } : t;
+const retire = (t: TemplateDefinition): TemplateDefinition => ({ ...t, launch: false, retired: true });
 
 /** Every template, retired ones included: use for lookups by code. */
 const ALL_TEMPLATES: TemplateDefinition[] = [...SIGNATURE_TEMPLATES, ...LIBRARY.map(retire)];

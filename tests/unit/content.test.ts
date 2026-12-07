@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { invitationContent, invitationTitle } from "@/lib/content/schemas";
 import { changeSummary } from "@/lib/invitations/change-summary";
 import { getDemoInvitation } from "@/lib/invitations/demo";
-import { ALL_TEMPLATES, LAUNCH_TEMPLATES, TEMPLATES } from "@/lib/templates";
+import { ALL_TEMPLATES, TEMPLATES } from "@/lib/templates";
 import { negotiateLocale, pickText } from "@/lib/i18n/config";
 
 describe("content schemas", () => {
@@ -49,13 +49,13 @@ describe("catalogue and i18n", () => {
   it("has 28 light library templates plus the Signature flagships, 3 palettes each in the library", () => {
     const library = ALL_TEMPLATES.filter((t) => t.layout !== "signature");
     expect(library).toHaveLength(28);
-    // Dec 7 2026: older wedding and engagement templates retired, the Signature collection replaces them.
-    expect(
-      LAUNCH_TEMPLATES.filter((t) => t.layout !== "signature")
-        .map((t) => t.code)
-        .sort(),
-    ).toEqual(["C1", "C2", "C3", "P1", "P2"]);
-    expect(TEMPLATES.some((t) => t.theme === "mariage" && t.layout !== "signature")).toBe(false);
+    // Dec 7 2026: the library is retired, the Signature collection covers every event type.
+    expect(TEMPLATES.every((t) => t.layout === "signature")).toBe(true);
+    for (const type of ["wedding", "engagement", "birthday", "conference"] as const)
+      expect(
+        TEMPLATES.some((t) => t.eventTypes.includes(type)),
+        type,
+      ).toBe(true);
     expect(library.every((t) => t.palettes.length === 3 && !t.dark)).toBe(true);
     expect(TEMPLATES.filter((t) => t.layout === "signature").every((t) => t.signature && !t.dark)).toBe(true);
   });

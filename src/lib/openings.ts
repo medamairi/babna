@@ -31,6 +31,10 @@ const TEMPLATE_OPENING: Record<string, OpeningKey> = {
   SG3: "seal", // Fleur d'oranger: gatefold card, gold wax
   SG4: "seal", // Pivoine: sealed envelope, rose-gold wax
   SG5: "seal", // Jasmin: gatefold card, sage wax
+  SG6: "seal", // Jardin: sealed envelope, gold wax
+  SG7: "seal", // Agrumes: gatefold card, sage wax
+  SG8: "seal", // Laurier: sealed envelope, gold wax
+  SG9: "seal", // Gala: gatefold card, art-deco corners, gold wax
   W1: "envelope", // Champagne: gold wax seal
   W2: "door", // Arche ivoire: the Babna arch
   W3: "veil", // Lune dorée

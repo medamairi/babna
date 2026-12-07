@@ -1056,3 +1056,253 @@
 .gate[data-kind="envelope"][data-state="opening"] {
   animation: gateOut 0.4s ease 2.3s forwards;
 }
+
+/* ---------- birthdays and pro events (Signature) ---------- */
+.root[data-event="conference"] .names {
+  font-family: var(--sg-ar-display);
+}
+.root[data-event="conference"] .names .n {
+  font-size: calc(clamp(34px, 10.5vw, 46px) * var(--sg-scale, 1));
+  line-height: 1.2;
+  margin: 0;
+  text-wrap: balance;
+}
+.root[data-event="conference"][data-lang="fr"] .names {
+  font-family: var(--sg-fr-display);
+  font-weight: 500;
+}
+.root[data-event="conference"] .gateNames {
+  font-size: calc(26px * var(--sg-scale, 1));
+  max-width: 250px;
+  margin-inline: auto;
+  text-wrap: balance;
+}
+.organizer {
+  margin: 18px auto 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.organizer img {
+  max-height: 46px;
+  max-width: 160px;
+  object-fit: contain;
+}
+.organizer p {
+  font-size: 16px;
+  letter-spacing: 0.04em;
+}
+.organizer small {
+  display: block;
+  font-size: 11.5px;
+  color: var(--sg-ink-soft);
+}
+.root[data-lang="fr"] .organizer small {
+  text-transform: uppercase;
+  letter-spacing: 0.3em;
+  font-size: 10px;
+}
+.age {
+  margin-top: 6px;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+}
+.age span {
+  font-family: var(--sg-fr-text);
+  font-size: 88px;
+  line-height: 1;
+  font-weight: 500;
+}
+.age small {
+  font-size: 18px;
+  color: var(--sg-ink-soft);
+}
+.agendaList {
+  margin: 26px auto 0;
+  max-width: 340px;
+  text-align: start;
+  list-style: none;
+  padding: 0;
+}
+.agendaList li {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 14px;
+  padding: 14px 0;
+  border-top: 1px solid color-mix(in srgb, var(--sg-gold-2) 35%, transparent);
+}
+.agendaList li:last-child {
+  border-bottom: 1px solid color-mix(in srgb, var(--sg-gold-2) 35%, transparent);
+}
+.agendaList time {
+  font-family: var(--sg-fr-text);
+  font-size: 19px;
+  color: var(--sg-gold-1);
+}
+.agendaList p {
+  font-size: 17px;
+  line-height: 1.45;
+}
+.agendaList small {
+  display: block;
+  margin-top: 2px;
+  font-size: 13.5px;
+  color: var(--sg-ink-soft);
+  font-style: italic;
+}
+.speakers ul {
+  margin: 26px auto 0;
+  max-width: 360px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 26px 18px;
+  list-style: none;
+  padding: 0;
+}
+.speakers li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.monoRing {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  margin-bottom: 6px;
+  border-radius: 50%;
+  border: 1px solid var(--sg-gold-2);
+  outline: 1px solid color-mix(in srgb, var(--sg-gold-2) 40%, transparent);
+  outline-offset: 3px;
+  font-family: var(--sg-fr-text);
+  font-size: 20px;
+  letter-spacing: 0.06em;
+  color: var(--sg-gold-1);
+}
+.speakers strong {
+  font-weight: 500;
+  font-size: 17px;
+}
+.speakers small {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--sg-ink-soft);
+}
+.register {
+  padding-top: 40px;
+}
+.deco {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  color: var(--sg-gold-2);
+}
+.deco span {
+  position: absolute;
+  width: 112px;
+  height: 112px;
+  opacity: 0.85;
+}
+.deco svg {
+  width: 100%;
+  height: 100%;
+}
+.deco [data-c="ts"] {
+  top: 14px;
+  inset-inline-start: 14px;
+}
+.deco [data-c="te"] {
+  top: 14px;
+  inset-inline-end: 14px;
+  transform: scaleX(-1);
+}
+.deco [data-c="bs"] {
+  bottom: 14px;
+  inset-inline-start: 14px;
+  transform: scaleY(-1);
+}
+.deco [data-c="be"] {
+  bottom: 14px;
+  inset-inline-end: 14px;
+  transform: scale(-1, -1);
+}
+.root[dir="rtl"] .deco [data-c="ts"],
+.root[dir="rtl"] .deco [data-c="bs"] {
+  transform: scaleX(-1);
+}
+.root[dir="rtl"] .deco [data-c="bs"] {
+  transform: scale(-1, -1);
+}
+.root[dir="rtl"] .deco [data-c="te"] {
+  transform: none;
+}
+.root[dir="rtl"] .deco [data-c="be"] {
+  transform: scaleY(-1);
+}
+/* inside the gate flaps the corners sit at the outer edge only */
+.root .flapL .deco [data-c="ts"],
+.root .envHalfL .deco [data-c="ts"] {
+  left: 26px;
+  right: auto;
+  transform: none;
+}
+.root .flapR .deco [data-c="te"],
+.root .envHalfR .deco [data-c="te"] {
+  right: 26px;
+  left: auto;
+  transform: scaleX(-1);
+}
+.confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.confetti i {
+  position: absolute;
+  display: block;
+  background: linear-gradient(135deg, var(--sg-gold-3), var(--sg-gold-2) 55%, var(--sg-gold-1));
+  transform: rotate(var(--r));
+  border-radius: 50%;
+  opacity: 0.85;
+  animation: twinkle 3.6s ease-in-out infinite;
+}
+.confetti i[data-shape="r"] {
+  border-radius: 1px;
+}
+.confetti i[data-shape="d"] {
+  border-radius: 1px;
+  transform: rotate(45deg);
+}
+@keyframes twinkle {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .confetti i {
+    animation: none;
+  }
+}
+.crest {
+  display: block;
+  width: 150px;
+  height: 80px;
+  margin: 0 auto 6px;
+  color: var(--sg-gold-2);
+}
+.hero .deco [data-c="ts"],
+.hero .deco [data-c="te"] {
+  top: 62px;
+}
+.root[data-event="conference"] .hero,
+.root[data-event="birthday"] .hero {
+  min-height: auto;
+  padding-top: 150px;
+  padding-bottom: 170px;
+}

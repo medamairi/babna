@@ -191,7 +191,20 @@
       "dress": "Les couleurs de la fête",
       "rsvpEyebrow": "Réponse",
       "rsvp": "Serez-vous des nôtres ?",
-      "closing": "Votre présence fera notre bonheur"
+      "closing": "Votre présence fera notre bonheur",
+      "kickerBirthday": "Anniversaire",
+      "kickerConference": "Invitation",
+      "years": "ans",
+      "yearsFew": "ans",
+      "organizedBy": "Organisé par",
+      "agendaEyebrow": "Au programme",
+      "agenda": "L'agenda de la journée",
+      "speakersEyebrow": "Intervenants",
+      "speakers": "Ils prendront la parole",
+      "registerEyebrow": "Inscription",
+      "registerTitle": "Réservez votre place",
+      "register": "S'inscrire",
+      "closingConference": "Au plaisir de vous accueillir"
     }
   },
   "auth": {
