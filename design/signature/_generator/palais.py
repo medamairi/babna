@@ -397,6 +397,13 @@ PLAQUE_Y = H / 2 - 118 * PX  # the cover text sits on this plaque (CSS .palPlaqu
 
 def frame():
     sc = reset(390 * 2, 844 * 2, 128, True)
+    build_frame()
+    ortho_camera()
+    front_lights()
+    render(sc, "frame.png")
+
+
+def build_frame():
     wall = mat("wall", "#F3EDE2", 0.6, bump=0.03, bump_scale=200)
     paint = mat("paint", IVORY, 0.4, coat=0.2)
     marble = marble_mat()
@@ -452,9 +459,6 @@ def frame():
             y = PLAQUE_Y + 0.05 - i * 0.26
             x = f * (DOOR_W / 2 + cw * 0.55 + random.uniform(-0.02, 0.07))
             image_plane(heads + picks[(i + 2) % 5] + ".png", random.uniform(0.4, 0.5) * (1 - i * 0.065), (x, y, 0.14 + i * 0.003), rot_z=f * random.uniform(0.1, 0.6))
-    ortho_camera()
-    front_lights()
-    render(sc, "frame.png")
 
 
 # ---------------------------------------------------------------- the hall
@@ -693,4 +697,5 @@ def hall():
 
 
 for name in os.environ.get("ONLY", "hall,doors,frame").split(","):
-    globals()[name]()
+    if name:
+        globals()[name]()
