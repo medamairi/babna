@@ -560,8 +560,9 @@ const roseRouge: SignatureStyle = {
 
 /**
  * SG13 Palais (Dec 7 2026, after Invetini's first model): ivory palace doors with gilt laurel carving under a
- * garland of white flowers, tied with a satin bow; they open onto a marble hall with a double staircase and
- * crystal chandeliers. Rendered in Blender (design/signature/_generator/palais.py), stacked in CSS.
+ * garland of white flowers, tied with a satin bow. v2 (Dec 7 night, Mohamed: "start from the door, it opens, zoom
+ * to the palace"): one film rendered in Blender (design/signature/_generator/palais_film.py) where the door opens
+ * and the camera moves in until a real palace (the Paris Opera grand staircase, CC BY-SA) fills the screen.
  */
 const palais: SignatureStyle = {
   paper: "#F7F2E9",

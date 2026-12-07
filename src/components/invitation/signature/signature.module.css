@@ -1869,63 +1869,30 @@
   width: max(100%, calc(100dvh * 390 / 844));
   aspect-ratio: 390 / 844;
   transform: translate(-50%, -50%);
-  transform-origin: 50% 58.8%;
-  transition: transform 2.2s cubic-bezier(0.55, 0, 0.35, 1) 0.75s;
 }
-.palHall,
-.palFrame {
+.palCover,
+.palFilm {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  object-fit: cover;
 }
-.palHall {
-  transform-origin: 50% 45%;
-  transition: transform 2.6s cubic-bezier(0.4, 0, 0.3, 1) 0.6s;
+.palFilm {
+  opacity: 0;
 }
-.palFrame {
-  z-index: 2;
-  transition: opacity 0.7s 1.9s;
+.palStage[data-rolling] .palFilm {
+  opacity: 1;
 }
-.palDoorway {
-  position: absolute;
-  left: var(--door-x);
-  top: var(--door-y);
-  width: var(--door-w);
-  height: var(--door-h);
-  perspective: 1100px;
-  z-index: 1;
-}
-.palLeaf {
-  position: absolute;
-  top: 0;
-  width: 50%;
-  height: 100%;
-  transition:
-    transform 1.8s cubic-bezier(0.6, 0.02, 0.25, 1) 0.45s,
-    filter 1.8s 0.45s;
-  backface-visibility: hidden;
-}
-.palLeaf img {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.palLeaf[data-side="l"] {
-  left: 0;
-  transform-origin: 0 50%;
-}
-.palLeaf[data-side="r"] {
-  right: 0;
-  transform-origin: 100% 50%;
-}
+/* the satin ribbon tied across the closed doors; the bow (the seal button) sits on it */
 .palRibbon {
   position: absolute;
-  top: 50%;
+  left: var(--door-x);
+  width: var(--door-w);
+  top: calc(var(--door-y) + var(--door-h) * 0.5);
   height: 40px;
   margin-top: -20px;
-  left: 0;
-  right: 0;
+  z-index: 1;
   background:
     linear-gradient(
       180deg,
@@ -1941,6 +1908,9 @@
   box-shadow:
     0 3px 6px rgb(70 50 30 / 0.2),
     0 10px 20px -6px rgb(70 50 30 / 0.22);
+  transition:
+    opacity 0.35s,
+    transform 0.45s cubic-bezier(0.5, 0, 0.75, 0);
 }
 .palPlaque {
   position: absolute;
@@ -1995,33 +1965,14 @@
 .gate[data-kind="palace"][data-state="opening"] .palPlaque {
   opacity: 0;
 }
-.gate[data-kind="palace"][data-state="opening"] .palLeaf[data-side="l"] {
-  transform: rotateY(-96deg);
-  filter: brightness(0.82);
-}
-.gate[data-kind="palace"][data-state="opening"] .palLeaf[data-side="r"] {
-  transform: rotateY(96deg);
-  filter: brightness(0.82);
-}
-.gate[data-kind="palace"][data-state="opening"] .palStage {
-  transform: translate(-50%, -50%) scale(2.6);
-}
-.gate[data-kind="palace"][data-state="opening"] .palHall {
-  transform: scale(1.12);
-}
-.gate[data-kind="palace"][data-state="opening"] .palFrame {
+.gate[data-kind="palace"][data-state="opening"] .palRibbon {
   opacity: 0;
+  transform: scaleX(1.08) translateY(24px);
 }
-.gate[data-kind="palace"][data-state="opening"] {
-  animation: gateOut 0.6s ease 2.4s forwards;
+.gate[data-kind="palace"][data-fading] {
+  animation: gateOut 0.6s ease forwards;
 }
-@media (prefers-reduced-motion: reduce) {
-  .palStage,
-  .palHall,
-  .palLeaf {
-    transition: none;
-  }
-}
+
 
 /* the hall stays behind the first section, fading into the paper */
 .heroHall {

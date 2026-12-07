@@ -59,6 +59,11 @@ export function SignatureGate({
 }: Props) {
   const [state, setState] = useState<State>(bypass ? "open" : "closed");
   const audio = useRef<HTMLAudioElement>(null);
+  const [fading, setFading] = useState(false);
+  const finish = useCallback(() => {
+    setFading(true);
+    window.setTimeout(() => setState("open"), 650);
+  }, []);
 
   // The page stays still under the closed card.
   useEffect(() => {
@@ -74,9 +79,10 @@ export function SignatureGate({
   useEffect(() => {
     if (state !== "opening") return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const id = window.setTimeout(() => setState("open"), reduced ? 50 : 2700);
+    // the palace film ends the opening itself; the timer is only its safety net
+    const id = window.setTimeout(() => setState("open"), reduced ? 50 : kind === "palace" ? 9000 : 2700);
     return () => window.clearTimeout(id);
-  }, [state]);
+  }, [state, kind]);
 
   const open = useCallback(() => {
     if (audio.current) {
@@ -91,25 +97,21 @@ export function SignatureGate({
       {songUrl && <audio ref={audio} src={songUrl} preload="none" loop />}
       {children}
       {state !== "open" && (
-        <div className={s.gate} data-kind={kind} data-state={state} data-contained={contained ? "" : undefined}>
+        <div
+          className={s.gate}
+          data-kind={kind}
+          data-state={state}
+          data-fading={fading ? "" : undefined}
+          data-contained={contained ? "" : undefined}
+        >
           <div className={s.gateInner}>
             {kind === "palace" && palace ? (
-              <div className={s.palStage}>
-                {/* eslint-disable-next-line @next/next/no-img-element -- rendered set, above the fold */}
-                <img className={s.palHall} src={`${palace}/hall.webp`} alt="" fetchPriority="high" />
-                <div className={s.palDoorway}>
-                  {(["l", "r"] as const).map((side) => (
-                    <div key={side} className={s.palLeaf} data-side={side}>
-                      {/* eslint-disable-next-line @next/next/no-img-element -- rendered door leaf */}
-                      <img src={`${palace}/door-${side}.webp`} alt="" fetchPriority="high" />
-                      <span className={s.palRibbon} />
-                    </div>
-                  ))}
-                </div>
-                {/* eslint-disable-next-line @next/next/no-img-element -- rendered frame and garland */}
-                <img className={s.palFrame} src={`${palace}/frame.webp`} alt="" fetchPriority="high" />
-                <div className={s.palPlaque}>{top}</div>
-              </div>
+              <PalaceFilm
+                folder={palace}
+                playing={state === "opening"}
+                onEnd={finish}
+                top={top}
+              />
             ) : kind === "badge" ? (
               <div className={s.badgeBg} aria-hidden>
                 <span className={s.badgeGrid} />
@@ -301,5 +303,66 @@ function DecoPanel() {
       <path d="M22 120 H120 L140 100 H178 M22 744 H120 L140 764 H178" />
       <path d="M22 132 H114 L134 112 H178 M22 732 H114 L134 752 H178" strokeWidth=".5" />
     </g>
+  );
+}
+
+/**
+ * The palace opening is a short film rendered in Blender: the carved door swings open and the camera moves in
+ * until the palace fills the screen. The closed door (the film's first frame) is the cover; the film itself is
+ * fetched once the page has loaded, never in the first load, and plays on the tap.
+ */
+function PalaceFilm({ folder, playing, onEnd, top }: { folder: string; playing: boolean; onEnd: () => void; top: ReactNode }) {
+  const video = useRef<HTMLVideoElement>(null);
+  const [src, setSrc] = useState<string>();
+  const [rolling, setRolling] = useState(false);
+
+  useEffect(() => {
+    const load = () => setSrc(`${folder}/opening.mp4`);
+    if (document.readyState === "complete") {
+      const id = window.setTimeout(load, 300);
+      return () => window.clearTimeout(id);
+    }
+    window.addEventListener("load", load, { once: true });
+    return () => window.removeEventListener("load", load);
+  }, [folder]);
+
+  useEffect(() => {
+    if (!playing) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      onEnd();
+      return;
+    }
+    const v = video.current;
+    if (!v) return;
+    v.muted = true;
+    // tapped before the page finished loading: fetch the film now
+    if (!v.getAttribute("src")) v.src = `${folder}/opening.mp4`;
+    const go = () => {
+      setRolling(true);
+      void v.play().catch(() => onEnd());
+    };
+    if (v.readyState >= 3) go();
+    else v.addEventListener("canplay", go, { once: true });
+    return () => v.removeEventListener("canplay", go);
+  }, [playing, folder, onEnd]);
+
+  return (
+    <div className={s.palStage} data-rolling={rolling ? "" : undefined}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- the closed door, first frame of the film */}
+      <img className={s.palCover} src={`${folder}/cover.webp`} alt="" fetchPriority="high" />
+      <video
+        ref={video}
+        className={s.palFilm}
+        src={src}
+        poster={`${folder}/cover.webp`}
+        muted
+        playsInline
+        preload="auto"
+        onEnded={onEnd}
+        aria-hidden
+      />
+      <span className={s.palRibbon} />
+      <div className={s.palPlaque}>{top}</div>
+    </div>
   );
 }
