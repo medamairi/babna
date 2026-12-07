@@ -67,3 +67,11 @@ Mohamed asked for "very HQ" images and 3D, then approved the cinematic entrance 
 - The kind is listed in `ENTRANCE_KIND` (`src/lib/entrances.ts`) and mirrored in `KIND` in the Blender script.
 - A host who picks the matching opening gets the HQ version on any plan: door for door and sliding, envelope for envelope, veil for the curtain. Prestige still gets it in place of the template's own opening.
 - The first frame is shot by a level, face-on camera at the door's height (no tilt, no roll), so verticals stay straight.
+
+## Real photos in the launch templates (2026-12-07)
+
+- Mohamed asked for real photos instead of drawn backgrounds. Each launch template now has one photo per palette in `public/templates-hq/<CODE>/palette-<n>.webp` (1170×2532), lightly washed (white, ivory or cool white) so text stays readable and the light-palette rule holds.
+- Source: Wikimedia Commons "Quality images", free licences only (CC0, public domain, CC BY, CC BY-SA). Pexels had paused API keys, Unsplash and StockSnap block scripted downloads, and Openverse throttles anonymous searches for hours.
+- `scripts/photos/fetch.mjs` finds candidates (`mode: "candidates"`, into the git-ignored `design/photo-candidates/`) and imports the picks (`mode: "final"`) from `scripts/photos/request.json`. It writes `public/templates-hq/credits.json`.
+- CC BY and CC BY-SA need attribution: `/[locale]/credits` lists author, licence and source for every photo and is linked from the site footer. The graded images of CC BY-SA photos stay under CC BY-SA.
+- No religious buildings and no recognisable people in the picks.

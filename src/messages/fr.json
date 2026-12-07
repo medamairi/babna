@@ -662,6 +662,16 @@
   "footer": {
     "tagline": "L'invitation qu'on ouvre. Faite en Tunisie.",
     "product": "Babna",
-    "legal": "Tous droits réservés."
+    "legal": "Tous droits réservés.",
+    "credits": "Crédits photos"
+  },
+  "photoCredits": {
+    "title": "Crédits photos",
+    "intro": "Les photos des modèles viennent de Wikimedia Commons, sous licences libres (CC0, domaine public, CC BY, CC BY-SA). Merci à leurs auteurs. Les photos sont recadrées et éclaircies pour chaque palette.",
+    "template": "Modèle",
+    "palette": "Palette",
+    "author": "Auteur",
+    "licence": "Licence",
+    "source": "Source"
   }
 }
