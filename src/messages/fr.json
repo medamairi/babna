@@ -204,7 +204,8 @@
       "registerEyebrow": "Inscription",
       "registerTitle": "Réservez votre place",
       "register": "S'inscrire",
-      "closingConference": "Au plaisir de vous accueillir"
+      "closingConference": "Au plaisir de vous accueillir",
+      "invited": "Vous êtes invités"
     }
   },
   "auth": {

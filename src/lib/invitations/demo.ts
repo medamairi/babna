@@ -118,7 +118,7 @@ const signatureDemo: InvitationContent = {
     programme: true,
     map: true,
     gallery: false,
-    dressCode: true,
+    dressCode: false,
     gifts: false,
     contact: true,
     rsvp: true,

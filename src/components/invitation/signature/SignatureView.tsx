@@ -24,6 +24,7 @@ interface Props {
   preview?: boolean;
   showOpening?: boolean;
   draftLabel?: ReactNode;
+  guestName?: string;
 }
 
 /**
@@ -39,6 +40,7 @@ export function SignatureView({
   preview = false,
   showOpening = false,
   draftLabel,
+  guestName,
 }: Props) {
   const sg = template.signature;
   const c = invitation.content;
@@ -71,6 +73,8 @@ export function SignatureView({
   const nameB = couple ? pickText(couple.partnerB, locale) : "";
   const title = invitationTitle(c, locale);
   const conf = c.eventType === "conference" ? c : undefined;
+  // Personal per-guest links are a Prestige extra (business study v3).
+  const guest = invitation.plan === "prestige" ? guestName : undefined;
   const age = c.eventType === "birthday" ? c.age : undefined;
   const kicker =
     c.eventType === "engagement"
@@ -102,7 +106,7 @@ export function SignatureView({
       ? c.languages.map((l) => ({
           code: l,
           label: l === "ar" ? "العربية" : "Français",
-          href: `?lang=${l}`,
+          href: `?lang=${l}${guest ? `&to=${encodeURIComponent(guest)}` : ""}`,
           current: l === locale,
         }))
       : undefined;
@@ -138,15 +142,15 @@ export function SignatureView({
         }
         top={
           <>
+            {/* Mohamed (Dec 7): no names, family or date on the cover; they are revealed after the opening. */}
             <p className={s.kicker}>{kicker}</p>
-            <p className={s.gateNames}>
-              {nameA}
-              {nameB && ` ${locale === "ar" ? "و" : "&"} ${nameB}`}
-            </p>
-            {dp && (
-              <p className={s.gateDate} dir="ltr">
-                {dp.numeric}
-              </p>
+            {guest ? (
+              <>
+                <p className={s.gateTo}>{L.to}</p>
+                <p className={s.gateNames}>{guest}</p>
+              </>
+            ) : (
+              <p className={s.gateNames}>{L.invited}</p>
             )}
           </>
         }
@@ -393,11 +397,6 @@ export function SignatureView({
               {dressCodes.map((d) => (
                 <p key={d}>{d}</p>
               ))}
-              <div className={s.swatches}>
-                {sg.swatches.map((col) => (
-                  <i key={col} style={{ "--c": col } as CSSProperties} />
-                ))}
-              </div>
             </section>
           )}
 

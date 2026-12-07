@@ -27,6 +27,10 @@ interface Props {
   showOpening?: boolean;
   /** Force an opening (demo links with ?opening=). */
   openingOverride?: OpeningKey;
+  /** Signature templates: guest name from a personal link (?to=). */
+  guestName?: string;
+  /** Signature templates: force the cover style (demo links with ?gate=). */
+  gateOverride?: "gatefold" | "envelope" | "door";
 }
 
 export function InvitationView({
@@ -37,12 +41,18 @@ export function InvitationView({
   preview = false,
   showOpening = false,
   openingOverride,
+  guestName,
+  gateOverride,
 }: Props) {
   if (template.layout === "signature" && template.signature) {
     return (
       <SignatureView
         invitation={invitation}
-        template={{ ...template, signature: template.signature }}
+        template={{
+          ...template,
+          signature: gateOverride ? { ...template.signature, gate: gateOverride } : template.signature,
+        }}
+        guestName={guestName}
         locale={locale}
         t={t}
         preview={preview}

@@ -410,6 +410,7 @@
 .gate[data-state="opening"] .langs {
   opacity: 0;
   transition: opacity 0.4s;
+  animation: none;
 }
 .skip {
   position: absolute;
@@ -1305,4 +1306,193 @@
   min-height: auto;
   padding-top: 150px;
   padding-bottom: 170px;
+}
+
+/* ---------- opening: ivory double door tied with a satin bow (Signature) ---------- */
+.gate[data-kind="door"] {
+  perspective: 1300px;
+}
+.gate[data-kind="door"] .gateInner::before {
+  /* the wall around the doorway */
+  background-color: color-mix(in srgb, var(--sg-paper) 85%, var(--sg-gold-3));
+  background-image: url(/signature/grain.webp);
+  background-size: 384px;
+  background-blend-mode: multiply;
+  transition: opacity 0.8s 1.6s;
+}
+.arch {
+  position: absolute;
+  top: 21%;
+  bottom: 0;
+  left: 9%;
+  right: 9%;
+  border-radius: 50% 50% 0 0 / 22% 22% 0 0;
+  /* the light behind the doors */
+  background: radial-gradient(ellipse at 50% 60%, #fffdf7, color-mix(in srgb, var(--sg-paper) 70%, white));
+  box-shadow:
+    0 0 0 10px color-mix(in srgb, var(--sg-paper) 55%, white),
+    0 0 0 11px color-mix(in srgb, var(--sg-gold-2) 55%, transparent),
+    0 0 0 17px color-mix(in srgb, var(--sg-paper) 55%, white),
+    0 0 0 17.5px color-mix(in srgb, var(--sg-gold-2) 35%, transparent),
+    0 20px 40px -10px rgb(70 50 25 / 0.25);
+  transform-style: preserve-3d;
+  transition: transform 1.5s cubic-bezier(0.6, 0, 0.3, 1) 1.2s;
+}
+.gate[data-kind="door"][data-state="opening"] .arch {
+  transform: scale(1.5) translateY(6%);
+}
+.door {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background-color: color-mix(in srgb, var(--sg-paper) 40%, white);
+  background-image:
+    linear-gradient(90deg, rgb(0 0 0 / 0.04), transparent 18%, transparent 82%, rgb(0 0 0 / 0.05)),
+    url(/signature/grain.webp);
+  background-size:
+    100% 100%,
+    384px;
+  background-blend-mode: normal, multiply;
+  transition: transform 1.7s cubic-bezier(0.6, 0.02, 0.2, 1) 0.55s;
+  backface-visibility: hidden;
+}
+.doorL {
+  left: 0;
+  transform-origin: left center;
+  border-radius: 100% 0 0 0 / 44% 0 0 0;
+  box-shadow: inset -1px 0 0 color-mix(in srgb, var(--sg-gold-2) 60%, transparent);
+}
+.doorR {
+  right: 0;
+  transform-origin: right center;
+  border-radius: 0 100% 0 0 / 0 44% 0 0;
+  box-shadow: inset 1px 0 0 color-mix(in srgb, var(--sg-gold-2) 60%, transparent);
+}
+.gate[data-kind="door"][data-state="opening"] .doorL {
+  transform: rotateY(-104deg);
+}
+.gate[data-kind="door"][data-state="opening"] .doorR {
+  transform: rotateY(104deg);
+}
+/* raised mouldings */
+.panelTop,
+.panelBottom {
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  border: 1px solid color-mix(in srgb, var(--sg-gold-2) 45%, transparent);
+  box-shadow:
+    inset 0 0 0 5px color-mix(in srgb, white 55%, transparent),
+    inset 0 0 0 6px color-mix(in srgb, var(--sg-gold-2) 25%, transparent),
+    2px 3px 6px -2px rgb(70 50 25 / 0.18),
+    -1px -1px 0 rgb(255 255 255 / 0.8);
+}
+.panelTop {
+  top: 16%;
+  height: 22%;
+}
+.doorL .panelTop {
+  border-radius: 60% 0 0 0 / 40% 0 0 0;
+}
+.doorR .panelTop {
+  border-radius: 0 60% 0 0 / 0 40% 0 0;
+}
+.panelBottom {
+  top: 52%;
+  bottom: 7%;
+}
+.knob {
+  position: absolute;
+  top: 47%;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--sg-gold-3), var(--sg-gold-2) 55%, var(--sg-gold-1));
+  box-shadow: 0 2px 3px rgb(60 40 15 / 0.35);
+}
+.doorL .knob {
+  right: 12px;
+}
+.doorR .knob {
+  left: 12px;
+}
+.door .ribbon {
+  top: 44.5%;
+  height: 44px;
+  margin-top: -22px;
+}
+.doorL .ribbon {
+  right: -6px;
+}
+.doorR .ribbon {
+  left: -6px;
+}
+.gate[data-kind="door"] .gateTop {
+  top: 6.5%;
+}
+.gate[data-kind="door"] .seal {
+  width: 170px;
+  height: 140px;
+  margin: -70px 0 0 -85px;
+  top: 56%;
+}
+.gate[data-kind="door"] .seal::after {
+  inset: 10px 25px;
+}
+.gate[data-kind="door"] .gateHint {
+  top: calc(56% + 92px);
+  z-index: 5;
+}
+.bow {
+  position: absolute;
+  inset: 0;
+  transition:
+    transform 0.9s cubic-bezier(0.5, 0, 0.3, 1),
+    opacity 0.7s 0.2s;
+  filter: drop-shadow(0 6px 8px rgb(70 50 25 / 0.28));
+}
+.bow svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.bowLoops path,
+.bowTails path,
+.bowKnot {
+  fill: var(--sg-ribbon);
+  stroke: var(--sg-ribbon-edge);
+  stroke-width: 0.8;
+}
+.bowLoops .bowFold {
+  fill: none;
+  stroke: color-mix(in srgb, var(--sg-ribbon-edge) 70%, transparent);
+}
+.gate[data-kind="door"][data-state="opening"] .bow {
+  transform: translateY(30px) scale(0.6);
+  opacity: 0;
+}
+.gate[data-kind="door"] .envHalfL .flora,
+.gate[data-kind="door"] .envHalfR .flora {
+  z-index: 4;
+}
+.gate[data-kind="door"][data-state="opening"] {
+  animation: gateOut 0.5s ease 2.2s forwards;
+}
+.gate[data-kind="door"] .envHalfL,
+.gate[data-kind="door"] .envHalfR {
+  transition: opacity 0.6s 0.4s;
+}
+.gate[data-kind="door"][data-state="opening"] .envHalfL,
+.gate[data-kind="door"][data-state="opening"] .envHalfR {
+  opacity: 0;
+}
+.gateTo {
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--sg-ink-soft);
+}
+.root[data-lang="fr"] .gateTo {
+  font-style: italic;
+  font-size: 15px;
 }

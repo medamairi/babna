@@ -226,6 +226,7 @@ const jasmin: SignatureStyle = {
   verse: "rum-21",
   swatches: ["#F4F2EA", "#DDE3D2", "#C9C3AE", "#EDE4D3"],
   heart: "#AFBE9F",
+  gate: "door",
   fonts: { arDisplay: "Reem Kufi", frDisplay: "Italianno", arWeight: 600, scaleAr: 0.8, scaleFr: 1.28 },
   flora: {
     coverLeft: [
@@ -315,6 +316,7 @@ const agrumes: SignatureStyle = {
   swatches: ["#F5E3C4", "#EFC98F", "#CDD5BA", "#F7EEDC"],
   heart: "#EDB878",
   confetti: true,
+  gate: "door",
   fonts: { arDisplay: "Mirza", frDisplay: "Parisienne", scaleAr: 0.95, scaleFr: 0.95 },
   flora: {
     coverLeft: [
@@ -538,7 +540,7 @@ export const SIGNATURE_TEMPLATES: TemplateDefinition[] = [
     fonts: { latin: "Cormorant Garamond", arabic: "Amiri" },
     eventTypes: ["wedding", "engagement"],
     idea: "Cool ivory, jasmine (mechmoum), olive branches and white roses, Reem Kufi lettering and Italianno script.",
-    opening: "A gatefold card tied with a sage ribbon and a sage-green wax seal.",
+    opening: "An ivory double door in an arch, tied with a satin bow: the bow comes undone, the doors open.",
     fit: "Weddings and engagements, modern and fresh",
     sort: 4,
     hq: [0],
@@ -598,7 +600,7 @@ export const SIGNATURE_TEMPLATES: TemplateDefinition[] = [
     fonts: { latin: "Cormorant Garamond", arabic: "Amiri" },
     eventTypes: ["birthday"],
     idea: "Bitter oranges, orange blossom, olive and jasmine on warm ivory, gold confetti, Mirza and Parisienne.",
-    opening: "A gatefold card tied with a honey satin ribbon and a sage wax seal.",
+    opening: "An ivory double door in an arch, tied with a honey satin bow.",
     fit: "Birthdays, sunny and fresh",
     sort: 6,
     hq: [0],
