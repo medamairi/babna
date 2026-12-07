@@ -7,7 +7,7 @@ import { SIGNATURE_TEMPLATES, illustrationUrl } from "@/lib/templates";
 import { BISMILLAH, VERSES, verseReference } from "@/lib/verses";
 
 describe("Signature collection", () => {
-  it("ships every flower, seal and thumbnail it uses, and opens with the gatefold seal", () => {
+  it("ships every flower, seal and thumbnail it uses, and opens with its wax seal", () => {
     expect(SIGNATURE_TEMPLATES.length).toBeGreaterThan(0);
     for (const t of SIGNATURE_TEMPLATES) {
       const sg = t.signature!;

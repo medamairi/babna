@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { fontVar } from "@/app/i/fonts";
 import { invitationTitle, type Ceremony, type VerseChoice } from "@/lib/content/schemas";
 import { dirFor, formatDate, formatNumber, pickText, type Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
@@ -54,7 +55,13 @@ export function SignatureView({
     "--sg-ribbon": sg.ribbon,
     "--sg-ribbon-edge": sg.ribbonEdge,
     "--sg-seal-ink": sg.sealInk,
-    "--sg-heart": "#C79A9A",
+    "--sg-heart": sg.heart ?? "#C79A9A",
+    "--sg-ar-display": `${fontVar(sg.fonts.arDisplay)}, serif`,
+    "--sg-fr-display": `${fontVar(sg.fonts.frDisplay)}, cursive`,
+    "--sg-ar-weight": sg.fonts.arWeight ?? 700,
+    "--sg-scale-ar": sg.fonts.scaleAr ?? 1,
+    "--sg-scale-fr": sg.fonts.scaleFr ?? 1,
+    ...(sg.fonts.tallAr && locale === "ar" ? { "--sg-title-lh": 1.9, "--sg-eyebrow-gap": "14px" } : {}),
     "--inv-heading": locale === "ar" ? "var(--tf-ruqaa)" : "var(--tf-pinyon)",
     "--inv-body": locale === "ar" ? "var(--tf-amiri)" : "var(--tf-cormorant)",
   } as CSSProperties;
@@ -96,6 +103,7 @@ export function SignatureView({
       {!preview && <VersionWatcher slug={invitation.slug} version={invitation.version} label={t.updated} />}
       {draftLabel}
       <SignatureGate
+        kind={sg.gate ?? "gatefold"}
         bypass={preview && !showOpening}
         contained={preview}
         left={<Flora pieces={sg.flora.coverLeft} eager still />}

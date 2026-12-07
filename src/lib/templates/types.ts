@@ -52,7 +52,19 @@ export interface SignatureStyle {
   /** Dress-code swatches suggested with the template. */
   swatches: string[];
   /** Arabic display font for names and titles, Latin script font for names. */
-  fonts: { arDisplay: string; frDisplay: string };
+  fonts: {
+    arDisplay: string;
+    frDisplay: string;
+    arWeight?: number;
+    scaleAr?: number;
+    scaleFr?: number;
+    /** Arabic face with tall ascenders (Nastaliq): titles get more line height. */
+    tallAr?: boolean;
+  };
+  /** Opening: gatefold card with ribbon (default) or an envelope whose flap is sealed. */
+  gate?: "gatefold" | "envelope";
+  /** Calendar heart colour. */
+  heart?: string;
   flora: {
     coverLeft: FloraPiece[];
     coverRight: FloraPiece[];

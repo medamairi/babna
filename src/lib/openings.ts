@@ -27,6 +27,10 @@ export const isOpeningKey = (value: unknown): value is OpeningKey =>
 /** Default opening of each template, chosen for its mood. The door stays on the "doorway" templates only. */
 const TEMPLATE_OPENING: Record<string, OpeningKey> = {
   SG1: "seal", // Roses blanches: gatefold card, satin ribbon, wax seal
+  SG2: "seal", // Magnolia: sealed envelope, pearl wax
+  SG3: "seal", // Fleur d'oranger: gatefold card, gold wax
+  SG4: "seal", // Pivoine: sealed envelope, rose-gold wax
+  SG5: "seal", // Jasmin: gatefold card, sage wax
   W1: "envelope", // Champagne: gold wax seal
   W2: "door", // Arche ivoire: the Babna arch
   W3: "veil", // Lune dorée

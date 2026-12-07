@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import s from "./signature.module.css";
 
 interface Props {
+  /** gatefold: two panels tied by a ribbon. envelope: a pointed flap sealed with wax, the envelope slides away. */
+  kind?: "gatefold" | "envelope";
   /** Botanical cut-outs printed on each panel of the card (server-rendered). */
   left: ReactNode;
   right: ReactNode;
@@ -30,9 +32,11 @@ type State = "closed" | "opening" | "open";
 /**
  * Signature opening: a gatefold card tied with a satin ribbon and closed by a wax seal with the couple's
  * initials. Tapping the seal (which also starts the host's song, as browsers require a gesture) cracks it,
- * the two panels swing open and the invitation, already underneath, shows through. CSS only.
+ * the two panels swing open and the invitation, already underneath, shows through. The envelope variant lifts
+ * a pointed flap and slides the envelope down, so the invitation reads as the card pulled out of it. CSS only.
  */
 export function SignatureGate({
+  kind = "gatefold",
   left,
   right,
   top,
@@ -83,18 +87,37 @@ export function SignatureGate({
       {songUrl && <audio ref={audio} src={songUrl} preload="none" loop />}
       {children}
       {state !== "open" && (
-        <div className={s.gate} data-state={state} data-contained={contained ? "" : undefined}>
+        <div className={s.gate} data-kind={kind} data-state={state} data-contained={contained ? "" : undefined}>
           <div className={s.gateInner}>
-            <div className={`${s.flap} ${s.flapL}`}>
-              <span className={s.frame} />
-              {left}
-              <span className={s.ribbon} />
-            </div>
-            <div className={`${s.flap} ${s.flapR}`}>
-              <span className={s.frame} />
-              {right}
-              <span className={s.ribbon} />
-            </div>
+            {kind === "envelope" ? (
+              <div className={s.env}>
+                <span className={s.envBottom} />
+                <div className={s.envHalfL}>{left}</div>
+                <div className={s.envHalfR}>{right}</div>
+                <span className={s.envShadow} />
+                <div className={s.envFlap}>
+                  <span className={s.envFlapFront}>
+                    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+                      <polyline points="3,0 50,94 97,0" />
+                    </svg>
+                  </span>
+                  <span className={s.envFlapBack} />
+                </div>
+              </div>
+            ) : (
+              <>
+                <div className={`${s.flap} ${s.flapL}`}>
+                  <span className={s.frame} />
+                  {left}
+                  <span className={s.ribbon} />
+                </div>
+                <div className={`${s.flap} ${s.flapR}`}>
+                  <span className={s.frame} />
+                  {right}
+                  <span className={s.ribbon} />
+                </div>
+              </>
+            )}
             <div className={s.gateTop}>{top}</div>
             <button
               type="button"

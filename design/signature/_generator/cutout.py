@@ -20,6 +20,8 @@ flat=np.clip(img/np.maximum(bg,0.2),0,1)
 # 2. colour to alpha (white)
 mn=flat.min(2)
 alpha=np.clip((1-mn)*1.15,0,1)
+fl=float(sys.argv[5]) if len(sys.argv)>5 else 0.06
+alpha=np.clip((alpha-fl)/(1-fl),0,1) if fl>0.06 else alpha
 alpha[alpha<0.06]=0
 # 3. keep plant: components of a solid mask
 solid=(alpha>0.12).astype(np.uint8)
