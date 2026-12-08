@@ -303,7 +303,7 @@ export function SignatureView({
             )}
             <Flora pieces={sg.flora.heroBottom} eager />
           </header>
-          {sg.strip && <Strip name={sg.strip} />}
+          {sg.strip && <Strip name={sg.strip} soft={sg.stripSoft} />}
 
           {/* 2. Calendar with the day in a heart, countdown */}
           {big && dp && (
@@ -471,7 +471,7 @@ export function SignatureView({
           )}
 
           {/* 7. Closing */}
-          {sg.strip && <Strip name={sg.strip} flip />}
+          {sg.strip && <Strip name={sg.strip} flip soft={sg.stripSoft} />}
           <footer className={`${s.section} ${s.closing}`}>
             <Ornament />
             <p data-rv className={`${s.bye} ${s.foil}`}>
@@ -531,9 +531,9 @@ function Flora({ pieces, eager = false, still = false }: { pieces: FloraPiece[];
 }
 
 /** Wide watercolour panorama between sections (themed templates). */
-function Strip({ name, flip = false }: { name: string; flip?: boolean }) {
+function Strip({ name, flip = false, soft = false }: { name: string; flip?: boolean; soft?: boolean }) {
   return (
-    <div className={s.strip} data-flip={flip ? "" : undefined} aria-hidden>
+    <div className={s.strip} data-flip={flip ? "" : undefined} data-soft={soft ? "" : undefined} aria-hidden>
       {/* eslint-disable-next-line @next/next/no-img-element -- transparent watercolour, sized in CSS */}
       <img src={`/signature/flora/${name}.webp`} alt="" loading="lazy" decoding="async" />
     </div>

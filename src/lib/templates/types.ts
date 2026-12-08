@@ -80,6 +80,8 @@ export interface SignatureStyle {
   couple?: string;
   /** Wide watercolour panorama (flora name) that separates the hero from the rest and closes the page. */
   strip?: string;
+  /** The panorama stays faint in the background, behind the next section, instead of a full-colour band. */
+  stripSoft?: boolean;
   /** Petals that burst out when the card opens (ChungDoi-style); off for professional templates. */
   petals?: string[];
   /** Gold arch drawn around the names, as on a framed stationery card. */

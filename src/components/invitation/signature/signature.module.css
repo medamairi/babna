@@ -2077,6 +2077,12 @@
   pointer-events: none;
   z-index: 1;
 }
+.strip[data-soft] {
+  z-index: 0;
+  margin-block: -120px -170px;
+  opacity: 0.28;
+  mask-image: linear-gradient(to bottom, transparent, black 30%, black 65%, transparent);
+}
 .strip img {
   display: block;
   width: 100%;

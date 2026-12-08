@@ -707,6 +707,7 @@ const djerba: SignatureStyle = {
   gate: "none",
   scene: "dje-scene",
   strip: "dje-strip",
+  stripSoft: true,
   fonts: { arDisplay: "Reem Kufi", frDisplay: "Italianno", arWeight: 600, scaleAr: 0.8, scaleFr: 1.28 },
   flora: {
     coverLeft: [
