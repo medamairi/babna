@@ -1,4 +1,4 @@
-"""Catalogue thumbnails for the portal templates (SG14, SG15): the closed themed door.
+"""Catalogue thumbnails for the portal templates (SG14): the closed themed door.
 
 Composites the view, both leaves and the facade from public/signature/portal/<theme>/
 into public/templates-hq/<code>/palette-1.webp (780x1688).
@@ -6,7 +6,7 @@ Run from the repo root: python3 scripts/thumbs/portal.py
 """
 from PIL import Image
 
-THEMES = {"SG14": "sbs", "SG15": "dje"}
+THEMES = {"SG14": "sbs"}
 
 for code, theme in THEMES.items():
     d = f"public/signature/portal/{theme}"

@@ -102,7 +102,7 @@ export function SignatureGate({
     <>
       {songUrl && <audio ref={audio} src={songUrl} preload="none" loop />}
       {children}
-      {petals && petals.length > 0 && state !== "closed" && !contained && <Petals colors={petals} />}
+      {petals && petals.length > 0 && state !== "closed" && !contained && !bypass && <Petals colors={petals} />}
       {state !== "open" && (
         <div
           className={s.gate}

@@ -85,7 +85,7 @@ export interface SignatureStyle {
   /** Gold arch drawn around the names, as on a framed stationery card. */
   arch?: boolean;
   /** Opening: gatefold card with ribbon (default) or an envelope whose flap is sealed. */
-  gate?: "gatefold" | "envelope" | "door" | "badge" | "slide" | "palace" | "portal";
+  gate?: "gatefold" | "envelope" | "door" | "badge" | "slide" | "palace" | "portal" | "none";
   /** Rendered entrance (public/signature/<folder>/hall, door-l, door-r, frame .webp) for the palace gate. */
   palace?: string;
   /**

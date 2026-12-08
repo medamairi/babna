@@ -304,19 +304,11 @@
   "page": "https://commons.wikimedia.org/wiki/File:Tunis_0277_2013.jpg"
  },
  {
-  "code": "SG15",
-  "palette": 1,
-  "author": "Bill.pix (sunrise behind the door); watercolours: SuperManu, Skander zarrad, phileole, YAsmaSalhi",
-  "source": "Wikimedia Commons",
-  "licence": "CC BY-SA 4.0 / 3.0, CC BY 2.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Fresh_sunrise_-_Djerba.jpg"
- },
- {
   "code": "SG16",
   "palette": 1,
-  "author": "Rawen Ab, McKay Savage, Skander zarrad, Houss 2020, Jérôme Prax, veroyama",
+  "author": "Rawen Ab (watercolour adaptation)",
   "source": "Wikimedia Commons",
-  "licence": "CC BY-SA 4.0, CC BY 2.0, CC0",
-  "page": "https://commons.wikimedia.org/wiki/File:Inside_Tozeur_Oasis_01.jpg"
+  "licence": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Bled_El_Hadhar_valley_in_Tozeur,_Tunisia_(Djerid_Oasis).jpg"
  }
 ]
