@@ -50,3 +50,6 @@ next-env.d.ts
 # Playwright
 /test-results/
 /playwright-report/
+
+# Photo candidates fetched by scripts/photos/fetch.mjs (third-party previews, not shipped)
+design/photo-candidates/

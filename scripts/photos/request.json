@@ -1,0 +1,274 @@
+{
+ "mode": "final",
+ "queries": {
+  "W1": [
+   "wedding reception table",
+   "bridal bouquet",
+   "wedding decoration"
+  ],
+  "W2": [
+   "white arch",
+   "santorini",
+   "whitewashed"
+  ],
+  "W3": [
+   "seascape",
+   "calm sea",
+   "beach at dusk"
+  ],
+  "W4": [
+   "sidi bou said",
+   "tunisia door",
+   "bougainvillea"
+  ],
+  "J1": [
+   "lagoon",
+   "djerba beach",
+   "turquoise sea"
+  ],
+  "J2": [
+   "olive tree",
+   "olive branch",
+   "eucalyptus"
+  ],
+  "J7": [
+   "courtyard fountain",
+   "riad",
+   "patio arches"
+  ],
+  "P1": [
+   "confetti",
+   "party decoration",
+   "colorful streamers"
+  ],
+  "P2": [
+   "balloons",
+   "party balloons",
+   "balloon"
+  ],
+  "C1": [
+   "auditorium",
+   "lecture hall",
+   "conference room"
+  ],
+  "C2": [
+   "modern architecture glass",
+   "atrium",
+   "white building"
+  ],
+  "C3": [
+   "office building lobby",
+   "modern office",
+   "reception hall"
+  ]
+ },
+ "picks": {
+  "W1": {
+   "1": {
+    "id": "w-10405030",
+    "tint": "#FFFFFF",
+    "wash": 0.16
+   },
+   "2": {
+    "id": "w-59945598",
+    "tint": "#F7EFDF",
+    "wash": 0.16
+   },
+   "3": {
+    "id": "w-59945037",
+    "tint": "#EEF3F5",
+    "wash": 0.16
+   }
+  },
+  "W2": {
+   "1": {
+    "id": "w-64188252",
+    "tint": "#FFFFFF",
+    "wash": 0.16
+   },
+   "2": {
+    "id": "w-129035568",
+    "tint": "#F7EFDF",
+    "wash": 0.16
+   },
+   "3": {
+    "id": "w-175853225",
+    "tint": "#EEF3F5",
+    "wash": 0.16
+   }
+  },
+  "W3": {
+   "1": {
+    "id": "w-1221019",
+    "tint": "#FFFFFF",
+    "wash": 0.16
+   },
+   "2": {
+    "id": "w-150241923",
+    "tint": "#F7EFDF",
+    "wash": 0.16
+   },
+   "3": {
+    "id": "w-192782671",
+    "tint": "#EEF3F5",
+    "wash": 0.16
+   }
+  },
+  "W4": {
+   "1": {
+    "id": "w-6583808",
+    "tint": "#FFFFFF",
+    "wash": 0.16
+   },
+   "2": {
+    "id": "w-51406599",
+    "tint": "#F7EFDF",
+    "wash": 0.16
+   },
+   "3": {
+    "id": "w-202408842",
+    "tint": "#EEF3F5",
+    "wash": 0.16
+   }
+  },
+  "J1": {
+   "1": {
+    "id": "w-102119643",
+    "tint": "#FFFFFF",
+    "wash": 0.16
+   },
+   "2": {
+    "id": "w-117961861",
+    "tint": "#F7EFDF",
+    "wash": 0.16
+   },
+   "3": {
+    "id": "w-91432747",
+    "tint": "#EEF3F5",
+    "wash": 0.16
+   }
+  },
+  "J2": {
+   "1": {
+    "id": "w-176463847",
+    "tint": "#FFFFFF",
+    "wash": 0.16
+   },
+   "2": {
+    "id": "w-36999849",
+    "tint": "#F7EFDF",
+    "wash": 0.16
+   },
+   "3": {
+    "id": "w-195935298",
+    "tint": "#EEF3F5",
+    "wash": 0.16
+   }
+  },
+  "J7": {
+   "1": {
+    "id": "w-52055436",
+    "tint": "#FFFFFF",
+    "wash": 0.16
+   },
+   "2": {
+    "id": "w-82417908",
+    "tint": "#F7EFDF",
+    "wash": 0.16
+   },
+   "3": {
+    "id": "w-7799299",
+    "tint": "#EEF3F5",
+    "wash": 0.16
+   }
+  },
+  "P1": {
+   "1": {
+    "id": "w-129120354",
+    "tint": "#FFFFFF",
+    "wash": 0.16
+   },
+   "2": {
+    "id": "w-138178810",
+    "tint": "#F7EFDF",
+    "wash": 0.16
+   },
+   "3": {
+    "id": "w-179346262",
+    "tint": "#EEF3F5",
+    "wash": 0.16
+   }
+  },
+  "P2": {
+   "1": {
+    "id": "w-17964142",
+    "tint": "#FFFFFF",
+    "wash": 0.16
+   },
+   "2": {
+    "id": "w-69502695",
+    "tint": "#F7EFDF",
+    "wash": 0.16
+   },
+   "3": {
+    "id": "w-2633654",
+    "tint": "#EEF3F5",
+    "wash": 0.16
+   }
+  },
+  "C1": {
+   "1": {
+    "id": "w-18484764",
+    "tint": "#FFFFFF",
+    "wash": 0.16
+   },
+   "2": {
+    "id": "w-79124695",
+    "tint": "#F7EFDF",
+    "wash": 0.16
+   },
+   "3": {
+    "id": "w-62905726",
+    "tint": "#EEF3F5",
+    "wash": 0.16
+   }
+  },
+  "C2": {
+   "1": {
+    "id": "w-66063490",
+    "tint": "#FFFFFF",
+    "wash": 0.16
+   },
+   "2": {
+    "id": "w-50693422",
+    "tint": "#F7EFDF",
+    "wash": 0.16
+   },
+   "3": {
+    "id": "w-30833651",
+    "tint": "#EEF3F5",
+    "wash": 0.16
+   }
+  },
+  "C3": {
+   "1": {
+    "id": "w-35011163",
+    "tint": "#FFFFFF",
+    "wash": 0.16
+   },
+   "2": {
+    "id": "w-35169019",
+    "tint": "#F7EFDF",
+    "wash": 0.16
+   },
+   "3": {
+    "id": "w-138420215",
+    "tint": "#EEF3F5",
+    "wash": 0.16
+   }
+  }
+ },
+ "sources": [
+  "commons"
+ ]
+}

@@ -6,12 +6,13 @@ import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { PublishedInvitation } from "@/lib/invitations/demo";
 import { entranceFor } from "@/lib/entrances";
 import { has3D, monogramOf, resolveOpening, type OpeningKey } from "@/lib/openings";
-import { paletteVars, sceneLayers, type TemplateDefinition } from "@/lib/templates";
+import { paletteVars, sceneLayers, type SignatureStyle, type TemplateDefinition } from "@/lib/templates";
 import { mabroukLink } from "@/lib/whatsapp";
 import { Countdown } from "./Countdown";
 import { MabroukBox } from "./MabroukBox";
 import { OpeningGate } from "./OpeningGate";
 import { RsvpForm } from "./RsvpForm";
+import { SignatureView } from "./signature/SignatureView";
 import { StoryMotion } from "./StoryMotion";
 import { VersionWatcher } from "./VersionWatcher";
 
@@ -26,6 +27,10 @@ interface Props {
   showOpening?: boolean;
   /** Force an opening (demo links with ?opening=). */
   openingOverride?: OpeningKey;
+  /** Signature templates: guest name from a personal link (?to=). */
+  guestName?: string;
+  /** Signature templates: force the cover style (demo links with ?gate=). */
+  gateOverride?: NonNullable<SignatureStyle["gate"]>;
 }
 
 export function InvitationView({
@@ -36,7 +41,26 @@ export function InvitationView({
   preview = false,
   showOpening = false,
   openingOverride,
+  guestName,
+  gateOverride,
 }: Props) {
+  if (template.layout === "signature" && template.signature) {
+    return (
+      <SignatureView
+        invitation={invitation}
+        template={{
+          ...template,
+          signature: gateOverride ? { ...template.signature, gate: gateOverride } : template.signature,
+        }}
+        guestName={guestName}
+        locale={locale}
+        t={t}
+        preview={preview}
+        showOpening={showOpening}
+        draftLabel={invitation.status === "draft" ? <DraftWatermark label={t.draft} /> : undefined}
+      />
+    );
+  }
   const palette = template.palettes[invitation.paletteIndex] ?? template.palettes[0];
   const c = invitation.content;
   const headingFont = locale === "ar" ? fontVar(template.fonts.arabic) : fontVar(template.fonts.latin);

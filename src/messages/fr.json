@@ -47,7 +47,7 @@
       }
     ],
     "eyebrowBadge": "Nouveau",
-    "eyebrow": "28 modèles pour mariage, henné, fête et conférence",
+    "eyebrow": "Modèles pour mariage, fiançailles, fête et conférence",
     "titleStart": "Ouvrez la porte à vos ",
     "titleAccent": "invités",
     "titleEnd": ", d'un seul lien.",
@@ -93,7 +93,7 @@
   },
   "catalogue": {
     "title": "Nos modèles",
-    "lead": "28 modèles clairs et doux pour les yeux, en 4 familles. Chaque modèle s'anime et s'ouvre comme une porte. Les modèles marqués « Lancement » sont disponibles en premier.",
+    "lead": "Des modèles clairs et doux pour les yeux, peu nombreux mais soignés comme un faire-part de papeterie. Les modèles marqués « Lancement » sont disponibles en premier.",
     "launch": "Lancement",
     "try": "Voir la démo",
     "palettes": "palettes",
@@ -174,6 +174,40 @@
       "verification": "La vérification anti-robot a échoué. Réessayez.",
       "not_found": "Les réponses en ligne sont fermées pour cette invitation.",
       "server": "Une erreur est survenue. Réessayez dans un instant."
+    },
+    "signature": {
+      "kicker": "Faire-part de mariage",
+      "kickerEngagement": "Fiançailles",
+      "to": "À l'attention de",
+      "touchSeal": "Touchez le sceau pour ouvrir",
+      "touchBadge": "Touchez le badge pour entrer",
+      "touchBow": "Touchez le nœud pour ouvrir",
+      "family": "Famille",
+      "saveDate": "Réservez la date",
+      "weMeet": "Rendez-vous le",
+      "programmeEyebrow": "Le programme",
+      "programme": "Déroulé de la journée",
+      "venueEyebrow": "Le lieu",
+      "venue": "Nous vous attendons",
+      "dressEyebrow": "Dress code",
+      "dress": "Les couleurs de la fête",
+      "rsvpEyebrow": "Réponse",
+      "rsvp": "Serez-vous des nôtres ?",
+      "closing": "Votre présence fera notre bonheur",
+      "kickerBirthday": "Anniversaire",
+      "kickerConference": "Invitation",
+      "years": "ans",
+      "yearsFew": "ans",
+      "organizedBy": "Organisé par",
+      "agendaEyebrow": "Au programme",
+      "agenda": "L'agenda de la journée",
+      "speakersEyebrow": "Intervenants",
+      "speakers": "Ils prendront la parole",
+      "registerEyebrow": "Inscription",
+      "registerTitle": "Réservez votre place",
+      "register": "S'inscrire",
+      "closingConference": "Au plaisir de vous accueillir",
+      "invited": "Vous êtes invités"
     }
   },
   "auth": {
@@ -371,7 +405,8 @@
         "wave": "Vague",
         "scratch": "À gratter",
         "balloons": "Ballons",
-        "grid": "Mosaïque"
+        "grid": "Mosaïque",
+        "seal": "Carte & ruban"
       },
       "descriptions": {
         "door": "L'arche Babna s'ouvre sur votre invitation (en 3D avec Prestige).",
@@ -382,7 +417,23 @@
         "wave": "La mer monte doucement puis se retire et dévoile l'invitation.",
         "scratch": "Vos invités grattent la carte pour découvrir la date.",
         "balloons": "Un bouquet de ballons s'envole et découvre l'invitation.",
-        "grid": "Une grille épurée se retourne en vague, idéale pour les événements pro."
+        "grid": "Une grille épurée se retourne en vague, idéale pour les événements pro.",
+        "seal": "Une carte pliée fermée par un ruban de satin et un cachet de cire à vos initiales."
+      }
+    },
+    "familyA": "Famille du marié (facultatif)",
+    "familyB": "Famille de la mariée (facultatif)",
+    "familiesHint": "Sur les modèles Signature, les deux familles s'affichent côte à côte.",
+    "verse": {
+      "title": "Verset du Coran",
+      "hint": "Affiché en haut de l'invitation, en écriture coranique.",
+      "options": {
+        "rum-21": "Ar-Rum 21 : l'affection et la miséricorde",
+        "dhariyat-49": "Adh-Dhariyat 49 : toute chose créée en couple",
+        "furqan-74": "Al-Furqan 74 : une joie pour nos yeux",
+        "naba-8": "An-Naba 8 : créés en couples",
+        "bismillah": "Bismillah seule",
+        "none": "Aucun verset"
       }
     }
   },
@@ -611,6 +662,16 @@
   "footer": {
     "tagline": "L'invitation qu'on ouvre. Faite en Tunisie.",
     "product": "Babna",
-    "legal": "Tous droits réservés."
+    "legal": "Tous droits réservés.",
+    "credits": "Crédits photos"
+  },
+  "photoCredits": {
+    "title": "Crédits photos",
+    "intro": "Les photos des modèles viennent de Wikimedia Commons, sous licences libres (CC0, domaine public, CC BY, CC BY-SA). Merci à leurs auteurs. Les photos sont recadrées et éclaircies pour chaque palette.",
+    "template": "Modèle",
+    "palette": "Palette",
+    "author": "Auteur",
+    "licence": "Licence",
+    "source": "Source"
   }
 }

@@ -19,7 +19,7 @@ export function OpeningPicker({ value, recommended, t, onChange, onPlay }: Props
       <legend className="text-sm font-medium">{t.title}</legend>
       <p className="mt-1 text-sm text-nuit/70">{t.hint}</p>
       <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
-        {OPENING_KEYS.map((key) => {
+        {OPENING_KEYS.filter((key) => key !== "seal").map((key) => {
           const on = key === value;
           return (
             <button
@@ -135,6 +135,13 @@ const GLYPHS: Record<OpeningKey, ReactNode> = {
       <rect x="18" y="5" width="9" height="9" rx="1.5" />
       <rect x="5" y="18" width="9" height="9" rx="1.5" />
       <path d="M18 22.5h9M22.5 18v9" />
+    </>,
+  ),
+  seal: icon(
+    <>
+      <rect x="4" y="5" width="24" height="22" rx="1.5" />
+      <path d="M4 16h24M16 5v22" />
+      <circle cx="16" cy="16" r="4.5" />
     </>,
   ),
 };

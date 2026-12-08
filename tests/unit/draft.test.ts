@@ -11,15 +11,16 @@ describe("editor drafts", () => {
     expect(isoToLocalInput("2027-07-10T20:00:00Z", "Europe/Paris")).toBe("2027-07-10T22:00");
   });
   it("starts with the template's first event type", () => {
-    expect(newDraft("P1").content.eventType).toBe("birthday");
-    expect(newDraft("W1").content.eventType).toBe("wedding");
-    expect(newDraft("W1", "engagement").content.eventType).toBe("engagement");
-    expect(newDraft("P1", "wedding").content.eventType).toBe("birthday");
+    expect(newDraft("SG6").content.eventType).toBe("birthday");
+    expect(newDraft("SG1").content.eventType).toBe("wedding");
+    expect(newDraft("SG1", "engagement").content.eventType).toBe("engagement");
+    expect(newDraft("SG6", "wedding").content.eventType).toBe("birthday");
   });
   it("maps retired v2 codes and unknown codes to the default template", () => {
-    expect(newDraft("S1").templateCode).toBe("J1");
+    expect(newDraft("S1").templateCode).toBe("SG1");
+    expect(newDraft("W2").templateCode).toBe("SG1");
     expect(newDraft("F2").content.eventType).toBe("birthday");
-    expect(newDraft("nope").templateCode).toBe("J1");
+    expect(newDraft("nope").templateCode).toBe("SG1");
   });
   it("a new draft is incomplete until names and venue are filled in", () => {
     const c = newContent("wedding");

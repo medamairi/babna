@@ -4,8 +4,13 @@ All the light (sun, sky bounce, contact shadows) is baked into small textures, a
 model unlit in Three.js: it looks like a film render but runs at 60 fps on phones.
 
 Usage: python scripts/blender/entrance.py CODE PALETTE(1-3) OUTDIR [BAKE_SAMPLES] [preview]
-Writes OUTDIR/CODE-PALETTE.glb (nodes leaf_L and leaf_R pivot on their hinges; glass panes are
-child meshes named glass*, drawn see-through by the app).
+Writes OUTDIR/CODE-PALETTE.glb and a still of its first frame, OUTDIR/CODE-PALETTE.webp.
+
+Four kinds of entrance (KIND below, mirrored in src/lib/entrances.ts), animated by the app from node names:
+  door      leaf_L / leaf_R swing on their hinges
+  sliding   slide_L / slide_R glass leaves slide into the wall (glass panes are child meshes glass*)
+  curtain   curtain_L / curtain_R gather towards the sides (they scale on x from the outer edge)
+  envelope  flap folds up and back, card rises out of the envelope and turns to face the guest
 """
 import math
 import os
@@ -27,6 +32,9 @@ os.makedirs(OUT, exist_ok=True)
 P = palette(CODE, PAL)
 
 GOLD = "#D9B56A"
+# Which entrance each template plays (Mohamed, 2026-12-06: more variety, not a door everywhere).
+KIND = {"W1": "envelope", "W3": "envelope", "J1": "envelope", "J2": "envelope", "P1": "curtain", "P2": "curtain",
+        "C1": "sliding", "C2": "sliding", "C3": "sliding"}.get(CODE, "door")
 # Each template's entrance: opening shape, leaf style, colours and what stands around the door.
 STYLES = {
     "W1": dict(shape="arch", leaf="studded", decor="olive", wall=P["light"], leafc=P["light"], panel=P["sky"], metal=P["accent"]),
@@ -332,10 +340,112 @@ def build_facade():
     return out
 
 
-facade = build_facade()
-leafL, glassL = build_leaf("L")
-leafR, glassR = build_leaf("R")
-glasses = [g for g in (glassL, glassR) if g]
+def build_curtain(side):
+    """A pleated velvet curtain over half the opening; its origin is on the outer edge so it gathers there."""
+    sx = -1 if side == "L" else 1
+    nx, nz = 72, 2
+    w, h, y = R + 0.06, TOP + 0.12, -T_WALL * 0.5
+    bm = bmesh.new()
+    rows = []
+    for j in range(nz + 1):
+        z = h * j / nz
+        row = []
+        for i in range(nx + 1):
+            u = i / nx
+            x = sx * (0.0 + w * u) - sx * 0.03
+            row.append(bm.verts.new((x, y + 0.03 * math.sin(u * w / 0.15 * 2 * math.pi), z)))
+        rows.append(row)
+    for j in range(nz):
+        for i in range(nx):
+            bm.faces.new((rows[j][i], rows[j][i + 1], rows[j + 1][i + 1], rows[j + 1][i]))
+    me = bpy.data.meshes.new(f"curtain{side}")
+    bm.to_mesh(me)
+    bm.free()
+    for f in me.polygons:
+        f.use_smooth = True
+    o = bpy.data.objects.new(f"curtain_{side}", me)
+    bpy.context.collection.objects.link(o)
+    put(o, mat("velvet", mix_hex(P["mid"], "#FFFFFF", 0.25), 0.62, bump=0.02, scale=300), smooth=True)
+    bpy.context.scene.cursor.location = (sx * (R + 0.03), 0, 0)
+    bpy.ops.object.select_all(action="DESELECT")
+    bpy.context.view_layer.objects.active = o
+    o.select_set(True)
+    bpy.ops.object.origin_set(type="ORIGIN_CURSOR")
+    return o
+
+
+# Envelope: 1.2 m x 0.84 m, centred at the camera's height, 0.3 m in front of a paper backdrop.
+EW, EH, EC, EY = 1.2, 0.84, 1.65, -0.3
+
+
+def build_envelope():
+    z0, z1 = EC - EH / 2, EC + EH / 2
+    paper = mat("paper", mix_hex(P["light"], "#FFFFFF", 0.55), 0.8, bump=0.015, scale=400)
+    lining = mat("lining", mix_hex(P["sky"], "#FFFFFF", 0.35), 0.7)
+    gold = mat("gold", GOLD, 0.3, 1.0)
+    backdrop = prism("backdrop", [(-4, -1), (4, -1), (4, 6), (-4, 6)], 0.0, 0.05, mat("backdrop", mix_hex(P["light"], "#F4F1EA", 0.4), 0.9,
+                                                                                         bump=0.05, scale=30), bevel=0)
+    body = [prism("back", [(-EW / 2, z0), (EW / 2, z0), (EW / 2, z1), (-EW / 2, z1)], EY, 0.006, lining, bevel=0),
+            prism("pocket", [(-EW / 2, z0), (EW / 2, z0), (EW / 2, z1), (0, EC - 0.04), (-EW / 2, z1)], EY - 0.022, 0.005, paper, bevel=0.002)]
+    body = join_all(body, body[0])
+    body.name = "envelope"
+    # card: cream, a gold frame and a small gold ring (the names appear on the page after the reveal)
+    cw, ch = EW - 0.1, EH - 0.07
+    cz = z0 + 0.035 + ch / 2
+    card = [prism("card", [(-cw / 2, cz - ch / 2), (cw / 2, cz - ch / 2), (cw / 2, cz + ch / 2), (-cw / 2, cz + ch / 2)], EY - 0.012, 0.004,
+                  mat("cardstock", "#FFFDF8", 0.6, bump=0.01, scale=500), bevel=0.001)]
+    b, t = 0.045, 0.006
+    for (a, c, d, e) in ((-cw / 2 + b, cz - ch / 2 + b, cw / 2 - b, cz - ch / 2 + b + t), (-cw / 2 + b, cz + ch / 2 - b - t, cw / 2 - b, cz + ch / 2 - b),
+                         (-cw / 2 + b, cz - ch / 2 + b, -cw / 2 + b + t, cz + ch / 2 - b), (cw / 2 - b - t, cz - ch / 2 + b, cw / 2 - b, cz + ch / 2 - b)):
+        card.append(prism("frame", [(a, c), (d, c), (d, e), (a, e)], EY - 0.0135, 0.0015, gold, bevel=0))
+    card.append(ring((0, EY - 0.014, cz + 0.05), 0.09, 0.005, gold))
+    card = join_all(card, card[0])
+    card.name = "card"
+    bpy.context.scene.cursor.location = (0, EY - 0.01, cz)
+    bpy.ops.object.select_all(action="DESELECT")
+    bpy.context.view_layer.objects.active = card
+    card.select_set(True)
+    bpy.ops.object.origin_set(type="ORIGIN_CURSOR")
+    # flap and its wax seal; the pivot sits behind the card, so the opened flap stands behind it
+    flap = [prism("flap", [(-EW / 2, z1), (EW / 2, z1), (0, z1 - 0.56)], EY - 0.03, 0.005, paper, bevel=0.002)]
+    flap.append(cyl((0, EY - 0.036, z1 - 0.5), 0.075, 0.012, mat("wax", mix_hex(P["deep"], P["accent"], 0.4), 0.35), verts=32,
+                    rot=(math.pi / 2, 0, 0), bevel=0.004))
+    flap.append(ring((0, EY - 0.043, z1 - 0.5), 0.045, 0.006, mat("wax2", mix_hex(P["deep"], P["accent"], 0.4), 0.3)))
+    flap = join_all(flap, flap[0])
+    flap.name = "flap"
+    bpy.context.scene.cursor.location = (0, EY + 0.004, z1)
+    bpy.ops.object.select_all(action="DESELECT")
+    bpy.context.view_layer.objects.active = flap
+    flap.select_set(True)
+    bpy.ops.object.origin_set(type="ORIGIN_CURSOR")
+    # a few sprigs around the envelope, as on a styled flat lay
+    decor = []
+    leafm = mat("sprig", "#93A585" if S["decor"] != "palm" else "#86A97F", 0.6)
+    for k, (x, z, r) in enumerate(((-0.75, z0 - 0.05, 0.32), (0.78, z1 + 0.08, 0.28), (0.95, z0 + 0.05, 0.2), (-0.9, z1 + 0.2, 0.18))):
+        decor += foliage((x, -0.1, z), r, 0.4, 120, leafm, 61 + k, leaf=0.06, squash=(1, 0.3, 0.8), spread_y=0.15, lowpoly=True)
+    for k, (x, z) in enumerate(((-0.55, z1 + 0.35), (0.4, z0 - 0.3), (0.95, EC + 0.1), (-1.0, EC - 0.2), (0.15, z1 + 0.55))):
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=8, radius=0.018 + 0.006 * (k % 2), location=(x, -0.04, z))
+        decor.append(put(bpy.context.object, gold, smooth=True))
+    back = join_all([backdrop, *decor], backdrop)
+    back.name = "backdrop"
+    return [back, body], flap, card
+
+
+if KIND == "envelope":
+    facade, leafL, leafR = build_envelope()
+    glasses = []
+else:
+    facade = build_facade()
+    if KIND == "curtain":
+        leafL, leafR = build_curtain("L"), build_curtain("R")
+        glasses = []
+    else:
+        leafL, glassL = build_leaf("L")
+        leafR, glassR = build_leaf("R")
+        glasses = [g for g in (glassL, glassR) if g]
+        if KIND == "sliding":
+            leafL.name, leafR.name = "slide_L", "slide_R"
+START_Z = 3.6 if KIND == "envelope" else 6.2  # camera distance at t = 0 (src/scenes/door-3d/cinematic.ts)
 
 w = bpy.data.worlds.new("w")
 sc.world = w
@@ -349,7 +459,7 @@ sun.data.energy = 3.2
 sun.data.angle = math.radians(4)
 sun.data.color = srgb("#FFEBD2")[:3]
 
-bpy.ops.object.camera_add(location=(0.7, -6.2 - 0.45, 2.7), rotation=(math.radians(84), 0, math.radians(6)))
+bpy.ops.object.camera_add(location=(0, -START_Z - 0.45, 1.65), rotation=(math.radians(90), 0, 0))
 cam = bpy.context.object
 cam.data.lens = 34
 cam.data.sensor_fit = "VERTICAL"
@@ -376,10 +486,9 @@ sc.collection.objects.link(cover_cam)
 cover_cam.data.sensor_fit = "VERTICAL"
 cover_cam.data.sensor_height = 36
 cover_cam.data.lens = 18 / math.tan(math.radians(25))
-cover_cam.location = (0.7, -6.2, 2.7)
-d = Vector((0, 0, 1.55)) - cover_cam.location
-q = d.to_track_quat("-Z", "Y")
-cover_cam.rotation_euler = (q @ Euler((0, 0, 0.035)).to_quaternion()).to_euler()
+# Level and face-on (Mohamed, 2026-12-06: the door must look straight, not tilted).
+cover_cam.location = (0, -START_Z, 1.65)
+cover_cam.rotation_euler = (math.radians(90), 0, 0)
 sc.camera = cover_cam
 sc.view_settings.view_transform = "Standard"
 sc.view_settings.exposure = math.log2(1.05)
@@ -435,8 +544,19 @@ def bake(obj, size):
     print("baked", obj.name, flush=True)
 
 
-bake(leafL, 1024)
-bake(leafR, 1024)
+if KIND == "envelope":
+    # flap and card lit as they are once open/out of the envelope (both sides of the flap are seen);
+    # the rest lit with both gone
+    facade[1].hide_render = True
+    leafR.hide_render = True
+    bake(leafL, 1024)
+    leafR.hide_render = False
+    leafL.hide_render = True
+    bake(leafR, 1024)
+    facade[1].hide_render = False
+else:
+    bake(leafL, 1024)
+    bake(leafR, 1024)
 leafL.hide_render = leafR.hide_render = True  # the facade is lit as when the door is open
 for o in facade:
     bake(o, 2048 if o.name == "wall" else 1024)

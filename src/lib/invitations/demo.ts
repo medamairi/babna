@@ -60,6 +60,72 @@ const weddingDemo: InvitationContent = {
   },
 };
 
+/** Signature templates show a full wedding day: both families, a verse, the day's programme and a dress code. */
+const signatureDemo: InvitationContent = {
+  eventType: "wedding",
+  partnerA: { fr: "Amira", ar: "أميرة" },
+  partnerB: { fr: "Youssef", ar: "يوسف" },
+  familyA: { fr: "Ben Salah", ar: "بن صالح" },
+  familyB: { fr: "Trabelsi", ar: "الطرابلسي" },
+  message: {
+    fr: "ont la joie de vous convier au mariage de leurs enfants",
+    ar: "يتشرّفون بدعوتكم لمشاركتهم فرحة زفاف ابنيهما",
+  },
+  hostWhatsapp: "+216 20 000 000",
+  languages: ["ar", "fr"],
+  gallery: [],
+  ceremonies: [
+    {
+      id: "contract",
+      kind: "contract",
+      title: { fr: "Contrat de mariage", ar: "عقد القران" },
+      startsAt: "2027-07-10T16:00:00+01:00",
+      timezone: "Africa/Tunis",
+      venueName: "Dar Zarrouk",
+      address: "Sidi Bou Saïd",
+      lat: 36.8703,
+      lng: 10.3474,
+    },
+    {
+      id: "welcome",
+      kind: "custom",
+      title: { fr: "Accueil des invités", ar: "استقبال الضيوف" },
+      startsAt: "2027-07-10T18:30:00+01:00",
+      timezone: "Africa/Tunis",
+      venueName: "Dar Zarrouk",
+      address: "Sidi Bou Saïd",
+      lat: 36.8703,
+      lng: 10.3474,
+    },
+    {
+      id: "party",
+      kind: "party",
+      title: { fr: "Dîner & soirée", ar: "العشاء والسهرة" },
+      startsAt: "2027-07-10T21:00:00+01:00",
+      timezone: "Africa/Tunis",
+      venueName: "Dar Zarrouk",
+      address: "Sidi Bou Saïd",
+      lat: 36.8703,
+      lng: 10.3474,
+      dressCode: {
+        fr: "Nous serions ravis que vous portiez les teintes de la fête : ivoire, or doux et vert sauge.",
+        ar: "يسعدنا أن تشاركونا ألوان الحفل: درجات العاجي والذهبي الهادئ والأخضر الفاتح.",
+      },
+    },
+  ],
+  sections: {
+    countdown: true,
+    programme: true,
+    map: true,
+    gallery: false,
+    dressCode: false,
+    gifts: false,
+    contact: true,
+    rsvp: true,
+    mabrouk: true,
+  },
+};
+
 const birthdayDemo: InvitationContent = {
   eventType: "birthday",
   celebrant: { fr: "Lina", ar: "لينا" },
@@ -181,7 +247,9 @@ export function getDemoInvitation(slug: string): PublishedInvitation | undefined
           : conferenceDemo
         : first === "birthday"
           ? birthdayDemo
-          : weddingDemo,
+          : template.layout === "signature"
+            ? signatureDemo
+            : weddingDemo,
   };
 }
 

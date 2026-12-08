@@ -16,6 +16,7 @@ export const OPENING_KEYS = [
   "scratch",
   "balloons",
   "grid",
+  "seal",
 ] as const;
 
 export type OpeningKey = (typeof OPENING_KEYS)[number];
@@ -25,6 +26,23 @@ export const isOpeningKey = (value: unknown): value is OpeningKey =>
 
 /** Default opening of each template, chosen for its mood. The door stays on the "doorway" templates only. */
 const TEMPLATE_OPENING: Record<string, OpeningKey> = {
+  SG1: "seal", // Roses blanches: gatefold card, satin ribbon, wax seal
+  SG2: "seal", // Magnolia: sealed envelope, pearl wax
+  SG3: "seal", // Fleur d'oranger: gatefold card, gold wax
+  SG4: "seal", // Pivoine: sealed envelope, rose-gold wax
+  SG5: "seal", // Jasmin: gatefold card, sage wax
+  SG6: "seal", // Jardin: sealed envelope, gold wax
+  SG7: "seal", // Agrumes: gatefold card, sage wax
+  SG8: "seal", // Horizon: access badge on a gold lanyard
+  SG9: "seal", // Gala: art-deco sliding doors, gold seal
+  SG10: "seal", // Émeraude: emerald gatefold card, gold wax
+  SG11: "seal", // Bordeaux: burgundy envelope, gold wax
+  SG12: "seal", // Rose rouge: ivory envelope, crimson wax
+  SG13: "seal", // Palais: carved palace doors tied with a satin bow
+  SG14: "seal", // Sidi Bou Saïd: whitewashed envelope, blue wax
+  SG15: "seal", // Djerba: white envelope, blue wax
+  SG16: "seal", // Sahara: sand envelope, sage wax
+  SG17: "seal", // Dar: carved doors onto the medina patio
   W1: "envelope", // Champagne: gold wax seal
   W2: "door", // Arche ivoire: the Babna arch
   W3: "veil", // Lune dorée

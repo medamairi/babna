@@ -55,3 +55,23 @@ Mohamed asked for "very HQ" images and 3D, then approved the cinematic entrance 
 | 2026-12-05 | The HQ door is used whenever the opening is "door", and Prestige invitations get the cinematic entrance in place of the template's default opening (a host who picked another opening keeps it). Without 3D (other plans, weak phones, reduced motion) the door still fades onto the page | Prestige keeps its 3D promise on every template; other plans keep their light CSS openings |
 | 2026-12-05 | Long renders (36 backgrounds + 36 entrances) run on GitHub Actions (`render-hq.yml`, started by changing `scripts/blender/render-request.json`), which commits the files back to the branch | Mohamed's choice for long runs; 12 templates render in parallel |
 | 2026-12-05 | No Draco/meshopt compression for now: the `bpy` wheel has no Draco encoder and new npm dependencies were not added; size is kept down in Blender (card leaves, fewer vertices, no normals) | Each entrance stays around 1 MB, downloaded only after the tap |
+
+## Varied entrances and a straight first frame (2026-12-06)
+
+- Mohamed asked for more variety than a door on every template, and for the door not to look tilted at the start.
+- Four entrance kinds, built by `scripts/blender/entrance.py` and animated from node names by `DoorSceneBaked`:
+  - **door** (W2, W4, J7): leaves swing open, the camera flies through.
+  - **sliding** (C1-C3): glass leaves slide into the wall.
+  - **curtain** (P1, P2): velvet curtains gather to the sides.
+  - **envelope** (W1, W3, J1, J2): the flap folds back, the card rises, turns to portrait and fills the screen (`envelopePose` in `cinematic.ts`).
+- The kind is listed in `ENTRANCE_KIND` (`src/lib/entrances.ts`) and mirrored in `KIND` in the Blender script.
+- A host who picks the matching opening gets the HQ version on any plan: door for door and sliding, envelope for envelope, veil for the curtain. Prestige still gets it in place of the template's own opening.
+- The first frame is shot by a level, face-on camera at the door's height (no tilt, no roll), so verticals stay straight.
+
+## Real photos in the launch templates (2026-12-07)
+
+- Mohamed asked for real photos instead of drawn backgrounds. Each launch template now has one photo per palette in `public/templates-hq/<CODE>/palette-<n>.webp` (1170×2532), lightly washed (white, ivory or cool white) so text stays readable and the light-palette rule holds.
+- Source: Wikimedia Commons "Quality images", free licences only (CC0, public domain, CC BY, CC BY-SA). Pexels had paused API keys, Unsplash and StockSnap block scripted downloads, and Openverse throttles anonymous searches for hours.
+- `scripts/photos/fetch.mjs` finds candidates (`mode: "candidates"`, into the git-ignored `design/photo-candidates/`) and imports the picks (`mode: "final"`) from `scripts/photos/request.json`. It writes `public/templates-hq/credits.json`.
+- CC BY and CC BY-SA need attribution: `/[locale]/credits` lists author, licence and source for every photo and is linked from the site footer. The graded images of CC BY-SA photos stay under CC BY-SA.
+- No religious buildings and no recognisable people in the picks.

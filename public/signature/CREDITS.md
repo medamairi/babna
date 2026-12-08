@@ -1,0 +1,61 @@
+# Signature collection: image credits
+
+All botanical art is public domain (19th-century works; scans released as CC0 or public domain).
+Source files on Wikimedia Commons, cut out by design/signature/_generator/cutout.py.
+
+| File | Work | Source |
+|---|---|---|
+| flora/rose-alba.webp | P.-J. Redouté, *Rosa alba foliacea*, Les Roses III, 1824 | commons.wikimedia.org/wiki/File:Rosa_alba_foliacea,_Les_Roses_III,_1824,_Redouté.jpg (public domain) |
+| flora/rose-damascena.webp | Redouté, *Les Roses: Rosa Damascena subalba* | Cleveland Museum of Art 1965.291 (CC0) |
+| flora/rose-indica.webp | Redouté, *Les Roses: Rosa indica* | Cleveland Museum of Art 1955.473 (CC0) |
+| flora/rose-provence.webp | Redouté, *Provence or French Rose* | Cleveland Museum of Art 1943.139 (CC0) |
+| flora/rose-pompon.webp | Redouté, *Pompon Rose* | Cleveland Museum of Art 1943.142 (CC0) |
+| flora/rose-stelligera.webp | Redouté, *Rosa Indica Stelligera* | Cleveland Museum of Art 1943.140 (CC0) |
+| flora/rose-muscosa.webp | Redouté, *Rosa muscosa alba* | commons.wikimedia.org/wiki/File:RosaMuscosa_Alba-Rosier-mousseux-a-fleurs-blanches.jpg (public domain) |
+| flora/jasmine.webp | *Jasminum officinale*, Duhamel du Monceau, Traité des arbres et arbustes (Redouté plates) | NYPL b14485031-1108756 (public domain) |
+| flora/magnolia.webp | *Magnolia grandiflora*, same work | NYPL b14485031-1108855 (public domain) |
+| flora/peony.webp | *Paeonia moutan*, same work | NYPL b14485031-1110799 (public domain) |
+| flora/rose-agatha.webp | H. J. Redouté, *Agatha Rose (Rosa Gallica Agatha)* | Cleveland Museum of Art 1959.20 (CC0) |
+| flora/rose-leucantha.webp | H. J. Redouté, *Brier Bush Rose (Rosa Leucantha)* | Cleveland Museum of Art 1959.17 (CC0) |
+| flora/rose-centifolia.webp | H. J. Redouté, *Cabbage Rose (Rosa Centifolia Simplex)* | Cleveland Museum of Art 1959.14 (CC0) |
+| flora/rose-carolina.webp | H. J. Redouté, *Pasture Rose (Rosa Carolina Corymbosa)* | Cleveland Museum of Art 1959.15 (CC0) |
+| flora/rose-monsoniana.webp | H. J. Redouté, *Rosa Collina Monsoniana* | Cleveland Museum of Art 1959.16 (CC0) |
+| flora/rose-pomponiana.webp | H. J. Redouté, *Rosa Pomponiana Muscosa* | Cleveland Museum of Art 1959.19 (CC0) |
+| flora/lily.webp | P.-J. Redouté, *Lilium candidum*, Les Liliacées | commons.wikimedia.org/wiki/File:Lilium_candidum_in_Les_liliacees.jpg (public domain) |
+| flora/peony-tree.webp | Bonpland / Redouté, *Description des plantes rares cultivées à Malmaison et à Navarre*, Paeonia suffruticosa | Biodiversity Heritage Library BHL275853 (public domain) |
+| flora/peony-rose.webp | same work, pl. 23 | Biodiversity Heritage Library BHL275897 (public domain) |
+| flora/peony-white.webp | same work, pl. 47 | Biodiversity Heritage Library BHL275945 (public domain) |
+| flora/orange-blossom.webp | *Citrus Bigaradia Sinensis*, Risso & Poiteau, Histoire naturelle des orangers | NYPL b14485031-1110821 (public domain) |
+| flora/olive.webp | W. Miller, *Olea europaea*, Loddiges Botanical Cabinet 456 | commons.wikimedia.org/wiki/File:Loddiges_456_Olea_europaea_drawn_by_W_Miller.jpg (public domain) |
+
+seal-gold.webp and seal-red.webp (Blender renders) and grain.webp (generated paper grain) are Babna's own.
+flora/*-d.webp are opaque versions of the plates above (same sources), cut out for dark paper.
+palais/ (cover, opening film, hall): Babna's own Blender render of the door, the garland and the whole palace hall (design/signature/_generator/palais_film.py and palais_hall.py; the garland uses the Redouté cut-outs above). No photograph.
+dar/ (cover, opening film, patio): Babna's own Blender render of the door and garland (design/signature/_generator/dar_film.py; the garland uses the Redouté cut-outs above), opening onto a photograph of the patio of Dar Ben Abdallah, medina of Tunis, by Citizen59, CC BY-SA 3.0 (commons.wikimedia.org/wiki/File:PatioDarBenAbdallah.JPG), cropped and graded colder; the retouched photograph and film are shared under CC BY-SA 3.0.
+Sidi Bou Saïd watercolours (flora/sbs-*.webp): painted by Babna's own filter (design/signature/_generator/watercolour.py) from these photographs on Wikimedia Commons; each painting is an adaptation shared under the same licence as its source.
+| file | photograph | author, licence |
+| --- | --- | --- |
+| flora/sbs-scene.webp | commons.wikimedia.org/wiki/File:مدينة_سيدي_بوسعيد.jpeg | Wildtunis, CC BY 4.0 |
+| flora/sbs-strip.webp | commons.wikimedia.org/wiki/File:CAFE_DES_DELICES_SIDI_BOU_SAID_TUNIS.jpg | Farnaz guzel bir kiz, CC BY-SA 4.0 |
+| flora/sbs-door.webp | commons.wikimedia.org/wiki/File:Door_Sidi_Bou_Said.jpg | Bernard Gagnon, CC BY-SA 3.0 |
+| flora/sbs-bougain.webp | commons.wikimedia.org/wiki/File:Bougainvillées.JPG | SvenZ, CC BY-SA 2.5 |
+| flora/sbs-balcony.webp | commons.wikimedia.org/wiki/File:Moucharabier_-_panoramio.jpg | phileon, CC BY 3.0 |
+| flora/sbs-grille.webp | commons.wikimedia.org/wiki/File:منح_دار_العنابي_بضاحية_سيدي_بوسعيد_-_25.jpeg | Wildtunis, CC BY-SA 3.0 |
+| flora/sbs-doorflowers.webp | commons.wikimedia.org/wiki/File:Sidi_Bou_Saïd_Tür.JPG | Benreis, CC BY-SA 3.0 |
+seal-blue.webp is Babna's own Blender render.
+Djerba and Sahara watercolours (flora/dje-*.webp, flora/sah-*.webp), painted the same way, each shared under its source's licence:
+| file | photograph | author, licence |
+| --- | --- | --- |
+| flora/dje-scene.webp | commons.wikimedia.org/wiki/File:Djerba_el_mouradi_menzel_hotel-4.jpg | SuperManu, CC BY-SA 3.0 |
+| flora/dje-palm.webp | commons.wikimedia.org/wiki/File:Djerba_el_mouradi_menzel_hotel_beach-4.jpg | SuperManu, CC BY-SA 3.0 |
+| flora/dje-strip.webp | commons.wikimedia.org/wiki/File:Groupe_de_plusieurs_barques_de_pécheur_-_djerba_-_tunisie.jpg | Skander zarrad, CC BY-SA 4.0 |
+| flora/dje-boat.webp | commons.wikimedia.org/wiki/File:Port_de_Houmt_Souk-04-phileole.jpg | phileole, CC BY 2.0 |
+| flora/dje-flamingos.webp | commons.wikimedia.org/wiki/File:Un_groupe_de_flamants_roses_à_Guellala_-_Djerba.jpg | Skander zarrad, CC BY-SA 4.0 |
+| flora/dje-door.webp | commons.wikimedia.org/wiki/File:Djerba2022_006.jpg | YAsmaSalhi, CC BY-SA 4.0 |
+| flora/sah-scene.webp | commons.wikimedia.org/wiki/File:Bled_El_Hadhar_valley_in_Tozeur,_Tunisia_(Djerid_Oasis).jpg | Rawen Ab, CC BY-SA 4.0 |
+| flora/sah-strip.webp | commons.wikimedia.org/wiki/File:Tunisia_10-12_-_097_-_Douz_Sahara_Trek_(6609308033).jpg | McKay Savage, CC BY 2.0 |
+| flora/sah-dates.webp | commons.wikimedia.org/wiki/File:Une_grappe_de_datte_avant_la_récolte_,_palmeraie_de_tozeur_-_tunisie.jpg | Skander zarrad, CC BY-SA 4.0 |
+| flora/sah-palm.webp | commons.wikimedia.org/wiki/File:Inside_Tozeur_Oasis_01.jpg | Houss 2020, CC0 |
+| flora/sah-dune.webp | commons.wikimedia.org/wiki/File:Ksar_Ghilane,_Tunisia_(Unsplash).jpg | Jérôme Prax, CC0 |
+| flora/sah-caravan.webp | commons.wikimedia.org/wiki/File:Ksar_Ghilane_(4103846788).jpg | veroyama, CC BY 2.0 |
+Quran text: Uthmani script from the Noble Qur'an Encyclopedia (quranenc.com), via npm quran-json 3.1.2.

@@ -1,4 +1,4 @@
-import type { EventTypeKey } from "@/lib/content/schemas";
+import type { EventTypeKey, VerseChoice } from "@/lib/content/schemas";
 
 /** Catalogue groups of the light library v4. */
 export type ThemeKey = "mariage" | "fiancailles" | "fetes" | "entreprise";
@@ -11,6 +11,94 @@ export interface Palette {
   deep: string;
   accent: string;
   ink: string;
+}
+
+/** One botanical cut-out placed on the page (px on a 390 px wide phone; negative = bleeds off the edge). */
+export interface FloraPiece {
+  /** File in public/signature/flora, without extension. */
+  src: string;
+  w: number;
+  top?: number;
+  bottom?: number;
+  left?: number;
+  right?: number;
+  /** Rotation in degrees (plates are drawn stem down). */
+  rot: number;
+  /** Seconds of one gentle sway (0 = still). */
+  sway?: number;
+  /** CSS filter, for leaves that print too dark. */
+  filter?: string;
+}
+
+/**
+ * "Signature" collection (Dec 2026): few templates at stationery level. Ivory cotton paper, real botanical
+ * watercolours (public domain), a gatefold card closed by a satin ribbon and a wax seal, Quran verse,
+ * families side by side, calligraphy names in gold foil.
+ */
+export interface SignatureStyle {
+  paper: string;
+  ink: string;
+  inkSoft: string;
+  /** Gold foil gradient: dark, mid, light. */
+  gold: [string, string, string];
+  ribbon: string;
+  ribbonEdge: string;
+  /** Wax seal render in public/signature (seal-<name>.webp). */
+  seal: string;
+  /** Initials colour pressed into the wax. */
+  sealInk: string;
+  /** Verse shown when the host has not chosen. */
+  verse: VerseChoice;
+  /** Dress-code swatches suggested with the template. */
+  swatches: string[];
+  /** Arabic display font for names and titles, Latin script font for names. */
+  fonts: {
+    arDisplay: string;
+    frDisplay: string;
+    arWeight?: number;
+    scaleAr?: number;
+    scaleFr?: number;
+    /** Arabic face with tall ascenders (Nastaliq): titles get more line height. */
+    tallAr?: boolean;
+    /** Reading faces, when the template does not use Amiri / Cormorant Garamond (professional events). */
+    arText?: string;
+    frText?: string;
+    /** Names and titles in spaced capitals instead of a script (professional events). */
+    upper?: boolean;
+  };
+  /** Dark paper (emerald, bordeaux, navy) with ivory ink; light by default. */
+  tone?: "light" | "dark";
+  /**
+   * Theme scene painted in watercolour (public/signature/flora/<name>.webp), faded behind the names, as
+   * ChungDoi's themed models do: the place tells the theme (Sidi Bou Saïd, desert, island...).
+   */
+  scene?: string;
+  /** Wide watercolour panorama (flora name) that separates the hero from the rest and closes the page. */
+  strip?: string;
+  /** Petals that burst out when the card opens (ChungDoi-style); off for professional templates. */
+  petals?: string[];
+  /** Gold arch drawn around the names, as on a framed stationery card. */
+  arch?: boolean;
+  /** Opening: gatefold card with ribbon (default) or an envelope whose flap is sealed. */
+  gate?: "gatefold" | "envelope" | "door" | "badge" | "slide" | "palace";
+  /** Rendered entrance (public/signature/<folder>/hall, door-l, door-r, frame .webp) for the palace gate. */
+  palace?: string;
+  /** Art-deco gold corners (pro events). */
+  deco?: boolean;
+  /** Gold foil confetti on the cover and the hero (birthdays). */
+  confetti?: boolean;
+  /** Calendar heart colour. */
+  heart?: string;
+  flora: {
+    coverLeft: FloraPiece[];
+    coverRight: FloraPiece[];
+    heroTop: FloraPiece[];
+    heroBottom: FloraPiece[];
+    calendar: FloraPiece[];
+    programme: FloraPiece[];
+    dress: FloraPiece[];
+    closing: FloraPiece[];
+  };
 }
 
 export interface TemplateDefinition {
@@ -35,4 +123,9 @@ export interface TemplateDefinition {
   /** Palette indexes (0-based) that have an HQ illustration in public/templates-hq. */
   hq: number[];
   palettes: Palette[];
+  /** Page layout: the "Cinéma" story (default) or the Signature stationery layout. */
+  /** Hidden from the catalogue and the editor; kept so existing invitations still render. */
+  retired?: boolean;
+  layout?: "story" | "signature";
+  signature?: SignatureStyle;
 }

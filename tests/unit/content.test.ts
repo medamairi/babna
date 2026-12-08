@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { invitationContent, invitationTitle } from "@/lib/content/schemas";
 import { changeSummary } from "@/lib/invitations/change-summary";
 import { getDemoInvitation } from "@/lib/invitations/demo";
-import { TEMPLATES, LAUNCH_TEMPLATES } from "@/lib/templates";
+import { ALL_TEMPLATES, TEMPLATES } from "@/lib/templates";
 import { negotiateLocale, pickText } from "@/lib/i18n/config";
 
 describe("content schemas", () => {
@@ -46,12 +46,21 @@ describe("change summary for the Updated banner", () => {
 });
 
 describe("catalogue and i18n", () => {
-  it("has 28 light templates with 12 launch templates and 3 palettes each", () => {
-    expect(TEMPLATES).toHaveLength(28);
-    expect(LAUNCH_TEMPLATES.map((t) => t.code).sort()).toEqual(
-      ["C1", "C2", "C3", "J1", "J2", "J7", "P1", "P2", "W1", "W2", "W3", "W4"],
-    );
-    expect(TEMPLATES.every((t) => t.palettes.length === 3 && !t.dark)).toBe(true);
+  it("has 28 light library templates plus the Signature flagships, 3 palettes each in the library", () => {
+    const library = ALL_TEMPLATES.filter((t) => t.layout !== "signature");
+    expect(library).toHaveLength(28);
+    // Dec 7 2026: the library is retired, the Signature collection covers every event type.
+    expect(TEMPLATES.every((t) => t.layout === "signature")).toBe(true);
+    for (const type of ["wedding", "engagement", "conference"] as const)
+      expect(
+        TEMPLATES.some((t) => t.eventTypes.includes(type)),
+        type,
+      ).toBe(true);
+    // Birthdays are hidden from the catalogue for now, but their Signature templates still render.
+    expect(TEMPLATES.some((t) => t.eventTypes.includes("birthday"))).toBe(false);
+    expect(ALL_TEMPLATES.some((t) => t.layout === "signature" && t.eventTypes.includes("birthday"))).toBe(true);
+    expect(library.every((t) => t.palettes.length === 3 && !t.dark)).toBe(true);
+    expect(TEMPLATES.every((t) => t.signature && t.dark === (t.signature.tone === "dark"))).toBe(true);
   });
   it("falls back to the other language and negotiates the locale", () => {
     expect(pickText({ ar: "مرحبا" }, "fr")).toBe("مرحبا");

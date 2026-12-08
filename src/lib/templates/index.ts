@@ -1,16 +1,32 @@
-import { TEMPLATES } from "./catalogue";
+import { TEMPLATES as LIBRARY } from "./catalogue";
 import { LEGACY_TEMPLATE_CODES } from "./legacy";
-import type { Palette, TemplateDefinition, ThemeKey } from "./types";
+import { HIDDEN_SIGNATURE_CODES, SIGNATURE_TEMPLATES } from "./signature";
+import type { FloraPiece, Palette, SignatureStyle, TemplateDefinition, ThemeKey } from "./types";
 
-export { LEGACY_TEMPLATE_CODES, TEMPLATES };
-export type { Palette, TemplateDefinition, ThemeKey };
+/**
+ * Dec 7 2026, Mohamed: the older library templates are not at the Signature level (images, fonts, an
+ * unrealistic sea). The Signature collection replaces them for every event type, in the catalogue and the
+ * editor. They stay resolvable by code so invitations already made with them keep rendering.
+ */
+const retire = (t: TemplateDefinition): TemplateDefinition => ({ ...t, launch: false, retired: true });
 
-/** Template used when none is chosen (J1 Lagune). */
-export const DEFAULT_TEMPLATE_CODE = "J1";
+/** Every template, retired ones included: use for lookups by code. */
+const ALL_TEMPLATES: TemplateDefinition[] = [
+  ...SIGNATURE_TEMPLATES.map((t) => (HIDDEN_SIGNATURE_CODES.includes(t.code) ? retire(t) : t)),
+  ...LIBRARY.map(retire),
+];
+/** Templates offered to hosts: Signature collection first (flagships), then the rest of the library. */
+const TEMPLATES: TemplateDefinition[] = ALL_TEMPLATES.filter((t) => !t.retired);
+
+export { ALL_TEMPLATES, LEGACY_TEMPLATE_CODES, SIGNATURE_TEMPLATES, TEMPLATES };
+export type { FloraPiece, Palette, SignatureStyle, TemplateDefinition, ThemeKey };
+
+/** Template used when none is chosen (SG1 Roses blanches). */
+export const DEFAULT_TEMPLATE_CODE = "SG1";
 
 export function getTemplate(code: string): TemplateDefinition | undefined {
   const c = LEGACY_TEMPLATE_CODES[code] ?? code;
-  return TEMPLATES.find((t) => t.code === c || t.slug === c);
+  return ALL_TEMPLATES.find((t) => t.code === c || t.slug === c);
 }
 
 /** True when the editor can use the template today (corporate templates wait for a conference event type). */
@@ -45,10 +61,7 @@ export function sceneUrl(t: TemplateDefinition, paletteIndex: number): string {
 }
 
 /** Background layers of an invitation: the HQ illustration with only the sparkles animated on top, or the animated scene. */
-export function sceneLayers(
-  t: TemplateDefinition,
-  paletteIndex: number,
-): { hq: string; fx: string } | { svg: string } {
+export function sceneLayers(t: TemplateDefinition, paletteIndex: number): { hq: string; fx: string } | { svg: string } {
   const n = paletteNo(t, paletteIndex);
   return t.hq.includes(n - 1)
     ? { hq: `/templates-hq/${t.code}/palette-${n}.webp`, fx: `/templates/${t.code}/fx-${n}.svg` }

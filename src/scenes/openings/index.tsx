@@ -21,4 +21,6 @@ export const OPENING_SCENES: Record<OpeningKey, ComponentType<OpeningSceneProps>
   scratch: dynamic(() => import("./Scratch")),
   balloons: dynamic(() => import("./Balloons")),
   grid: dynamic(() => import("./Grid")),
+  // The Signature gatefold lives in its own layout; elsewhere the seal falls back to the envelope.
+  seal: dynamic(() => import("./Envelope")),
 };

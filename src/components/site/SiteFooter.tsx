@@ -44,7 +44,12 @@ export function SiteFooter({ locale, t, nav }: { locale: Locale; t: Dictionary["
           </li>
         </ul>
       </div>
-      <p className="mx-auto max-w-6xl px-4 pb-8 text-xs text-nuit/50">© Babna · {t.legal}</p>
+      <p className="mx-auto max-w-6xl px-4 pb-8 text-xs text-nuit/50">
+        © Babna · {t.legal} ·{" "}
+        <Link href={`/${locale}/credits`} className="hover:text-bleu">
+          {t.credits}
+        </Link>
+      </p>
     </footer>
   );
 }
