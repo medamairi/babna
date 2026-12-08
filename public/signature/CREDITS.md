@@ -31,7 +31,13 @@ Source files on Wikimedia Commons, cut out by design/signature/_generator/cutout
 seal-gold.webp and seal-red.webp (Blender renders) and grain.webp (generated paper grain) are Babna's own.
 flora/*-d.webp are opaque versions of the plates above (same sources), cut out for dark paper.
 palais/ (cover, opening film, hall): Babna's own Blender render of the door, the garland and the whole palace hall (design/signature/_generator/palais_film.py and palais_hall.py; the garland uses the Redouté cut-outs above). No photograph.
-dar/ (cover, opening film, patio): Babna's own Blender render of the door and garland (design/signature/_generator/dar_film.py; the garland uses the Redouté cut-outs above), opening onto a photograph of the patio of Dar Ben Abdallah, medina of Tunis, by Citizen59, CC BY-SA 3.0 (commons.wikimedia.org/wiki/File:PatioDarBenAbdallah.JPG), cropped and graded colder; the retouched photograph and film are shared under CC BY-SA 3.0.
+portal/ (Sidi Bou Saïd, Djerba, Sahara and Dar door openings): the four doors and their walls are Babna's own Blender renders (design/signature/_generator/themed_doors.py; the leaf shadows use the Redouté cut-outs above). The view behind each door is a photograph from Wikimedia Commons, cropped and graded, shared under its source's licence:
+| file | photograph | author, licence |
+| --- | --- | --- |
+| portal/sbs/view.webp | commons.wikimedia.org/wiki/File:Palais_Ennejma_Ezzahra_01.jpg | Youssefbensaad, CC BY-SA 4.0 |
+| portal/dje/view.webp | commons.wikimedia.org/wiki/File:Fresh_sunrise_-_Djerba.jpg | Bill.pix, CC BY-SA 4.0 |
+| portal/sah/view.webp | commons.wikimedia.org/wiki/File:Grand_Erg_Oriental(js)2.jpg | Jerzystrzelecki, CC BY 3.0 |
+| portal/dar/view.webp | commons.wikimedia.org/wiki/File:PatioDarBenAbdallah.JPG | Citizen59, CC BY-SA 3.0 (patio of Dar Ben Abdallah, medina of Tunis) |
 Sidi Bou Saïd watercolours (flora/sbs-*.webp): painted by Babna's own filter (design/signature/_generator/watercolour.py) from these photographs on Wikimedia Commons; each painting is an adaptation shared under the same licence as its source.
 | file | photograph | author, licence |
 | --- | --- | --- |

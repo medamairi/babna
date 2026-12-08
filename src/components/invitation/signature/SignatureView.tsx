@@ -162,10 +162,17 @@ export function SignatureView({
         }
         monogram={mono}
         palace={sg.palace}
+        portal={sg.portal}
         sealSrc={`/signature/seal-${sg.seal}.webp`}
         sealLabel={t.openingLabels.seal}
         hint={
-          sg.gate === "badge" ? L.touchBadge : sg.gate === "door" || sg.gate === "palace" ? L.touchBow : L.touchSeal
+          sg.gate === "badge"
+            ? L.touchBadge
+            : sg.gate === "portal"
+              ? L.touchDoor
+              : sg.gate === "door" || sg.gate === "palace"
+                ? L.touchBow
+                : L.touchSeal
         }
         skipLabel={t.skip}
         languages={languages}
@@ -178,6 +185,13 @@ export function SignatureView({
           <header className={`${s.section} ${s.hero}`}>
             {sg.palace && (
               <div className={s.heroHall} style={{ backgroundImage: `url(${sg.palace}/hall.webp)` }} aria-hidden />
+            )}
+            {sg.portal && (
+              <div
+                className={`${s.heroHall} ${s.heroPortal}`}
+                style={{ backgroundImage: `url(${sg.portal}/view.webp)` }}
+                aria-hidden
+              />
             )}
             {sg.scene && (
               <div

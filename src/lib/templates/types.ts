@@ -80,9 +80,15 @@ export interface SignatureStyle {
   /** Gold arch drawn around the names, as on a framed stationery card. */
   arch?: boolean;
   /** Opening: gatefold card with ribbon (default) or an envelope whose flap is sealed. */
-  gate?: "gatefold" | "envelope" | "door" | "badge" | "slide" | "palace";
+  gate?: "gatefold" | "envelope" | "door" | "badge" | "slide" | "palace" | "portal";
   /** Rendered entrance (public/signature/<folder>/hall, door-l, door-r, frame .webp) for the palace gate. */
   palace?: string;
+  /**
+   * Themed door for the portal gate (Dec 8 2026, after inviti.tn): folder of public/signature/portal/<theme>
+   * holding facade.webp (wall, doorway transparent), door-l.webp, door-r.webp (the leaves, full frame) and
+   * view.webp (the place seen through the door, also the hero's background).
+   */
+  portal?: string;
   /** Art-deco gold corners (pro events). */
   deco?: boolean;
   /** Gold foil confetti on the cover and the hero (birthdays). */

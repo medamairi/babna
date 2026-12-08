@@ -24,7 +24,7 @@ async function load({ params, searchParams }: Props) {
   const openingOverride = slug.startsWith("demo-") && isOpeningKey(opening) ? opening : undefined;
   // Personal link (?to=Name): the guest's name on the cover of Signature templates.
   const guestName = typeof to === "string" ? to.replace(/[<>]/g, "").trim().slice(0, 60) || undefined : undefined;
-  const gates = ["gatefold", "envelope", "door", "badge", "slide", "palace"] as const;
+  const gates = ["gatefold", "envelope", "door", "badge", "slide", "palace", "portal"] as const;
   const gateOverride = slug.startsWith("demo-") ? gates.find((g) => g === gate) : undefined;
   return { invitation, template, locale, openingOverride, guestName, gateOverride };
 }
