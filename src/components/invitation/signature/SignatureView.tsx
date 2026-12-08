@@ -179,6 +179,13 @@ export function SignatureView({
             {sg.palace && (
               <div className={s.heroHall} style={{ backgroundImage: `url(${sg.palace}/hall.webp)` }} aria-hidden />
             )}
+            {sg.scene && (
+              <div
+                className={s.heroScene}
+                style={{ backgroundImage: `url(/signature/flora/${sg.scene}.webp)` }}
+                aria-hidden
+              />
+            )}
             <Flora pieces={sg.flora.heroTop} eager />
             {sg.deco && <Deco side="both" />}
             {sg.confetti && <Confetti seed={7} />}
@@ -278,6 +285,7 @@ export function SignatureView({
             )}
             <Flora pieces={sg.flora.heroBottom} eager />
           </header>
+          {sg.strip && <Strip name={sg.strip} />}
 
           {/* 2. Calendar with the day in a heart, countdown */}
           {big && dp && (
@@ -445,6 +453,7 @@ export function SignatureView({
           )}
 
           {/* 7. Closing */}
+          {sg.strip && <Strip name={sg.strip} flip />}
           <footer className={`${s.section} ${s.closing}`}>
             <Ornament />
             <p data-rv className={`${s.bye} ${s.foil}`}>
@@ -499,6 +508,16 @@ function Flora({ pieces, eager = false, still = false }: { pieces: FloraPiece[];
           }
         />
       ))}
+    </div>
+  );
+}
+
+/** Wide watercolour panorama between sections (themed templates). */
+function Strip({ name, flip = false }: { name: string; flip?: boolean }) {
+  return (
+    <div className={s.strip} data-flip={flip ? "" : undefined} aria-hidden>
+      {/* eslint-disable-next-line @next/next/no-img-element -- transparent watercolour, sized in CSS */}
+      <img src={`/signature/flora/${name}.webp`} alt="" loading="lazy" decoding="async" />
     </div>
   );
 }

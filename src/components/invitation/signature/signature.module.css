@@ -2011,6 +2011,64 @@
   pointer-events: none;
 }
 
+/* ---------- themed watercolour scene and panorama (Sidi Bou Saïd...) ---------- */
+.heroScene {
+  position: absolute;
+  inset: 0 -8% auto;
+  height: 760px;
+  background-size: 100% auto;
+  background-repeat: no-repeat;
+  background-position: 50% 0;
+  opacity: 0.24;
+  mask-image: linear-gradient(to bottom, black 30%, transparent 95%);
+  pointer-events: none;
+}
+.strip {
+  position: relative;
+  margin-inline: -6%;
+  margin-block: -10px -30px;
+  pointer-events: none;
+  z-index: 1;
+}
+.strip img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.strip[data-flip] img {
+  transform: scaleX(-1);
+}
+@supports (animation-timeline: view()) {
+  .strip img {
+    animation: stripDrift linear both;
+    animation-timeline: view();
+  }
+  .strip[data-flip] img {
+    animation-name: stripDriftFlip;
+  }
+}
+@keyframes stripDrift {
+  from {
+    transform: translateX(-3%) scale(1.04);
+  }
+  to {
+    transform: translateX(3%) scale(1.04);
+  }
+}
+@keyframes stripDriftFlip {
+  from {
+    transform: scaleX(-1) translateX(-3%) scale(1.04);
+  }
+  to {
+    transform: scaleX(-1) translateX(3%) scale(1.04);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .strip img {
+    animation: none;
+  }
+}
+
 /* ---------- petals when the card opens ---------- */
 .petals {
   position: fixed;

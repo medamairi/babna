@@ -606,6 +606,52 @@ const palais: SignatureStyle = {
   },
 };
 
+
+/**
+ * SG14 Sidi Bou Saïd (Dec 8 2026, Mohamed: "on the edges, something that explains the theme"): after ChungDoi's
+ * themed models, the edges are watercolour pieces of the village itself, painted with
+ * design/signature/_generator/watercolour.py from free-licence photographs (see public/signature/CREDITS.md):
+ * bougainvillea over a white wall, a blue moucharabieh, a studded blue door, a window grille, the Café des Délices
+ * panorama between sections and a white street faded behind the names. Jasmine (mechmoum) from Redouté.
+ */
+const sidiBouSaid: SignatureStyle = {
+  petals: ["#D63C8C", "#E86FAA", "#B8337A", "#FFFFFF"],
+  paper: "#F7F8F6",
+  ink: "#1E3F66",
+  inkSoft: "#566B84",
+  gold: ["#1D4E89", "#3C7BC0", "#A9CBEA"],
+  ribbon: "#EAF1F8",
+  ribbonEdge: "#B9CDE3",
+  seal: "blue",
+  sealInk: "#173A66",
+  verse: "rum-21",
+  swatches: [],
+  heart: "#D2508A",
+  gate: "envelope",
+  scene: "sbs-scene",
+  strip: "sbs-strip",
+  fonts: { arDisplay: "Aref Ruqaa", frDisplay: "Pinyon Script", scaleAr: 0.92, scaleFr: 1.0 },
+  flora: {
+    coverLeft: [
+      { src: "sbs-bougain", w: 320, left: -70, top: -30, rot: 0 },
+      { src: "jasmine", w: 170, left: -70, bottom: -50, rot: 24, filter: JASMINE_SOFT },
+    ],
+    coverRight: [
+      { src: "sbs-balcony", w: 210, right: -90, top: 70, rot: 0 },
+      { src: "sbs-door", w: 170, right: -70, bottom: -30, rot: 0 },
+    ],
+    heroTop: [{ src: "jasmine", w: 170, right: -70, top: -90, rot: 200, sway: 11, filter: JASMINE_SOFT }],
+    heroBottom: [{ src: "jasmine", w: 150, left: -60, bottom: -50, rot: 24, sway: 10, filter: JASMINE_SOFT }],
+    calendar: [{ src: "sbs-door", w: 150, right: -75, top: 30, rot: 0 }],
+    programme: [{ src: "sbs-balcony", w: 190, left: -95, top: 0, rot: 0 }],
+    dress: [{ src: "sbs-grille", w: 130, right: -70, top: -20, rot: 0 }],
+    closing: [
+      { src: "sbs-doorflowers", w: 220, left: -95, bottom: -20, rot: 0 },
+      { src: "sbs-bougain", w: 240, right: -110, bottom: -40, rot: 0 },
+    ],
+  },
+};
+
 export const SIGNATURE_TEMPLATES: TemplateDefinition[] = [
   {
     code: "SG1",
@@ -1000,6 +1046,36 @@ export const SIGNATURE_TEMPLATES: TemplateDefinition[] = [
     ],
     layout: "signature",
     signature: palais,
+  },
+  {
+    code: "SG14",
+    slug: "sidi-bou",
+    name: "Sidi Bou Saïd",
+    theme: "mariage",
+    launch: true,
+    dark: false,
+    scene: "sidi-bou-said",
+    event: "wedding",
+    fonts: { latin: "Cormorant Garamond", arabic: "Amiri" },
+    eventTypes: ["wedding", "engagement"],
+    idea: "The village in watercolour at the edges: bougainvillea, blue doors and moucharabieh, the gulf from the Café des Délices, jasmine.",
+    opening: "A whitewashed envelope sealed with Sidi Bou blue wax: the seal breaks, bougainvillea petals fly out.",
+    fit: "Weddings and engagements by the sea, summer evenings",
+    sort: 14,
+    hq: [0],
+    palettes: [
+      {
+        name: "Bleu Sidi Bou",
+        light: "#F7F8F6",
+        sky: "#EAF1F8",
+        mid: "#A9CBEA",
+        deep: "#1D4E89",
+        accent: "#D2508A",
+        ink: "#1E3F66",
+      },
+    ],
+    layout: "signature",
+    signature: sidiBouSaid,
   },
 ];
 

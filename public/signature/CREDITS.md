@@ -31,4 +31,15 @@ Source files on Wikimedia Commons, cut out by design/signature/_generator/cutout
 seal-gold.webp and seal-red.webp (Blender renders) and grain.webp (generated paper grain) are Babna's own.
 flora/*-d.webp are opaque versions of the plates above (same sources), cut out for dark paper.
 palais/ (cover, opening film, hall): Babna's own Blender render of the door and garland (design/signature/_generator/palais_film.py; the garland uses the Redouté cut-outs above), opening onto a photograph of the patio of Dar Ben Abdallah, medina of Tunis, by Citizen59, CC BY-SA 3.0 (commons.wikimedia.org/wiki/File:PatioDarBenAbdallah.JPG), cropped and graded colder; the retouched photograph and film are shared under CC BY-SA 3.0.
+Sidi Bou Saïd watercolours (flora/sbs-*.webp): painted by Babna's own filter (design/signature/_generator/watercolour.py) from these photographs on Wikimedia Commons; each painting is an adaptation shared under the same licence as its source.
+| file | photograph | author, licence |
+| --- | --- | --- |
+| flora/sbs-scene.webp | commons.wikimedia.org/wiki/File:مدينة_سيدي_بوسعيد.jpeg | Wildtunis, CC BY 4.0 |
+| flora/sbs-strip.webp | commons.wikimedia.org/wiki/File:CAFE_DES_DELICES_SIDI_BOU_SAID_TUNIS.jpg | Farnaz guzel bir kiz, CC BY-SA 4.0 |
+| flora/sbs-door.webp | commons.wikimedia.org/wiki/File:Door_Sidi_Bou_Said.jpg | Bernard Gagnon, CC BY-SA 3.0 |
+| flora/sbs-bougain.webp | commons.wikimedia.org/wiki/File:Bougainvillées.JPG | SvenZ, CC BY-SA 2.5 |
+| flora/sbs-balcony.webp | commons.wikimedia.org/wiki/File:Moucharabier_-_panoramio.jpg | phileon, CC BY 3.0 |
+| flora/sbs-grille.webp | commons.wikimedia.org/wiki/File:منح_دار_العنابي_بضاحية_سيدي_بوسعيد_-_25.jpeg | Wildtunis, CC BY-SA 3.0 |
+| flora/sbs-doorflowers.webp | commons.wikimedia.org/wiki/File:Sidi_Bou_Saïd_Tür.JPG | Benreis, CC BY-SA 3.0 |
+seal-blue.webp is Babna's own Blender render.
 Quran text: Uthmani script from the Noble Qur'an Encyclopedia (quranenc.com), via npm quran-json 3.1.2.

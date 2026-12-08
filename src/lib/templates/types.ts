@@ -68,6 +68,13 @@ export interface SignatureStyle {
   };
   /** Dark paper (emerald, bordeaux, navy) with ivory ink; light by default. */
   tone?: "light" | "dark";
+  /**
+   * Theme scene painted in watercolour (public/signature/flora/<name>.webp), faded behind the names, as
+   * ChungDoi's themed models do: the place tells the theme (Sidi Bou Saïd, desert, island...).
+   */
+  scene?: string;
+  /** Wide watercolour panorama (flora name) that separates the hero from the rest and closes the page. */
+  strip?: string;
   /** Petals that burst out when the card opens (ChungDoi-style); off for professional templates. */
   petals?: string[];
   /** Gold arch drawn around the names, as on a framed stationery card. */
