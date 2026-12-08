@@ -7,6 +7,7 @@ import type { SignatureStyle, TemplateDefinition } from "./types";
  */
 
 const rosesBlanches: SignatureStyle = {
+  petals: ["#FFFDF8", "#F3EADB", "#EADFC9"],
   paper: "#F7F1E6",
   ink: "#3A3027",
   inkSoft: "#6E6155",
@@ -85,6 +86,7 @@ const JASMINE_SOFT = "saturate(.75) brightness(1.18) contrast(.9)";
 
 /** SG2: white magnolia, Madonna lily and white peony on champagne ivory, sealed envelope with a pearl seal. */
 const magnolia: SignatureStyle = {
+  petals: ["#FFFFFF", "#F1ECE2", "#E4E9DC"],
   paper: "#F8F4EC",
   ink: "#2F3A33",
   inkSoft: "#66706A",
@@ -128,6 +130,7 @@ const magnolia: SignatureStyle = {
 
 /** SG3: Tunisian orange blossom (zhar), olive and jasmine on warm ivory, gatefold card with a gold seal. */
 const fleurDoranger: SignatureStyle = {
+  petals: ["#FFFFFF", "#FBF3E2", "#F3E3C4"],
   paper: "#FAF5EA",
   ink: "#33392C",
   inkSoft: "#6B6E5E",
@@ -172,6 +175,7 @@ const BLUSH = "saturate(.62) brightness(1.1)";
 
 /** SG4: tree peonies and Redouté's pink roses on blush paper, sealed envelope with a rose-gold seal. */
 const pivoine: SignatureStyle = {
+  petals: ["#F6D9DA", "#FBE9E8", "#EFC6C8"],
   paper: "#FAF2EE",
   ink: "#4A3237",
   inkSoft: "#7D6468",
@@ -215,6 +219,7 @@ const pivoine: SignatureStyle = {
 
 /** SG5: jasmine (mechmoum), olive branches and white roses on cool ivory, gatefold card with a sage seal. */
 const jasmin: SignatureStyle = {
+  petals: ["#FFFFFF", "#F4F6EE", "#E3EAD6"],
   paper: "#F6F4EC",
   ink: "#2E3B33",
   inkSoft: "#637067",
@@ -429,6 +434,7 @@ const gala: SignatureStyle = {
  * white Redouté roses and a magnolia cut out solid for dark paper (flora "-d"), ivory satin ribbon, gold seal.
  */
 const emeraude: SignatureStyle = {
+  petals: ["#FFFFFF", "#F3EFE4", "#E6D6A8"],
   tone: "dark",
   paper: "#103A2E",
   ink: "#F4ECDD",
@@ -473,6 +479,7 @@ const emeraude: SignatureStyle = {
 
 /** SG11 Bordeaux: deep burgundy paper, white roses and lilies, gold foil, envelope with an ivory liner. */
 const bordeaux: SignatureStyle = {
+  petals: ["#F4E8E2", "#E9CFC8", "#D9B47A"],
   tone: "dark",
   paper: "#4B1420",
   ink: "#F6ECE2",
@@ -517,6 +524,7 @@ const bordeaux: SignatureStyle = {
 
 /** SG12 Rose rouge: ivory paper, Redouté crimson roses, names inside a gold arch, envelope with a crimson seal. */
 const roseRouge: SignatureStyle = {
+  petals: ["#C2333F", "#E06470", "#F4D6D3"],
   paper: "#F8F2E8",
   ink: "#3B2326",
   inkSoft: "#75585A",
@@ -562,17 +570,19 @@ const roseRouge: SignatureStyle = {
  * SG13 Palais (Dec 7 2026, after Invetini's first model): ivory palace doors with gilt laurel carving under a
  * garland of white flowers, tied with a satin bow. v2 (Dec 7 night, Mohamed: "start from the door, it opens, zoom
  * to the palace"): one film rendered in Blender (design/signature/_generator/palais_film.py) where the door opens
- * and the camera moves in until a real palace (the Paris Opera grand staircase, CC BY-SA) fills the screen.
+ * and the camera moves in until a real palace fills the screen. v3 (Dec 8, Mohamed: too European and too dark gold,
+ * make it colder): the patio of Dar Ben Abdallah in the Tunis medina (white marble, blue balconies, CC BY-SA),
+ * champagne instead of gold, cool daylight, blue-grey ink.
  */
 const palais: SignatureStyle = {
-  paper: "#F7F2E9",
-  ink: "#3A3027",
-  inkSoft: "#6E6155",
-  gold: ["#80602E", "#BF9A57", "#EBD39C"],
-  ribbon: "#F3ECE1",
-  ribbonEdge: "#D2BFA2",
+  paper: "#F3F5F4",
+  ink: "#21323B",
+  inkSoft: "#5B6A72",
+  gold: ["#5F5A4A", "#A0977F", "#DCD6C6"],
+  ribbon: "#EEF1F0",
+  ribbonEdge: "#C2C9C8",
   seal: "gold",
-  sealInk: "#7E5A2A",
+  sealInk: "#5A5547",
   verse: "rum-21",
   swatches: [],
   gate: "palace",

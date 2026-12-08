@@ -130,6 +130,7 @@ export function SignatureView({
       {draftLabel}
       <SignatureGate
         kind={sg.gate ?? "gatefold"}
+        petals={sg.petals}
         bypass={preview && !showOpening}
         contained={preview}
         left={

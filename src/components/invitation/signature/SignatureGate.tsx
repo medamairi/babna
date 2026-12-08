@@ -1,7 +1,7 @@
 "use client";
 
 import type { SignatureStyle } from "@/lib/templates";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import s from "./signature.module.css";
 
 interface Props {
@@ -23,6 +23,8 @@ interface Props {
   languageLabel: string;
   songUrl?: string;
   songStart: number;
+  /** Petal colours for the burst when the card opens (none: no petals). */
+  petals?: string[];
   /** Editor preview without the card. */
   bypass?: boolean;
   /** Fill the parent (editor phone frame) instead of the screen. */
@@ -55,6 +57,7 @@ export function SignatureGate({
   songStart,
   bypass = false,
   contained = false,
+  petals,
   children,
 }: Props) {
   const [state, setState] = useState<State>(bypass ? "open" : "closed");
@@ -96,6 +99,7 @@ export function SignatureGate({
     <>
       {songUrl && <audio ref={audio} src={songUrl} preload="none" loop />}
       {children}
+      {petals && petals.length > 0 && state !== "closed" && !contained && <Petals colors={petals} />}
       {state !== "open" && (
         <div
           className={s.gate}
@@ -363,6 +367,54 @@ function PalaceFilm({ folder, playing, onEnd, top }: { folder: string; playing: 
       />
       <span className={s.palRibbon} />
       <div className={s.palPlaque}>{top}</div>
+    </div>
+  );
+}
+
+/**
+ * A burst of petals when the card opens, drifting down over the invitation and gone after a few seconds.
+ * Drawn in CSS (no images); rendered only after the tap, so it costs nothing on the first load.
+ */
+function Petals({ colors }: { colors: string[] }) {
+  const [done, setDone] = useState(false);
+  useEffect(() => {
+    const id = window.setTimeout(() => setDone(true), 7000);
+    return () => window.clearTimeout(id);
+  }, []);
+  const [items] = useState(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return [];
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+    return Array.from({ length: 34 }, (_, i) => ({
+      x: rnd() * 100,
+      dx: (rnd() - 0.5) * 160,
+      size: 9 + rnd() * 12,
+      delay: 0.25 + rnd() * 1.4,
+      dur: 3.6 + rnd() * 2.4,
+      spin: (rnd() - 0.5) * 900,
+      color: colors[i % colors.length],
+    }));
+  });
+  if (done) return null;
+  return (
+    <div className={s.petals} aria-hidden>
+      {items.map((p, i) => (
+        <span
+          key={i}
+          style={
+            {
+              left: `${p.x}%`,
+              width: p.size,
+              height: p.size * 0.72,
+              background: p.color,
+              animationDelay: `${p.delay}s`,
+              animationDuration: `${p.dur}s`,
+              "--dx": `${p.dx}px`,
+              "--spin": `${p.spin}deg`,
+            } as CSSProperties
+          }
+        />
+      ))}
     </div>
   );
 }

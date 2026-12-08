@@ -30,5 +30,5 @@ Source files on Wikimedia Commons, cut out by design/signature/_generator/cutout
 
 seal-gold.webp and seal-red.webp (Blender renders) and grain.webp (generated paper grain) are Babna's own.
 flora/*-d.webp are opaque versions of the plates above (same sources), cut out for dark paper.
-palais/ (cover, opening film, hall): Babna's own Blender render of the door and garland (design/signature/_generator/palais_film.py; the garland uses the Redouté cut-outs above), opening onto a photograph of the Grand Escalier of the Palais Garnier, Paris, by Benh LIEU SONG, CC BY-SA 3.0 (commons.wikimedia.org/wiki/File:Opera_Garnier_Grand_Escalier.jpg), retouched (visitors removed, cropped, graded); the retouched photograph and film are shared under CC BY-SA 3.0.
+palais/ (cover, opening film, hall): Babna's own Blender render of the door and garland (design/signature/_generator/palais_film.py; the garland uses the Redouté cut-outs above), opening onto a photograph of the patio of Dar Ben Abdallah, medina of Tunis, by Citizen59, CC BY-SA 3.0 (commons.wikimedia.org/wiki/File:PatioDarBenAbdallah.JPG), cropped and graded colder; the retouched photograph and film are shared under CC BY-SA 3.0.
 Quran text: Uthmani script from the Noble Qur'an Encyclopedia (quranenc.com), via npm quran-json 3.1.2.

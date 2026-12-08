@@ -1,5 +1,5 @@
 """Palais v2: the opening as a short film. The carved door opens and the camera moves through the doorway
-into a real palace (the Paris Opera grand staircase, a CC BY-SA photograph), which ends filling the screen.
+into a real palace (the marble patio of Dar Ben Abdallah in the medina of Tunis, a CC BY-SA photograph), which ends filling the screen.
 
 Run: python3 palais_film.py <out_dir> <scale> <first> <last> [cover]
   Renders frames first..last (30 fps) as PNG; "cover" renders frame 0 alone at full quality.
@@ -39,8 +39,8 @@ def ease_io(t):
 
 
 def gold_v2():
-    """Warmer, smoother gilding: low roughness with gentle variation, so the carving catches light."""
-    m = P.mat("gold2", "#D9B470", 0.2, metallic=1.0, aniso=0.2)
+    """Pale champagne gilding (colder than v2's gold): low roughness with gentle variation, so the carving catches light."""
+    m = P.mat("gold2", "#DDD0B2", 0.2, metallic=1.0, aniso=0.2)
     nt = m.node_tree
     b = nt.nodes["Principled BSDF"]
     n = nt.nodes.new("ShaderNodeTexNoise")
@@ -104,11 +104,11 @@ def build():
     nt.links.new(tex.outputs["Color"], em.inputs["Color"])
     nt.links.new(em.outputs["Emission"], nt.nodes["Material Output"].inputs["Surface"])
     pl.data.materials.append(m)
-    # warm light from the hall onto the threshold and the leaves' inner faces
-    P.area("hallglow", (0, P.DOOR_Y0 + 1.6, -0.6), 1.2, 45, "#FFD9A0", target=(0, P.DOOR_Y0, 0.5))
-    P.area("key", (-3.2, 3.4, 2.2), 1.6, 300)
-    P.area("fill", (2.6, 0.5, 4.0), 4.0, 50, "#FFF8EE")
-    P.area("rim", (0.5, 4.0, 1.0), 2.0, 60, "#FFE6BE")
+    # cool daylight from the patio onto the threshold and the leaves' inner faces
+    P.area("hallglow", (0, P.DOOR_Y0 + 1.6, -0.6), 1.2, 45, "#E8F0FF", target=(0, P.DOOR_Y0, 0.5))
+    P.area("key", (-3.2, 3.4, 2.2), 1.6, 300, "#F4F7FF")
+    P.area("fill", (2.6, 0.5, 4.0), 4.0, 50, "#EEF3FF")
+    P.area("rim", (0.5, 4.0, 1.0), 2.0, 60, "#F2F5FF")
     # camera
     cd = bpy.data.cameras.new("cam")
     cd.sensor_fit = "VERTICAL"

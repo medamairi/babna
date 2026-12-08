@@ -79,6 +79,30 @@
 .flora img[data-sway] {
   animation: sway var(--d) ease-in-out infinite alternate;
 }
+/* flowers drift a little against the scroll, like ChungDoi's parallax (browsers with scroll timelines) */
+@supports (animation-timeline: view()) {
+  .flora img {
+    animation: drift linear both;
+    animation-timeline: view();
+  }
+  .flora img:nth-child(even) {
+    --py: 18px;
+  }
+  .flora img[data-sway] {
+    animation:
+      sway var(--d) ease-in-out infinite alternate,
+      drift linear both;
+    animation-timeline: auto, view();
+  }
+}
+@keyframes drift {
+  from {
+    translate: 0 var(--py, 34px);
+  }
+  to {
+    translate: 0 calc(var(--py, 34px) * -1);
+  }
+}
 @keyframes sway {
   from {
     transform: rotate(calc(var(--r) - 1.4deg));
@@ -889,6 +913,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .flora img,
   .foil,
   .flora img[data-sway],
   .seal::after,
@@ -1984,4 +2009,41 @@
   opacity: 0.5;
   mask-image: linear-gradient(to bottom, black 20%, transparent 100%);
   pointer-events: none;
+}
+
+/* ---------- petals when the card opens ---------- */
+.petals {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  overflow: hidden;
+}
+.petals span {
+  position: absolute;
+  top: -24px;
+  border-radius: 80% 4% 80% 4%;
+  opacity: 0;
+  box-shadow:
+    inset -2px -2px 4px rgb(0 0 0 / 0.1),
+    0 1px 3px rgb(60 40 20 / 0.18);
+  animation-name: petal;
+  animation-timing-function: cubic-bezier(0.3, 0.1, 0.5, 1);
+  animation-fill-mode: forwards;
+}
+@keyframes petal {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  8% {
+    opacity: 0.95;
+  }
+  80% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), 112vh) rotate(var(--spin));
+  }
 }

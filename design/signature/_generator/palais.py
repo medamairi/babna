@@ -23,9 +23,9 @@ DOOR_Y1 = H / 2 - DOOR_TOP  # top edge of the doorway, camera centred on the pho
 DOOR_Y0 = DOOR_Y1 - DOOR_H
 FLOOR_Y = DOOR_Y0
 
-IVORY = "#EFE8DA"
-IVORY_DEEP = "#E2D7C2"
-GOLD = "#D2AE69"
+IVORY = "#F1F0EB"
+IVORY_DEEP = "#DCDDD8"
+GOLD = "#D9CBAA"
 
 
 def srgb(h, a=1.0):
@@ -52,7 +52,7 @@ def reset(w, h, samples, transparent):
     sc.world = world
     world.use_nodes = True
     bg = world.node_tree.nodes["Background"]
-    bg.inputs[0].default_value = srgb("#FFF4E2")
+    bg.inputs[0].default_value = srgb("#F2F4F6")
     bg.inputs[1].default_value = 0.25
     return sc
 

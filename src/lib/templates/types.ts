@@ -68,6 +68,8 @@ export interface SignatureStyle {
   };
   /** Dark paper (emerald, bordeaux, navy) with ivory ink; light by default. */
   tone?: "light" | "dark";
+  /** Petals that burst out when the card opens (ChungDoi-style); off for professional templates. */
+  petals?: string[];
   /** Gold arch drawn around the names, as on a framed stationery card. */
   arch?: boolean;
   /** Opening: gatefold card with ribbon (default) or an envelope whose flap is sealed. */
