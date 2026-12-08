@@ -42,6 +42,7 @@ const TEMPLATE_OPENING: Record<string, OpeningKey> = {
   SG14: "seal", // Sidi Bou Saïd: whitewashed envelope, blue wax
   SG15: "seal", // Djerba: white envelope, blue wax
   SG16: "seal", // Sahara: sand envelope, sage wax
+  SG17: "seal", // Dar: carved doors onto the medina patio
   W1: "envelope", // Champagne: gold wax seal
   W2: "door", // Arche ivoire: the Babna arch
   W3: "veil", // Lune dorée

@@ -30,7 +30,8 @@ Source files on Wikimedia Commons, cut out by design/signature/_generator/cutout
 
 seal-gold.webp and seal-red.webp (Blender renders) and grain.webp (generated paper grain) are Babna's own.
 flora/*-d.webp are opaque versions of the plates above (same sources), cut out for dark paper.
-palais/ (cover, opening film, hall): Babna's own Blender render of the door and garland (design/signature/_generator/palais_film.py; the garland uses the Redouté cut-outs above), opening onto a photograph of the patio of Dar Ben Abdallah, medina of Tunis, by Citizen59, CC BY-SA 3.0 (commons.wikimedia.org/wiki/File:PatioDarBenAbdallah.JPG), cropped and graded colder; the retouched photograph and film are shared under CC BY-SA 3.0.
+palais/ (cover, opening film, hall): Babna's own Blender render of the door, the garland and the whole palace hall (design/signature/_generator/palais_film.py and palais_hall.py; the garland uses the Redouté cut-outs above). No photograph.
+dar/ (cover, opening film, patio): Babna's own Blender render of the door and garland (design/signature/_generator/dar_film.py; the garland uses the Redouté cut-outs above), opening onto a photograph of the patio of Dar Ben Abdallah, medina of Tunis, by Citizen59, CC BY-SA 3.0 (commons.wikimedia.org/wiki/File:PatioDarBenAbdallah.JPG), cropped and graded colder; the retouched photograph and film are shared under CC BY-SA 3.0.
 Sidi Bou Saïd watercolours (flora/sbs-*.webp): painted by Babna's own filter (design/signature/_generator/watercolour.py) from these photographs on Wikimedia Commons; each painting is an adaptation shared under the same licence as its source.
 | file | photograph | author, licence |
 | --- | --- | --- |

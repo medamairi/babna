@@ -568,13 +568,50 @@ const roseRouge: SignatureStyle = {
 
 /**
  * SG13 Palais (Dec 7 2026, after Invetini's first model): ivory palace doors with gilt laurel carving under a
- * garland of white flowers, tied with a satin bow. v2 (Dec 7 night, Mohamed: "start from the door, it opens, zoom
- * to the palace"): one film rendered in Blender (design/signature/_generator/palais_film.py) where the door opens
- * and the camera moves in until a real palace fills the screen. v3 (Dec 8, Mohamed: too European and too dark gold,
- * make it colder): the patio of Dar Ben Abdallah in the Tunis medina (white marble, blue balconies, CC BY-SA),
- * champagne instead of gold, cool daylight, blue-grey ink.
+ * garland of white flowers, tied with a satin bow. The door opens and the camera walks into the palace, in one film
+ * rendered in Blender (design/signature/_generator/palais_film.py). v4 (Dec 8, Mohamed's Invetini screenshot): the
+ * palace is a bright ivory hall modelled in Blender (palais_hall.py): grand staircase, gilt balustrades, tall
+ * windows, crystal chandeliers and a polished marble floor, cool ivory rather than dark gold. The v3 patio film
+ * lives on as SG17 Dar.
  */
 const palais: SignatureStyle = {
+  paper: "#F6F4EF",
+  ink: "#2B2A26",
+  inkSoft: "#6B675E",
+  gold: ["#6E6146", "#B19E77", "#E3D8BE"],
+  ribbon: "#F2EFE8",
+  ribbonEdge: "#CFC6B4",
+  seal: "gold",
+  sealInk: "#5E5440",
+  verse: "rum-21",
+  swatches: [],
+  gate: "palace",
+  palace: "/signature/palais",
+  fonts: { arDisplay: "Aref Ruqaa", frDisplay: "Pinyon Script" },
+  flora: {
+    coverLeft: [],
+    coverRight: [],
+    heroTop: [],
+    heroBottom: [
+      { src: "rose-alba", w: 200, left: -80, bottom: -80, rot: 26, sway: 11 },
+      { src: "magnolia", w: 180, right: -80, bottom: -70, rot: -26, sway: 9 },
+    ],
+    calendar: [{ src: "rose-muscosa", w: 130, right: -60, top: -10, rot: -30, sway: 12 }],
+    programme: [{ src: "rose-alba", w: 130, left: -60, top: 20, rot: 38, sway: 9 }],
+    dress: [],
+    closing: [
+      { src: "magnolia", w: 200, left: -50, bottom: -40, rot: 14, sway: 10 },
+      { src: "rose-alba", w: 190, right: -60, bottom: -40, rot: -18, sway: 12 },
+    ],
+  },
+};
+
+/**
+ * SG17 Dar (Dec 8 2026): the v3 Palais film kept as its own template when Palais moved to a bright ivory hall.
+ * The carved door opens onto the patio of Dar Ben Abdallah in the Tunis medina (white marble, blue balconies,
+ * CC BY-SA), champagne gilding, cool daylight, blue-grey ink. Film: design/signature/_generator/dar_film.py.
+ */
+const dar: SignatureStyle = {
   paper: "#F3F5F4",
   ink: "#21323B",
   inkSoft: "#5B6A72",
@@ -586,7 +623,7 @@ const palais: SignatureStyle = {
   verse: "rum-21",
   swatches: [],
   gate: "palace",
-  palace: "/signature/palais",
+  palace: "/signature/dar",
   fonts: { arDisplay: "Aref Ruqaa", frDisplay: "Pinyon Script" },
   flora: {
     coverLeft: [],
@@ -1193,6 +1230,29 @@ export const SIGNATURE_TEMPLATES: TemplateDefinition[] = [
     ],
     layout: "signature",
     signature: sahara,
+  },
+  {
+    code: "SG17",
+    slug: "dar-medina",
+    name: "Dar",
+    theme: "mariage",
+    launch: true,
+    dark: false,
+    scene: "dar-medina",
+    event: "wedding",
+    fonts: { latin: "Cormorant Garamond", arabic: "Amiri" },
+    eventTypes: ["wedding", "engagement"],
+    idea: "Ivory doors with champagne carving open onto the white marble patio of a palace in the Tunis medina.",
+    opening:
+      "A satin bow unties, the carved doors swing open and guests walk into the patio of Dar Ben Abdallah, white marble under blue balconies.",
+    fit: "Weddings in the medina, traditional soirées",
+    sort: 17,
+    hq: [0],
+    palettes: [
+      { name: "Médina", light: "#F3F5F4", sky: "#EEF1F0", mid: "#DCD6C6", deep: "#5B6A72", accent: "#A0977F", ink: "#21323B" },
+    ],
+    layout: "signature",
+    signature: dar,
   },
 ];
 

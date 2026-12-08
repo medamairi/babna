@@ -1,10 +1,11 @@
-"""Palais v2: the opening as a short film. The carved door opens and the camera moves through the doorway
-into a real palace (the marble patio of Dar Ben Abdallah in the medina of Tunis, a CC BY-SA photograph), which ends filling the screen.
+"""Palais v4: the opening as a short film. The carved door opens and the camera walks through the doorway into a
+bright ivory palace hall modelled in Blender (palais_hall.py): grand staircase, chandeliers, polished marble.
+(v3, the patio of Dar Ben Abdallah, is kept as dar_film.py for the Dar template.)
 
 Run: python3 palais_film.py <out_dir> <scale> <first> <last> [cover]
   Renders frames first..last (30 fps) as PNG; "cover" renders frame 0 alone at full quality.
 The camera starts so that the plane z = 0 fills the 390 x 844 phone frame exactly, as the CSS overlays
-(bow, plaque text) expect; the photo plane is far enough that it fills the frame at the last frame.
+(bow, plaque text) expect; the camera ends inside the hall, looking up the staircase.
 """
 import math, os, sys
 os.environ["ONLY"] = ""
@@ -16,15 +17,15 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy  # noqa: E402
 from mathutils import Vector  # noqa: E402
 import palais as P  # noqa: E402
+import palais_hall as HALL  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-PHOTO = os.path.join(HERE, "../palais/hall-photo.jpg")
 FPS = 30
-D0 = 6.0                      # camera distance at the start
-TAN = (P.H / 2) / D0          # half the vertical field of view, as a tangent
-PHOTO_Z, PHOTO_H = -0.9, 3.6  # the photo plane just behind the doorway, beyond the opened leaves
-Y_END = (P.DOOR_Y0 + P.DOOR_Y1) / 2  # end centred on the doorway
-Z_END = PHOTO_Z + PHOTO_H / 2 / TAN * 0.93  # the photo just overfills the frame
+TAN = float(os.environ.get("TAN", "0.62"))  # half the vertical field of view, as a tangent
+D0 = (P.H / 2) / TAN          # camera distance at the start: the plane z = 0 fills the frame
+HALL_SCALE = float(os.environ.get("HALL_SCALE", "0.8"))
+Y_END, Z_END = float(os.environ.get("Y_END", "-0.1")), float(os.environ.get("Z_END", "-0.6"))
+TILT_END = math.radians(float(os.environ.get("TILT_END", "9")))
 HOLD, OPEN_A, OPEN_B, MOVE_A, MOVE_B = 12, 12, 66, 26, 120
 
 
@@ -54,19 +55,18 @@ def gold_v2():
 
 
 def build():
-    sc = P.reset(390 * 2, 844 * 2, 64, False)
-    sc.view_settings.view_transform = "Standard"
-    sc.view_settings.look = "None"
+    sc = P.reset(390 * 2, 844 * 2, int(os.environ.get("FSAMPLES", "64")), False)
+    # AgX keeps the bright hall, its windows and candles from clipping to flat yellow
+    sc.view_settings.view_transform = os.environ.get("VIEW", "AgX")
+    sc.view_settings.look = os.environ.get("LOOK", "AgX - Medium High Contrast")
+    sc.view_settings.exposure = float(os.environ.get("EXPOSURE", "0.15"))
     sc.render.fps = FPS
     sc.cycles.max_bounces = 8
     sc.render.use_motion_blur = not cover
     sc.render.motion_blur_shutter = 0.4
-    # the photo lights the gilding a little, as a palace would
     w = sc.world.node_tree
-    env = w.nodes.new("ShaderNodeTexEnvironment")
-    env.image = bpy.data.images.load(PHOTO)
-    w.links.new(env.outputs["Color"], w.nodes["Background"].inputs[0])
-    w.nodes["Background"].inputs[1].default_value = 0.18
+    w.nodes["Background"].inputs[0].default_value = P.srgb("#F4F2EE")
+    w.nodes["Background"].inputs[1].default_value = 0.1
     P.gold = gold_v2
     # wall, casing, garland, floor
     P.build_frame()
@@ -84,28 +84,9 @@ def build():
             o.parent = hinge
             o.matrix_parent_inverse = hinge.matrix_world.inverted()
         leaves.append((side, hinge))
-    # the palace, a photograph on a far plane that fills the frame at the end
-    hp = PHOTO_H
-    img = bpy.data.images.load(PHOTO)
-    wp = hp * img.size[0] / img.size[1]
-    bpy.ops.mesh.primitive_plane_add(size=1, location=(0, Y_END, PHOTO_Z))
-    pl = bpy.context.object
-    pl.scale = (wp, hp, 1)
-    m = bpy.data.materials.new("palace")
-    m.use_nodes = True
-    nt = m.node_tree
-    for n in list(nt.nodes):
-        if n.type == "BSDF_PRINCIPLED":
-            nt.nodes.remove(n)
-    tex = nt.nodes.new("ShaderNodeTexImage")
-    tex.image = img
-    tex.interpolation = "Cubic"
-    em = nt.nodes.new("ShaderNodeEmission")
-    nt.links.new(tex.outputs["Color"], em.inputs["Color"])
-    nt.links.new(em.outputs["Emission"], nt.nodes["Material Output"].inputs["Surface"])
-    pl.data.materials.append(m)
+    # the palace hall behind the door
+    HALL.build_hall(HALL_SCALE, front=False)
     # cool daylight from the patio onto the threshold and the leaves' inner faces
-    P.area("hallglow", (0, P.DOOR_Y0 + 1.6, -0.6), 1.2, 45, "#E8F0FF", target=(0, P.DOOR_Y0, 0.5))
     P.area("key", (-3.2, 3.4, 2.2), 1.6, 300, "#F4F7FF")
     P.area("fill", (2.6, 0.5, 4.0), 4.0, 50, "#EEF3FF")
     P.area("rim", (0.5, 4.0, 1.0), 2.0, 60, "#F2F5FF")
@@ -127,6 +108,7 @@ def pose(f, leaves, cam):
         hinge.rotation_euler = (0, -side * math.radians(104) * o, 0)
     t = ease_io((f - MOVE_A) / (MOVE_B - MOVE_A))
     cam.location = (0, Y_END * t, D0 + (Z_END - D0) * t)
+    cam.rotation_euler = (TILT_END * ease((f - MOVE_A - 40) / (MOVE_B - MOVE_A - 40)), 0, 0)
 
 
 sc, leaves, cam = build()
@@ -134,6 +116,7 @@ sc, leaves, cam = build()
 for f in range(0, MOVE_B + 1):
     pose(f, leaves, cam)
     cam.keyframe_insert("location", frame=f)
+    cam.keyframe_insert("rotation_euler", frame=f)
     for _, h in leaves:
         h.keyframe_insert("rotation_euler", frame=f)
 if cover:
