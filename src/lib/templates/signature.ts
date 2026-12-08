@@ -664,7 +664,8 @@ const sidiBouSaid: SignatureStyle = {
   verse: "rum-21",
   swatches: [],
   heart: "#D2508A",
-  gate: "envelope",
+  gate: "portal",
+  portal: "/signature/portal/sbs",
   scene: "sbs-scene",
   strip: "sbs-strip",
   fonts: { arDisplay: "Aref Ruqaa", frDisplay: "Pinyon Script", scaleAr: 0.92, scaleFr: 1.0 },
@@ -689,8 +690,7 @@ const sidiBouSaid: SignatureStyle = {
   },
 };
 
-
-/** SG15 Djerba (Dec 8 2026): the island at the edges, in watercolour (fishing boat, flamingos of Guellala, palm, a white door under bougainvillea, the lagoon). */
+/** SG15 Djerba (Dec 8 2026): the island at the edges, in watercolour (fishing boat, flamingos of Guellala, palm, a white door under bougainvillea, the lagoon); no opening, the invitation shows at once. */
 const djerba: SignatureStyle = {
   petals: ["#F2A7B8", "#F7C6D0", "#FFFFFF"],
   paper: "#F6F9F9",
@@ -704,9 +704,10 @@ const djerba: SignatureStyle = {
   verse: "rum-21",
   swatches: [],
   heart: "#EE9AAE",
-  gate: "envelope",
+  gate: "none",
   scene: "dje-scene",
   strip: "dje-strip",
+  stripSoft: true,
   fonts: { arDisplay: "Reem Kufi", frDisplay: "Italianno", arWeight: 600, scaleAr: 0.8, scaleFr: 1.28 },
   flora: {
     coverLeft: [
@@ -726,7 +727,7 @@ const djerba: SignatureStyle = {
   },
 };
 
-/** SG16 Sahara (Dec 8 2026): the Djerid oasis and the dunes of Douz at the edges, in cool watercolour (date clusters, palm and bougainvillea, a dune, a caravan). */
+/** SG16 Sahara (Dec 8 2026): light and clean, only a faint watercolour oasis behind the verse; no edge pieces, no opening (Mohamed, Dec 8 evening). */
 const sahara: SignatureStyle = {
   petals: ["#B8338A", "#D660A8", "#FFFFFF"],
   paper: "#F8F7F3",
@@ -740,25 +741,18 @@ const sahara: SignatureStyle = {
   verse: "rum-21",
   swatches: [],
   heart: "#C95A9E",
-  gate: "envelope",
+  gate: "none",
   scene: "sah-scene",
-  strip: "sah-strip",
   fonts: { arDisplay: "Aref Ruqaa", frDisplay: "Pinyon Script", scaleAr: 0.92, scaleFr: 1.0 },
   flora: {
-    coverLeft: [
-      { src: "sah-palm", w: 260, left: -90, top: -40, rot: 0 },
-      { src: "sah-dune", w: 300, left: -60, bottom: -20, rot: 0 },
-    ],
-    coverRight: [{ src: "sah-dates", w: 190, right: -70, top: 40, rot: 0 }],
+    coverLeft: [],
+    coverRight: [],
     heroTop: [],
-    heroBottom: [{ src: "sah-dates", w: 170, left: -70, bottom: -50, rot: 0, sway: 12 }],
-    calendar: [{ src: "sah-palm", w: 180, right: -85, top: 10, rot: 0 }],
-    programme: [{ src: "sah-caravan", w: 220, left: -110, top: 0, rot: 0 }],
-    dress: [{ src: "sah-dates", w: 130, right: -60, top: -30, rot: 0 }],
-    closing: [
-      { src: "sah-dune", w: 280, left: -80, bottom: -20, rot: 0 },
-      { src: "sah-palm", w: 200, right: -80, bottom: -10, rot: 0 },
-    ],
+    heroBottom: [],
+    calendar: [],
+    programme: [],
+    dress: [],
+    closing: [],
   },
 };
 
@@ -1169,7 +1163,7 @@ export const SIGNATURE_TEMPLATES: TemplateDefinition[] = [
     fonts: { latin: "Cormorant Garamond", arabic: "Amiri" },
     eventTypes: ["wedding", "engagement"],
     idea: "The village in watercolour at the edges: bougainvillea, blue doors and moucharabieh, the gulf from the Café des Délices, jasmine.",
-    opening: "A whitewashed envelope sealed with Sidi Bou blue wax: the seal breaks, bougainvillea petals fly out.",
+    opening: "A studded blue door in a whitewashed wall swings open slowly onto a whitewashed stepped alley with blue moucharabieh.",
     fit: "Weddings and engagements by the sea, summer evenings",
     sort: 14,
     hq: [0],
@@ -1199,7 +1193,7 @@ export const SIGNATURE_TEMPLATES: TemplateDefinition[] = [
     fonts: { latin: "Cormorant Garamond", arabic: "Amiri" },
     eventTypes: ["wedding", "engagement"],
     idea: "The island in watercolour at the edges: a fishing boat, the flamingos of Guellala, palms, a white door under bougainvillea, the lagoon.",
-    opening: "A white envelope sealed with blue wax: the seal breaks, flamingo-pink petals fly out.",
+    opening: "No opening: the invitation appears at once, with a soft rise of the text.",
     fit: "Weddings and engagements by the sea, island weddings",
     sort: 15,
     hq: [0],
@@ -1220,8 +1214,8 @@ export const SIGNATURE_TEMPLATES: TemplateDefinition[] = [
     event: "wedding",
     fonts: { latin: "Cormorant Garamond", arabic: "Amiri" },
     eventTypes: ["wedding", "engagement"],
-    idea: "The oasis and the dunes in cool watercolour at the edges: date clusters, a palm with bougainvillea, a dune, a caravan of Douz.",
-    opening: "A sand-white envelope sealed with sage wax: the seal breaks, bougainvillea petals fly out.",
+    idea: "Light and airy: a faint watercolour oasis behind the verse, sage ink on sand-white paper.",
+    opening: "No opening: the invitation appears at once, under a faint oasis.",
     fit: "Weddings and engagements in the south, desert evenings",
     sort: 16,
     hq: [0],

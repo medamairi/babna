@@ -131,7 +131,7 @@ export function SignatureView({
       <SignatureGate
         kind={sg.gate ?? "gatefold"}
         petals={sg.petals}
-        bypass={preview && !showOpening}
+        bypass={(preview && !showOpening) || sg.gate === "none"}
         contained={preview}
         left={
           <>
@@ -162,10 +162,17 @@ export function SignatureView({
         }
         monogram={mono}
         palace={sg.palace}
+        portal={sg.portal}
         sealSrc={`/signature/seal-${sg.seal}.webp`}
         sealLabel={t.openingLabels.seal}
         hint={
-          sg.gate === "badge" ? L.touchBadge : sg.gate === "door" || sg.gate === "palace" ? L.touchBow : L.touchSeal
+          sg.gate === "badge"
+            ? L.touchBadge
+            : sg.gate === "portal"
+              ? L.touchDoor
+              : sg.gate === "door" || sg.gate === "palace"
+                ? L.touchBow
+                : L.touchSeal
         }
         skipLabel={t.skip}
         languages={languages}
@@ -178,6 +185,13 @@ export function SignatureView({
           <header className={`${s.section} ${s.hero}`}>
             {sg.palace && (
               <div className={s.heroHall} style={{ backgroundImage: `url(${sg.palace}/hall.webp)` }} aria-hidden />
+            )}
+            {sg.portal && (
+              <div
+                className={`${s.heroHall} ${s.heroPortal}`}
+                style={{ backgroundImage: `url(${sg.portal}/view.webp)` }}
+                aria-hidden
+              />
             )}
             {sg.scene && (
               <div
@@ -197,6 +211,10 @@ export function SignatureView({
               >
                 {other === "ar" ? "العربية" : "Français"}
               </a>
+            )}
+            {sg.couple && (
+              // eslint-disable-next-line @next/next/no-img-element -- a painted cut-out, first thing after the opening
+              <img className={s.heroCouple} src={`/signature/flora/${sg.couple}.webp`} alt="" width={682} height={760} />
             )}
             {verse !== "none" && (
               <div data-rv>
@@ -285,7 +303,7 @@ export function SignatureView({
             )}
             <Flora pieces={sg.flora.heroBottom} eager />
           </header>
-          {sg.strip && <Strip name={sg.strip} />}
+          {sg.strip && <Strip name={sg.strip} soft={sg.stripSoft} />}
 
           {/* 2. Calendar with the day in a heart, countdown */}
           {big && dp && (
@@ -453,7 +471,7 @@ export function SignatureView({
           )}
 
           {/* 7. Closing */}
-          {sg.strip && <Strip name={sg.strip} flip />}
+          {sg.strip && <Strip name={sg.strip} flip soft={sg.stripSoft} />}
           <footer className={`${s.section} ${s.closing}`}>
             <Ornament />
             <p data-rv className={`${s.bye} ${s.foil}`}>
@@ -513,9 +531,9 @@ function Flora({ pieces, eager = false, still = false }: { pieces: FloraPiece[];
 }
 
 /** Wide watercolour panorama between sections (themed templates). */
-function Strip({ name, flip = false }: { name: string; flip?: boolean }) {
+function Strip({ name, flip = false, soft = false }: { name: string; flip?: boolean; soft?: boolean }) {
   return (
-    <div className={s.strip} data-flip={flip ? "" : undefined} aria-hidden>
+    <div className={s.strip} data-flip={flip ? "" : undefined} data-soft={soft ? "" : undefined} aria-hidden>
       {/* eslint-disable-next-line @next/next/no-img-element -- transparent watercolour, sized in CSS */}
       <img src={`/signature/flora/${name}.webp`} alt="" loading="lazy" decoding="async" />
     </div>

@@ -1,0 +1,533 @@
+"""Themed doors (Dec 8 2026, Mohamed after inviti.tn's Sidi Bou Saïd: "a door opening, but a significant door
+related to the theme, and slower"). Each theme gets its own door, modelled in Blender and rendered face-on as three
+transparent stills that the invitation animates in CSS (the leaves swing open, the camera moves through the
+doorway onto a real photograph of the place):
+
+    facade.png  the wall and the door casing, the doorway left transparent
+    door-l.png  the left leaf, door-r.png the right leaf, each drawn at its place in the full frame
+
+Themes: sbs (Sidi Bou Saïd: blue studded door, iron ring knockers, whitewashed wall), dje (Djerba: whitewashed
+menzel, arched teal palm-wood door), sah (Tozeur: ochre brick relief, palm-wood door with three knockers),
+dar (Tunis medina: limestone horseshoe arch, mustard door with black studs).
+
+Run: python3 themed_doors.py <theme> <out_dir> [scale]      (scale 1.0 = 780 x 1688, the 2x phone frame)
+"""
+import math
+import os
+import random
+import sys
+
+theme = sys.argv[1]
+out = sys.argv[2]
+scale = sys.argv[3] if len(sys.argv) > 3 else "1.0"
+sys.argv = [sys.argv[0], out, scale]
+os.environ["ONLY"] = ""
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import bpy  # noqa: E402
+from mathutils import Vector  # noqa: E402
+
+import palais as P  # noqa: E402
+from palais_hall import Batch  # noqa: E402
+
+random.seed(5)
+W, H = P.W, P.H
+DW, DH = P.DOOR_W, P.DOOR_H
+Y0, Y1 = P.DOOR_Y0, P.DOOR_Y1
+CY = (Y0 + Y1) / 2
+
+
+# ------------------------------------------------------------------ materials
+def plaster(color="#F5F3EE", strength=0.12):
+    """Lime-washed plaster: soft, uneven, brushed."""
+    m = P.mat("plaster", color, 0.92)
+    nt = m.node_tree
+    b = nt.nodes["Principled BSDF"]
+    n1 = nt.nodes.new("ShaderNodeTexNoise")
+    n1.inputs["Scale"].default_value = 9
+    n1.inputs["Detail"].default_value = 12
+    n1.inputs["Roughness"].default_value = 0.7
+    bu = nt.nodes.new("ShaderNodeBump")
+    bu.inputs["Strength"].default_value = strength
+    bu.inputs["Distance"].default_value = 0.02
+    nt.links.new(n1.outputs["Fac"], bu.inputs["Height"])
+    nt.links.new(bu.outputs["Normal"], b.inputs["Normal"])
+    # faint tonal patches of the wash
+    n2 = nt.nodes.new("ShaderNodeTexNoise")
+    n2.inputs["Scale"].default_value = 2.5
+    mix = nt.nodes.new("ShaderNodeMix")
+    mix.data_type = "RGBA"
+    mix.inputs["Factor"].default_value = 0.12
+    mix.inputs["A"].default_value = P.srgb(color)
+    mix.inputs["B"].default_value = P.srgb("#E3DFD6")
+    nt.links.new(n2.outputs["Fac"], mix.inputs["Factor"])
+    ramp = nt.nodes.new("ShaderNodeMapRange")
+    ramp.inputs["From Min"].default_value = 0.45
+    ramp.inputs["From Max"].default_value = 0.75
+    ramp.inputs["To Max"].default_value = 0.35
+    nt.links.new(n2.outputs["Fac"], ramp.inputs["Value"])
+    nt.links.new(ramp.outputs["Result"], mix.inputs["Factor"])
+    nt.links.new(mix.outputs["Result"], b.inputs["Base Color"])
+    return m
+
+
+def painted_wood(color, rough=0.5, grain=0.25):
+    """Gloss paint over wood: the grain shows through as fine streaks in the relief."""
+    m = P.mat("paint_" + color, color, rough, coat=0.25)
+    nt = m.node_tree
+    b = nt.nodes["Principled BSDF"]
+    wave = nt.nodes.new("ShaderNodeTexWave")
+    wave.wave_type = "BANDS"
+    wave.bands_direction = "Y"
+    wave.inputs["Scale"].default_value = 6
+    wave.inputs["Distortion"].default_value = 9
+    wave.inputs["Detail"].default_value = 6
+    bu = nt.nodes.new("ShaderNodeBump")
+    bu.inputs["Strength"].default_value = grain
+    bu.inputs["Distance"].default_value = 0.004
+    nt.links.new(wave.outputs["Fac"], bu.inputs["Height"])
+    nt.links.new(bu.outputs["Normal"], b.inputs["Normal"])
+    return m
+
+
+def iron():
+    return P.mat("iron", "#1C1C1F", 0.42, metallic=0.75, bump=0.05, bump_scale=200)
+
+
+def stone(color="#DAD3C5"):
+    return P.mat("stone_" + color, color, 0.8, bump=0.12, bump_scale=40)
+
+
+# ------------------------------------------------------------------ helpers
+def wall_with_hole(m, hole, z=-0.12, extra=None):
+    """A wall plane covering the frame with the doorway cut out (hole: a cutter object, removed afterwards)."""
+    bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 0, z))
+    wl = bpy.context.object
+    wl.scale = (W * 1.5, H * 1.5, 1)
+    bpy.ops.object.transform_apply(scale=True)
+    mod = wl.modifiers.new("s", "SOLIDIFY")
+    mod.thickness = 0.06
+    bpy.context.view_layer.objects.active = wl
+    bpy.ops.object.modifier_apply(modifier="s")
+    for cut in [hole] + (extra or []):
+        mod = wl.modifiers.new("cut", "BOOLEAN")
+        mod.object = cut
+        mod.operation = "DIFFERENCE"
+        bpy.ops.object.modifier_apply(modifier="cut")
+        bpy.data.objects.remove(cut)
+    wl.data.materials.append(m)
+    return wl
+
+
+def arch_cutter(x0, x1, y0, yspring, z=0.0, depth=1.0, horseshoe=1.0):
+    """A prism shaped like an arched opening: straight jambs up to yspring, then a semicircle
+    (horseshoe > 1 lets the arc run past the half circle, as in a Tunisian horseshoe arch)."""
+    r = (x1 - x0) / 2 * horseshoe
+    cx = (x0 + x1) / 2
+    pts = [(x0, y0), (x1, y0)]
+    if horseshoe > 1.0:
+        a0 = math.asin(((x1 - x0) / 2) / r)  # where the arc meets the jambs
+        cyc = yspring - math.cos(a0) * r * 0.0
+        span = math.pi + 2 * (math.pi / 2 - a0)
+        start = -(math.pi / 2 - a0)
+        for i in range(49):
+            a = start + span * i / 48
+            pts.append((cx + r * math.cos(a), cyc + r * math.sin(a)))
+    else:
+        for i in range(49):
+            a = math.pi * i / 48
+            pts.append((cx + r * math.cos(a), yspring + r * math.sin(a)))
+    me = bpy.data.meshes.new("arch")
+    verts = [(x, y, z - depth / 2) for x, y in pts] + [(x, y, z + depth / 2) for x, y in pts]
+    n = len(pts)
+    faces = [list(range(n))[::-1], list(range(n, 2 * n))]
+    for i in range(n):
+        j = (i + 1) % n
+        faces.append([i, j, n + j, n + i])
+    me.from_pydata(verts, [], faces)
+    me.update()
+    return P.link(bpy.data.objects.new("archcut", me))
+
+
+def stud(b, x, y, z, r, m):
+    b.sphere((x, y, z), r, m, sy=1.0)
+
+
+def studs_line(b, a, c, every, r, z, m):
+    A, C = Vector(a), Vector(c)
+    n = max(1, int((C - A).length / every))
+    for i in range(n + 1):
+        p = A.lerp(C, i / n)
+        stud(b, p.x, p.y, z, r, m)
+
+
+def knocker(x, y, z, m, r=0.075):
+    """Wrought iron ring knocker hanging from a studded boss."""
+    P.cyl("boss", 0.045, 0.03, (x, y + r, z + 0.015), m, rot=(math.pi / 2, 0, 0), verts=24)
+    bpy.ops.mesh.primitive_torus_add(major_radius=r, minor_radius=0.011, location=(x, y, z + 0.035), rotation=(0.25, 0, 0),
+                                     major_segments=48, minor_segments=10)
+    bpy.context.object.data.materials.append(m)
+    bpy.ops.object.shade_smooth()
+
+
+def lights(warm=True):
+    """Late-morning Mediterranean sun from the upper left, raking across the studs, with a cool sky fill."""
+    sun = bpy.data.lights.new("sun", "SUN")
+    sun.energy = float(os.environ.get("SUN", "2.8"))
+    sun.angle = math.radians(3)
+    sun.color = P.srgb("#FFF4E2" if warm else "#FFFFFF")[:3]
+    o = P.link(bpy.data.objects.new("sun", sun))
+    o.rotation_euler = SUN_ROT
+    P.area("sky", (1.5, 1.0, 5.0), 6.0, float(os.environ.get("FILL", "150")), "#E3ECF8", target=(0, 0, 0))
+
+
+SUN_ROT = (math.radians(-32), math.radians(-46), 0)  # from the upper left, low: relief and long shadows
+FLORA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../public/signature/flora/")
+
+
+def leaf_shadows(names, spots):
+    """Dappled shadows of branches on the wall (the branches themselves stay out of the picture)."""
+    from mathutils import Euler
+    d = Euler(SUN_ROT).to_matrix() @ Vector((0, 0, -1))
+    for name, (x, y, w, rot) in zip(names, spots):  # (x, y): where the shadow falls on the wall
+        t = (1.3 + 0.12) / -d.z
+        o = P.image_plane(FLORA + name + ".webp", w, (x - d.x * t, y - d.y * t, 1.3), rot_z=rot)
+        o.visible_camera = False
+        o.visible_glossy = False
+
+
+def leaf_objects(build, side):
+    before = set(bpy.data.objects)
+    build(side)
+    return [o for o in bpy.data.objects if o not in before]
+
+
+# ------------------------------------------------------------------ Sidi Bou Saïd
+SBS_BLUE = "#0B4FA8"
+
+
+def sbs_facade():
+    wall = plaster("#F6F4EF")
+    blue = painted_wood(SBS_BLUE, 0.45)
+    hole = P.box("cut", (DW, DH, 2), (0, CY, 0), wall)
+    wall_with_hole(wall, hole)
+    cw = 0.11  # blue casing
+    for s in (-1, 1):
+        P.box("jamb", (cw, DH + cw, 0.1), (s * (DW / 2 + cw / 2), CY + cw / 2, -0.05), blue, bevel=0.012)
+    P.box("head", (DW, cw, 0.1), (0, Y1 + cw / 2, -0.05), blue, bevel=0.012)
+    # a whitewashed hood over the door, as on the houses of the village
+    P.box("hood", (DW + 2 * cw + 0.24, 0.07, 0.22), (0, Y1 + cw + 0.2, -0.02), plaster("#F7F5F0", 0.05), bevel=0.02)
+    # stone threshold and the cobbled lane
+    P.box("threshold", (DW + 2 * cw + 0.12, 0.08, 0.3), (0, Y0 - 0.04, 0.03), stone("#D9D4CA"), bevel=0.012)
+    P.box("lane", (W * 1.6, H / 2 + Y0, 0.4), (0, (Y0 - 0.08 - H / 2) / 2 - 0.04, 0.0), stone("#CFC8BA"), bevel=0.01)
+    leaf_shadows(["olive", "jasmine", "olive"], [(-0.85, 1.75, 1.6, 0.6), (-0.1, 2.05, 1.3, -0.4), (0.95, 1.2, 1.1, 2.5)])
+
+
+def sbs_leaf(side):
+    lw = DW / 2
+    cx = side * lw / 2
+    blue = painted_wood(SBS_BLUE, 0.45)
+    ir = iron()
+    P.box("slab", (lw - 0.006, DH - 0.006, 0.07), (cx, CY, -0.035), blue, bevel=0.01)
+    b = Batch()
+    z = 0.002
+    # raised panels: an upper and a lower field, each edged with a moulding
+    fields = [(Y1 - 0.12 - 1.22 / 2, 1.22), (Y0 + 0.12 + 1.22 / 2, 1.22)]
+    pw = lw - 0.16
+    for fy, fh in fields:
+        P.box("field", (pw, fh, 0.035), (cx, fy, z + 0.012), blue, bevel=0.02)
+    # studs: a double row around the leaf, a row around each field, a diamond with a boss in each field
+    e = 0.04
+    x0, x1 = cx - lw / 2 + e, cx + lw / 2 - e
+    for y in (Y0 + e, Y1 - e):
+        studs_line(b, (x0, y), (x1, y), 0.07, 0.021, z + 0.012, ir)
+    for x in (x0, x1):
+        studs_line(b, (x, Y0 + e), (x, Y1 - e), 0.07, 0.021, z + 0.012, ir)
+    for fy, fh in fields:
+        fx0, fx1, fy0, fy1 = cx - pw / 2 + 0.03, cx + pw / 2 - 0.03, fy - fh / 2 + 0.03, fy + fh / 2 - 0.03
+        for a, c in (((fx0, fy0), (fx1, fy0)), ((fx1, fy0), (fx1, fy1)), ((fx1, fy1), (fx0, fy1)), ((fx0, fy1), (fx0, fy0))):
+            studs_line(b, a, c, 0.062, 0.016, z + 0.032, ir)
+        dx, dy = pw * 0.33, fh * 0.32
+        pts = [(cx, fy + dy), (cx + dx, fy), (cx, fy - dy), (cx - dx, fy), (cx, fy + dy)]
+        for a, c in zip(pts, pts[1:]):
+            studs_line(b, a, c, 0.052, 0.015, z + 0.032, ir)
+        stud(b, cx, fy, z + 0.04, 0.04, ir)
+        for k in range(8):  # a small rosette of studs around the boss
+            a = k * math.pi / 4
+            stud(b, cx + 0.075 * math.cos(a), fy + 0.075 * math.sin(a), z + 0.03, 0.011, ir)
+    # the middle rail between the fields, with the knockers
+    ry = (fields[0][0] - fields[0][1] / 2 + fields[1][0] + fields[1][1] / 2) / 2
+    studs_line(b, (x0 + 0.04, ry + 0.07), (x1 - 0.04, ry + 0.07), 0.068, 0.014, z + 0.012, ir)
+    studs_line(b, (x0 + 0.04, ry - 0.07), (x1 - 0.04, ry - 0.07), 0.068, 0.014, z + 0.012, ir)
+    b.flush()
+    knocker(cx, ry - 0.02, z, ir)
+
+
+# ------------------------------------------------------------------ Djerba
+DJE_TEAL = "#1F7C86"
+DJE_SPRING = Y1 - DW / 2  # the arch's semicircle tops out at the doorway's top
+
+
+def intersect_with(objs, cutter):
+    """Join objs into one mesh and keep only what lies inside cutter (an arched door outline)."""
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in objs:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = objs[0]
+    if len(objs) > 1:
+        bpy.ops.object.join()
+    j = bpy.context.view_layer.objects.active
+    for mo in list(j.modifiers):
+        bpy.ops.object.modifier_apply(modifier=mo.name)
+    mod = j.modifiers.new("in", "BOOLEAN")
+    mod.object = cutter
+    mod.operation = "INTERSECT"
+    bpy.ops.object.modifier_apply(modifier="in")
+    bpy.data.objects.remove(cutter)
+    return j
+
+
+def dje_facade():
+    wall = plaster("#F7F6F2", 0.18)
+    wall_with_hole(wall, arch_cutter(-DW / 2, DW / 2, Y0 - 0.5, DJE_SPRING, depth=2))
+    # a raised whitewashed band follows the arch, and a teal-painted reveal inside it
+    r = DW / 2 + 0.07
+    pts = [(-r, Y0, 0.0)] + [(r * math.cos(a), DJE_SPRING + r * math.sin(a), 0.0)
+                             for a in [math.pi - math.pi * i / 40 for i in range(41)]] + [(r, Y0, 0.0)]
+    P.curve_obj("band", pts, plaster("#F8F7F3", 0.08), 0.06, res=6, poly=True)
+    teal = painted_wood(DJE_TEAL, 0.55)
+    rr = DW / 2 + 0.012
+    pts2 = [(-rr, Y0, -0.07)] + [(rr * math.cos(a), DJE_SPRING + rr * math.sin(a), -0.07)
+                                 for a in [math.pi - math.pi * i / 40 for i in range(41)]] + [(rr, Y0, -0.07)]
+    P.curve_obj("reveal", pts2, teal, 0.02, res=6, poly=True)
+    # a small niche with a clay pot beside the door, and the sandy ground
+    P.box("bench", (W * 1.6, 0.16, 0.36), (0, Y0 + 0.02, 0.06), plaster("#F3F1EA", 0.1), bevel=0.04)
+    P.box("ground", (W * 1.6, H / 2 + Y0, 0.4), (0, (Y0 - 0.06 - H / 2) / 2 - 0.04, 0.0), stone("#E5D9C2"), bevel=0.01)
+    leaf_shadows(["dje-palm", "olive"], [(-0.7, 1.7, 2.2, 0.3), (0.9, 1.3, 1.2, 2.2)])
+
+
+def dje_leaf(side):
+    lw = DW / 2
+    teal = painted_wood(DJE_TEAL, 0.55, grain=0.5)
+    ir = iron()
+    planks = []
+    n = 4
+    pw = lw / n
+    for i in range(n):
+        x = side * (i * pw + pw / 2)
+        planks.append(P.box("plank", (pw - 0.008, Y1 - Y0 + 0.2, 0.06), (x, CY + 0.1, -0.03), teal, bevel=0.006))
+    leaf = intersect_with(planks, arch_cutter(-DW / 2, DW / 2, Y0, DJE_SPRING, z=0, depth=1))
+    # iron straps nailed across the planks, and a ring
+    b = Batch()
+    for y in (Y0 + 0.35, CY - 0.25, DJE_SPRING - 0.05):
+        P.box("strap", (lw - 0.06, 0.05, 0.012), (side * lw / 2, y, 0.006), ir, bevel=0.004)
+        studs_line(b, (side * 0.06, y), (side * (lw - 0.06), y), 0.09, 0.016, 0.014, ir)
+    b.flush()
+    knocker(side * 0.12, CY - 0.05, 0.0, ir, r=0.06)
+    return leaf
+
+
+# ------------------------------------------------------------------ Sahara (Tozeur)
+SAH_WOOD = "#7A5638"
+
+
+def brick_wall(color="#C99E6A"):
+    """Sun-baked Tozeur bricks: a brick texture with deep mortar joints in the relief."""
+    m = P.mat("bricks", color, 0.9)
+    nt = m.node_tree
+    b = nt.nodes["Principled BSDF"]
+    br = nt.nodes.new("ShaderNodeTexBrick")
+    br.inputs["Scale"].default_value = 9
+    br.inputs["Mortar Size"].default_value = 0.012
+    br.inputs["Color1"].default_value = P.srgb(color)
+    br.inputs["Color2"].default_value = P.srgb("#B98C58")
+    br.inputs["Mortar"].default_value = P.srgb("#D9C3A0")
+    br.inputs["Brick Width"].default_value = 0.5
+    br.inputs["Row Height"].default_value = 0.17
+    nt.links.new(br.outputs["Color"], b.inputs["Base Color"])
+    bu = nt.nodes.new("ShaderNodeBump")
+    bu.inputs["Strength"].default_value = 0.45
+    bu.inputs["Distance"].default_value = 0.01
+    nt.links.new(br.outputs["Fac"], bu.inputs["Height"])
+    nt.links.new(bu.outputs["Normal"], b.inputs["Normal"])
+    return m
+
+
+def sah_facade():
+    """Tozeur brickwork: every brick modelled; inside a frame around the door and a frieze above it, the bricks
+    stand proud of the wall in a lattice of diamonds, the way the old quarter of Ouled el Hadef is built."""
+    mortar = P.mat("mortar", "#D9C49F", 0.95, bump=0.2, bump_scale=80)
+    hole = P.box("cut", (DW, DH, 2), (0, CY, 0), mortar)
+    wall_with_hole(mortar, hole, z=-0.1)
+    tones = [P.mat(f"brick{i}", c, 0.88, bump=0.25, bump_scale=70) for i, c in enumerate(("#C89A62", "#BF8F57", "#D2A86F", "#B8874F"))]
+    import bmesh as bmx
+    from mathutils import Matrix as Mx
+    b = Batch()
+    bw, bh, gap = 0.11, 0.045, 0.008
+    rows = int(H / (bh + gap)) + 4
+    for j in range(rows):
+        y = -H / 2 - 0.1 + j * (bh + gap)
+        off = (bw + gap) / 2 if j % 2 else 0.0
+        for i in range(-12, 13):
+            x = i * (bw + gap) + off
+            if abs(x) < DW / 2 + bw / 2 and y < Y1 + 0.02 and y > Y0 - 0.2:
+                continue  # the doorway
+            if abs(x) > W / 2 + bw:
+                continue
+            in_frame = abs(x) < DW / 2 + 0.42 and Y0 < y < Y1 + 0.42
+            in_frieze = Y1 + 0.55 < y < Y1 + 1.05
+            proud = (in_frame or in_frieze) and ((i + j) % 4 == 0 or (i - j) % 4 == 0)
+            z = -0.05 + (0.05 if proud else (-0.025 if (in_frame or in_frieze) else 0.0))
+            m = tones[(i * 7 + j * 3) % 4]
+            bmx.ops.create_cube(b._bm(m), size=1.0, matrix=Mx.Translation((x, y, z)) @ Mx.Diagonal((bw, bh, 0.06, 1)))
+    # a soldier course for the lintel
+    for i in range(int((DW + 0.3) / 0.05)):
+        x = -DW / 2 - 0.15 + i * 0.05 + 0.025
+        bmx.ops.create_cube(b._bm(tones[i % 4]), size=1.0, matrix=Mx.Translation((x, Y1 + 0.07, -0.03)) @ Mx.Diagonal((0.042, 0.13, 0.07, 1)))
+    b.flush()
+    P.box("ground", (W * 1.6, H / 2 + Y0, 0.4), (0, (Y0 - 0.06 - H / 2) / 2 - 0.04, 0.0), stone("#DCC6A0"), bevel=0.01)
+    leaf_shadows(["sah-palm", "sah-palm"], [(-0.8, 1.6, 2.4, 0.2), (1.0, 1.9, 1.8, -0.3)])
+
+
+def sah_leaf(side):
+    lw = DW / 2
+    cx = side * lw / 2
+    wood = painted_wood(SAH_WOOD, 0.8, grain=0.9)
+    ir = iron()
+    P.box("backing", (lw - 0.01, DH - 0.01, 0.03), (cx, CY, -0.05), P.mat("woodDark", "#3E2A1A", 0.9))
+    for i in range(5):
+        y = Y0 + (i + 0.5) * DH / 5
+        P.box("board", (lw - 0.006, DH / 5 - 0.006, 0.06), (cx, y, -0.03), wood, bevel=0.012)
+    b = Batch()
+    # nail heads in a lattice of lozenges, as on the old doors of the medina of Tozeur
+    for i in range(6):
+        for j in range(18):
+            x = cx - lw / 2 + 0.07 + i * (lw - 0.14) / 5
+            y = Y0 + 0.1 + j * (DH - 0.2) / 17
+            if (i + j) % 2 == 0:
+                stud(b, x, y, 0.004, 0.014, ir)
+    b.flush()
+    # three knockers: the heavy ring for men, the lighter one for women, a small one for children
+    knocker(side * 0.13, CY + 0.25, 0.0, ir, r=0.07)
+    if side < 0:
+        knocker(-0.2, CY - 0.1, 0.0, ir, r=0.05)
+    else:
+        knocker(0.2, CY - 0.4, 0.0, ir, r=0.035)
+
+
+# ------------------------------------------------------------------ Dar (Tunis medina)
+DAR_PAINT = "#C79428"
+DAR_SPRING = Y1 - 0.62  # the leaves stop here; above, the horseshoe tympanum
+
+
+def dar_facade():
+    wall = plaster("#F4F0E6", 0.12)
+    hole = P.box("cut", (DW, DAR_SPRING - Y0, 2), (0, (Y0 + DAR_SPRING) / 2, 0), wall)
+    wall_with_hole(wall, hole)
+    paint = painted_wood(DAR_PAINT, 0.5)
+    ir = iron()
+    # the tympanum under the arch, painted and studded in a sunburst
+    r = DW / 2
+    tymp = arch_cutter(-DW / 2, DW / 2, DAR_SPRING - 0.001, DAR_SPRING + 0.05, z=-0.06, depth=0.06, horseshoe=1.12)
+    tymp.data.materials.append(paint)
+    b = Batch()
+    for k in range(13):
+        a = math.pi * k / 12
+        studs_line(b, (0.08 * math.cos(a), DAR_SPRING + 0.1 + 0.08 * math.sin(a)),
+                   ((r - 0.08) * math.cos(a), DAR_SPRING + 0.1 + (r - 0.12) * math.sin(a)), 0.06, 0.014, -0.02, ir)
+    stud(b, 0, DAR_SPRING + 0.1, -0.015, 0.03, ir)
+    b.flush()
+    # kadhel limestone frame: jambs, and a horseshoe arch of alternating black and white voussoirs
+    st = stone("#E2DACA")
+    dark = P.mat("blackstone", "#2B2A28", 0.5, bump=0.05)
+    cw = 0.15
+    for s in (-1, 1):
+        P.box("jamb", (cw, DAR_SPRING - Y0 + 0.1, 0.12), (s * (DW / 2 + cw / 2), (Y0 + DAR_SPRING) / 2 + 0.05, -0.03), st, bevel=0.01)
+        P.box("impost", (cw + 0.06, 0.06, 0.16), (s * (DW / 2 + cw / 2), DAR_SPRING + 0.1, -0.01), st, bevel=0.01)
+    R0, R1 = r * 1.12, r * 1.12 + 0.17
+    cy = DAR_SPRING + 0.1
+    a0 = -math.asin(min(1.0, (DW / 2) / R0)) + math.pi / 2  # angle where the arch meets the jambs (from the vertical)
+    span0 = -0.32
+    n = 17
+    for i in range(n):
+        t0 = span0 + (math.pi - 2 * span0) * i / n
+        t1 = span0 + (math.pi - 2 * span0) * (i + 1) / n
+        me = bpy.data.meshes.new("v")
+        pts = []
+        for t in (t0, t1):
+            pts.append((R0 * math.cos(t), cy + R0 * math.sin(t)))
+        for t in (t1, t0):
+            pts.append((R1 * math.cos(t), cy + R1 * math.sin(t)))
+        verts = [(x, y, -0.09) for x, y in pts] + [(x, y, 0.03) for x, y in pts]
+        faces = [[0, 1, 2, 3][::-1], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]]
+        me.from_pydata(verts, [], faces)
+        me.update()
+        o = P.link(bpy.data.objects.new("vous", me))
+        o.data.materials.append(dark if i % 2 else st)
+    P.box("threshold", (DW + 0.5, 0.1, 0.35), (0, Y0 - 0.05, 0.03), st, bevel=0.012)
+    P.box("lane", (W * 1.6, H / 2 + Y0, 0.4), (0, (Y0 - 0.1 - H / 2) / 2 - 0.04, 0.0), stone("#CFC6B4"), bevel=0.01)
+    leaf_shadows(["olive", "jasmine"], [(-0.9, 1.9, 1.6, 0.5), (0.9, 1.7, 1.3, 2.1)])
+
+
+def dar_leaf(side):
+    lw = DW / 2
+    cx = side * lw / 2
+    paint = painted_wood(DAR_PAINT, 0.5)
+    ir = iron()
+    lh = DAR_SPRING - Y0
+    ly = (Y0 + DAR_SPRING) / 2
+    P.box("slab", (lw - 0.006, lh - 0.006, 0.07), (cx, ly, -0.035), paint, bevel=0.01)
+    b = Batch()
+    e = 0.04
+    x0, x1 = cx - lw / 2 + e, cx + lw / 2 - e
+    for y in (Y0 + e, DAR_SPRING - e):
+        studs_line(b, (x0, y), (x1, y), 0.06, 0.017, 0.012, ir)
+    for x in (x0, x1):
+        studs_line(b, (x, Y0 + e), (x, DAR_SPRING - e), 0.06, 0.017, 0.012, ir)
+    # studded arabesques: an eight-pointed star in the upper field, a mihrab arch below, a row of crescents
+    fy = DAR_SPRING - 0.55
+    for k in range(8):
+        a = k * math.pi / 4
+        studs_line(b, (cx, fy), (cx + 0.24 * math.cos(a), fy + 0.24 * math.sin(a)), 0.05, 0.013, 0.012, ir)
+    for k in range(16):
+        a = k * math.pi / 8
+        stud(b, cx + 0.27 * math.cos(a), fy + 0.27 * math.sin(a), 0.012, 0.013, ir)
+    ay = Y0 + 0.3
+    aw, ah = lw * 0.62, 1.0
+    pts = [(cx - aw / 2, ay)] + [(cx + aw / 2 * math.cos(t), ay + ah - aw / 2 + aw / 2 * math.sin(t))
+                                 for t in [math.pi - math.pi * i / 10 for i in range(11)]] + [(cx + aw / 2, ay)]
+    for a, c in zip(pts, pts[1:]):
+        studs_line(b, a, c, 0.05, 0.013, 0.012, ir)
+    stud(b, cx, ay + ah * 0.45, 0.016, 0.03, ir)
+    b.flush()
+    # a heavy ring knocker on each leaf, and the little wicket door's knocker on the left
+    knocker(cx, fy - 0.45, 0.0, ir, r=0.07)
+
+# ------------------------------------------------------------------ rendering
+THEMES = {"sbs": (sbs_facade, sbs_leaf, True), "dje": (dje_facade, dje_leaf, True),
+          "sah": (sah_facade, sah_leaf, True), "dar": (dar_facade, dar_leaf, True)}
+
+
+def render_part(name, build, warm):
+    sc = P.reset(390 * 2, 844 * 2, int(os.environ.get("SAMPLES", "96")), True)
+    # Standard keeps the painted blues and ochres saturated (AgX greys them); light is set so the wall sits just under white
+    sc.view_settings.view_transform = os.environ.get("VIEW", "Standard")
+    sc.view_settings.look = "None"
+    sc.view_settings.exposure = float(os.environ.get("EXPOSURE", "0"))
+    sc.world.node_tree.nodes["Background"].inputs[0].default_value = P.srgb("#EAF0F6")
+    sc.world.node_tree.nodes["Background"].inputs[1].default_value = 0.2
+    build()
+    P.ortho_camera()
+    lights(warm)
+    P.render(sc, name)
+
+
+if __name__ == "__main__":
+    facade, leaf, warm = THEMES[theme]
+    os.makedirs(out, exist_ok=True)
+    only = os.environ.get("PART", "facade,door-l,door-r").split(",")
+    if "facade" in only:
+        render_part("facade.png", facade, warm)
+    if "door-l" in only:
+        render_part("door-l.png", lambda: leaf(-1), warm)
+    if "door-r" in only:
+        render_part("door-r.png", lambda: leaf(1), warm)

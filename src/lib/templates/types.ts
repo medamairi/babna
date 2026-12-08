@@ -73,16 +73,29 @@ export interface SignatureStyle {
    * ChungDoi's themed models do: the place tells the theme (Sidi Bou Saïd, desert, island...).
    */
   scene?: string;
+  /**
+   * The couple in watercolour (flora name), standing at the top of the invitation like ChungDoi's Qasr models:
+   * seen from behind, so no face is shown (Sahara: jebba and kaftan, design/signature/_generator/couple.py).
+   */
+  couple?: string;
   /** Wide watercolour panorama (flora name) that separates the hero from the rest and closes the page. */
   strip?: string;
+  /** The panorama stays faint in the background, behind the next section, instead of a full-colour band. */
+  stripSoft?: boolean;
   /** Petals that burst out when the card opens (ChungDoi-style); off for professional templates. */
   petals?: string[];
   /** Gold arch drawn around the names, as on a framed stationery card. */
   arch?: boolean;
   /** Opening: gatefold card with ribbon (default) or an envelope whose flap is sealed. */
-  gate?: "gatefold" | "envelope" | "door" | "badge" | "slide" | "palace";
+  gate?: "gatefold" | "envelope" | "door" | "badge" | "slide" | "palace" | "portal" | "none";
   /** Rendered entrance (public/signature/<folder>/hall, door-l, door-r, frame .webp) for the palace gate. */
   palace?: string;
+  /**
+   * Themed door for the portal gate (Dec 8 2026, after inviti.tn): folder of public/signature/portal/<theme>
+   * holding facade.webp (wall, doorway transparent), door-l.webp, door-r.webp (the leaves, full frame) and
+   * view.webp (the place seen through the door, also the hero's background).
+   */
+  portal?: string;
   /** Art-deco gold corners (pro events). */
   deco?: boolean;
   /** Gold foil confetti on the cover and the hero (birthdays). */

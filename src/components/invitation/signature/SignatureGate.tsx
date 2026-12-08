@@ -15,6 +15,8 @@ interface Props {
   monogram: string;
   /** Folder of the rendered palace entrance (hall, door leaves, frame). */
   palace?: string;
+  /** Folder of a themed door (facade, two leaves, the view behind). */
+  portal?: string;
   sealSrc: string;
   sealLabel: string;
   hint: string;
@@ -47,6 +49,7 @@ export function SignatureGate({
   top,
   monogram,
   palace,
+  portal,
   sealSrc,
   sealLabel,
   hint,
@@ -83,7 +86,7 @@ export function SignatureGate({
     if (state !== "opening") return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     // the palace film ends the opening itself; the timer is only its safety net
-    const id = window.setTimeout(() => setState("open"), reduced ? 50 : kind === "palace" ? 12000 : 2700);
+    const id = window.setTimeout(() => setState("open"), reduced ? 50 : kind === "palace" || kind === "portal" ? 12000 : 2700);
     return () => window.clearTimeout(id);
   }, [state, kind]);
 
@@ -99,7 +102,7 @@ export function SignatureGate({
     <>
       {songUrl && <audio ref={audio} src={songUrl} preload="none" loop />}
       {children}
-      {petals && petals.length > 0 && state !== "closed" && !contained && <Petals colors={petals} />}
+      {petals && petals.length > 0 && state !== "closed" && !contained && !bypass && <Petals colors={petals} />}
       {state !== "open" && (
         <div
           className={s.gate}
@@ -109,7 +112,9 @@ export function SignatureGate({
           data-contained={contained ? "" : undefined}
         >
           <div className={s.gateInner}>
-            {kind === "palace" && palace ? (
+            {kind === "portal" && portal ? (
+              <Portal folder={portal} playing={state === "opening"} onEnd={finish} />
+            ) : kind === "palace" && palace ? (
               <PalaceFilm
                 folder={palace}
                 playing={state === "opening"}
@@ -194,7 +199,9 @@ export function SignatureGate({
                   <span className={s.badgeCode} aria-hidden />
                 </span>
               </button>
-            ) : kind === "palace" ? null : (
+            ) : kind === "palace" ? null : kind === "portal" ? (
+              <div className={`${s.gateTop} ${s.portalTop}`}>{top}</div>
+            ) : (
               <div className={s.gateTop}>{top}</div>
             )}
             {kind !== "badge" && (
@@ -205,7 +212,7 @@ export function SignatureGate({
                 aria-label={sealLabel}
                 disabled={state !== "closed"}
               >
-                {kind === "door" || kind === "palace" ? (
+                {kind === "portal" ? null : kind === "door" || kind === "palace" ? (
                   <Bow />
                 ) : (
                   (["a", "b"] as const).map((h) => (
@@ -345,6 +352,7 @@ function PalaceFilm({ folder, playing, onEnd, top }: { folder: string; playing: 
     if (!v.getAttribute("src")) v.src = `${folder}/opening.mp4`;
     const on = () => setRolling(true);
     v.addEventListener("playing", on, { once: true });
+    v.playbackRate = 0.8; // Mohamed: the opening felt too fast; 4 s film plays in 5 s
     const p = v.play();
     if (p) p.catch(() => setFallback(true)); // Low Power Mode or a blocked video: open with a zoom instead
     return () => v.removeEventListener("playing", on);
@@ -379,6 +387,33 @@ function PalaceFilm({ folder, playing, onEnd, top }: { folder: string; playing: 
       <div className={s.palPlaque}>{top}</div>
     </div>
   );
+}
+
+/**
+ * Themed door (Sidi Bou Saïd, Djerba, Tozeur, the medina): a real place seen through a door modelled in Blender.
+ * On the tap the leaves swing in slowly, the camera moves through the doorway and the view settles; about five
+ * seconds, all CSS on four still images (no video, nothing heavy before the tap).
+ */
+function Portal({ folder, playing, onEnd }: { folder: string; playing: boolean; onEnd: () => void }) {
+  useEffect(() => {
+    if (!playing) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const id = window.setTimeout(onEnd, reduced ? 50 : 5500);
+    return () => window.clearTimeout(id);
+  }, [playing, onEnd]);
+  /* eslint-disable @next/next/no-img-element -- pre-rendered stills of the door, above the fold */
+  return (
+    <div className={s.portalStage} aria-hidden>
+      <img className={s.portalView} src={`${folder}/view.webp`} alt="" />
+      <div className={s.portalMove}>
+        <img className={s.portalFacade} src={`${folder}/facade.webp`} alt="" fetchPriority="high" />
+        <img className={`${s.portalLeaf} ${s.portalLeafL}`} src={`${folder}/door-l.webp`} alt="" fetchPriority="high" />
+        <img className={`${s.portalLeaf} ${s.portalLeafR}`} src={`${folder}/door-r.webp`} alt="" fetchPriority="high" />
+      </div>
+      <div className={s.portalVeil} />
+    </div>
+  );
+  /* eslint-enable @next/next/no-img-element */
 }
 
 /**
