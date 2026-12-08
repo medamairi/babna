@@ -607,9 +607,9 @@ const palais: SignatureStyle = {
 };
 
 /**
- * SG17 Dar (Dec 8 2026): a door of the Tunis medina, mustard yellow with black studs under a horseshoe arch of
- * black and white stone, modelled in Blender (design/signature/_generator/themed_doors.py dar); it opens onto
- * the patio of Dar Ben Abdallah (white marble, blue balconies, CC BY-SA). Champagne gilding, blue-grey ink.
+ * SG17 Dar (Dec 8 2026): the v3 Palais film kept as its own template when Palais moved to a bright ivory hall.
+ * The carved door opens onto the patio of Dar Ben Abdallah in the Tunis medina (white marble, blue balconies,
+ * CC BY-SA), champagne gilding, cool daylight, blue-grey ink. Film: design/signature/_generator/dar_film.py.
  */
 const dar: SignatureStyle = {
   paper: "#F3F5F4",
@@ -622,8 +622,8 @@ const dar: SignatureStyle = {
   sealInk: "#5A5547",
   verse: "rum-21",
   swatches: [],
-  gate: "portal",
-  portal: "/signature/portal/dar",
+  gate: "palace",
+  palace: "/signature/dar",
   fonts: { arDisplay: "Aref Ruqaa", frDisplay: "Pinyon Script" },
   flora: {
     coverLeft: [],
@@ -742,8 +742,8 @@ const sahara: SignatureStyle = {
   verse: "rum-21",
   swatches: [],
   heart: "#C95A9E",
-  gate: "portal",
-  portal: "/signature/portal/sah",
+  gate: "envelope",
+  couple: "sah-couple",
   scene: "sah-scene",
   strip: "sah-strip",
   fonts: { arDisplay: "Aref Ruqaa", frDisplay: "Pinyon Script", scaleAr: 0.92, scaleFr: 1.0 },
@@ -1172,7 +1172,7 @@ export const SIGNATURE_TEMPLATES: TemplateDefinition[] = [
     fonts: { latin: "Cormorant Garamond", arabic: "Amiri" },
     eventTypes: ["wedding", "engagement"],
     idea: "The village in watercolour at the edges: bougainvillea, blue doors and moucharabieh, the gulf from the Café des Délices, jasmine.",
-    opening: "A studded blue door in a whitewashed wall swings open slowly onto a terrace over the gulf of Tunis.",
+    opening: "A studded blue door in a whitewashed wall swings open slowly onto a whitewashed stepped alley with blue moucharabieh.",
     fit: "Weddings and engagements by the sea, summer evenings",
     sort: 14,
     hq: [0],
@@ -1224,7 +1224,7 @@ export const SIGNATURE_TEMPLATES: TemplateDefinition[] = [
     fonts: { latin: "Cormorant Garamond", arabic: "Amiri" },
     eventTypes: ["wedding", "engagement"],
     idea: "The oasis and the dunes in cool watercolour at the edges: date clusters, a palm with bougainvillea, a dune, a caravan of Douz.",
-    opening: "A palm-wood door with three knockers, in a Tozeur wall of patterned brick, opens onto palms on the dunes.",
+    opening: "A sand-white envelope sealed with sage wax: the seal breaks, petals fly out and the bride and groom appear in the oasis, in kaftan and jebba.",
     fit: "Weddings and engagements in the south, desert evenings",
     sort: 16,
     hq: [0],
@@ -1245,9 +1245,9 @@ export const SIGNATURE_TEMPLATES: TemplateDefinition[] = [
     event: "wedding",
     fonts: { latin: "Cormorant Garamond", arabic: "Amiri" },
     eventTypes: ["wedding", "engagement"],
-    idea: "A yellow studded door of the Tunis medina under a black-and-white horseshoe arch, opening onto a palace patio.",
+    idea: "Ivory doors with champagne carving open onto the white marble patio of a palace in the Tunis medina.",
     opening:
-      "A studded medina door under a horseshoe arch swings open onto the patio of Dar Ben Abdallah, white marble under blue balconies.",
+      "A satin bow unties, the carved doors swing open and guests walk into the patio of Dar Ben Abdallah, white marble under blue balconies.",
     fit: "Weddings in the medina, traditional soirées",
     sort: 17,
     hq: [0],

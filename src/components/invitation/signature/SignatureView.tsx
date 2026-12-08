@@ -212,6 +212,10 @@ export function SignatureView({
                 {other === "ar" ? "العربية" : "Français"}
               </a>
             )}
+            {sg.couple && (
+              // eslint-disable-next-line @next/next/no-img-element -- a painted cut-out, first thing after the opening
+              <img className={s.heroCouple} src={`/signature/flora/${sg.couple}.webp`} alt="" width={682} height={760} />
+            )}
             {verse !== "none" && (
               <div data-rv>
                 <p className={`${s.bism} ${s.foil}`} lang="ar" dir="rtl">

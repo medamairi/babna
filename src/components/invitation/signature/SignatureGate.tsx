@@ -398,7 +398,7 @@ function Portal({ folder, playing, onEnd }: { folder: string; playing: boolean; 
   useEffect(() => {
     if (!playing) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const id = window.setTimeout(onEnd, reduced ? 50 : 5200);
+    const id = window.setTimeout(onEnd, reduced ? 50 : 5500);
     return () => window.clearTimeout(id);
   }, [playing, onEnd]);
   /* eslint-disable @next/next/no-img-element -- pre-rendered stills of the door, above the fold */
@@ -410,6 +410,7 @@ function Portal({ folder, playing, onEnd }: { folder: string; playing: boolean; 
         <img className={`${s.portalLeaf} ${s.portalLeafL}`} src={`${folder}/door-l.webp`} alt="" fetchPriority="high" />
         <img className={`${s.portalLeaf} ${s.portalLeafR}`} src={`${folder}/door-r.webp`} alt="" fetchPriority="high" />
       </div>
+      <div className={s.portalVeil} />
     </div>
   );
   /* eslint-enable @next/next/no-img-element */

@@ -73,6 +73,11 @@ export interface SignatureStyle {
    * ChungDoi's themed models do: the place tells the theme (Sidi Bou Saïd, desert, island...).
    */
   scene?: string;
+  /**
+   * The couple in watercolour (flora name), standing at the top of the invitation like ChungDoi's Qasr models:
+   * seen from behind, so no face is shown (Sahara: jebba and kaftan, design/signature/_generator/couple.py).
+   */
+  couple?: string;
   /** Wide watercolour panorama (flora name) that separates the hero from the rest and closes the page. */
   strip?: string;
   /** Petals that burst out when the card opens (ChungDoi-style); off for professional templates. */

@@ -2050,6 +2050,26 @@
   mask-image: linear-gradient(to bottom, black 30%, transparent 95%);
   pointer-events: none;
 }
+/* the couple stands at the top of the invitation, in the faded scene, then the verse and names follow */
+.heroCouple {
+  position: relative;
+  display: block;
+  width: auto;
+  height: min(46dvh, 380px);
+  margin: 0.5rem auto 1.25rem;
+  animation: coupleIn 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.3s both;
+}
+@keyframes coupleIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .heroCouple {
+    animation: none;
+  }
+}
 .strip {
   position: relative;
   margin-inline: -6%;
@@ -2223,6 +2243,27 @@
     transform: scale(1);
   }
 }
+/* after stepping through, the place melts into paper and becomes the soft veil at the top of the invitation
+   (same look as .heroPortal), so the page appears under it without a cut */
+.portalVeil {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--sg-paper) 68%, transparent) 0%,
+    color-mix(in srgb, var(--sg-paper) 68%, transparent) 14%,
+    var(--sg-paper) 71%
+  );
+}
+.gate[data-kind="portal"][data-state="opening"] .portalVeil {
+  animation: portalVeil 1.8s ease-in-out 3.6s both;
+}
+@keyframes portalVeil {
+  to {
+    opacity: 1;
+  }
+}
 /* the whole door is the button */
 .gate[data-kind="portal"] .seal {
   left: var(--door-x);
@@ -2280,13 +2321,14 @@
   animation: none;
 }
 .gate[data-kind="portal"][data-fading] {
-  animation: gateOut 0.7s ease forwards;
+  animation: gateOut 0.9s ease forwards;
 }
 @media (prefers-reduced-motion: reduce) {
   .gate[data-kind="portal"][data-state="opening"] .portalLeafL,
   .gate[data-kind="portal"][data-state="opening"] .portalLeafR,
   .gate[data-kind="portal"][data-state="opening"] .portalMove,
-  .gate[data-kind="portal"][data-state="opening"] .portalView {
+  .gate[data-kind="portal"][data-state="opening"] .portalView,
+  .gate[data-kind="portal"][data-state="opening"] .portalVeil {
     animation: none;
   }
 }
