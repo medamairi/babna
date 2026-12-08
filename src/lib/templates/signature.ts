@@ -690,7 +690,7 @@ const sidiBouSaid: SignatureStyle = {
   },
 };
 
-/** SG15 Djerba (Dec 8 2026): clean lagoon colours, no images and no opening: the invitation shows at once (Mohamed, Dec 8 evening). */
+/** SG15 Djerba (Dec 8 2026): the island at the edges, in watercolour (fishing boat, flamingos of Guellala, palm, a white door under bougainvillea, the lagoon); no opening, the invitation shows at once. */
 const djerba: SignatureStyle = {
   petals: ["#F2A7B8", "#F7C6D0", "#FFFFFF"],
   paper: "#F6F9F9",
@@ -705,16 +705,24 @@ const djerba: SignatureStyle = {
   swatches: [],
   heart: "#EE9AAE",
   gate: "none",
+  scene: "dje-scene",
+  strip: "dje-strip",
   fonts: { arDisplay: "Reem Kufi", frDisplay: "Italianno", arWeight: 600, scaleAr: 0.8, scaleFr: 1.28 },
   flora: {
-    coverLeft: [],
-    coverRight: [],
+    coverLeft: [
+      { src: "dje-palm", w: 230, left: -70, top: -40, rot: 0 },
+      { src: "dje-boat", w: 230, left: -80, bottom: 10, rot: 0 },
+    ],
+    coverRight: [{ src: "dje-flamingos", w: 260, right: -90, top: 120, rot: 0 }],
     heroTop: [],
-    heroBottom: [],
-    calendar: [],
-    programme: [],
-    dress: [],
-    closing: [],
+    heroBottom: [{ src: "dje-flamingos", w: 220, right: -80, bottom: -40, rot: 0, sway: 12 }],
+    calendar: [{ src: "dje-door", w: 170, right: -80, top: 20, rot: 0 }],
+    programme: [{ src: "dje-boat", w: 200, left: -95, top: 0, rot: 0 }],
+    dress: [{ src: "dje-palm", w: 150, right: -60, top: -40, rot: 0 }],
+    closing: [
+      { src: "dje-palm", w: 200, left: -70, bottom: -10, rot: 0 },
+      { src: "dje-door", w: 200, right: -90, bottom: -20, rot: 0 },
+    ],
   },
 };
 
@@ -1183,7 +1191,7 @@ export const SIGNATURE_TEMPLATES: TemplateDefinition[] = [
     event: "wedding",
     fonts: { latin: "Cormorant Garamond", arabic: "Amiri" },
     eventTypes: ["wedding", "engagement"],
-    idea: "Clean and airy in the colours of the lagoon: turquoise ink, flamingo pink, white paper, nothing else.",
+    idea: "The island in watercolour at the edges: a fishing boat, the flamingos of Guellala, palms, a white door under bougainvillea, the lagoon.",
     opening: "No opening: the invitation appears at once, with a soft rise of the text.",
     fit: "Weddings and engagements by the sea, island weddings",
     sort: 15,

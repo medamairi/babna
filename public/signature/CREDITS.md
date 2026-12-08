@@ -31,7 +31,7 @@ Source files on Wikimedia Commons, cut out by design/signature/_generator/cutout
 seal-gold.webp and seal-red.webp (Blender renders) and grain.webp (generated paper grain) are Babna's own.
 flora/*-d.webp are opaque versions of the plates above (same sources), cut out for dark paper.
 palais/ (cover, opening film, hall): Babna's own Blender render of the door, the garland and the whole palace hall (design/signature/_generator/palais_film.py and palais_hall.py; the garland uses the Redouté cut-outs above). No photograph.
-portal/ (Sidi Bou Saïd door opening): the four doors and their walls are Babna's own Blender renders (design/signature/_generator/themed_doors.py; the leaf shadows use the Redouté cut-outs above). The view behind each door is a photograph from Wikimedia Commons, cropped and graded, shared under its source's licence:
+portal/ (Sidi Bou Saïd door opening): the door and its wall are Babna's own Blender render (design/signature/_generator/themed_doors.py; the leaf shadows use the Redouté cut-outs above). The view behind the door is a photograph from Wikimedia Commons, cropped and graded, shared under its source's licence:
 | file | photograph | author, licence |
 | --- | --- | --- |
 | portal/sbs/view.webp | commons.wikimedia.org/wiki/File:Tunis_0277_2013.jpg | Bengt Nyman, CC BY 2.0 |
@@ -46,8 +46,14 @@ Sidi Bou Saïd watercolours (flora/sbs-*.webp): painted by Babna's own filter (d
 | flora/sbs-grille.webp | commons.wikimedia.org/wiki/File:منح_دار_العنابي_بضاحية_سيدي_بوسعيد_-_25.jpeg | Wildtunis, CC BY-SA 3.0 |
 | flora/sbs-doorflowers.webp | commons.wikimedia.org/wiki/File:Sidi_Bou_Saïd_Tür.JPG | Benreis, CC BY-SA 3.0 |
 seal-blue.webp is Babna's own Blender render.
-Sahara watercolour (flora/sah-scene.webp), painted the same way, each shared under its source's licence:
+Djerba and Sahara watercolours (flora/dje-*.webp, flora/sah-scene.webp), painted the same way, each shared under its source's licence:
 | file | photograph | author, licence |
 | --- | --- | --- |
+| flora/dje-scene.webp | commons.wikimedia.org/wiki/File:Djerba_el_mouradi_menzel_hotel-4.jpg | SuperManu, CC BY-SA 3.0 |
+| flora/dje-palm.webp | commons.wikimedia.org/wiki/File:Djerba_el_mouradi_menzel_hotel_beach-4.jpg | SuperManu, CC BY-SA 3.0 |
+| flora/dje-strip.webp | commons.wikimedia.org/wiki/File:Groupe_de_plusieurs_barques_de_pécheur_-_djerba_-_tunisie.jpg | Skander zarrad, CC BY-SA 4.0 |
+| flora/dje-boat.webp | commons.wikimedia.org/wiki/File:Port_de_Houmt_Souk-04-phileole.jpg | phileole, CC BY 2.0 |
+| flora/dje-flamingos.webp | commons.wikimedia.org/wiki/File:Un_groupe_de_flamants_roses_à_Guellala_-_Djerba.jpg | Skander zarrad, CC BY-SA 4.0 |
+| flora/dje-door.webp | commons.wikimedia.org/wiki/File:Djerba2022_006.jpg | YAsmaSalhi, CC BY-SA 4.0 |
 | flora/sah-scene.webp | commons.wikimedia.org/wiki/File:Bled_El_Hadhar_valley_in_Tozeur,_Tunisia_(Djerid_Oasis).jpg | Rawen Ab, CC BY-SA 4.0 |
 Quran text: Uthmani script from the Noble Qur'an Encyclopedia (quranenc.com), via npm quran-json 3.1.2.
