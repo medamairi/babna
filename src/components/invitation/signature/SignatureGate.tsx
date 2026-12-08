@@ -83,7 +83,7 @@ export function SignatureGate({
     if (state !== "opening") return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     // the palace film ends the opening itself; the timer is only its safety net
-    const id = window.setTimeout(() => setState("open"), reduced ? 50 : kind === "palace" ? 9000 : 2700);
+    const id = window.setTimeout(() => setState("open"), reduced ? 50 : kind === "palace" ? 12000 : 2700);
     return () => window.clearTimeout(id);
   }, [state, kind]);
 
@@ -319,6 +319,7 @@ function PalaceFilm({ folder, playing, onEnd, top }: { folder: string; playing: 
   const video = useRef<HTMLVideoElement>(null);
   const [src, setSrc] = useState<string>();
   const [rolling, setRolling] = useState(false);
+  const [fallback, setFallback] = useState(false);
 
   useEffect(() => {
     const load = () => setSrc(`${folder}/opening.mp4`);
@@ -339,19 +340,28 @@ function PalaceFilm({ folder, playing, onEnd, top }: { folder: string; playing: 
     const v = video.current;
     if (!v) return;
     v.muted = true;
-    // tapped before the page finished loading: fetch the film now
+    // Phones (iOS Safari, Android data saver) ignore preload and never fire canplay before play(): start the film
+    // right away, inside the tap, and show it once frames really flow.
     if (!v.getAttribute("src")) v.src = `${folder}/opening.mp4`;
-    const go = () => {
-      setRolling(true);
-      void v.play().catch(() => onEnd());
-    };
-    if (v.readyState >= 3) go();
-    else v.addEventListener("canplay", go, { once: true });
-    return () => v.removeEventListener("canplay", go);
+    const on = () => setRolling(true);
+    v.addEventListener("playing", on, { once: true });
+    const p = v.play();
+    if (p) p.catch(() => setFallback(true)); // Low Power Mode or a blocked video: open with a zoom instead
+    return () => v.removeEventListener("playing", on);
   }, [playing, folder, onEnd]);
 
+  useEffect(() => {
+    if (!fallback) return;
+    const id = window.setTimeout(onEnd, 1900);
+    return () => window.clearTimeout(id);
+  }, [fallback, onEnd]);
+
   return (
-    <div className={s.palStage} data-rolling={rolling ? "" : undefined}>
+    <div className={s.palStage} data-rolling={rolling ? "" : undefined} data-fallback={fallback ? "" : undefined}>
+      {fallback && (
+        // eslint-disable-next-line @next/next/no-img-element -- the hall behind the door, only when the film cannot play
+        <img className={s.palHall} src={`${folder}/hall.webp`} alt="" />
+      )}
       {/* eslint-disable-next-line @next/next/no-img-element -- the closed door, first frame of the film */}
       <img className={s.palCover} src={`${folder}/cover.webp`} alt="" fetchPriority="high" />
       <video
