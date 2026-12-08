@@ -5,7 +5,11 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Reac
 import s from "./signature.module.css";
 
 interface Props {
-  /** gatefold: two panels tied by a ribbon. envelope: a pointed flap sealed with wax, the envelope slides away. */
+  /**
+   * gatefold: two panels tied by a ribbon. envelope: a pointed flap sealed with wax, the envelope slides away.
+   * curtain: satin drapes part to the sides. veil: a lace-edged tulle veil lifts away. bloom: the cover opens
+   * in a widening circle from the seal, its flowers drifting outward.
+   */
   kind?: NonNullable<SignatureStyle["gate"]>;
   /** Botanical cut-outs printed on each panel of the card (server-rendered). */
   left: ReactNode;
@@ -152,6 +156,29 @@ export function SignatureGate({
                 <div className={s.envHalfL}>{left}</div>
                 <div className={s.envHalfR}>{right}</div>
               </>
+            ) : kind === "curtain" ? (
+              <>
+                {(["L", "R"] as const).map((side) => (
+                  <div key={side} className={`${s.drape} ${side === "L" ? s.drapeL : s.drapeR}`}>
+                    <span className={s.drapeTie} />
+                  </div>
+                ))}
+                <div className={s.envHalfL}>{left}</div>
+                <div className={s.envHalfR}>{right}</div>
+                <span className={s.valance} />
+              </>
+            ) : kind === "veil" ? (
+              <div className={s.veil}>
+                <span className={s.veilLace} />
+                <div className={s.envHalfL}>{left}</div>
+                <div className={s.envHalfR}>{right}</div>
+              </div>
+            ) : kind === "bloom" ? (
+              <div className={s.bloom}>
+                <span className={s.bloomRing} />
+                <div className={s.envHalfL}>{left}</div>
+                <div className={s.envHalfR}>{right}</div>
+              </div>
             ) : kind === "envelope" ? (
               <div className={s.env}>
                 <span className={s.envBottom} />

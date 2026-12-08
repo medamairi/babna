@@ -2338,3 +2338,272 @@
     animation: none;
   }
 }
+
+/* ---------------------------------------------------------------- curtain: satin drapes part to the sides */
+.gate[data-kind="curtain"] .gateInner::before,
+.gate[data-kind="veil"] .gateInner::before,
+.gate[data-kind="bloom"] .gateInner::before {
+  display: none;
+}
+.drape {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 51%;
+  background:
+    linear-gradient(to bottom, rgb(255 255 255 / 0.25), transparent 30%, rgb(0 0 0 / 0.04)),
+    repeating-linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--sg-ribbon) 88%, white) 0 14px,
+      color-mix(in srgb, var(--sg-ribbon-edge) 55%, var(--sg-ribbon)) 22px,
+      color-mix(in srgb, var(--sg-ribbon) 70%, white) 30px,
+      color-mix(in srgb, var(--sg-ribbon) 92%, white) 44px
+    );
+  box-shadow: inset 0 0 40px rgb(80 60 30 / 0.12);
+  transition: transform 3.4s cubic-bezier(0.45, 0, 0.2, 1) 0.6s, filter 3.4s 0.6s;
+  will-change: transform;
+}
+.drapeL {
+  left: 0;
+  transform-origin: 0 0;
+  border-right: 1px solid color-mix(in srgb, var(--sg-ribbon-edge) 60%, transparent);
+}
+.drapeR {
+  right: 0;
+  transform-origin: 100% 0;
+  border-left: 1px solid color-mix(in srgb, var(--sg-ribbon-edge) 60%, transparent);
+}
+/* the tie-back: a gold cord gathered at mid-height on the outer edge */
+.drapeTie {
+  position: absolute;
+  top: 62%;
+  width: 46px;
+  height: 10px;
+  border-radius: 6px;
+  background: linear-gradient(var(--sg-gold-3), var(--sg-gold-2) 60%, var(--sg-gold-1));
+  box-shadow: 0 2px 4px rgb(60 40 15 / 0.25);
+  opacity: 0;
+  transition: opacity 1.2s 2.2s;
+}
+.drapeL .drapeTie {
+  left: 0;
+}
+.drapeR .drapeTie {
+  right: 0;
+}
+.valance {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 58px;
+  z-index: 3;
+  background: repeating-linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--sg-ribbon) 80%, white) 0 18px,
+    color-mix(in srgb, var(--sg-ribbon-edge) 50%, var(--sg-ribbon)) 26px,
+    color-mix(in srgb, var(--sg-ribbon) 85%, white) 36px
+  );
+  mask: radial-gradient(circle at 50% 100%, transparent 15px, #000 15.5px) 0 0 / 40px 100% repeat-x;
+  border-bottom: 2px solid var(--sg-gold-2);
+  box-shadow: 0 4px 10px rgb(60 40 15 / 0.12);
+  transition: transform 1.6s cubic-bezier(0.5, 0, 0.3, 1) 2.6s;
+}
+.gate[data-kind="curtain"][data-state="opening"] .drapeL {
+  transform: scaleX(0.16) skewY(-2deg);
+  filter: brightness(0.94);
+}
+.gate[data-kind="curtain"][data-state="opening"] .drapeR {
+  transform: scaleX(0.16) skewY(2deg);
+  filter: brightness(0.94);
+}
+.gate[data-kind="curtain"][data-state="opening"] .drapeTie {
+  opacity: 1;
+}
+.gate[data-kind="curtain"][data-state="opening"] .valance {
+  transform: translateY(-110%);
+}
+.gate[data-kind="curtain"] .envHalfL,
+.gate[data-kind="curtain"] .envHalfR {
+  transition: opacity 1.4s 0.5s;
+}
+.gate[data-kind="curtain"][data-state="opening"] .envHalfL,
+.gate[data-kind="curtain"][data-state="opening"] .envHalfR {
+  opacity: 0;
+}
+.gate[data-kind="curtain"][data-state="opening"] {
+  animation: gateOut 1s ease 4.4s forwards;
+}
+
+/* ---------------------------------------------------------------- veil: lace-edged tulle lifts away */
+.veil {
+  position: absolute;
+  inset: 0;
+  background-color: color-mix(in srgb, var(--sg-paper) 80%, white);
+  background-image:
+    linear-gradient(100deg, transparent 20%, rgb(255 255 255 / 0.45) 35%, transparent 50%, rgb(255 255 255 / 0.3) 70%, transparent 85%),
+    radial-gradient(circle, color-mix(in srgb, var(--sg-gold-2) 45%, transparent) 0.9px, transparent 1.3px),
+    radial-gradient(circle, color-mix(in srgb, var(--sg-gold-3) 50%, transparent) 0.7px, transparent 1.1px),
+    url(/signature/grain.webp);
+  background-size: 100% 100%, 10px 10px, 10px 10px, 384px;
+  background-position: 0 0, 0 0, 5px 5px, 0 0;
+  background-blend-mode: normal, normal, normal, multiply;
+  box-shadow: 0 10px 30px rgb(60 40 30 / 0.18);
+  transform-origin: 50% 0;
+  transition:
+    transform 3.6s cubic-bezier(0.5, 0, 0.2, 1) 0.6s,
+    opacity 2s 2.4s;
+}
+.veilLace {
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 46px;
+  background:
+    radial-gradient(circle at 50% 0, transparent 9px, var(--sg-gold-2) 9.5px 10.5px, transparent 11px) 0 0 / 30px 30px repeat-x,
+    radial-gradient(circle at 50% 0, color-mix(in srgb, var(--sg-paper) 82%, white) 14px, transparent 14.5px) 0 0 / 30px 30px repeat-x;
+  transform: translateY(100%);
+}
+.gate[data-kind="veil"][data-state="opening"] .veil {
+  transform: translateY(-104%) scaleY(0.9);
+  opacity: 0.4;
+}
+.gate[data-kind="veil"][data-state="opening"] {
+  animation: gateOut 1s ease 4.4s forwards;
+}
+
+/* ---------------------------------------------------------------- bloom: the cover opens in a circle */
+@property --bloom-r {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+.bloom {
+  position: absolute;
+  inset: 0;
+  --bloom-r: 0px;
+  background-color: var(--sg-paper);
+  background-image: url(/signature/grain.webp);
+  background-size: 384px;
+  background-blend-mode: multiply;
+  mask: radial-gradient(circle at 50% 56%, transparent var(--bloom-r), #000 calc(var(--bloom-r) + 2px));
+  transition: --bloom-r 3.6s cubic-bezier(0.55, 0, 0.25, 1) 0.7s;
+}
+.bloomRing {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: 230px;
+  height: 230px;
+  margin: -115px 0 0 -115px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--sg-gold-2) 70%, transparent);
+  box-shadow:
+    0 0 0 8px color-mix(in srgb, var(--sg-paper) 100%, transparent),
+    0 0 0 9px color-mix(in srgb, var(--sg-gold-2) 40%, transparent);
+  transition:
+    transform 3.6s cubic-bezier(0.55, 0, 0.25, 1) 0.7s,
+    opacity 2s 1.6s;
+}
+.gate[data-kind="bloom"][data-state="opening"] .bloom {
+  --bloom-r: 120vmax;
+}
+.gate[data-kind="bloom"][data-state="opening"] .bloomRing {
+  transform: scale(5);
+  opacity: 0;
+}
+.gate[data-kind="bloom"] .envHalfL,
+.gate[data-kind="bloom"] .envHalfR {
+  transition: transform 3.6s cubic-bezier(0.55, 0, 0.25, 1) 0.7s;
+}
+.gate[data-kind="bloom"][data-state="opening"] .envHalfL {
+  transform: translateX(-40%) scale(1.15);
+}
+.gate[data-kind="bloom"][data-state="opening"] .envHalfR {
+  transform: translateX(40%) scale(1.15);
+}
+.gate[data-kind="bloom"][data-state="opening"] {
+  animation: gateOut 1s ease 4.4s forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .drape,
+  .valance,
+  .veil,
+  .bloom,
+  .bloomRing {
+    transition: none;
+  }
+}
+
+/* Calendar frame (Dec 9, after ChungDoi's Qasr cartouche): SVG frame + corner flora around the month grid. */
+.calFrame {
+  position: relative;
+  width: min(86%, 340px);
+  aspect-ratio: 360 / 430;
+  margin: 26px auto 0;
+}
+.calArt {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  z-index: 0;
+}
+.calFill {
+  fill: var(--sg-paper);
+  filter: brightness(1.045) drop-shadow(0 6px 14px color-mix(in srgb, var(--sg-gold-1) 14%, transparent));
+}
+.calLine {
+  fill: none;
+  stroke: var(--sg-gold-2);
+  stroke-width: 1.6;
+}
+.calLine2 {
+  fill: none;
+  stroke: var(--sg-gold-2);
+  stroke-width: 0.7;
+  opacity: 0.8;
+}
+.calCrest path {
+  fill: var(--sg-gold-2);
+  stroke: var(--sg-gold-2);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+}
+.calCrest path[fill="none"] {
+  fill: none;
+}
+.calDot {
+  fill: var(--sg-gold-2);
+}
+.calFrame .flora {
+  z-index: 2;
+}
+.calInner {
+  position: absolute;
+  inset: 9% 8% 10%;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.calFrame[data-kind="arch"] .calInner,
+.calFrame[data-kind="round"] .calInner {
+  inset: 24% 9% 5%;
+}
+.calInner .month {
+  margin-top: 0;
+}
+.calInner .cal {
+  margin-top: 12px;
+  width: 100%;
+  gap: 2px 0;
+  font-size: 15px;
+}
+.calInner .cal span {
+  height: 30px;
+  line-height: 30px;
+}
+.calInner .cal .on svg {
+  width: 38px;
+  height: 36px;
+  margin: -19px 0 0 -19px;
+}

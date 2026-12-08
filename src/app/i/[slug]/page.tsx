@@ -12,9 +12,12 @@ type Props = PageProps<"/i/[slug]">;
 
 async function load({ params, searchParams }: Props) {
   const { slug } = await params;
-  const { lang, opening, to, gate } = await searchParams;
-  const invitation = await getPublishedInvitation(slug);
-  if (!invitation) notFound();
+  const { lang, opening, to, gate, palette } = await searchParams;
+  const found = await getPublishedInvitation(slug);
+  if (!found) notFound();
+  // Demo links can show any palette (/demo-magnolia?palette=2) for the catalogue.
+  const paletteNo = slug.startsWith("demo-") && typeof palette === "string" ? Number.parseInt(palette, 10) : NaN;
+  const invitation = Number.isInteger(paletteNo) && paletteNo >= 1 ? { ...found, paletteIndex: paletteNo - 1 } : found;
   const template = getTemplate(invitation.templateCode);
   if (!template) notFound();
   const wanted = typeof lang === "string" && isLocale(lang) ? lang : undefined;
@@ -24,7 +27,7 @@ async function load({ params, searchParams }: Props) {
   const openingOverride = slug.startsWith("demo-") && isOpeningKey(opening) ? opening : undefined;
   // Personal link (?to=Name): the guest's name on the cover of Signature templates.
   const guestName = typeof to === "string" ? to.replace(/[<>]/g, "").trim().slice(0, 60) || undefined : undefined;
-  const gates = ["gatefold", "envelope", "door", "badge", "slide", "palace", "portal"] as const;
+  const gates = ["gatefold", "envelope", "door", "badge", "slide", "palace", "portal", "curtain", "veil", "bloom", "none"] as const;
   const gateOverride = slug.startsWith("demo-") ? gates.find((g) => g === gate) : undefined;
   return { invitation, template, locale, openingOverride, guestName, gateOverride };
 }

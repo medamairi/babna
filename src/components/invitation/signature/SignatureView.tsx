@@ -42,7 +42,9 @@ export function SignatureView({
   draftLabel,
   guestName,
 }: Props) {
-  const sg = template.signature;
+  // Palette 2, 3... swap in the style's colour variant (paper, ink, gilding, ribbon, seal).
+  const variant = template.signature.variants?.[invitation.paletteIndex - 1]?.colours;
+  const sg = variant ? { ...template.signature, ...variant } : template.signature;
   const c = invitation.content;
   const L = t.signature;
   const palette = template.palettes[invitation.paletteIndex] ?? template.palettes[0];
@@ -308,11 +310,24 @@ export function SignatureView({
           {/* 2. Calendar with the day in a heart, countdown */}
           {big && dp && (
             <section data-rv className={`${s.section} ${s.calendar}`}>
-              <Flora pieces={sg.flora.calendar} />
+              <Flora pieces={sg.calFrame?.flora ? [] : sg.flora.calendar} />
               <p className={s.eyebrow}>{L.saveDate}</p>
               <h2 className={s.title}>{L.weMeet}</h2>
-              <p className={s.month}>{dp.monthYear}</p>
-              <MonthGrid ceremony={big} locale={locale} ring={!!conf} />
+              {sg.calFrame ? (
+                <div className={s.calFrame} data-kind={sg.calFrame.kind}>
+                  <CalendarFrameArt kind={sg.calFrame.kind} />
+                  {sg.calFrame.flora && <Flora pieces={sg.calFrame.flora} />}
+                  <div className={s.calInner}>
+                    <p className={s.month}>{dp.monthYear}</p>
+                    <MonthGrid ceremony={big} locale={locale} ring={!!conf} />
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <p className={s.month}>{dp.monthYear}</p>
+                  <MonthGrid ceremony={big} locale={locale} ring={!!conf} />
+                </>
+              )}
               {c.sections.countdown && (
                 <SignatureCountdown target={big.startsAt} locale={locale} units={t.units} today={t.today} />
               )}
@@ -522,11 +537,74 @@ function Flora({ pieces, eager = false, still = false }: { pieces: FloraPiece[];
               filter: p.filter,
               "--r": `${p.rot}deg`,
               "--d": `${p.sway ?? 10}s`,
+              scale: p.flip ? "-1 1" : undefined,
             } as CSSProperties
           }
         />
       ))}
     </div>
+  );
+}
+
+/**
+ * Frame drawn around the calendar, in the template's gold: a scalloped cartouche (floral templates, as ChungDoi's
+ * Qasr), a pointed Moorish arch (Dar, Sidi Bou, Djerba, Sahara), a round arch (Palais, between its columns) or
+ * stepped art-deco corners (pro templates). Two hairlines, a soft paper fill and a small crest top and bottom.
+ */
+function CalendarFrameArt({ kind }: { kind: NonNullable<SignatureStyle["calFrame"]>["kind"] }) {
+  const shape = (i: number) => {
+    // i = inset of the line from the outer edge (0 outer, 7 inner)
+    const x0 = 10 + i;
+    const x1 = 350 - i;
+    const y1 = 410 - i;
+    const P = (...n: number[]) => n.map((v) => Math.round(v * 10) / 10).join(" ");
+    if (kind === "arch")
+      return `M${P(x0, y1)}V${P(172 + i * 0.4)}C${P(x0, 98 + i, 108 + i * 0.6, 44 + i, 180, 14 + i * 1.3)}C${P(252 - i * 0.6, 44 + i, x1, 98 + i, x1, 172 + i * 0.4)}V${P(y1)}Z`;
+    if (kind === "round") return `M${P(x0, y1)}V180A${P(170 - i, 166 - i)} 0 0 1 ${P(x1, 180)}V${P(y1)}Z`;
+    const y0 = 22 + i;
+    const c = 24 - i * 0.5;
+    if (kind === "deco")
+      return `M${P(x0 + c, y0)}H${P(x1 - c)}V${P(y0 + c * 0.5)}H${P(x1 - c * 0.5)}V${P(y0 + c)}H${P(x1)}V${P(y1 - c)}H${P(x1 - c * 0.5)}V${P(y1 - c * 0.5)}H${P(x1 - c)}V${P(y1)}H${P(x0 + c)}V${P(y1 - c * 0.5)}H${P(x0 + c * 0.5)}V${P(y1 - c)}H${P(x0)}V${P(y0 + c)}H${P(x0 + c * 0.5)}V${P(y0 + c * 0.5)}H${P(x0 + c)}Z`;
+    // cartouche: concave corners and a raised scallop in the middle of the top and bottom edges
+    const k = i * 0.4;
+    return [
+      `M${P(x0 + c, y0)}H${P(150 + i * 0.3)}`,
+      `C${P(160, y0, 166, y0 - 10 + k, 180, y0 - 12 + k)}C${P(194, y0 - 10 + k, 200, y0, 210 - i * 0.3, y0)}`,
+      `H${P(x1 - c)}A${P(c, c)} 0 0 0 ${P(x1, y0 + c)}V${P(y1 - c)}A${P(c, c)} 0 0 0 ${P(x1 - c, y1)}H${P(210 - i * 0.3)}`,
+      `C${P(200, y1, 194, y1 + 10 - k, 180, y1 + 12 - k)}C${P(166, y1 + 10 - k, 160, y1, 150 + i * 0.3, y1)}`,
+      `H${P(x0 + c)}A${P(c, c)} 0 0 0 ${P(x0, y1 - c)}V${P(y0 + c)}A${P(c, c)} 0 0 0 ${P(x0 + c, y0)}Z`,
+    ].join("");
+  };
+  const crest = (y: number, up: boolean) => (
+    <g className={s.calCrest} transform={`translate(180 ${y}) scale(1 ${up ? 1 : -1})`}>
+      <path d="M0 -9L6 0 0 9-6 0Z" />
+      <path d="M-8 0C-16 -8-28 -8-34 -2M8 0C16 -8 28 -8 34 -2M-8 2C-18 8-30 6-38 0M8 2C18 8 30 6 38 0" fill="none" />
+    </g>
+  );
+  return (
+    <svg className={s.calArt} viewBox="0 0 360 430" preserveAspectRatio="xMidYMid meet" aria-hidden>
+      <path className={s.calFill} d={shape(0)} />
+      <path className={s.calLine} d={shape(0)} />
+      <path className={s.calLine2} d={shape(7)} />
+      {kind === "cartouche" && (
+        <>
+          {crest(12, true)}
+          {crest(418, false)}
+        </>
+      )}
+      {(kind === "arch" || kind === "round") && (
+        <>
+          <circle className={s.calDot} cx="180" cy={kind === "arch" ? 6 : 8} r="3.2" />
+          {crest(418, false)}
+        </>
+      )}
+      {kind === "deco" && (
+        <g className={s.calCrest}>
+          <path d="M162 22L180 8 198 22M168 22L180 13 192 22" fill="none" />
+          <path d="M162 410L180 424 198 410M168 410L180 419 192 410" fill="none" />
+        </g>
+      )}
+    </svg>
   );
 }
 
