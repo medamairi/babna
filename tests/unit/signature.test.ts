@@ -15,6 +15,8 @@ describe("Signature collection", () => {
       expect(existsSync(`public/signature/seal-${sg.seal}.webp`), t.code).toBe(true);
       for (const piece of Object.values(sg.flora).flat())
         expect(existsSync(`public/signature/flora/${piece.src}.webp`), `${t.code} ${piece.src}`).toBe(true);
+      for (const name of [sg.scene, sg.strip].filter(Boolean))
+        expect(existsSync(`public/signature/flora/${name}.webp`), `${t.code} ${name}`).toBe(true);
       t.palettes.forEach((_, i) => expect(existsSync(`public${illustrationUrl(t, i)}`), t.code).toBe(true));
       expect(defaultOpening(t)).toBe("seal");
       if (sg.palace)

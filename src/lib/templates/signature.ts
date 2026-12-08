@@ -652,6 +652,79 @@ const sidiBouSaid: SignatureStyle = {
   },
 };
 
+
+/** SG15 Djerba (Dec 8 2026): the island at the edges, in watercolour (fishing boat, flamingos of Guellala, palm, a white door under bougainvillea, the lagoon). */
+const djerba: SignatureStyle = {
+  petals: ["#F2A7B8", "#F7C6D0", "#FFFFFF"],
+  paper: "#F6F9F9",
+  ink: "#1D4F5C",
+  inkSoft: "#557582",
+  gold: ["#17657A", "#4FA3B5", "#BFE3EA"],
+  ribbon: "#E8F3F4",
+  ribbonEdge: "#B4D6DC",
+  seal: "blue",
+  sealInk: "#173A66",
+  verse: "rum-21",
+  swatches: [],
+  heart: "#EE9AAE",
+  gate: "envelope",
+  scene: "dje-scene",
+  strip: "dje-strip",
+  fonts: { arDisplay: "Reem Kufi", frDisplay: "Italianno", arWeight: 600, scaleAr: 0.8, scaleFr: 1.28 },
+  flora: {
+    coverLeft: [
+      { src: "dje-palm", w: 230, left: -70, top: -40, rot: 0 },
+      { src: "dje-boat", w: 230, left: -80, bottom: 10, rot: 0 },
+    ],
+    coverRight: [{ src: "dje-flamingos", w: 260, right: -90, top: 120, rot: 0 }],
+    heroTop: [],
+    heroBottom: [{ src: "dje-flamingos", w: 220, right: -80, bottom: -40, rot: 0, sway: 12 }],
+    calendar: [{ src: "dje-door", w: 170, right: -80, top: 20, rot: 0 }],
+    programme: [{ src: "dje-boat", w: 200, left: -95, top: 0, rot: 0 }],
+    dress: [{ src: "dje-palm", w: 150, right: -60, top: -40, rot: 0 }],
+    closing: [
+      { src: "dje-palm", w: 200, left: -70, bottom: -10, rot: 0 },
+      { src: "dje-door", w: 200, right: -90, bottom: -20, rot: 0 },
+    ],
+  },
+};
+
+/** SG16 Sahara (Dec 8 2026): the Djerid oasis and the dunes of Douz at the edges, in cool watercolour (date clusters, palm and bougainvillea, a dune, a caravan). */
+const sahara: SignatureStyle = {
+  petals: ["#B8338A", "#D660A8", "#FFFFFF"],
+  paper: "#F8F7F3",
+  ink: "#2F4A44",
+  inkSoft: "#66776F",
+  gold: ["#2F5A4E", "#5E8C7C", "#A9C4B8"],
+  ribbon: "#EEF1EA",
+  ribbonEdge: "#C4CFC2",
+  seal: "sage",
+  sealInk: "#4C5A45",
+  verse: "rum-21",
+  swatches: [],
+  heart: "#C95A9E",
+  gate: "envelope",
+  scene: "sah-scene",
+  strip: "sah-strip",
+  fonts: { arDisplay: "Aref Ruqaa", frDisplay: "Pinyon Script", scaleAr: 0.92, scaleFr: 1.0 },
+  flora: {
+    coverLeft: [
+      { src: "sah-palm", w: 260, left: -90, top: -40, rot: 0 },
+      { src: "sah-dune", w: 300, left: -60, bottom: -20, rot: 0 },
+    ],
+    coverRight: [{ src: "sah-dates", w: 190, right: -70, top: 40, rot: 0 }],
+    heroTop: [],
+    heroBottom: [{ src: "sah-dates", w: 170, left: -70, bottom: -50, rot: 0, sway: 12 }],
+    calendar: [{ src: "sah-palm", w: 180, right: -85, top: 10, rot: 0 }],
+    programme: [{ src: "sah-caravan", w: 220, left: -110, top: 0, rot: 0 }],
+    dress: [{ src: "sah-dates", w: 130, right: -60, top: -30, rot: 0 }],
+    closing: [
+      { src: "sah-dune", w: 280, left: -80, bottom: -20, rot: 0 },
+      { src: "sah-palm", w: 200, right: -80, bottom: -10, rot: 0 },
+    ],
+  },
+};
+
 export const SIGNATURE_TEMPLATES: TemplateDefinition[] = [
   {
     code: "SG1",
@@ -1076,6 +1149,50 @@ export const SIGNATURE_TEMPLATES: TemplateDefinition[] = [
     ],
     layout: "signature",
     signature: sidiBouSaid,
+  },
+  {
+    code: "SG15",
+    slug: "djerba-ile",
+    name: "Djerba",
+    theme: "mariage",
+    launch: true,
+    dark: false,
+    scene: "djerba-ile",
+    event: "wedding",
+    fonts: { latin: "Cormorant Garamond", arabic: "Amiri" },
+    eventTypes: ["wedding", "engagement"],
+    idea: "The island in watercolour at the edges: a fishing boat, the flamingos of Guellala, palms, a white door under bougainvillea, the lagoon.",
+    opening: "A white envelope sealed with blue wax: the seal breaks, flamingo-pink petals fly out.",
+    fit: "Weddings and engagements by the sea, island weddings",
+    sort: 15,
+    hq: [0],
+    palettes: [
+      { name: "Lagune", light: "#F6F9F9", sky: "#E8F3F4", mid: "#BFE3EA", deep: "#17657A", accent: "#EE9AAE", ink: "#1D4F5C" },
+    ],
+    layout: "signature",
+    signature: djerba,
+  },
+  {
+    code: "SG16",
+    slug: "sahara-oasis",
+    name: "Sahara",
+    theme: "mariage",
+    launch: true,
+    dark: false,
+    scene: "sahara-oasis",
+    event: "wedding",
+    fonts: { latin: "Cormorant Garamond", arabic: "Amiri" },
+    eventTypes: ["wedding", "engagement"],
+    idea: "The oasis and the dunes in cool watercolour at the edges: date clusters, a palm with bougainvillea, a dune, a caravan of Douz.",
+    opening: "A sand-white envelope sealed with sage wax: the seal breaks, bougainvillea petals fly out.",
+    fit: "Weddings and engagements in the south, desert evenings",
+    sort: 16,
+    hq: [0],
+    palettes: [
+      { name: "Oasis", light: "#F8F7F3", sky: "#EEF1EA", mid: "#D8E4DC", deep: "#3F6B5E", accent: "#C95A9E", ink: "#2F4A44" },
+    ],
+    layout: "signature",
+    signature: sahara,
   },
 ];
 
