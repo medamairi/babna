@@ -1,6 +1,6 @@
 """Dar (SG17) opening film. Dec 9 2026, Mohamed: "remove the dar after the door opening, remove the tape, give the
 door an arc at the top": the doorway now has a round arched top (an ivory spandrel with a gilt bead hides the
-leaves' square corners) and the leaves open onto soft light, no patio; the page fades in from that light.
+leaves' square corners). Evening Dec 9: Mohamed wanted the patio background kept, so the leaves open onto the patio again.
 (History below: Palais v2.)
 
 Palais v2: the opening as a short film. The carved door opens and the camera moves through the doorway
@@ -98,8 +98,10 @@ def build():
     sc.render.motion_blur_shutter = 0.4
     # the photo lights the gilding a little, as a palace would
     w = sc.world.node_tree
-    w.nodes["Background"].inputs[0].default_value = P.srgb("#EEF1F0")
-    w.nodes["Background"].inputs[1].default_value = 0.25
+    env = w.nodes.new("ShaderNodeTexEnvironment")
+    env.image = bpy.data.images.load(PHOTO)
+    w.links.new(env.outputs["Color"], w.nodes["Background"].inputs[0])
+    w.nodes["Background"].inputs[1].default_value = 0.18
     P.gold = gold_v2
     # wall, casing, garland, floor
     P.build_frame()
@@ -118,19 +120,24 @@ def build():
             o.parent = hinge
             o.matrix_parent_inverse = hinge.matrix_world.inverted()
         leaves.append((side, hinge))
-    # beyond the doorway: soft light the colour of the page, which fills the frame at the end
+    # the patio, a photograph on a far plane that fills the frame at the end
+    hp = PHOTO_H
+    img = bpy.data.images.load(PHOTO)
+    wp = hp * img.size[0] / img.size[1]
     bpy.ops.mesh.primitive_plane_add(size=1, location=(0, Y_END, PHOTO_Z))
     pl = bpy.context.object
-    pl.scale = (PHOTO_H * 1.2, PHOTO_H * 1.2, 1)
-    m = bpy.data.materials.new("light")
+    pl.scale = (wp, hp, 1)
+    m = bpy.data.materials.new("palace")
     m.use_nodes = True
     nt = m.node_tree
     for n in list(nt.nodes):
         if n.type == "BSDF_PRINCIPLED":
             nt.nodes.remove(n)
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.image = img
+    tex.interpolation = "Cubic"
     em = nt.nodes.new("ShaderNodeEmission")
-    em.inputs["Color"].default_value = P.srgb("#F6F7F5")
-    em.inputs["Strength"].default_value = 1.0
+    nt.links.new(tex.outputs["Color"], em.inputs["Color"])
     nt.links.new(em.outputs["Emission"], nt.nodes["Material Output"].inputs["Surface"])
     pl.data.materials.append(m)
     # cool daylight from the patio onto the threshold and the leaves' inner faces
