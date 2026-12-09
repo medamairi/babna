@@ -164,13 +164,14 @@ export function SignatureView({
         }
         monogram={mono}
         palace={sg.palace}
+        bareDoor={sg.bareDoor}
         portal={sg.portal}
         sealSrc={`/signature/seal-${sg.seal}.webp`}
         sealLabel={t.openingLabels.seal}
         hint={
           sg.gate === "badge"
             ? L.touchBadge
-            : sg.gate === "portal"
+            : sg.gate === "portal" || (sg.gate === "palace" && sg.bareDoor)
               ? L.touchDoor
               : sg.gate === "door" || sg.gate === "palace"
                 ? L.touchBow

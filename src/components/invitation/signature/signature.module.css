@@ -2607,3 +2607,15 @@
   height: 36px;
   margin: -19px 0 0 -19px;
 }
+
+/* Palais without the ribbon (Dec 9): the whole door is the tap target. */
+.gate[data-kind="palace"] .seal[data-bare] {
+  top: var(--door-y);
+  left: var(--door-x);
+  width: var(--door-w);
+  height: var(--door-h);
+  margin: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}

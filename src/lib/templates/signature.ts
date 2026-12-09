@@ -641,6 +641,13 @@ const palais: SignatureStyle = {
   swatches: [],
   gate: "palace",
   palace: "/signature/palais",
+  // the door without its ribbon (Mohamed, Dec 9: "remove the tape from the door")
+  bareDoor: true,
+  // Dec 9, Mohamed: "add other colour palettes, gold and doré"
+  variants: [
+    { name: "Or", colours: { paper: "#FAF7F0", ink: "#3A2E1C", inkSoft: "#7A6A50", gold: ["#5E410F", "#A97B2C", "#DDBE82"], ribbon: "#F6EEDC", ribbonEdge: "#D9C28E", seal: "gold", sealInk: "#5E4718", heart: "#C9A05A" } },
+    { name: "Doré", colours: { paper: "#F6EDD8", ink: "#2E2414", inkSoft: "#75654A", gold: ["#A3740E", "#E3BC48", "#FFF0B2"], ribbon: "#FAF1D9", ribbonEdge: "#E3C77E", seal: "gold", sealInk: "#6A4F14", heart: "#D8B04A" } },
+  ],
   fonts: { arDisplay: "Aref Ruqaa", frDisplay: "Pinyon Script" },
   flora: {
     coverLeft: [],
