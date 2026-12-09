@@ -2,6 +2,8 @@
 door an arc at the top": the doorway now has a round arched top (an ivory spandrel with a gilt bead hides the
 leaves' square corners). Evening Dec 9: Mohamed wanted the patio kept and a NEW fountain at the end, so the leaves
 open onto the patio again and a modelled marble fountain on a zellige basin stands in front of the photographed one.
+Then Mohamed: the fountain only on the page background. So public/signature/dar/hall.webp (page background) comes from
+this script's last frame, while opening.mp4 and cover.webp are the soft-light film from commit ebce4cd's version.
 (History below: Palais v2.)
 
 Palais v2: the opening as a short film. The carved door opens and the camera moves through the doorway
