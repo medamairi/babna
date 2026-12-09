@@ -692,9 +692,8 @@ const dar: SignatureStyle = {
   swatches: [],
   gate: "palace",
   palace: "/signature/dar",
-  // Dec 9, Mohamed: arched door without the ribbon, opening straight onto the invitation (no patio)
+  // Dec 9, Mohamed: arched door without the ribbon; the patio stays as the page background
   bareDoor: true,
-  noHallHero: true,
   fonts: { arDisplay: "Aref Ruqaa", frDisplay: "Pinyon Script" },
   flora: {
     coverLeft: [],
