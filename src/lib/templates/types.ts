@@ -63,6 +63,8 @@ export interface CalendarFrame {
 export interface SignatureStyle {
   /** Palace door shown without its satin ribbon and bow. */
   bareDoor?: boolean;
+  /** Palace templates whose film ends on plain light: no faded hall behind the hero. */
+  noHallHero?: boolean;
   /** Frame around the month grid; none = the plain grid. */
   calFrame?: CalendarFrame;
   paper: string;

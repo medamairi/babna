@@ -186,7 +186,7 @@ export function SignatureView({
         <StoryMotion className={s.page}>
           {/* 1. Verse, families, names, date */}
           <header className={`${s.section} ${s.hero}`}>
-            {sg.palace && (
+            {sg.palace && !sg.noHallHero && (
               <div className={s.heroHall} style={{ backgroundImage: `url(${sg.palace}/hall.webp)` }} aria-hidden />
             )}
             {sg.portal && (

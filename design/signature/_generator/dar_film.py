@@ -1,4 +1,9 @@
-"""Palais v2: the opening as a short film. The carved door opens and the camera moves through the doorway
+"""Dar (SG17) opening film. Dec 9 2026, Mohamed: "remove the dar after the door opening, remove the tape, give the
+door an arc at the top": the doorway now has a round arched top (an ivory spandrel with a gilt bead hides the
+leaves' square corners) and the leaves open onto soft light, no patio; the page fades in from that light.
+(History below: Palais v2.)
+
+Palais v2: the opening as a short film. The carved door opens and the camera moves through the doorway
 into a real palace (the marble patio of Dar Ben Abdallah in the medina of Tunis, a CC BY-SA photograph), which ends filling the screen.
 
 Run: python3 palais_film.py <out_dir> <scale> <first> <last> [cover]
@@ -53,6 +58,36 @@ def gold_v2():
     return m
 
 
+def arch_spandrel():
+    """Round arch over the doorway: an ivory plate filling the top corners, in front of the leaves (which open
+    inward, away from it), with a gilt bead along the arch."""
+    import bmesh
+    R = P.DOOR_W / 2
+    cy = P.DOOR_Y1 - R
+    outline = [(-R, P.DOOR_Y1 + 0.02), (R, P.DOOR_Y1 + 0.02), (R, cy)]
+    outline += [(R * math.cos(a), cy + R * math.sin(a)) for a in [i * math.pi / 48 for i in range(1, 48)]]
+    outline += [(-R, cy)]
+    bm = bmesh.new()
+    front = [bm.verts.new((x, y, 0.075)) for x, y in outline]
+    back = [bm.verts.new((x, y, 0.015)) for x, y in outline]
+    bm.faces.new(front)
+    bm.faces.new(list(reversed(back)))
+    n = len(outline)
+    for i in range(n):
+        j = (i + 1) % n
+        bm.faces.new((back[i], back[j], front[j], front[i]))
+    me = bpy.data.meshes.new("spandrel")
+    bm.to_mesh(me)
+    bm.free()
+    o = P.link(bpy.data.objects.new("spandrel", me))
+    o.data.materials.append(P.mat("spandrelPaint", P.IVORY, 0.45))
+    g = P.gold()
+    bead = [(R * math.cos(a), cy + R * math.sin(a), 0.078) for a in [i * math.pi / 64 for i in range(65)]]
+    P.curve_obj("archBead", [(R, P.DOOR_Y0 + 0.02, 0.078)] + bead + [(-R, P.DOOR_Y0 + 0.02, 0.078)], g, 0.012)
+    # a small gilt keystone rosette at the crown
+    P.rosette(0, P.DOOR_Y1 - 0.06, 0.08, 0.06, g)
+
+
 def build():
     sc = P.reset(390 * 2, 844 * 2, 64, False)
     sc.view_settings.view_transform = "Standard"
@@ -63,13 +98,12 @@ def build():
     sc.render.motion_blur_shutter = 0.4
     # the photo lights the gilding a little, as a palace would
     w = sc.world.node_tree
-    env = w.nodes.new("ShaderNodeTexEnvironment")
-    env.image = bpy.data.images.load(PHOTO)
-    w.links.new(env.outputs["Color"], w.nodes["Background"].inputs[0])
-    w.nodes["Background"].inputs[1].default_value = 0.18
+    w.nodes["Background"].inputs[0].default_value = P.srgb("#EEF1F0")
+    w.nodes["Background"].inputs[1].default_value = 0.25
     P.gold = gold_v2
     # wall, casing, garland, floor
     P.build_frame()
+    arch_spandrel()
     # the two leaves on hinges
     leaves = []
     for side in (-1, 1):
@@ -84,24 +118,19 @@ def build():
             o.parent = hinge
             o.matrix_parent_inverse = hinge.matrix_world.inverted()
         leaves.append((side, hinge))
-    # the palace, a photograph on a far plane that fills the frame at the end
-    hp = PHOTO_H
-    img = bpy.data.images.load(PHOTO)
-    wp = hp * img.size[0] / img.size[1]
+    # beyond the doorway: soft light the colour of the page, which fills the frame at the end
     bpy.ops.mesh.primitive_plane_add(size=1, location=(0, Y_END, PHOTO_Z))
     pl = bpy.context.object
-    pl.scale = (wp, hp, 1)
-    m = bpy.data.materials.new("palace")
+    pl.scale = (PHOTO_H * 1.2, PHOTO_H * 1.2, 1)
+    m = bpy.data.materials.new("light")
     m.use_nodes = True
     nt = m.node_tree
     for n in list(nt.nodes):
         if n.type == "BSDF_PRINCIPLED":
             nt.nodes.remove(n)
-    tex = nt.nodes.new("ShaderNodeTexImage")
-    tex.image = img
-    tex.interpolation = "Cubic"
     em = nt.nodes.new("ShaderNodeEmission")
-    nt.links.new(tex.outputs["Color"], em.inputs["Color"])
+    em.inputs["Color"].default_value = P.srgb("#F6F7F5")
+    em.inputs["Strength"].default_value = 1.0
     nt.links.new(em.outputs["Emission"], nt.nodes["Material Output"].inputs["Surface"])
     pl.data.materials.append(m)
     # cool daylight from the patio onto the threshold and the leaves' inner faces
