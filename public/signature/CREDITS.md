@@ -31,6 +31,7 @@ Source files on Wikimedia Commons, cut out by design/signature/_generator/cutout
 seal-gold.webp and seal-red.webp (Blender renders) and grain.webp (generated paper grain) are Babna's own.
 flora/*-d.webp are opaque versions of the plates above (same sources), cut out for dark paper.
 palais/ (cover, opening film, hall): Babna's own Blender render of the door, the garland and the whole palace hall (design/signature/_generator/palais_film.py and palais_hall.py; the garland uses the Redouté cut-outs above). No photograph.
+dar/ (cover, opening film, hall): Babna's own Blender render of the arched door and a modelled marble fountain on a zellige basin (design/signature/_generator/dar_film.py), in front of a photograph of the patio of Dar Ben Abdallah, Tunis (Citizen59, CC BY-SA, Wikimedia Commons; modified by Babna: the original fountain painted out, design/signature/palais/hall-photo-nofountain.jpg).
 portal/ (Sidi Bou Saïd door opening): the door and its wall are Babna's own Blender render (design/signature/_generator/themed_doors.py; the leaf shadows use the Redouté cut-outs above). The view behind the door is a photograph from Wikimedia Commons, cropped and graded, shared under its source's licence:
 | file | photograph | author, licence |
 | --- | --- | --- |
