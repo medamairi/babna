@@ -191,11 +191,13 @@ def twin_flight(side, paint, marble, g):
     """One arm of the double (imperial) staircase: it leaves the floor at the front of the hall on its side, sweeps
     outward and back along an arc and arrives at the landing near the middle, facing its twin (Mohamed, Dec 9:
     "the palais with two staircases"). Treads in marble on a smooth curved body with panelled cheeks."""
-    R = 3.5
-    cz = LAND_Z + 0.99 * R
-    th0, th1 = math.radians(58), math.radians(172)
+    # Mohamed (Dec 9): "the inverse": both arms start together at the middle of the hall and curve OUTWARD,
+    # one to each side of the landing, like open arms.
+    R = 3.0
+    cz = LAND_Z + 0.47 * R
+    th0, th1 = math.radians(12), math.radians(118)
     n = 24
-    w = 1.8
+    w = 1.7
     rin, rout = R - w / 2, R + w / 2
 
     def at(rr, th):
@@ -255,10 +257,8 @@ def twin_flight(side, paint, marble, g):
         P.curve_obj("cheekGold", pts, g, 0.022, res=6)
     baluster_row(edge_in, 0.9, paint, g, every=0.24)
     baluster_row(edge_out, 0.9, paint, g, every=0.24)
-    for rr in (rin, rout):
-        x, z = at(rr, th0)
-        P.box("tnewel", (0.34, 1.25, 0.34), (x, Y(0.62), z + 0.12), marble, bevel=0.03)
     x, z = at(rout, th0)
+    P.box("tnewel", (0.34, 1.25, 0.34), (x, Y(0.62), z + 0.12), marble, bevel=0.03)
     candelabra(x, Y(1.25), z + 0.12, g)
 
 
@@ -408,8 +408,11 @@ def build_hall(scale=0.55, front=True):
     gallery(paint, marble, g)
     # balustrades: the landing reads as a terrace, the back gallery as a bridge
     for s in (-1, 1):
-        baluster_row([(s * 2.15, Y(LAND_Y), LAND_Z + 0.15), (s * (X - 0.3), Y(LAND_Y), LAND_Z + 0.15)], 0.9, paint, g)
-        P.box("lnewel", (0.36, 1.2, 0.36), (s * 2.15, Y(LAND_Y + 0.6), LAND_Z + 0.15), marble, bevel=0.03)
+        # the arms arrive at x = +-2.65: balustrade between them and outside them
+        baluster_row([(s * 0.05, Y(LAND_Y), LAND_Z + 0.15), (s * 1.75, Y(LAND_Y), LAND_Z + 0.15)], 0.9, paint, g)
+        baluster_row([(s * 3.55, Y(LAND_Y), LAND_Z + 0.15), (s * (X - 0.3), Y(LAND_Y), LAND_Z + 0.15)], 0.9, paint, g)
+        for xx in (1.75, 3.55):
+            P.box("lnewel", (0.36, 1.2, 0.36), (s * xx, Y(LAND_Y + 0.6), LAND_Z + 0.15), marble, bevel=0.03)
     baluster_row([(-X + 0.3, Y(GAL_Y), -D + 2.25), (X - 0.3, Y(GAL_Y), -D + 2.25)], 0.85, paint, g)
     chandelier(0, Y(6.3), CENTER_Z, 1.25, g, crystal)
     for s in (-1, 1):
