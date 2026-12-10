@@ -1106,13 +1106,13 @@ const filDor: SignatureStyle = {
 };
 
 /**
- * SG19 Sendouk: the bride's walnut chest with brass bands, mother-of-pearl and her jewellery, modelled in Blender;
- * a short film opens the lid on the pearls and the gold. Brown walnut paper, ivory ink, gold foil, white roses.
- * Mohamed, Dec 10: "make it brown, even the theme", "3D designed and with jewelry".
+ * SG19 Sendouk: the bride's walnut chest with gold bands, set with diamonds and rare stones, modelled in Blender;
+ * a short film opens the (empty) lid. Brown walnut paper, ivory ink, gold foil, gem sprays instead of flowers.
+ * Mohamed, Dec 10: "make it brown, even the theme", "diamonds and other rare jewellery", "the sendouk empty".
+ * No petal burst: flowers were replaced by diamonds.
  */
 const sendouk: SignatureStyle = {
   calFrame: { kind: "cartouche", flora: corners("gems-scatter", 84) },
-  petals: ["#FFFFFF", "#F3E7D2", "#E2C27A"],
   tone: "dark",
   paper: "#3B2A20",
   ink: "#F5EBDD",
