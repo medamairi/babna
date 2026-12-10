@@ -275,7 +275,7 @@ export function RsvpForm({ slug, locale, t, ceremonies, whatsappHref, preview = 
           href={whatsappHref}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-6 text-sm underline decoration-[var(--inv-deep)]/40 underline-offset-4 opacity-75"
+          className="mt-6 inline-block py-3 text-sm underline decoration-[var(--inv-deep)]/40 underline-offset-4 opacity-75"
         >
           {t.rsvpOrWhatsapp}
         </a>

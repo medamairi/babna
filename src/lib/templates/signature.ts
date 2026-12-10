@@ -1127,6 +1127,7 @@ const sendouk: SignatureStyle = {
   heart: "#D8B46E",
   gate: "sendouk",
   palace: "/signature/sendouk",
+  noHallHero: true,
   fonts: { arDisplay: "Gulzar", frDisplay: "Great Vibes", arWeight: 400, tallAr: true, scaleAr: 0.84, scaleFr: 1.02 },
   variants: [
     {

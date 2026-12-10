@@ -228,7 +228,7 @@ export function SignatureView({
               <a
                 href={`?lang=${other}`}
                 hrefLang={other}
-                className={`${s.btn} absolute end-4 top-4 z-10 !px-3 !py-1.5 !text-xs`}
+                className={`${s.btn} ${s.langSwitch} absolute end-4 top-4 z-10 !px-3 !py-1.5 !text-xs`}
               >
                 {other === "ar" ? "العربية" : "Français"}
               </a>

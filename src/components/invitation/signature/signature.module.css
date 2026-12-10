@@ -2748,6 +2748,7 @@
   margin-top: 26px;
 }
 .calButtons .btn {
+  min-height: 44px;
   padding: 9px 16px;
   font-size: 13px;
 }
@@ -2838,4 +2839,19 @@
   border: 0;
   border-radius: 0;
   background: linear-gradient(to right, transparent, var(--sg-gold-3), transparent);
+}
+
+/* ---------- design pass (Dec 10 2026, tasteskill checks that fit an invitation): every tap target 44px, small
+   gold labels readable on dark paper ---------- */
+.langSwitch::after {
+  content: "";
+  position: absolute;
+  inset: -8px -4px;
+}
+.root :global(.inv-eyebrow) {
+  color: var(--sg-gold-1);
+}
+.root[data-tone="dark"] .eyebrow,
+.root[data-tone="dark"] :global(.inv-eyebrow) {
+  color: var(--sg-gold-2);
 }
