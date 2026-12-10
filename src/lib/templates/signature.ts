@@ -1263,7 +1263,7 @@ const henne: SignatureStyle = {
  */
 const hikayetna: SignatureStyle = {
   calFrame: { kind: "cartouche" },
-  paper: "#EFE3C6",
+  paper: "#F5EAD2",
   ink: "#2F2015",
   inkSoft: "#5E4A36",
   gold: ["#7A5A2B", "#B8914F", "#E6C98C"],
@@ -1950,7 +1950,7 @@ const BASE_TEMPLATES: TemplateDefinition[] = [
     palettes: [
       {
         name: "Parchemin & cuir",
-        light: "#EFE3C6",
+        light: "#F5EAD2",
         sky: "#DCC79C",
         mid: "#E6C98C",
         deep: "#8E3A33",

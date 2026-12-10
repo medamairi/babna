@@ -2785,65 +2785,70 @@
   height: 15px;
 }
 
-/* ---------- old book page (Hikayetna, Dec 10 2026): an old manuscript leaf, foxed, stained and burnt at the edges,
-   ruled margins in faded iron-gall ink (Mohamed: "older, classic, historical") ---------- */
+/* ---------- old book page (Hikayetna, Dec 10 2026). Mohamed's reference (a book opening onto its pages): a soft, warm
+   cream leaf, lighter in the middle, gently mottled with old age and toned golden towards the edges, with the
+   shadow of the binding along the gutter; no rules, spots or burnt rims ---------- */
 .root[data-aged] {
-  background-color: color-mix(in srgb, var(--sg-paper) 70%, #5a3a18);
+  background-color: color-mix(in srgb, var(--sg-paper) 86%, #b08a50);
 }
 .root[data-aged] .page {
   background:
-    /* ruled margins, double on each side */
+    /* the gutter: the leaf curves into the binding on the spine side */
     linear-gradient(
       to right,
-      transparent 22px,
-      rgb(122 52 32 / 0.32) 22px 23px,
-      transparent 23px 27px,
-      rgb(122 52 32 / 0.22) 27px 28px,
-      transparent 28px calc(100% - 28px),
-      rgb(122 52 32 / 0.22) calc(100% - 28px) calc(100% - 27px),
-      transparent calc(100% - 27px) calc(100% - 23px),
-      rgb(122 52 32 / 0.32) calc(100% - 23px) calc(100% - 22px),
-      transparent calc(100% - 22px)
+      rgb(120 84 36 / 0.3),
+      rgb(120 84 36 / 0.1) 18px,
+      rgb(255 250 238 / 0.25) 42px,
+      transparent 90px,
+      transparent calc(100% - 60px),
+      rgb(150 110 55 / 0.16)
     ),
-    /* foxing and old stains */ radial-gradient(circle at 14% 9%, rgb(140 88 30 / 0.16) 0 10px, transparent 30px),
-    radial-gradient(circle at 88% 21%, rgb(140 88 30 / 0.12) 0 22px, transparent 56px),
-    radial-gradient(circle at 9% 52%, rgb(140 88 30 / 0.12) 0 8px, transparent 26px),
-    radial-gradient(circle at 83% 73%, rgb(140 88 30 / 0.12) 0 14px, transparent 40px),
-    radial-gradient(ellipse 140px 90px at 22% 88%, rgb(150 100 40 / 0.12), transparent 70%),
-    url(/signature/grain.webp) 0 0 / 260px,
+    /* large soft age mottling, like watercolour paper that has yellowed */
+    radial-gradient(ellipse 260px 200px at 18% 12%, rgb(205 165 100 / 0.16), transparent 70%),
+    radial-gradient(ellipse 300px 240px at 86% 38%, rgb(205 165 100 / 0.14), transparent 70%),
+    radial-gradient(ellipse 240px 220px at 12% 66%, rgb(205 165 100 / 0.12), transparent 70%),
+    radial-gradient(ellipse 280px 220px at 78% 90%, rgb(205 165 100 / 0.14), transparent 70%),
+    url(/signature/grain.webp) 0 0 / 320px,
     var(--sg-paper);
   background-size:
     auto,
-    100% 1500px,
-    100% 1500px,
-    100% 1500px,
-    100% 1500px,
-    100% 1500px,
-    260px,
+    100% 1400px,
+    100% 1400px,
+    100% 1400px,
+    100% 1400px,
+    320px,
     auto;
-  background-blend-mode: normal, normal, normal, normal, normal, normal, multiply, normal;
+  background-blend-mode: normal, normal, normal, normal, normal, multiply, normal;
   box-shadow:
-    inset 46px 0 50px -34px rgb(92 52 14 / 0.62),
-    inset -46px 0 50px -34px rgb(92 52 14 / 0.62),
-    inset 6px 0 10px -6px rgb(60 30 6 / 0.6),
-    inset -6px 0 10px -6px rgb(60 30 6 / 0.6);
+    inset 0 0 60px rgb(176 132 70 / 0.22),
+    inset 0 0 14px rgb(150 110 55 / 0.14);
 }
-.root[data-aged] .page::before,
-.root[data-aged] .page::after {
-  /* burnt, darker head and tail of the leaf */
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  height: 200px;
-  pointer-events: none;
+:global([dir="rtl"]) .root[data-aged] .page,
+.root[data-aged][dir="rtl"] .page {
+  background-image:
+    linear-gradient(
+      to left,
+      rgb(120 84 36 / 0.3),
+      rgb(120 84 36 / 0.1) 18px,
+      rgb(255 250 238 / 0.25) 42px,
+      transparent 90px,
+      transparent calc(100% - 60px),
+      rgb(150 110 55 / 0.16)
+    ),
+    radial-gradient(ellipse 260px 200px at 82% 12%, rgb(205 165 100 / 0.16), transparent 70%),
+    radial-gradient(ellipse 300px 240px at 14% 38%, rgb(205 165 100 / 0.14), transparent 70%),
+    radial-gradient(ellipse 240px 220px at 88% 66%, rgb(205 165 100 / 0.12), transparent 70%),
+    radial-gradient(ellipse 280px 220px at 22% 90%, rgb(205 165 100 / 0.14), transparent 70%),
+    url(/signature/grain.webp);
 }
 .root[data-aged] .page::before {
-  top: 0;
-  background: linear-gradient(to bottom, rgb(92 52 14 / 0.32), rgb(92 52 14 / 0.08) 40%, transparent);
-}
-.root[data-aged] .page::after {
-  bottom: 0;
-  background: linear-gradient(to top, rgb(92 52 14 / 0.3), rgb(92 52 14 / 0.06) 40%, transparent);
+  /* the head of the leaf, a little more toned */
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 120px;
+  background: linear-gradient(to bottom, rgb(176 132 70 / 0.14), transparent);
+  pointer-events: none;
 }
 
 /* ---------- Sendouk (Dec 10 2026): the walnut chest film plays in the palace film player; the chest is the tap ---------- */

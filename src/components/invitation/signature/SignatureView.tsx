@@ -163,15 +163,14 @@ export function SignatureView({
         }
         top={
           <>
-            {/* Mohamed (Dec 7): no names, family or date on the cover; they are revealed after the opening. */}
+            {/* Mohamed (Dec 7): no names, family or date on the cover; they are revealed after the opening.
+                Dec 10: no "Vous êtes invités" either; only the kicker, and the guest's name on a personal link. */}
             <p className={s.kicker}>{kicker}</p>
-            {guest ? (
+            {guest && (
               <>
                 <p className={s.gateTo}>{L.to}</p>
                 <p className={s.gateNames}>{guest}</p>
               </>
-            ) : (
-              <p className={s.gateNames}>{L.invited}</p>
             )}
           </>
         }
