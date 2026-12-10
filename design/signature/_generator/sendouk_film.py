@@ -89,34 +89,43 @@ def principled(name, color, rough, metallic=0.0, coat=0.0, sheen=0.0, trans=0.0,
     return m
 
 
-def walnut(name, light, dark, scale_=7.0, coat=0.55):
-    """Polished walnut: wave rings broken by noise, a clear coat on top."""
-    m = principled(name, light, 0.42, coat=coat)
+def walnut(name, light, dark, scale_=7.0, coat=0.55, bump=0.015):
+    """Polished walnut: long distorted grain broken by a slow noise (no fine stripes), a thin clear coat."""
+    m = principled(name, light, 0.5, coat=coat)
     nt = m.node_tree
     b = nt.nodes["Principled BSDF"]
     tc = nt.nodes.new("ShaderNodeTexCoord")
     mp = nt.nodes.new("ShaderNodeMapping")
-    mp.inputs["Scale"].default_value = (1.0, 6.0, 1.0)
+    mp.inputs["Scale"].default_value = (1.0, 3.0, 1.0)
     nt.links.new(tc.outputs["Object"], mp.inputs["Vector"])
     wv = nt.nodes.new("ShaderNodeTexWave")
     wv.inputs["Scale"].default_value = scale_
-    wv.inputs["Distortion"].default_value = 3.5
-    wv.inputs["Detail"].default_value = 6
+    wv.inputs["Distortion"].default_value = 9.0
+    wv.inputs["Detail"].default_value = 4
+    wv.inputs["Detail Scale"].default_value = 1.5
     nt.links.new(mp.outputs["Vector"], wv.inputs["Vector"])
+    nz = nt.nodes.new("ShaderNodeTexNoise")
+    nz.inputs["Scale"].default_value = 3.0
+    nt.links.new(mp.outputs["Vector"], nz.inputs["Vector"])
+    mix = nt.nodes.new("ShaderNodeMath")
+    mix.operation = "MULTIPLY"
+    nt.links.new(wv.outputs["Fac"], mix.inputs[0])
+    nt.links.new(nz.outputs["Fac"], mix.inputs[1])
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].color = srgb(dark)
     ramp.color_ramp.elements[1].color = srgb(light)
-    nt.links.new(wv.outputs["Fac"], ramp.inputs["Fac"])
+    ramp.color_ramp.elements[1].position = 0.6
+    nt.links.new(mix.outputs["Value"], ramp.inputs["Fac"])
     nt.links.new(ramp.outputs["Color"], b.inputs["Base Color"])
     bu = nt.nodes.new("ShaderNodeBump")
-    bu.inputs["Strength"].default_value = 0.05
+    bu.inputs["Strength"].default_value = bump
     nt.links.new(wv.outputs["Fac"], bu.inputs["Height"])
     nt.links.new(bu.outputs["Normal"], b.inputs["Normal"])
     return m
 
 
-WOOD = walnut("walnut", "#4A2A16", "#28140A", scale_=38, coat=0.18)
-BURL = walnut("burl", "#6A3C1F", "#33190A", scale_=60, coat=0.3)
+WOOD = walnut("walnut", "#3A1F0F", "#160904", scale_=5, coat=0.22)
+BURL = walnut("burl", "#5E351B", "#3A1E0C", scale_=7, coat=0.3)
 BRASS = principled("brass", "#D4AE62", 0.22, metallic=1.0)
 GOLD = principled("gold", "#E8C277", 0.16, metallic=1.0)
 GOLD_ROSE = principled("goldRose", "#E7B48E", 0.18, metallic=1.0)
@@ -124,8 +133,8 @@ PEARL = principled("pearl", "#F6F1EA", 0.12, coat=1.0, sheen=0.4)
 SATIN = principled("satin", "#2C0D0B", 0.7, sheen=0.1)  # deep rose-brown velvet: pearls and gold stand out
 RUBY = principled("ruby", "#B0122E", 0.02, trans=1.0, ior=1.76)
 EMERALD = principled("emerald", "#0F7A4C", 0.02, trans=1.0, ior=1.58)
-FLOOR = walnut("floor", "#4A2E1C", "#33200F", scale_=14, coat=0.3)
-WALL = principled("wall", "#5A3C2A", 0.85)
+FLOOR = walnut("floor", "#2C1A0E", "#1A0E06", scale_=3, coat=0.25, bump=0.0)
+WALL = principled("wall", "#3F2A1D", 0.85)
 PETAL = principled("petal", "#E9C2B4", 0.45, sheen=0.5)
 GLOW = bpy.data.materials.new("glow")
 GLOW.use_nodes = True
