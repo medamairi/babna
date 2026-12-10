@@ -12,7 +12,7 @@ import { MabroukBox } from "../MabroukBox";
 import { RsvpForm } from "../RsvpForm";
 import { StoryMotion } from "../StoryMotion";
 import { VersionWatcher } from "../VersionWatcher";
-import { PageCandles } from "./Candle";
+import { PageLanterns } from "./Candle";
 import { ReplayOpening } from "./ReplayOpening";
 import { ScratchDate } from "./ScratchDate";
 import { SignatureCountdown } from "./SignatureCountdown";
@@ -343,7 +343,7 @@ export function SignatureView({
               </>
             )}
             <Flora pieces={sg.flora.heroBottom} eager />
-            {sg.candles && <PageCandles id="cdh" />}
+            {sg.candles && <PageLanterns id="cdh" />}
           </header>
           {sg.strip && <Strip name={sg.strip} soft={sg.stripSoft} />}
 
@@ -564,7 +564,7 @@ export function SignatureView({
               </a>
             )}
             <Flora pieces={sg.flora.closing} />
-            {sg.candles && <PageCandles id="cdf" />}
+            {sg.candles && <PageLanterns id="cdf" />}
           </footer>
         </StoryMotion>
       </SignatureGate>

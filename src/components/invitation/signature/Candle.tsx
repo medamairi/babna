@@ -87,21 +87,122 @@ export function Candle({
   );
 }
 
-/** Candles standing at the edges of a section of the old page, cropped by the screen like the flowers. */
-export function PageCandles({ id, side = "both" }: { id: string; side?: "start" | "end" | "both" }) {
+/**
+ * A whitewashed wooden lantern (Mohamed, Dec 10: "replace the candles by lanterns", with a reference of distressed
+ * white lanterns): a domed top with a small cupola and a ring, an X-braced glass body seen on its corner, a pillar
+ * candle lit inside, a stepped plinth. SVG; the flame and its glow move in CSS.
+ */
+export function Lantern({
+  id,
+  len = 120,
+  delay = 0,
+  style,
+}: {
+  id: string;
+  len?: number;
+  delay?: number;
+  style?: CSSProperties;
+}) {
+  const top = 62; // where the glass body starts
+  const bot = top + len;
+  const h = bot + 18;
+  const wood = "#E9E1D0";
+  const shade = "#CDBFA6";
+  const line = "#857660";
+  const cy = bot - 6 - len * 0.42; // top of the pillar candle
+  return (
+    <svg
+      className={r.candle}
+      viewBox={`0 0 100 ${h}`}
+      style={{ "--cd": `${delay}s`, aspectRatio: `100 / ${h}`, ...style } as CSSProperties}
+      aria-hidden
+    >
+      <defs>
+        <radialGradient id={`${id}h`} cx="50%" cy="50%" r="50%">
+          <stop offset="0" stopColor="#FFDC8E" stopOpacity=".95" />
+          <stop offset=".5" stopColor="#FFC866" stopOpacity=".35" />
+          <stop offset="1" stopColor="#FFD07A" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id={`${id}f`} cx="50%" cy="72%" r="62%">
+          <stop offset="0" stopColor="#FFFFF0" />
+          <stop offset=".4" stopColor="#FFE6A0" />
+          <stop offset=".75" stopColor="#F39E35" />
+          <stop offset="1" stopColor="#C9561A" stopOpacity=".2" />
+        </radialGradient>
+        <linearGradient id={`${id}c`} x1="0" x2="1">
+          <stop offset="0" stopColor="#E6D8BC" />
+          <stop offset=".5" stopColor="#FBF3E2" />
+          <stop offset="1" stopColor="#D9C8A6" />
+        </linearGradient>
+        <linearGradient id={`${id}g`} x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stopColor="#FFEBC0" stopOpacity=".35" />
+          <stop offset="1" stopColor="#FFD58A" stopOpacity=".55" />
+        </linearGradient>
+      </defs>
+      {/* ring, cupola and dome */}
+      <circle cx="50" cy="7" r="5" fill="none" stroke={line} strokeWidth="1.8" />
+      <rect x="42" y="12" width="16" height="10" rx="1" fill={wood} stroke={line} strokeWidth=".8" />
+      <path d="M44 14 v6 M50 14 v6 M56 14 v6" stroke={line} strokeWidth=".7" />
+      <path d="M40 23 Q50 15 60 23 Z" fill={wood} stroke={line} strokeWidth=".8" />
+      <rect x="36" y="23" width="28" height="4" fill={shade} stroke={line} strokeWidth=".6" />
+      <path d="M14 50 Q16 30 50 27 Q84 30 86 50 Z" fill={wood} stroke={line} strokeWidth=".9" />
+      <path d="M50 27 Q70 30 84 48" fill="none" stroke={shade} strokeWidth="5" opacity=".6" />
+      <rect x="10" y="50" width="80" height="6" fill={wood} stroke={line} strokeWidth=".8" />
+      <rect x="13" y="56" width="74" height="6" fill={shade} stroke={line} strokeWidth=".6" />
+      {/* glass with its glow and the pillar candle inside */}
+      <rect x="14" y={top} width="72" height={len} fill={`url(#${id}g)`} />
+      <circle className={r.halo} cx="50" cy={cy - 8} r="34" fill={`url(#${id}h)`} />
+      <rect x="40" y={cy} width="20" height={bot - 6 - cy} rx="2" fill={`url(#${id}c)`} />
+      <ellipse cx="50" cy={cy + 1} rx="10" ry="2.4" fill="#FFF8E8" />
+      <path d={`M50 ${cy + 1} v-5`} stroke="#2B1C10" strokeWidth="1.2" strokeLinecap="round" />
+      <g className={r.flame} transform={`translate(0 ${cy - 47})`}>
+        <path d="M50 18 C56 28 57.5 36 50 46 C42.5 36 44 28 50 18 Z" fill={`url(#${id}f)`} />
+      </g>
+      {/* the frame seen on its corner: two faces, each with its X brace */}
+      <g stroke={line} strokeWidth=".7" fill={wood}>
+        <rect x="12" y={top} width="5" height={len} />
+        <rect x="47.5" y={top} width="5" height={len} />
+        <rect x="83" y={top} width="5" height={len} fill={shade} />
+        <rect x="12" y={top} width="76" height="4" />
+        <rect x="12" y={bot - 4} width="76" height="4" />
+      </g>
+      <g stroke={wood} strokeWidth="3.4" strokeLinecap="square">
+        <path d={`M17 ${top + 4} L47.5 ${bot - 4} M47.5 ${top + 4} L17 ${bot - 4}`} />
+        <path d={`M52.5 ${top + 4} L83 ${bot - 4} M83 ${top + 4} L52.5 ${bot - 4}`} stroke={shade} />
+      </g>
+      <path
+        d={`M17 ${top + 4} L47.5 ${bot - 4} M47.5 ${top + 4} L17 ${bot - 4} M52.5 ${top + 4} L83 ${bot - 4} M83 ${top + 4} L52.5 ${bot - 4}`}
+        stroke={line}
+        strokeWidth=".5"
+        opacity=".5"
+      />
+      {/* stepped plinth */}
+      <rect x="9" y={bot} width="82" height="6" fill={wood} stroke={line} strokeWidth=".8" />
+      <rect x="6" y={bot + 6} width="88" height="7" rx="1" fill={shade} stroke={line} strokeWidth=".8" />
+      <path d={`M10 ${bot + 13} h8 v4 h-8 z M82 ${bot + 13} h8 v4 h-8 z`} fill={wood} stroke={line} strokeWidth=".6" />
+      {/* worn whitewash: a few grey strokes on the wood */}
+      <path
+        d={`M20 36 q6 -2 10 0 M66 34 q5 1 9 3 M13 ${top + len * 0.3} v6 M85 ${top + len * 0.6} v8 M22 ${bot + 9} h10 M70 ${bot + 9} h8`}
+        stroke={line}
+        strokeWidth=".6"
+        opacity=".55"
+      />
+    </svg>
+  );
+}
+
+/** Lanterns standing at the edges of a section of the old page, cropped by the screen like the flowers. */
+export function PageLanterns({ id, side = "both" }: { id: string; side?: "start" | "end" | "both" }) {
   return (
     <div className={r.pageCandles} data-side={side} aria-hidden>
       {side !== "end" && (
         <>
-          <Candle id={`${id}a`} len={150} style={{ insetInlineStart: -10, bottom: "2%" }} />
-          <Candle id={`${id}b`} len={92} delay={0.6} style={{ insetInlineStart: 22, bottom: "1%" }} />
+          <Lantern id={`${id}a`} len={150} style={{ insetInlineStart: -14, bottom: "2%", width: 74 }} />
+          <Lantern id={`${id}b`} len={96} delay={0.6} style={{ insetInlineStart: 44, bottom: "1%", width: 50 }} />
         </>
       )}
       {side !== "start" && (
-        <>
-          <Candle id={`${id}c`} len={120} delay={0.3} style={{ insetInlineEnd: -8, bottom: "2%" }} />
-          {side === "end" && <Candle id={`${id}d`} len={78} delay={0.9} style={{ insetInlineEnd: 24, bottom: "1%" }} />}
-        </>
+        <Lantern id={`${id}c`} len={130} delay={0.3} style={{ insetInlineEnd: -12, bottom: "2%", width: 66 }} />
       )}
     </div>
   );
