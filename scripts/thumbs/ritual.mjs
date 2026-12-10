@@ -18,7 +18,7 @@ const TEMPLATES = [
   { code: "SG18", slug: "fil-dor", art: "[class*='stage'][data-kind='trace'] > div", palettes: 3 },
   { code: "SG19", slug: "sendouk", art: null, palettes: 3 },
   { code: "SG20", slug: "nuit-du-henne", art: null, palettes: 3 },
-  { code: "SG21", slug: "hikayetna", art: "[class*='stage'][data-kind='book'] > div:nth-child(2)", palettes: 3 },
+  { code: "SG21", slug: "hikayetna", art: "[class*='stage'][data-kind='book'] > div:first-child", palettes: 3 },
 ];
 
 const browser = await chromium.launch();

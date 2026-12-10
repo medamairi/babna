@@ -1111,8 +1111,8 @@ const filDor: SignatureStyle = {
  * Mohamed, Dec 10: "make it brown, even the theme", "3D designed and with jewelry".
  */
 const sendouk: SignatureStyle = {
-  calFrame: { kind: "cartouche", flora: corners("rose-alba-d", 110) },
-  petals: ["#F6EBDD", "#E9D3B8", "#D9B47A"],
+  calFrame: { kind: "cartouche", flora: corners("gems-scatter", 84) },
+  petals: ["#FFFFFF", "#F3E7D2", "#E2C27A"],
   tone: "dark",
   paper: "#3B2A20",
   ink: "#F5EBDD",
@@ -1159,27 +1159,25 @@ const sendouk: SignatureStyle = {
       },
     },
   ],
+  // Mohamed, Dec 10: "replace the flowers by diamonds and other rare diamonds": jewelled sprays rendered in Blender
+  // (design/signature/_generator/gem_flora.py) instead of the painted roses.
   flora: {
-    coverLeft: [{ src: "rose-alba-d", w: 180, left: -85, top: -70, rot: 155 }],
-    coverRight: [
-      { src: "magnolia-d", w: 170, right: -70, top: -60, rot: 200 },
-      { src: "rose-leucantha-d", w: 150, right: -70, bottom: -40, rot: -14 },
-    ],
+    coverLeft: [],
+    coverRight: [],
     heroTop: [
-      { src: "rose-alba-d", w: 240, right: -110, top: -150, rot: 212, sway: 11 },
-      { src: "magnolia-d", w: 210, left: -100, top: -130, rot: 150, sway: 12 },
-      { src: "rose-pompon-d", w: 130, left: 110, top: -140, rot: 178, sway: 9 },
+      { src: "gems-spray", w: 250, right: -60, top: -10, rot: 196, sway: 12 },
+      { src: "gems-scatter", w: 170, left: -50, top: 10, rot: 160, sway: 14 },
     ],
     heroBottom: [
-      { src: "rose-muscosa-d", w: 190, left: -70, bottom: -90, rot: 28, sway: 11 },
-      { src: "rose-leucantha-d", w: 160, right: -60, bottom: -60, rot: -30, sway: 9 },
+      { src: "gems-spray", w: 230, left: -60, bottom: -30, rot: 10, sway: 12 },
+      { src: "gems-scatter", w: 150, right: -50, bottom: -20, rot: -20, sway: 14 },
     ],
     calendar: [],
-    programme: [{ src: "rose-pompon-d", w: 120, left: -60, top: 20, rot: 40, sway: 9 }],
-    dress: [{ src: "rose-alba-d", w: 120, right: -80, top: -40, rot: -36, sway: 10 }],
+    programme: [{ src: "gems-scatter", w: 130, left: -60, top: 20, rot: 40, sway: 12 }],
+    dress: [],
     closing: [
-      { src: "magnolia-d", w: 200, left: -60, bottom: -50, rot: 16, sway: 12 },
-      { src: "rose-malmaison-d", w: 210, right: -90, bottom: -40, rot: -10, sway: 10 },
+      { src: "gems-spray", w: 240, right: -70, bottom: -20, rot: -12, flip: true, sway: 12 },
+      { src: "gems-scatter", w: 160, left: -50, bottom: -10, rot: 12, sway: 14 },
     ],
   },
 };
@@ -1265,7 +1263,7 @@ const henne: SignatureStyle = {
  */
 const hikayetna: SignatureStyle = {
   calFrame: { kind: "cartouche" },
-  paper: "#EADBB8",
+  paper: "#EFE3C6",
   ink: "#2F2015",
   inkSoft: "#5E4A36",
   gold: ["#7A5A2B", "#B8914F", "#E6C98C"],
@@ -1284,7 +1282,7 @@ const hikayetna: SignatureStyle = {
     {
       name: "Rose ancien",
       colours: {
-        paper: "#EDDACB",
+        paper: "#F1E2D6",
         ink: "#47302F",
         inkSoft: "#7A6260",
         gold: ["#7E4E43", "#B98474", "#EBC6B6"],
@@ -1298,7 +1296,7 @@ const hikayetna: SignatureStyle = {
     {
       name: "Sauge ancienne",
       colours: {
-        paper: "#E3DDC0",
+        paper: "#ECE7CE",
         ink: "#34392B",
         inkSoft: "#66695A",
         gold: ["#6E5A35", "#A99064", "#E3D3AE"],
@@ -1882,9 +1880,9 @@ const BASE_TEMPLATES: TemplateDefinition[] = [
     event: "wedding",
     fonts: { latin: "Cormorant Garamond", arabic: "Amiri" },
     eventTypes: ["wedding", "engagement"],
-    idea: "The bride's walnut chest modelled in 3D with brass, mother-of-pearl, pearls and gold jewellery; brown walnut paper, ivory ink and gold.",
+    idea: "The bride's walnut chest modelled in 3D, set with diamonds and rare stones; brown walnut paper, ivory ink, gold and jewelled sprays.",
     opening:
-      "A short 3D film: the walnut sendouk rests in warm light, its lid lifts and shows the pearls, the bangles and the gold, then the camera leans in to the invitation.",
+      "A short 3D film: the walnut sendouk set with diamonds, rubies, emeralds and sapphires opens on its empty velvet inside, loose stones shining on the floor.",
     fit: "Weddings and the jhez, traditional and luminous",
     sort: 19,
     hq: [0],
@@ -1952,7 +1950,7 @@ const BASE_TEMPLATES: TemplateDefinition[] = [
     palettes: [
       {
         name: "Parchemin & cuir",
-        light: "#EADBB8",
+        light: "#EFE3C6",
         sky: "#DCC79C",
         mid: "#E6C98C",
         deep: "#8E3A33",
