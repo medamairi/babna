@@ -1260,16 +1260,14 @@ const henne: SignatureStyle = {
 /**
  * SG21 Hikayetna (حكايتنا, "our story"): an old leather-bound book tooled in gold rests between candles; the cover
  * opens, three leaves turn and we fall into the first page. The invitation is that page: aged parchment, foxed and
- * darker at the edges, pressed roses, candles burning at the edges. Mohamed, Dec 10: "a book opening, the book of
+ * darker at the edges, candles burning at the edges, no flowers. Mohamed, Dec 10: "a book opening, the book of
  * our stories, then an old paper of book with candles on the edges". Light and warm.
  */
-const PRESSED = "sepia(.38) saturate(.78) brightness(1.03)";
 const hikayetna: SignatureStyle = {
-  calFrame: { kind: "cartouche", flora: corners("rose-centifolia", 104, PRESSED) },
-  petals: ["#F6EAD3", "#EBD3B0", "#D9B47A"],
-  paper: "#F3E7CF",
-  ink: "#3E2C1C",
-  inkSoft: "#6F5A44",
+  calFrame: { kind: "cartouche" },
+  paper: "#EADBB8",
+  ink: "#2F2015",
+  inkSoft: "#5E4A36",
   gold: ["#7A5A2B", "#B8914F", "#E6C98C"],
   ribbon: "#8E3A33",
   ribbonEdge: "#6B2621",
@@ -1286,7 +1284,7 @@ const hikayetna: SignatureStyle = {
     {
       name: "Rose ancien",
       colours: {
-        paper: "#F5E9E0",
+        paper: "#EDDACB",
         ink: "#47302F",
         inkSoft: "#7A6260",
         gold: ["#7E4E43", "#B98474", "#EBC6B6"],
@@ -1300,7 +1298,7 @@ const hikayetna: SignatureStyle = {
     {
       name: "Sauge ancienne",
       colours: {
-        paper: "#EEEAD6",
+        paper: "#E3DDC0",
         ink: "#34392B",
         inkSoft: "#66695A",
         gold: ["#6E5A35", "#A99064", "#E3D3AE"],
@@ -1312,17 +1310,15 @@ const hikayetna: SignatureStyle = {
       },
     },
   ],
+  // Mohamed, Dec 10: no flowers anywhere on the book of our story
   flora: {
     coverLeft: [],
     coverRight: [],
-    heroTop: [
-      { src: "rose-centifolia", w: 210, right: -100, top: -140, rot: 212, sway: 11, filter: PRESSED },
-      { src: "olive", w: 190, left: -90, top: -120, rot: 150, sway: 12, filter: PRESSED },
-    ],
+    heroTop: [],
     heroBottom: [],
     calendar: [],
-    programme: [{ src: "jasmine", w: 130, left: -60, top: 20, rot: 40, sway: 9, filter: PRESSED }],
-    dress: [{ src: "rose-alba", w: 120, right: -80, top: -40, rot: -36, sway: 10, filter: PRESSED }],
+    programme: [],
+    dress: [],
     closing: [],
   },
 };
@@ -1947,17 +1943,17 @@ const BASE_TEMPLATES: TemplateDefinition[] = [
     event: "wedding",
     fonts: { latin: "Cormorant Garamond", arabic: "Amiri" },
     eventTypes: ["wedding", "engagement"],
-    idea: "The book of our story (حكايتنا): aged parchment pages foxed at the edges, pressed roses and candles burning at the edges.",
+    idea: "The book of our story (حكايتنا): an old manuscript page, foxed and burnt at the edges, ruled margins and old candles burning at the edges.",
     opening:
-      "An old leather book tooled in gold rests between three candles; the cover opens, three leaves turn and we fall into the first page.",
+      "A heavy leather book with gold tooling, brass corners and clasps stands straight; the cover opens, three leaves turn and we fall into the first page.",
     fit: "Weddings and engagements told as a love story, warm and romantic",
     sort: 21,
     hq: [0],
     palettes: [
       {
         name: "Parchemin & cuir",
-        light: "#F3E7CF",
-        sky: "#EAD9B8",
+        light: "#EADBB8",
+        sky: "#DCC79C",
         mid: "#E6C98C",
         deep: "#8E3A33",
         accent: "#B8914F",

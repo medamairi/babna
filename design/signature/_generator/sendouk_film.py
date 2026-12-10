@@ -1,7 +1,8 @@
-"""Sendouk (SG19) opening film, Dec 10 2026. Mohamed: "the sandok need to be 3D designed and with jewelry", and the
-whole template brown. A bride's chest in carved walnut with brass bands, studs and a lock plate, a strand of pearls
-caught under the lid; the lid lifts, a warm light rises and the camera leans over the jewellery inside (gold
-bangles, a coin necklace, pearls, rings and a khlal brooch on cream satin).
+"""Sendouk (SG19) opening film, Dec 10 2026. Mohamed: "the sandok need to be 3D designed", the whole template brown,
+then "not that jewelry but diamonds and other rare jewelry, replace the flowers by diamonds, the sandok needs to be
+empty". A bride's chest in dark carved walnut with brass bands and studs; each arched panel carries a large diamond
+ringed by rubies, emeralds, sapphires, pink and yellow diamonds; loose stones lie on the floor. The lid lifts on an
+empty velvet inside, in a warm light, and the camera moves closer.
 
 Run: python3 sendouk_film.py <out_dir> <scale> <first> <last> [cover]
   Renders frames first..last (30 fps) as f%04d.png; "cover" renders frame 0 alone as cover.png.
@@ -53,7 +54,7 @@ sc.cycles.max_bounces = 8
 sc.cycles.transmission_bounces = 8
 sc.view_settings.view_transform = "AgX"
 sc.view_settings.look = "AgX - High Contrast"
-sc.view_settings.exposure = float(os.environ.get("EXPOSURE", -0.9))
+sc.view_settings.exposure = float(os.environ.get("EXPOSURE", -1.1))
 sc.render.resolution_x, sc.render.resolution_y = int(780 * scale), int(1688 * scale)
 sc.render.image_settings.file_format = "PNG"
 sc.render.image_settings.color_mode = "RGB"
@@ -91,7 +92,7 @@ def principled(name, color, rough, metallic=0.0, coat=0.0, sheen=0.0, trans=0.0,
 
 def walnut(name, light, dark, scale_=7.0, coat=0.55, bump=0.015):
     """Polished walnut: long distorted grain broken by a slow noise (no fine stripes), a thin clear coat."""
-    m = principled(name, light, 0.5, coat=coat)
+    m = principled(name, light, 0.58, coat=coat)
     nt = m.node_tree
     b = nt.nodes["Principled BSDF"]
     tc = nt.nodes.new("ShaderNodeTexCoord")
@@ -124,8 +125,8 @@ def walnut(name, light, dark, scale_=7.0, coat=0.55, bump=0.015):
     return m
 
 
-WOOD = walnut("walnut", "#3A1F0F", "#160904", scale_=5, coat=0.22)
-BURL = walnut("burl", "#5E351B", "#3A1E0C", scale_=7, coat=0.3)
+WOOD = walnut("walnut", "#4A250E", "#200E05", scale_=4, coat=0.12)
+BURL = walnut("burl", "#4E2C16", "#30180A", scale_=6, coat=0.2)
 BRASS = principled("brass", "#D4AE62", 0.22, metallic=1.0)
 GOLD = principled("gold", "#E8C277", 0.16, metallic=1.0)
 GOLD_ROSE = principled("goldRose", "#E7B48E", 0.18, metallic=1.0)
@@ -133,6 +134,11 @@ PEARL = principled("pearl", "#F6F1EA", 0.12, coat=1.0, sheen=0.4)
 SATIN = principled("satin", "#2C0D0B", 0.7, sheen=0.1)  # deep rose-brown velvet: pearls and gold stand out
 RUBY = principled("ruby", "#B0122E", 0.02, trans=1.0, ior=1.76)
 EMERALD = principled("emerald", "#0F7A4C", 0.02, trans=1.0, ior=1.58)
+DIAMOND = principled("diamond", "#FFFFFF", 0.0, trans=1.0, ior=2.42)
+SAPPHIRE = principled("sapphire", "#1A3FA8", 0.01, trans=1.0, ior=1.77)
+PINK = principled("pinkDiamond", "#F2A7C0", 0.0, trans=1.0, ior=2.42)
+CANARY = principled("canary", "#F6D35A", 0.0, trans=1.0, ior=2.42)
+RARE = (RUBY, EMERALD, SAPPHIRE, PINK, CANARY)
 FLOOR = walnut("floor", "#2C1A0E", "#1A0E06", scale_=3, coat=0.25, bump=0.0)
 WALL = principled("wall", "#3F2A1D", 0.85)
 PETAL = principled("petal", "#E9C2B4", 0.45, sheen=0.5)
@@ -173,6 +179,27 @@ def sphere(r, loc, m, parent=None, seg=24):
     bpy.ops.mesh.primitive_uv_sphere_add(radius=r, location=loc, segments=seg, ring_count=seg // 2)
     o = smooth(bpy.context.object)
     o.data.materials.append(m)
+    if parent:
+        o.parent = parent
+    return o
+
+
+def gem(r, loc, m, rot=(0, 0, 0), parent=None):
+    """A brilliant-cut stone: a faceted crown and a pointed pavilion, flat shaded so the facets flash."""
+    x, y, z = loc
+    bpy.ops.mesh.primitive_cone_add(vertices=16, radius1=r, radius2=0, depth=r * 0.86, location=(0, 0, -r * 0.43))
+    pav = bpy.context.object
+    bpy.ops.mesh.primitive_cone_add(vertices=16, radius1=r, radius2=r * 0.56, depth=r * 0.32, location=(0, 0, r * 0.16))
+    crown = bpy.context.object
+    pav.select_set(True)
+    crown.select_set(True)
+    bpy.context.view_layer.objects.active = crown
+    bpy.ops.object.join()
+    o = bpy.context.object
+    o.data.materials.clear()
+    o.data.materials.append(m)
+    o.location = (x, y, z)
+    o.rotation_euler = rot
     if parent:
         o.parent = parent
     return o
@@ -247,15 +274,6 @@ bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 2.2, 2.0), rotation=(math.
 wall = bpy.context.object
 wall.scale = (8, 5, 1)
 wall.data.materials.append(WALL)
-for i in range(16):
-    a = random.uniform(0, 2 * math.pi)
-    rr = random.uniform(0.78, 1.5)
-    x, y = rr * math.cos(a) * 0.9, -0.2 + rr * math.sin(a) * 0.55
-    if abs(x) < W / 2 + 0.05 and -D / 2 - 0.05 < y < D / 2 + 0.05:
-        continue
-    p = sphere(0.03, (x, y, 0.004), PETAL, seg=12)
-    p.scale = (1.0, 0.7, 0.12)
-    p.rotation_euler = (random.uniform(-0.2, 0.2), random.uniform(-0.2, 0.2), random.uniform(0, math.pi))
 
 # ---------------------------------------------------------------- the chest body
 body = box("body", (W, D, BH), (0, 0, BH / 2 + 0.05), WOOD, bevel=0.012)
@@ -301,13 +319,17 @@ def arch_panel(cx, cz, w, h):
     sol = fo.modifiers.new("s", "SOLIDIFY")
     sol.thickness = 0.008
     tube("bead", pts, BRASS, 0.006)
-    # a small brass rosette with a pearl in the panel
-    for k in range(8):
-        a = k * math.pi / 4
-        p = sphere(0.016, (cx + 0.03 * math.cos(a), FRONT_Y - 0.016, cz - 0.02 + 0.03 * math.sin(a)), BRASS, seg=12)
-        p.scale = (1, 0.5, 0.6)
-        p.rotation_euler = (0, -a, 0)
-    sphere(0.014, (cx, FRONT_Y - 0.02, cz - 0.02), PEARL, seg=16)
+    # Mohamed, Dec 10: diamonds and rare stones instead of the flowers. A large diamond in a gold collet, ringed
+    # by rubies, emeralds, sapphires, pink and yellow diamonds; small diamonds along the top of the arch.
+    face = (math.pi / 2, 0, 0)  # table facing the viewer
+    torus(0.046, 0.006, (cx, FRONT_Y - 0.016, cz - 0.02), face, GOLD)
+    gem(0.042, (cx, FRONT_Y - 0.034, cz - 0.02), DIAMOND, rot=(-math.pi / 2, 0, 0))
+    for k in range(10):
+        a = k * 2 * math.pi / 10
+        gem(0.017, (cx + 0.074 * math.cos(a), FRONT_Y - 0.022, cz - 0.02 + 0.074 * math.sin(a)), RARE[k % 5], rot=(-math.pi / 2, 0, 0))
+    for k in range(7):
+        a = math.pi * (k + 1) / 8
+        gem(0.008, (cx + (r - 0.022) * math.cos(a), FRONT_Y - 0.02, cz + h / 2 - r + (r - 0.022) * math.sin(a)), DIAMOND, rot=(-math.pi / 2, 0, 0))
 
 
 PZ = 0.05 + BH / 2 - 0.01
@@ -326,6 +348,7 @@ for sx in (-1, 1):
 # lock plate (escutcheon) on the top band
 lp = cyl(0.055, 0.01, (0, FRONT_Y - 0.01, BH - 0.07), (math.pi / 2, 0, 0), BRASS)
 lp.scale = (0.85, 1.25, 1)
+gem(0.022, (0, FRONT_Y - 0.03, BH - 0.035), EMERALD, rot=(-math.pi / 2, 0, 0))
 box("keyhole", (0.012, 0.004, 0.03), (0, FRONT_Y - 0.016, BH - 0.08), principled("dark", "#1E140D", 0.6))
 cyl(0.011, 0.004, (0, FRONT_Y - 0.016, BH - 0.062), (math.pi / 2, 0, 0), principled("dark2", "#1E140D", 0.6))
 
@@ -365,39 +388,17 @@ lin = box("lidLining", (W - 0.06, D - 0.06, 0.012), (0, 0, lid_z0 - 0.004), SATI
 lin.parent = hinge
 lin.matrix_parent_inverse = hinge.matrix_world.inverted()
 
-# ---------------------------------------------------------------- jewellery
-JZ = BH - 0.125  # top of the cushion
-# pearl strands lying in loops on the satin, one running out over the front edge and down the chest
-for k, (cx, cy, rx, ry) in enumerate(((-0.3, 0.05, 0.16, 0.1), (0.28, -0.04, 0.17, 0.11), (0.02, 0.1, 0.2, 0.07))):
-    pts = [(cx + rx * math.cos(a) + 0.01 * math.sin(5 * a), cy + ry * math.sin(a), JZ + 0.012 + 0.004 * math.sin(3 * a)) for a in [2 * math.pi * i / 60 for i in range(61)]]
-    beads(pts, 0.011 if k != 2 else 0.009, 0.022 if k != 2 else 0.018, PEARL, every=9 if k == 1 else None, alt=GOLD)
-over = [(-0.12, -0.1, JZ + 0.012), (-0.16, -D / 2 + 0.03, BH + 0.06), (-0.17, -D / 2 - 0.03, BH + 0.06)]
-over += [(-0.17 - 0.02 * t, -D / 2 - 0.035 - 0.01 * math.sin(t * 3), BH + 0.04 - 0.34 * t) for t in [i / 10 for i in range(1, 11)]]
-over += [(-0.21, -D / 2 - 0.04, BH - 0.32), (-0.26, -D / 2 - 0.04, BH - 0.28)]
-beads(over, 0.011, 0.022, PEARL)
-# gold bangles, stacked and lying
-for i, (x, y, tilt) in enumerate(((0.33, 0.12, 0.0), (0.36, 0.1, 0.25), (0.31, 0.15, -0.2), (-0.36, -0.1, 0.1))):
-    torus(0.07, 0.009, (x, y, JZ + 0.012 + i % 3 * 0.012), (tilt, 0.1 * i, 0), GOLD if i != 2 else GOLD_ROSE)
-# coin necklace (sometimes called skhab): a gold chain with hanging coins
-chain = [(-0.25 + 0.5 * t, -0.13 + 0.09 * math.sin(math.pi * t) * -1 + 0.02, JZ + 0.014) for t in [i / 30 for i in range(31)]]
-tube("chain", chain, GOLD, 0.004)
-for i in range(1, 30, 2):
-    x, y, z = chain[i]
-    c = cyl(0.02, 0.003, (x, y - 0.028, z + 0.002), (0, 0, 0), GOLD, verts=32)
-    torus(0.02, 0.002, (x, y - 0.028, z + 0.004), (0, 0, 0), GOLD)
-# khlal: the Tunisian brooch, a ring with a pin and a ruby, laid in the middle
-torus(0.085, 0.01, (0.0, 0.02, JZ + 0.02), (0, 0, 0), GOLD)
-cyl(0.006, 0.24, (0.0, 0.02, JZ + 0.03), (0, math.pi / 2, 0.5), GOLD)
-sphere(0.03, (0.0, 0.11, JZ + 0.03), GOLD)
-sphere(0.022, (0.0, 0.11, JZ + 0.045), RUBY)
-# rings with stones
-for x, y, gem in ((0.18, 0.15, EMERALD), (-0.16, 0.18, RUBY), (0.48, -0.12, RUBY)):
-    torus(0.022, 0.004, (x, y, JZ + 0.026), (math.radians(70), 0, random.uniform(0, 3)), GOLD)
-    sphere(0.012, (x, y, JZ + 0.05), gem)
-# on the walnut floor, in front: a bangle and a ring that fell from the chest
-torus(0.07, 0.01, (0.55, -0.62, 0.011), (0, 0, 0), GOLD)
-torus(0.022, 0.004, (0.42, -0.7, 0.022), (math.radians(80), 0, 0.4), GOLD)
-sphere(0.012, (0.42, -0.7, 0.046), EMERALD)
+# ---------------------------------------------------------------- inside: empty (Mohamed: "the sendouk needs to be empty")
+JZ = BH - 0.125  # top of the velvet cushion
+# loose diamonds and rare stones on the walnut floor, in front of the chest, catching the light
+for i in range(26):
+    a = random.uniform(0, 2 * math.pi)
+    rr = random.uniform(0.74, 1.45)
+    x, y = rr * math.cos(a) * 0.95, -0.25 + rr * math.sin(a) * 0.6
+    if y > -D / 2 - 0.08 or abs(x) > 1.3:
+        continue
+    m = DIAMOND if i % 3 else RARE[i % 5]
+    gem(random.uniform(0.026, 0.042), (x, y, 0.03), m, rot=(random.uniform(-0.3, 0.3), random.uniform(-0.3, 0.3), random.uniform(0, 3)))
 
 
 # ---------------------------------------------------------------- lights and camera
@@ -427,6 +428,13 @@ inner.color = srgb("#FFDDA0")[:3]
 inner.shadow_soft_size = 0.25
 inner_o = link(bpy.data.objects.new("inner", inner))
 inner_o.location = (0, -0.05, BH + 0.12)
+# two small hard lights: the diamonds need sharp sources to flash
+for loc in ((-1.2, -2.4, 1.6), (1.4, -2.0, 2.4)):
+    sp = bpy.data.lights.new("spark", "POINT")
+    sp.energy = 60
+    sp.shadow_soft_size = 0.02
+    sp.color = srgb("#FFFFFF")[:3]
+    link(bpy.data.objects.new("spark", sp)).location = loc
 above = area("above", (0, -0.4, 1.6), 1.0, 0, "#FFE3B8", (0, 0, 0.45))
 
 cd = bpy.data.cameras.new("cam")
@@ -438,7 +446,7 @@ cd.dof.aperture_fstop = 4.0
 cam = link(bpy.data.objects.new("cam", cd))
 sc.camera = cam
 CAM0, AIM0 = Vector((0, -4.7, 1.7)), Vector((0, 0, 0.92))
-CAM1, AIM1 = Vector((0, -0.25, 2.3)), Vector((0, 0.0, JZ))
+CAM1, AIM1 = Vector((0, -3.0, 2.0)), Vector((0, 0.1, 0.62))
 
 
 def frame_state(f):

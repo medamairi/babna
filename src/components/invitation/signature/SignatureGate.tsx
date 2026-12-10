@@ -113,10 +113,7 @@ export function SignatureGate({
     if (state !== "opening") return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     // the palace film ends the opening itself; the timer is only its safety net
-    const id = window.setTimeout(
-      () => setState("open"),
-      reduced ? 50 : film || kind === "portal" ? 12000 : 5600,
-    );
+    const id = window.setTimeout(() => setState("open"), reduced ? 50 : film || kind === "portal" ? 12000 : 5600);
     return () => window.clearTimeout(id);
   }, [state, kind, film]);
 

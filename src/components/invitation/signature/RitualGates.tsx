@@ -1,5 +1,4 @@
 import type { CSSProperties, ReactNode } from "react";
-import { Candle } from "./Candle";
 import r from "./rituals.module.css";
 
 /**
@@ -7,7 +6,7 @@ import r from "./rituals.module.css";
  * celebrations instead of photoreal AI video. All SVG + CSS, in the template's colours, nothing heavy before the
  * tap.
  * - trace: a gold line draws an arched medina door by itself, nail by nail, then the leaves open.
- * - book: "the book of our story" (حكايتنا), an old leather-bound book tooled in gold between two candles; the cover
+ * - book: "the book of our story" (حكايتنا), a heavy old leather-bound book tooled in gold, standing straight; the cover
  *   opens, three leaves turn and the camera falls into the first page, which becomes the invitation.
  * (The sendouk became a Blender film played like the palace one; Mohamed removed the henna tray opening.)
  */
@@ -183,31 +182,55 @@ function TraceDoor({ tap }: { tap: ReactNode }) {
 
 /* ----------------------------------------------------------------- book ---------------------------------- */
 
-/** Gold tooling of the cover: double fillet, corner fleurons and the lozenge around the medallion. */
+/** Gold tooling of the cover: a heavy double border with a dog-tooth roll, a blind-stamped panel, corner
+ * arabesques and a central cartouche, as on old bindings (Mohamed: "bolder", "classic historical book"). */
 function Tooling() {
-  const corner = "M0 26 C10 26 16 20 16 10 C16 4 20 0 26 0 M8 34 C20 30 30 20 34 8";
+  const fleuron = "M0 0 C14 2 22 10 24 24 C10 22 2 14 0 0 Z M6 6 C16 16 30 18 40 14 M6 6 C16 16 18 30 14 40";
   return (
     <svg className={r.tooling} viewBox="0 0 300 420" preserveAspectRatio="none" aria-hidden>
-      <rect x="16" y="16" width="268" height="388" rx="3" className={r.fillet} />
-      <rect x="24" y="24" width="252" height="372" rx="2" className={r.filletThin} />
+      <rect x="12" y="12" width="276" height="396" className={r.fillet} />
+      <rect x="20" y="20" width="260" height="380" className={r.filletDot} />
+      <rect x="28" y="28" width="244" height="364" className={r.filletThin} />
+      <rect x="44" y="44" width="212" height="332" className={r.panel} />
+      <rect x="44" y="44" width="212" height="332" className={r.filletThin} />
+      <rect x="50" y="50" width="200" height="320" className={r.filletThin} />
       {[
-        [30, 30, 1, 1],
-        [270, 30, -1, 1],
-        [30, 390, 1, -1],
-        [270, 390, -1, -1],
+        [50, 50, 1, 1],
+        [250, 50, -1, 1],
+        [50, 370, 1, -1],
+        [250, 370, -1, -1],
       ].map(([x, y, sx, sy], i) => (
         <g key={i} transform={`translate(${x} ${y}) scale(${sx} ${sy})`}>
-          <path d={corner} className={r.filletThin} />
-          <circle cx="9" cy="9" r="2.6" className={r.stud} />
+          <path d={fleuron} className={r.gildFill} />
         </g>
       ))}
-      <path d="M150 92 L252 210 L150 328 L48 210 Z" className={r.filletThin} />
-      <path d="M150 104 L240 210 L150 316 L60 210 Z" className={r.filletDot} />
-      {[92, 328].map((y) => (
-        <circle key={y} cx="150" cy={y} r="3.2" className={r.stud} />
-      ))}
-      {[48, 252].map((x) => (
-        <circle key={x} cx={x} cy="210" r="3.2" className={r.stud} />
+      {/* the central cartouche: a lobed medallion with arabesque tips above and below */}
+      <path
+        d="M150 128 C176 128 190 146 206 150 C196 166 198 186 214 210 C198 234 196 254 206 270 C190 274 176 292 150 292 C124 292 110 274 94 270 C104 254 102 234 86 210 C102 186 104 166 94 150 C110 146 124 128 150 128 Z"
+        className={r.fillet}
+      />
+      <path
+        d="M150 140 C172 140 184 156 196 158 C188 172 190 190 202 210 C190 230 188 248 196 262 C184 264 172 280 150 280 C128 280 116 264 104 262 C112 248 110 230 98 210 C110 190 112 172 104 158 C116 156 128 140 150 140 Z"
+        className={r.filletDot}
+      />
+      <path d="M150 128 L142 110 L150 96 L158 110 Z M150 292 L142 310 L150 324 L158 310 Z" className={r.gildFill} />
+      <path d="M150 96 V76 M150 324 V344" className={r.filletThin} />
+    </svg>
+  );
+}
+
+/** Brass corner piece of an old binding, with its rivets. */
+function Corner({ pos }: { pos: "tl" | "tr" | "bl" | "br" }) {
+  return (
+    <svg className={r.corner} data-pos={pos} viewBox="0 0 60 60" aria-hidden>
+      <path d="M0 0 H58 L50 8 C34 10 24 16 18 24 C12 32 10 40 8 50 L0 58 Z" className={r.brass} />
+      <path d="M6 6 H44 C30 10 18 18 12 30 C9 36 7 40 6 44 Z" className={r.brassInner} />
+      {[
+        [10, 10],
+        [34, 9],
+        [9, 34],
+      ].map(([x, y], i) => (
+        <circle key={i} cx={x} cy={y} r="2.4" className={r.rivet} />
       ))}
     </svg>
   );
@@ -227,50 +250,48 @@ function Book({
   state: "closed" | "opening" | "open";
 }) {
   return (
-    <>
-      <div className={r.bookLight} aria-hidden />
-      <div className={r.book}>
-        <div className={r.bookBody}>
-          <div className={r.bookBack} aria-hidden />
-          <div className={r.foreEdge} aria-hidden />
-          <div className={r.headEdge} aria-hidden />
-          {/* the first page, where the camera falls at the end */}
-          <div className={r.firstPage} aria-hidden>
-            <svg viewBox="0 0 120 24" className={r.pageOrn}>
-              <path d="M4 12 H48 M72 12 H116 M60 4 L68 12 L60 20 L52 12 Z" />
-            </svg>
-            <span className={r.pageMono}>{monogram}</span>
+    <div className={r.book}>
+      <div className={r.bookBody}>
+        <div className={r.bookBack} aria-hidden />
+        <div className={r.foreEdge} aria-hidden />
+        <div className={r.headEdge} aria-hidden />
+        {/* the first page, where the camera falls at the end */}
+        <div className={r.firstPage} aria-hidden>
+          <svg viewBox="0 0 120 24" className={r.pageOrn}>
+            <path d="M4 12 H48 M72 12 H116 M60 4 L68 12 L60 20 L52 12 Z" />
+          </svg>
+          <span className={r.pageMono}>{monogram}</span>
+        </div>
+        {[0, 1, 2].map((i) => (
+          <div key={i} className={r.leaf2} style={{ "--i": i } as CSSProperties} aria-hidden>
+            <span className={r.leafFront} />
+            <span className={r.leafBack} />
           </div>
-          {[0, 1, 2].map((i) => (
-            <div key={i} className={r.leaf2} style={{ "--i": i } as CSSProperties} aria-hidden>
-              <span className={r.leafFront} />
-              <span className={r.leafBack} />
-            </div>
-          ))}
-          <span className={r.bookmark} aria-hidden />
-          <div className={r.cover}>
-            <span className={r.coverInside} aria-hidden />
-            <button
-              type="button"
-              className={r.coverFront}
-              onClick={onOpen}
-              aria-label={label}
-              disabled={state !== "closed"}
-            >
-              <span className={r.spineBands} aria-hidden />
-              <Tooling />
-              <span className={r.coverTitle}>{title}</span>
-              <span className={r.medal} aria-hidden>
-                <span>{monogram}</span>
-              </span>
-            </button>
-          </div>
+        ))}
+        <span className={r.bookmark} aria-hidden />
+        <div className={r.cover}>
+          <span className={r.coverInside} aria-hidden />
+          <button
+            type="button"
+            className={r.coverFront}
+            onClick={onOpen}
+            aria-label={label}
+            disabled={state !== "closed"}
+          >
+            <span className={r.spineBands} aria-hidden />
+            <Tooling />
+            {(["tl", "tr", "bl", "br"] as const).map((p) => (
+              <Corner key={p} pos={p} />
+            ))}
+            <span className={r.clasp} data-at="top" aria-hidden />
+            <span className={r.clasp} data-at="bottom" aria-hidden />
+            <span className={r.coverTitle}>{title}</span>
+            <span className={r.medal} aria-hidden>
+              <span>{monogram}</span>
+            </span>
+          </button>
         </div>
       </div>
-      <Candle id="bkc1" len={150} className={r.gateCandle} style={{ insetInlineStart: "3cqw" }} />
-      <Candle id="bkc2" len={96} delay={0.7} className={r.gateCandle} style={{ insetInlineStart: "13cqw" }} />
-      <Candle id="bkc3" len={124} delay={0.35} className={r.gateCandle} style={{ insetInlineEnd: "3cqw" }} />
-      <Candle id="bkc4" len={70} delay={1.1} className={r.gateCandle} style={{ insetInlineEnd: "15cqw" }} />
-    </>
+    </div>
   );
 }
