@@ -16,7 +16,7 @@ const CROP_CENTRE = 714; // middle of y 194..1234
 const ONLY = process.argv.slice(2);
 const TEMPLATES = [
   { code: "SG18", slug: "fil-dor", art: "[class*='stage'][data-kind='trace'] > div", palettes: 3 },
-  { code: "SG19", slug: "sendouk", art: "[class*='palCover']", palettes: 3 },
+  { code: "SG19", slug: "sendouk", art: null, palettes: 3 },
   { code: "SG20", slug: "nuit-du-henne", art: null, palettes: 3 },
   { code: "SG21", slug: "hikayetna", art: "[class*='stage'][data-kind='book'] > div:nth-child(2)", palettes: 3 },
 ];
@@ -29,7 +29,7 @@ for (const t of TEMPLATES.filter((x) => !ONLY.length || ONLY.includes(x.code))) 
     await page.goto(`${BASE}/demo-${t.slug}?palette=${i}`, { waitUntil: "networkidle" });
     // only the object and its flowers: no text, hint, language buttons or dev badge
     await page.addStyleTag({
-      content: "nextjs-portal{display:none!important} [class*='gateTop'],[class*='gateHint'],[class*='langs'],header > a{visibility:hidden!important}",
+      content: "nextjs-portal{display:none!important} [class*='gateTop'],[class*='gateHint'],[class*='langs'],[class*='palPlaque'],header > a{visibility:hidden!important}",
     });
     await page.waitForTimeout(4600); // the gold line finishes drawing
     const box = t.art ? await page.locator(t.art).first().boundingBox() : null;

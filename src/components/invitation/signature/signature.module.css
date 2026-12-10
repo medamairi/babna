@@ -2819,3 +2819,23 @@
   background: linear-gradient(to bottom, rgb(125 80 28 / 0.16), transparent);
   pointer-events: none;
 }
+
+/* ---------- Sendouk (Dec 10 2026): the walnut chest film plays in the palace film player; the chest is the tap ---------- */
+.gate[data-film="sendouk"] {
+  --door-x: 8%;
+  --door-y: 40%;
+  --door-w: 84%;
+  --door-h: 32%;
+  background: #3b2a20;
+}
+.gate[data-film="sendouk"] .palPlaque {
+  color: #f5ebdd;
+  text-shadow: 0 1px 8px rgb(40 20 8 / 0.5);
+}
+.gate[data-film="sendouk"] .seal[data-bare]::after {
+  inset: auto 30% -18px;
+  height: 1px;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(to right, transparent, var(--sg-gold-3), transparent);
+}
