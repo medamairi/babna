@@ -51,11 +51,7 @@
     "titleStart": "Ouvrez la porte à vos ",
     "titleAccent": "invités",
     "titleEnd": ", d'un seul lien.",
-    "trust": [
-      "Brouillon gratuit",
-      "Français et arabe",
-      "Carte imprimable offerte"
-    ],
+    "trust": ["Brouillon gratuit", "Français et arabe", "Carte imprimable offerte"],
     "chipMabrouk": "Mabrouk !",
     "chipMabroukSub": "12 vœux reçus",
     "chipCountdown": "J - 24",
@@ -182,6 +178,16 @@
       "touchSeal": "Touchez le sceau pour ouvrir",
       "touchBadge": "Touchez le badge pour entrer",
       "touchDoor": "Touchez la porte pour ouvrir",
+      "scratch": "Grattez pour découvrir la date",
+      "replay": "Revoir l'ouverture",
+      "calendarGoogle": "Google Agenda",
+      "calendarApple": "iPhone / Outlook",
+      "noticeEyebrow": "Bon à savoir",
+      "kickerHenna": "Soirée du henné",
+      "kickerHammam": "Hammam de la mariée",
+      "kickerOutia": "Outiya",
+      "touchLock": "Touchez la serrure pour ouvrir le coffre",
+      "touchTassel": "Touchez le pompon pour découvrir le plateau",
       "touchBow": "Touchez le nœud pour ouvrir",
       "family": "Famille",
       "saveDate": "Réservez la date",
@@ -298,6 +304,12 @@
     "age": "Âge",
     "families": "Familles (facultatif)",
     "message": "Message d'invitation",
+    "notice": "Bon à savoir (facultatif)",
+    "presets": {
+      "title": "Suggestions :",
+      "message": { "classic": "Classique", "warm": "Chaleureux", "henna": "Henné", "hammam": "Hammam" },
+      "notice": { "noKids": "Sans enfants", "arrival": "Heure d'arrivée", "parking": "Parking", "gift": "Cadeau" }
+    },
     "inFrench": "en français",
     "inArabic": "en arabe",
     "addCeremony": "Ajouter une cérémonie",
@@ -336,7 +348,8 @@
       "gifts": "Cadeaux",
       "contact": "Contact",
       "rsvp": "Réponse (RSVP)",
-      "mabrouk": "Mabrouk sur WhatsApp"
+      "mabrouk": "Mabrouk sur WhatsApp",
+      "scratchDate": "Date à gratter"
     },
     "preview": "Aperçu",
     "showPreview": "Voir l'aperçu",

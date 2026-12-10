@@ -2,6 +2,8 @@
 
 import type { SignatureStyle } from "@/lib/templates";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { REPLAY_EVENT } from "./ReplayOpening";
+import { RitualStage } from "./RitualGates";
 import s from "./signature.module.css";
 
 interface Props {
@@ -17,6 +19,8 @@ interface Props {
   /** Text above the seal (kicker, names, date). */
   top: ReactNode;
   monogram: string;
+  /** Text on the card that rises out of the bride's chest (sendouk). */
+  cardTitle?: ReactNode;
   /** Folder of the rendered palace entrance (hall, door leaves, frame). */
   palace?: string;
   /** Palace door without the satin ribbon and bow (Palais, Dec 9): the whole door is the tap target. */
@@ -54,6 +58,7 @@ export function SignatureGate({
   right,
   top,
   monogram,
+  cardTitle,
   palace,
   bareDoor = false,
   portal,
@@ -71,12 +76,24 @@ export function SignatureGate({
   children,
 }: Props) {
   const [state, setState] = useState<State>(bypass ? "open" : "closed");
+  const ritual = kind === "trace" || kind === "sendouk" || kind === "mkabb";
   const audio = useRef<HTMLAudioElement>(null);
   const [fading, setFading] = useState(false);
   const finish = useCallback(() => {
     setFading(true);
     window.setTimeout(() => setState("open"), 650);
   }, []);
+
+  // "Revoir l'ouverture" at the bottom of the page closes the card again.
+  useEffect(() => {
+    if (bypass) return;
+    const replay = () => {
+      setFading(false);
+      setState("closed");
+    };
+    window.addEventListener(REPLAY_EVENT, replay);
+    return () => window.removeEventListener(REPLAY_EVENT, replay);
+  }, [bypass]);
 
   // The page stays still under the closed card.
   useEffect(() => {
@@ -93,7 +110,10 @@ export function SignatureGate({
     if (state !== "opening") return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     // the palace film ends the opening itself; the timer is only its safety net
-    const id = window.setTimeout(() => setState("open"), reduced ? 50 : kind === "palace" || kind === "portal" ? 12000 : 5600);
+    const id = window.setTimeout(
+      () => setState("open"),
+      reduced ? 50 : kind === "palace" || kind === "portal" ? 12000 : 5600,
+    );
     return () => window.clearTimeout(id);
   }, [state, kind]);
 
@@ -119,16 +139,24 @@ export function SignatureGate({
           data-contained={contained ? "" : undefined}
         >
           <div className={s.gateInner}>
-            {kind === "portal" && portal ? (
+            {ritual ? (
+              <>
+                <RitualStage
+                  kind={kind as "trace" | "sendouk" | "mkabb"}
+                  state={state}
+                  onOpen={open}
+                  label={sealLabel}
+                  monogram={monogram}
+                  sealSrc={sealSrc}
+                  cardTitle={cardTitle ?? monogram}
+                />
+                <div className={s.envHalfL}>{left}</div>
+                <div className={s.envHalfR}>{right}</div>
+              </>
+            ) : kind === "portal" && portal ? (
               <Portal folder={portal} playing={state === "opening"} onEnd={finish} />
             ) : kind === "palace" && palace ? (
-              <PalaceFilm
-                folder={palace}
-                playing={state === "opening"}
-                onEnd={finish}
-                top={top}
-                bare={bareDoor}
-              />
+              <PalaceFilm folder={palace} playing={state === "opening"} onEnd={finish} top={top} bare={bareDoor} />
             ) : kind === "badge" ? (
               <div className={s.badgeBg} aria-hidden>
                 <span className={s.badgeGrid} />
@@ -235,7 +263,7 @@ export function SignatureGate({
             ) : (
               <div className={s.gateTop}>{top}</div>
             )}
-            {kind !== "badge" && (
+            {kind !== "badge" && !ritual && (
               <button
                 type="button"
                 className={s.seal}

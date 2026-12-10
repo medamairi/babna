@@ -1,0 +1,640 @@
+/* Ritual openings (RitualGates.tsx): gold-line door, bride's chest (sendouk), henna tray (mkabb). */
+
+.stage {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  overflow: hidden;
+}
+.tap {
+  position: absolute;
+  z-index: 5;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.tap:focus-visible {
+  outline: 2px solid var(--sg-gold-2);
+  outline-offset: 6px;
+  border-radius: 50%;
+}
+.tap::after {
+  content: "";
+  position: absolute;
+  inset: -12px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--sg-gold-2) 55%, transparent);
+  animation: ripple 2.4s ease-out infinite;
+  pointer-events: none;
+}
+.stage[data-state="opening"] .tap::after {
+  display: none;
+}
+@keyframes ripple {
+  from {
+    transform: scale(0.9);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+}
+.tap svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* ================================================================ trace: the gold line draws the door */
+.door {
+  position: absolute;
+  left: 50%;
+  top: 22cqh;
+  width: min(70cqw, 58cqh * 300 / 560, 330px);
+  aspect-ratio: 300 / 560;
+  translate: -50% 0;
+  perspective: 1100px;
+  transform-origin: 50% 46%;
+  transition:
+    transform 2.4s cubic-bezier(0.6, 0, 0.3, 1) 2.3s,
+    opacity 1s 3.4s;
+}
+.door > svg,
+.leaf,
+.leaf svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.doorway {
+  opacity: 0;
+  animation: fadeIn 1.4s ease 2.6s forwards;
+}
+.leaf {
+  transition: transform 2.7s cubic-bezier(0.55, 0.02, 0.2, 1) 0.75s;
+  backface-visibility: hidden;
+}
+.leafL {
+  transform-origin: 11.33% 50%;
+}
+.leafR {
+  transform-origin: 88.67% 50%;
+}
+.leafFill {
+  fill: color-mix(in srgb, var(--sg-paper) 45%, white);
+  opacity: 0;
+  animation: fadeIn 1.4s ease 2.6s forwards;
+}
+.line {
+  fill: none;
+  stroke: var(--sg-gold-2);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 1.7s cubic-bezier(0.45, 0, 0.3, 1) var(--d, 0s) forwards;
+}
+.lineBold {
+  stroke-width: 2.2;
+}
+.frame .line {
+  animation-duration: 2.1s;
+}
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.nail {
+  fill: var(--sg-gold-2);
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) var(--d, 0s) forwards;
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.knocker {
+  fill: none;
+  stroke: var(--sg-gold-1);
+  stroke-width: 1.6;
+  opacity: 0;
+  animation: fadeIn 0.8s ease var(--d, 0s) forwards;
+}
+/* when the drawing is done the gold catches the light once */
+.frame,
+.leaf svg {
+  animation: gild 1.6s ease 3.1s both;
+}
+@keyframes gild {
+  50% {
+    filter: drop-shadow(0 0 3px color-mix(in srgb, var(--sg-gold-3) 90%, transparent));
+  }
+}
+@keyframes fadeIn {
+  to {
+    opacity: 1;
+  }
+}
+.door .tap {
+  left: 50%;
+  top: 56%;
+  width: 34%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  opacity: 0;
+  animation: sealIn 0.9s cubic-bezier(0.3, 1.4, 0.5, 1) 2.7s forwards;
+}
+@keyframes sealIn {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.traceSeal {
+  position: absolute;
+  inset: 0;
+}
+.half {
+  position: absolute;
+  inset: 0;
+  transition:
+    transform 1.6s cubic-bezier(0.5, 0, 0.2, 1),
+    opacity 1.3s 0.3s;
+}
+.half img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 6px 10px rgb(60 40 15 / 0.28));
+}
+.half[data-half="a"] {
+  clip-path: polygon(0 0, 52% 0, 46% 30%, 54% 55%, 47% 100%, 0 100%);
+}
+.half[data-half="b"] {
+  clip-path: polygon(52% 0, 100% 0, 100% 100%, 47% 100%, 54% 55%, 46% 30%);
+}
+.stage[data-state="opening"] .half[data-half="a"] {
+  transform: translateX(-90px) rotate(-14deg);
+  opacity: 0;
+}
+.stage[data-state="opening"] .half[data-half="b"] {
+  transform: translateX(90px) rotate(14deg);
+  opacity: 0;
+}
+.mono {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--sg-ar-display);
+  font-weight: var(--sg-ar-weight, 700);
+  font-size: calc(26px * var(--sg-scale-ar, 1));
+  white-space: nowrap;
+  color: var(--sg-seal-ink);
+  text-shadow:
+    0 -1px 0 rgb(60 35 10 / 0.55),
+    0 1px 0 rgb(255 236 190 / 0.65);
+}
+:global([data-lang="fr"]) .mono {
+  font-family: var(--sg-fr-display);
+  font-weight: 400;
+}
+.stage[data-kind="trace"][data-state="opening"] .door .tap {
+  animation: none;
+  opacity: 1;
+}
+.stage[data-state="opening"] .leafL {
+  transform: rotateY(-102deg);
+}
+.stage[data-state="opening"] .leafR {
+  transform: rotateY(102deg);
+}
+.stage[data-kind="trace"][data-state="opening"] .door {
+  transform: scale(1.9) translateY(4%);
+  opacity: 0;
+}
+
+/* ============================================================== sendouk: the bride's chest */
+.chest {
+  --w: min(80cqw, 340px);
+  --lh: calc(var(--w) * 0.175);
+  --bh: calc(var(--w) * 0.656);
+  --dp: calc(var(--w) * 0.4);
+  position: absolute;
+  left: 50%;
+  top: 40cqh;
+  width: var(--w);
+  height: calc(var(--lh) + var(--bh));
+  translate: -50% 0;
+  perspective: 900px;
+  perspective-origin: 50% -60%;
+}
+.chest3d {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition:
+    transform 2s cubic-bezier(0.6, 0, 0.3, 1) 2.9s,
+    opacity 0.9s ease 3.5s;
+}
+.front,
+.lid,
+.lidFront,
+.lidTop,
+.lidLining,
+.inside,
+.card {
+  position: absolute;
+  left: 0;
+  width: var(--w);
+}
+.front {
+  top: var(--lh);
+  height: var(--bh);
+  filter: drop-shadow(0 18px 22px rgb(70 50 25 / 0.22));
+}
+.front svg,
+.lidFront svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.lid {
+  top: 0;
+  height: var(--lh);
+  transform-style: preserve-3d;
+  transform-origin: 50% 100% calc(var(--dp) * -1);
+  transition: transform 2.1s cubic-bezier(0.55, 0, 0.25, 1) 0.95s;
+}
+.stage[data-state="opening"] .lid {
+  transform: rotateX(112deg);
+}
+.lidFront {
+  inset: 0;
+  transform: translateZ(0.5px);
+}
+.lidTop {
+  top: 0;
+  height: var(--dp);
+  transform-origin: top;
+  transform: rotateX(-90deg);
+  background:
+    radial-gradient(
+      ellipse at 50% 50%,
+      transparent 52%,
+      color-mix(in srgb, var(--sg-gold-2) 40%, transparent) 53%,
+      transparent 55%
+    ),
+    linear-gradient(90deg, var(--sg-gold-2) 0 3%, transparent 3% 97%, var(--sg-gold-2) 97%),
+    linear-gradient(var(--sg-gold-2) 0 4%, transparent 4% 96%, var(--sg-gold-2) 96%),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--sg-paper) 60%, white),
+      color-mix(in srgb, var(--sg-paper) 85%, var(--sg-gold-3))
+    );
+  border-radius: 3px;
+}
+.lidLining {
+  top: var(--lh);
+  height: var(--dp);
+  transform-origin: top;
+  transform: rotateX(-90deg);
+  background:
+    radial-gradient(ellipse at 50% 30%, rgb(255 255 255 / 0.7), transparent 60%),
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.18) 0 2px, transparent 2px 9px), var(--sg-ribbon);
+  box-shadow: inset 0 0 0 4px var(--sg-gold-2);
+}
+.inside {
+  top: calc(var(--lh) + 2px);
+  height: var(--dp);
+  transform-origin: top;
+  transform: rotateX(-90deg);
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    #fffdf6 0%,
+    color-mix(in srgb, var(--sg-ribbon) 80%, var(--sg-gold-3)) 70%
+  );
+  box-shadow:
+    inset 0 0 0 5px var(--sg-gold-2),
+    inset 0 0 30px rgb(255 220 150 / 0.6);
+}
+.card {
+  left: 14%;
+  width: 72%;
+  top: calc(var(--lh) + 6px);
+  height: calc(var(--bh) * 0.86);
+  transform: translateZ(calc(var(--dp) * -0.45));
+  background-color: color-mix(in srgb, var(--sg-paper) 40%, white);
+  background-image: url(/signature/grain.webp);
+  background-size: 300px;
+  background-blend-mode: multiply;
+  box-shadow: 0 10px 24px rgb(70 50 25 / 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 2s cubic-bezier(0.4, 0, 0.2, 1) 2.1s;
+}
+.cardBorder {
+  position: absolute;
+  inset: 8px;
+  border: 1px solid color-mix(in srgb, var(--sg-gold-2) 60%, transparent);
+}
+.cardTitle {
+  font-family: var(--sg-ar-display);
+  font-size: 30px;
+  color: var(--sg-gold-1);
+}
+:global([data-lang="fr"]) .cardTitle {
+  font-family: var(--sg-fr-display);
+  font-size: 34px;
+}
+.stage[data-state="opening"] .card {
+  transform: translateZ(calc(var(--dp) * -0.45)) translateY(-118%);
+}
+.stage[data-state="opening"] .chest3d {
+  transform: translateY(22%) scale(1.3);
+  opacity: 0;
+}
+.feet {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  top: 100%;
+  display: flex;
+  justify-content: space-between;
+}
+.feet span {
+  width: 13%;
+  height: 12px;
+  margin-top: -2px;
+  border-radius: 0 0 40% 40%;
+  background: linear-gradient(var(--sg-gold-3), var(--sg-gold-1));
+}
+.glow {
+  position: absolute;
+  left: 50%;
+  top: 8%;
+  width: 150%;
+  aspect-ratio: 1.4;
+  translate: -50% -40%;
+  background: radial-gradient(ellipse, rgb(255 248 225 / 0.95), rgb(255 236 190 / 0.4) 40%, transparent 68%);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 1.6s ease 1.3s,
+    scale 2.4s ease 1.3s;
+  mix-blend-mode: screen;
+}
+.stage[data-state="opening"] .glow {
+  opacity: 1;
+  scale: 1.5;
+}
+.lacquer {
+  fill: color-mix(in srgb, var(--sg-paper) 55%, white);
+  stroke: color-mix(in srgb, var(--sg-gold-1) 50%, transparent);
+  stroke-width: 0.8;
+}
+.panel {
+  fill: color-mix(in srgb, var(--sg-paper) 30%, white);
+}
+.brass,
+.giltFill {
+  fill: var(--sg-gold-2);
+}
+.brass {
+  stroke: var(--sg-gold-1);
+  stroke-width: 0.6;
+}
+.rivet {
+  fill: var(--sg-gold-3);
+  stroke: var(--sg-gold-1);
+  stroke-width: 0.6;
+}
+/* mother-of-pearl: white with a pink and aqua shimmer */
+.nacre {
+  fill: #fbfaf7;
+  stroke: color-mix(in srgb, var(--sg-gold-1) 60%, transparent);
+  stroke-width: 0.5;
+  filter: drop-shadow(0.6px 0.6px 0 rgb(214 190 220 / 0.8)) drop-shadow(-0.6px -0.4px 0 rgb(180 222 220 / 0.8));
+}
+.gilt,
+.giltThin {
+  fill: none;
+  stroke: var(--sg-gold-2);
+  stroke-width: 1.6;
+}
+.giltThin {
+  stroke-width: 0.6;
+}
+.chest .tap {
+  left: 50%;
+  top: calc(var(--lh) + var(--bh) * 0.19);
+  width: calc(var(--w) * 0.15);
+  aspect-ratio: 60 / 84;
+  translate: -50% 0;
+  transform: translateZ(1px);
+  filter: drop-shadow(0 4px 5px rgb(60 40 15 / 0.35));
+}
+.chest .tap::after {
+  inset: -14px -20px;
+}
+.lock {
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.6s 0.7s;
+}
+.key {
+  transform-origin: 30px 46px;
+  transition: transform 0.6s cubic-bezier(0.5, 0, 0.3, 1.4);
+}
+.stage[data-state="opening"] .key {
+  transform: rotate(90deg);
+}
+.stage[data-state="opening"] .lock {
+  opacity: 0;
+}
+
+/* ==================================================================== mkabb: the henna tray */
+.tray {
+  --w: min(86cqw, 44cqh, 380px);
+  position: absolute;
+  left: 50%;
+  top: 55cqh;
+  width: var(--w);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  transition:
+    transform 2.2s cubic-bezier(0.6, 0, 0.3, 1) 2.4s,
+    opacity 0.8s 3s;
+}
+.trayArt {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 14px 22px rgb(70 50 25 / 0.25));
+}
+.trayWell {
+  fill: color-mix(in srgb, var(--sg-gold-3) 70%, white);
+  stroke: var(--sg-gold-1);
+  stroke-opacity: 0.5;
+}
+.chase {
+  fill: none;
+  stroke: var(--sg-gold-1);
+  stroke-width: 0.7;
+  stroke-opacity: 0.7;
+}
+.petal {
+  fill: var(--sg-heart);
+  opacity: 0.9;
+}
+.petal[data-tone="1"] {
+  fill: color-mix(in srgb, var(--sg-heart) 60%, white);
+}
+.petal[data-tone="2"] {
+  fill: color-mix(in srgb, var(--sg-heart) 75%, #7a2e3a);
+  opacity: 0.75;
+}
+.jasmine {
+  fill: #fff;
+  stroke: #e7e1d2;
+  stroke-width: 0.4;
+}
+.candle {
+  fill: #fffdf6;
+  stroke: #e6dcc6;
+  stroke-width: 1;
+}
+.flame {
+  animation: flicker 1.3s ease-in-out infinite alternate;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes flicker {
+  from {
+    opacity: 0.75;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+.bowl {
+  fill: #fdfbf6;
+  stroke: var(--sg-gold-2);
+  stroke-width: 1.4;
+}
+.bowlRim {
+  fill: none;
+  stroke: var(--sg-gold-2);
+  stroke-width: 0.8;
+  stroke-dasharray: 2 3;
+}
+.swirl {
+  fill: none;
+  stroke: #a8955c;
+  stroke-width: 1.2;
+  opacity: 0.6;
+}
+.cover {
+  position: absolute;
+  inset: -1%;
+  transition:
+    transform 2.3s cubic-bezier(0.5, 0, 0.3, 1) 0.45s,
+    opacity 1s 1.9s,
+    filter 2.3s 0.45s;
+  filter: drop-shadow(0 10px 14px rgb(70 50 25 / 0.3));
+}
+.cover svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.fold {
+  fill: none;
+  stroke: #fff;
+  stroke-opacity: 0.45;
+  stroke-width: 6;
+  filter: blur(2px);
+}
+.fringe {
+  stroke: var(--sg-gold-2);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+}
+.thread,
+.threadThin {
+  fill: none;
+  stroke: var(--sg-gold-2);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+.threadThin {
+  stroke-width: 0.6;
+  stroke-dasharray: 1.5 2.5;
+}
+.threadDot {
+  fill: var(--sg-gold-2);
+}
+.tray .tap {
+  left: 50%;
+  top: 50%;
+  width: 30%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  transition:
+    transform 2.3s cubic-bezier(0.5, 0, 0.3, 1) 0.45s,
+    opacity 1s 1.9s;
+  filter: drop-shadow(0 4px 6px rgb(60 40 15 / 0.35));
+}
+.tassel {
+  position: absolute;
+  inset: 0;
+}
+.stage[data-state="opening"] .cover,
+.stage[data-state="opening"] .tray .tap {
+  transform: translateY(-62cqh) scale(1.35) rotate(-10deg);
+  opacity: 0;
+  filter: drop-shadow(0 60px 40px rgb(70 50 25 / 0.18));
+}
+.stage[data-kind="mkabb"][data-state="opening"] .tray {
+  transform: scale(2.4);
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line,
+  .nail,
+  .knocker,
+  .doorway,
+  .leafFill,
+  .door .tap {
+    animation: none;
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+}

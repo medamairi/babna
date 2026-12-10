@@ -2025,7 +2025,6 @@
   animation: gateOut 0.6s ease forwards;
 }
 
-
 /* the hall stays behind the first section, fading into the paper */
 .heroHall {
   position: absolute;
@@ -2158,7 +2157,6 @@
     transform: translate(var(--dx), 112vh) rotate(var(--spin));
   }
 }
-
 
 /* ---------------------------------------------------------------- portal: a themed door onto a real place */
 .gate[data-kind="portal"] {
@@ -2360,7 +2358,9 @@
       color-mix(in srgb, var(--sg-ribbon) 92%, white) 44px
     );
   box-shadow: inset 0 0 40px rgb(80 60 30 / 0.12);
-  transition: transform 3.4s cubic-bezier(0.45, 0, 0.2, 1) 0.6s, filter 3.4s 0.6s;
+  transition:
+    transform 3.4s cubic-bezier(0.45, 0, 0.2, 1) 0.6s,
+    filter 3.4s 0.6s;
   will-change: transform;
 }
 .drapeL {
@@ -2439,12 +2439,27 @@
   inset: 0;
   background-color: color-mix(in srgb, var(--sg-paper) 80%, white);
   background-image:
-    linear-gradient(100deg, transparent 20%, rgb(255 255 255 / 0.45) 35%, transparent 50%, rgb(255 255 255 / 0.3) 70%, transparent 85%),
+    linear-gradient(
+      100deg,
+      transparent 20%,
+      rgb(255 255 255 / 0.45) 35%,
+      transparent 50%,
+      rgb(255 255 255 / 0.3) 70%,
+      transparent 85%
+    ),
     radial-gradient(circle, color-mix(in srgb, var(--sg-gold-2) 45%, transparent) 0.9px, transparent 1.3px),
     radial-gradient(circle, color-mix(in srgb, var(--sg-gold-3) 50%, transparent) 0.7px, transparent 1.1px),
     url(/signature/grain.webp);
-  background-size: 100% 100%, 10px 10px, 10px 10px, 384px;
-  background-position: 0 0, 0 0, 5px 5px, 0 0;
+  background-size:
+    100% 100%,
+    10px 10px,
+    10px 10px,
+    384px;
+  background-position:
+    0 0,
+    0 0,
+    5px 5px,
+    0 0;
   background-blend-mode: normal, normal, normal, multiply;
   box-shadow: 0 10px 30px rgb(60 40 30 / 0.18);
   transform-origin: 50% 0;
@@ -2457,8 +2472,10 @@
   inset: auto 0 -1px;
   height: 46px;
   background:
-    radial-gradient(circle at 50% 0, transparent 9px, var(--sg-gold-2) 9.5px 10.5px, transparent 11px) 0 0 / 30px 30px repeat-x,
-    radial-gradient(circle at 50% 0, color-mix(in srgb, var(--sg-paper) 82%, white) 14px, transparent 14.5px) 0 0 / 30px 30px repeat-x;
+    radial-gradient(circle at 50% 0, transparent 9px, var(--sg-gold-2) 9.5px 10.5px, transparent 11px) 0 0 / 30px 30px
+      repeat-x,
+    radial-gradient(circle at 50% 0, color-mix(in srgb, var(--sg-paper) 82%, white) 14px, transparent 14.5px) 0 0 / 30px
+      30px repeat-x;
   transform: translateY(100%);
 }
 .gate[data-kind="veil"][data-state="opening"] .veil {
@@ -2618,4 +2635,163 @@
   border-radius: 0;
   background: none;
   box-shadow: none;
+}
+
+/* ---------- ritual openings (Dec 10 2026): gold-line door, bride's chest, henna tray (rituals.module.css) ---------- */
+.gate[data-kind="trace"] .gateInner::before,
+.gate[data-kind="sendouk"] .gateInner::before,
+.gate[data-kind="mkabb"] .gateInner::before {
+  background-color: color-mix(in srgb, var(--sg-paper) 88%, var(--sg-gold-3));
+  background-image: url(/signature/grain.webp);
+  background-size: 384px;
+  background-blend-mode: multiply;
+  transition: opacity 1s 3.6s;
+}
+.gate[data-kind="trace"] .gateTop,
+.gate[data-kind="sendouk"] .gateTop,
+.gate[data-kind="mkabb"] .gateTop {
+  top: 7%;
+}
+.gate[data-kind="sendouk"] .gateTop {
+  top: 12%;
+}
+.gate[data-kind="trace"] .gateHint,
+.gate[data-kind="sendouk"] .gateHint,
+.gate[data-kind="mkabb"] .gateHint {
+  top: auto;
+  bottom: calc(max(1.5rem, env(safe-area-inset-bottom)) + 48px);
+}
+.gate[data-kind="trace"] .gateHint {
+  opacity: 0;
+  animation:
+    fadeHint 0.8s ease 3s forwards,
+    breathe 2.4s ease-in-out 3.8s infinite;
+}
+@keyframes fadeHint {
+  to {
+    opacity: 1;
+  }
+}
+.gate[data-kind="trace"] .envHalfL .flora,
+.gate[data-kind="trace"] .envHalfR .flora,
+.gate[data-kind="sendouk"] .envHalfL .flora,
+.gate[data-kind="sendouk"] .envHalfR .flora,
+.gate[data-kind="mkabb"] .envHalfL .flora,
+.gate[data-kind="mkabb"] .envHalfR .flora {
+  z-index: 4;
+}
+.gate[data-kind="trace"][data-state="opening"] .envHalfL,
+.gate[data-kind="trace"][data-state="opening"] .envHalfR,
+.gate[data-kind="sendouk"][data-state="opening"] .envHalfL,
+.gate[data-kind="sendouk"][data-state="opening"] .envHalfR,
+.gate[data-kind="mkabb"][data-state="opening"] .envHalfL,
+.gate[data-kind="mkabb"][data-state="opening"] .envHalfR {
+  opacity: 0;
+  transition: opacity 1.2s 0.6s;
+}
+.gate[data-kind="trace"] .envHalfL,
+.gate[data-kind="trace"] .envHalfR,
+.gate[data-kind="sendouk"] .envHalfL,
+.gate[data-kind="sendouk"] .envHalfR,
+.gate[data-kind="mkabb"] .envHalfL,
+.gate[data-kind="mkabb"] .envHalfR {
+  pointer-events: none;
+}
+.gate[data-kind="trace"][data-state="opening"] .gateHint {
+  animation: none;
+  opacity: 0;
+}
+
+/* ---------- gold lines that draw themselves (Dec 10 2026, after Far7a's "trait d'or"): ornaments, harqus
+   bands and the calendar frame trace in when they scroll into view ---------- */
+.harqus {
+  width: min(300px, 80%);
+  height: 22px;
+}
+[data-motion="on"] .orn path,
+[data-motion="on"] .calLine,
+[data-motion="on"] .calLine2 {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 2.2s cubic-bezier(0.45, 0, 0.25, 1) 0.2s;
+}
+[data-motion="on"] .calLine2 {
+  transition-delay: 0.6s;
+}
+[data-motion="on"] .orn[data-in] path,
+[data-motion="on"] [data-in] .calLine,
+[data-motion="on"] [data-in] .calLine2 {
+  stroke-dashoffset: 0;
+}
+[data-motion="on"] .harqus .hdot {
+  opacity: 0;
+  transition: opacity 0.4s 1.4s;
+}
+[data-motion="on"] .harqus[data-in] .hdot {
+  opacity: 1;
+}
+
+/* ---------- date to scratch, calendar buttons, good to know, replay (Dec 10 2026) ---------- */
+.scratch {
+  position: relative;
+  margin: 26px auto 0;
+  max-width: 330px;
+  padding: 4px 0 10px;
+}
+.scratch .dateline {
+  margin-top: 0;
+}
+.scratchFoil {
+  position: absolute;
+  inset: -6px -8px;
+  width: calc(100% + 16px);
+  height: calc(100% + 12px);
+  border-radius: 14px;
+  touch-action: none;
+  cursor: grab;
+  box-shadow: 0 6px 16px -6px rgb(80 60 25 / 0.35);
+  transition: opacity 0.8s ease;
+}
+.scratch[data-state="clearing"] .scratchFoil {
+  opacity: 0;
+  pointer-events: none;
+}
+.calButtons {
+  margin-top: 26px;
+}
+.calButtons .btn {
+  padding: 9px 16px;
+  font-size: 13px;
+}
+.notice {
+  padding-top: 56px;
+  padding-bottom: 6px;
+}
+.noticeText {
+  position: relative;
+  margin: 10px auto 0;
+  max-width: 300px;
+  padding: 18px 22px;
+  font-size: 15.5px;
+  line-height: 1.7;
+  white-space: pre-line;
+  border-block: 1px solid color-mix(in srgb, var(--sg-gold-2) 55%, transparent);
+}
+.replay {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 26px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--sg-gold-2) 50%, transparent);
+  background: transparent;
+  color: var(--sg-ink-soft);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.replay svg {
+  width: 15px;
+  height: 15px;
 }

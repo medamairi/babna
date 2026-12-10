@@ -29,8 +29,34 @@ const rosesBlanches: SignatureStyle = {
   swatches: ["#EADBC8", "#D9C3A0", "#C6CDBA", "#E7CFC5"],
   fonts: { arDisplay: "Aref Ruqaa", frDisplay: "Pinyon Script" },
   variants: [
-    { name: "Blush & or rose", colours: { paper: "#F9EFEC", ink: "#4A3236", inkSoft: "#7D6467", gold: ["#7E4E43", "#B98474", "#EBC6B6"], ribbon: "#F4E1DC", ribbonEdge: "#D6B2A9", seal: "rosegold", sealInk: "#7A473E", heart: "#DDA2A0" } },
-    { name: "Sauge & or pâle", colours: { paper: "#F3F4EC", ink: "#2E3B33", inkSoft: "#637067", gold: ["#6E5A35", "#A99064", "#E3D3AE"], ribbon: "#E4E9DC", ribbonEdge: "#B7C2AC", seal: "sage", sealInk: "#4C5A45", heart: "#AFBE9F" } },
+    {
+      name: "Blush & or rose",
+      colours: {
+        paper: "#F9EFEC",
+        ink: "#4A3236",
+        inkSoft: "#7D6467",
+        gold: ["#7E4E43", "#B98474", "#EBC6B6"],
+        ribbon: "#F4E1DC",
+        ribbonEdge: "#D6B2A9",
+        seal: "rosegold",
+        sealInk: "#7A473E",
+        heart: "#DDA2A0",
+      },
+    },
+    {
+      name: "Sauge & or pâle",
+      colours: {
+        paper: "#F3F4EC",
+        ink: "#2E3B33",
+        inkSoft: "#637067",
+        gold: ["#6E5A35", "#A99064", "#E3D3AE"],
+        ribbon: "#E4E9DC",
+        ribbonEdge: "#B7C2AC",
+        seal: "sage",
+        sealInk: "#4C5A45",
+        heart: "#AFBE9F",
+      },
+    },
   ],
   flora: {
     coverLeft: [
@@ -115,8 +141,34 @@ const magnolia: SignatureStyle = {
   gate: "envelope",
   fonts: { arDisplay: "Amiri", frDisplay: "Great Vibes", scaleAr: 0.86, scaleFr: 1.02 },
   variants: [
-    { name: "Bleu poudré", colours: { paper: "#F1F4F7", ink: "#24323F", inkSoft: "#5E6B78", gold: ["#4F6278", "#8DA0B6", "#D5DFEA"], ribbon: "#E3EAF1", ribbonEdge: "#B4C3D3", seal: "pearl", sealInk: "#4F6278", heart: "#A9BCD0" } },
-    { name: "Ivoire & or", colours: { paper: "#F7F1E6", ink: "#3A3027", inkSoft: "#6E6155", gold: ["#7A5A2B", "#B8914F", "#E6C98C"], ribbon: "#EFE1D2", ribbonEdge: "#CDB39A", seal: "gold", sealInk: "#7E5A2A", heart: "#D8B98A" } },
+    {
+      name: "Bleu poudré",
+      colours: {
+        paper: "#F1F4F7",
+        ink: "#24323F",
+        inkSoft: "#5E6B78",
+        gold: ["#4F6278", "#8DA0B6", "#D5DFEA"],
+        ribbon: "#E3EAF1",
+        ribbonEdge: "#B4C3D3",
+        seal: "pearl",
+        sealInk: "#4F6278",
+        heart: "#A9BCD0",
+      },
+    },
+    {
+      name: "Ivoire & or",
+      colours: {
+        paper: "#F7F1E6",
+        ink: "#3A3027",
+        inkSoft: "#6E6155",
+        gold: ["#7A5A2B", "#B8914F", "#E6C98C"],
+        ribbon: "#EFE1D2",
+        ribbonEdge: "#CDB39A",
+        seal: "gold",
+        sealInk: "#7E5A2A",
+        heart: "#D8B98A",
+      },
+    },
   ],
   flora: {
     coverLeft: [
@@ -164,8 +216,34 @@ const fleurDoranger: SignatureStyle = {
   gate: "curtain",
   fonts: { arDisplay: "Gulzar", frDisplay: "Parisienne", arWeight: 400, tallAr: true, scaleAr: 0.84, scaleFr: 0.92 },
   variants: [
-    { name: "Pêche douce", colours: { paper: "#FBF1EA", ink: "#4A362C", inkSoft: "#7E675B", gold: ["#8A5A3C", "#C48E6A", "#F0CDB5"], ribbon: "#F6E2D6", ribbonEdge: "#D9B49E", seal: "rosegold", sealInk: "#7A473E", heart: "#E3A98E" } },
-    { name: "Vert d'eau", colours: { paper: "#F0F5F2", ink: "#26413A", inkSoft: "#5D7770", gold: ["#3F6B5E", "#7FA89A", "#C9DED5"], ribbon: "#E2EEE9", ribbonEdge: "#AFCBBF", seal: "sage", sealInk: "#3F5A4E", heart: "#9FC2B3" } },
+    {
+      name: "Pêche douce",
+      colours: {
+        paper: "#FBF1EA",
+        ink: "#4A362C",
+        inkSoft: "#7E675B",
+        gold: ["#8A5A3C", "#C48E6A", "#F0CDB5"],
+        ribbon: "#F6E2D6",
+        ribbonEdge: "#D9B49E",
+        seal: "rosegold",
+        sealInk: "#7A473E",
+        heart: "#E3A98E",
+      },
+    },
+    {
+      name: "Vert d'eau",
+      colours: {
+        paper: "#F0F5F2",
+        ink: "#26413A",
+        inkSoft: "#5D7770",
+        gold: ["#3F6B5E", "#7FA89A", "#C9DED5"],
+        ribbon: "#E2EEE9",
+        ribbonEdge: "#AFCBBF",
+        seal: "sage",
+        sealInk: "#3F5A4E",
+        heart: "#9FC2B3",
+      },
+    },
   ],
   flora: {
     coverLeft: [
@@ -215,8 +293,34 @@ const pivoine: SignatureStyle = {
   gate: "veil",
   fonts: { arDisplay: "Mirza", frDisplay: "Allura", scaleAr: 0.9, scaleFr: 1.08 },
   variants: [
-    { name: "Ivoire & or", colours: { paper: "#F7F1E6", ink: "#3A3027", inkSoft: "#6E6155", gold: ["#7A5A2B", "#B8914F", "#E6C98C"], ribbon: "#EFE1D2", ribbonEdge: "#CDB39A", seal: "gold", sealInk: "#7E5A2A", heart: "#DDA2A0" } },
-    { name: "Rose poudré & argent", colours: { paper: "#F8F1F1", ink: "#3F3438", inkSoft: "#776A6E", gold: ["#6F6A70", "#A9A3AA", "#DEDAE0"], ribbon: "#F0E4E6", ribbonEdge: "#CDBDC1", seal: "pearl", sealInk: "#6F6A70", heart: "#D9AFB6" } },
+    {
+      name: "Ivoire & or",
+      colours: {
+        paper: "#F7F1E6",
+        ink: "#3A3027",
+        inkSoft: "#6E6155",
+        gold: ["#7A5A2B", "#B8914F", "#E6C98C"],
+        ribbon: "#EFE1D2",
+        ribbonEdge: "#CDB39A",
+        seal: "gold",
+        sealInk: "#7E5A2A",
+        heart: "#DDA2A0",
+      },
+    },
+    {
+      name: "Rose poudré & argent",
+      colours: {
+        paper: "#F8F1F1",
+        ink: "#3F3438",
+        inkSoft: "#776A6E",
+        gold: ["#6F6A70", "#A9A3AA", "#DEDAE0"],
+        ribbon: "#F0E4E6",
+        ribbonEdge: "#CDBDC1",
+        seal: "pearl",
+        sealInk: "#6F6A70",
+        heart: "#D9AFB6",
+      },
+    },
   ],
   flora: {
     coverLeft: [
@@ -264,8 +368,34 @@ const jasmin: SignatureStyle = {
   gate: "door",
   fonts: { arDisplay: "Reem Kufi", frDisplay: "Italianno", arWeight: 600, scaleAr: 0.8, scaleFr: 1.28 },
   variants: [
-    { name: "Ivoire & or", colours: { paper: "#F7F1E6", ink: "#3A3027", inkSoft: "#6E6155", gold: ["#7A5A2B", "#B8914F", "#E6C98C"], ribbon: "#EFE1D2", ribbonEdge: "#CDB39A", seal: "gold", sealInk: "#7E5A2A", heart: "#D8B98A" } },
-    { name: "Bleu ciel", colours: { paper: "#F1F5F8", ink: "#23364A", inkSoft: "#5C6E80", gold: ["#3E5C7A", "#7E9DBB", "#CFDDEA"], ribbon: "#E2EBF3", ribbonEdge: "#B2C6D9", seal: "pearl", sealInk: "#3E5C7A", heart: "#9DB7CF" } },
+    {
+      name: "Ivoire & or",
+      colours: {
+        paper: "#F7F1E6",
+        ink: "#3A3027",
+        inkSoft: "#6E6155",
+        gold: ["#7A5A2B", "#B8914F", "#E6C98C"],
+        ribbon: "#EFE1D2",
+        ribbonEdge: "#CDB39A",
+        seal: "gold",
+        sealInk: "#7E5A2A",
+        heart: "#D8B98A",
+      },
+    },
+    {
+      name: "Bleu ciel",
+      colours: {
+        paper: "#F1F5F8",
+        ink: "#23364A",
+        inkSoft: "#5C6E80",
+        gold: ["#3E5C7A", "#7E9DBB", "#CFDDEA"],
+        ribbon: "#E2EBF3",
+        ribbonEdge: "#B2C6D9",
+        seal: "pearl",
+        sealInk: "#3E5C7A",
+        heart: "#9DB7CF",
+      },
+    },
   ],
   flora: {
     coverLeft: [
@@ -489,8 +619,34 @@ const emeraude: SignatureStyle = {
   gate: "bloom",
   fonts: { arDisplay: "Aref Ruqaa", frDisplay: "Pinyon Script" },
   variants: [
-    { name: "Charbon & or", colours: { paper: "#1F2321", ink: "#F4ECDD", inkSoft: "#CFC9BD", gold: ["#9C7838", "#D9B56E", "#F6E3AE"], ribbon: "#EFE5D3", ribbonEdge: "#C8B48E", seal: "gold", sealInk: "#6E5124", heart: "#D9B56E" } },
-    { name: "Olive & or", colours: { paper: "#2C3524", ink: "#F2EEE4", inkSoft: "#CFD0C2", gold: ["#9C7838", "#D9B56E", "#F6E3AE"], ribbon: "#EFE5D3", ribbonEdge: "#C8B48E", seal: "gold", sealInk: "#6E5124", heart: "#D9B56E" } },
+    {
+      name: "Charbon & or",
+      colours: {
+        paper: "#1F2321",
+        ink: "#F4ECDD",
+        inkSoft: "#CFC9BD",
+        gold: ["#9C7838", "#D9B56E", "#F6E3AE"],
+        ribbon: "#EFE5D3",
+        ribbonEdge: "#C8B48E",
+        seal: "gold",
+        sealInk: "#6E5124",
+        heart: "#D9B56E",
+      },
+    },
+    {
+      name: "Olive & or",
+      colours: {
+        paper: "#2C3524",
+        ink: "#F2EEE4",
+        inkSoft: "#CFD0C2",
+        gold: ["#9C7838", "#D9B56E", "#F6E3AE"],
+        ribbon: "#EFE5D3",
+        ribbonEdge: "#C8B48E",
+        seal: "gold",
+        sealInk: "#6E5124",
+        heart: "#D9B56E",
+      },
+    },
   ],
   flora: {
     coverLeft: [
@@ -645,8 +801,34 @@ const palais: SignatureStyle = {
   bareDoor: true,
   // Dec 9, Mohamed: "add other colour palettes, gold and doré"
   variants: [
-    { name: "Or", colours: { paper: "#FAF7F0", ink: "#3A2E1C", inkSoft: "#7A6A50", gold: ["#5E410F", "#A97B2C", "#DDBE82"], ribbon: "#F6EEDC", ribbonEdge: "#D9C28E", seal: "gold", sealInk: "#5E4718", heart: "#C9A05A" } },
-    { name: "Doré", colours: { paper: "#F6EDD8", ink: "#2E2414", inkSoft: "#75654A", gold: ["#A3740E", "#E3BC48", "#FFF0B2"], ribbon: "#FAF1D9", ribbonEdge: "#E3C77E", seal: "gold", sealInk: "#6A4F14", heart: "#D8B04A" } },
+    {
+      name: "Or",
+      colours: {
+        paper: "#FAF7F0",
+        ink: "#3A2E1C",
+        inkSoft: "#7A6A50",
+        gold: ["#5E410F", "#A97B2C", "#DDBE82"],
+        ribbon: "#F6EEDC",
+        ribbonEdge: "#D9C28E",
+        seal: "gold",
+        sealInk: "#5E4718",
+        heart: "#C9A05A",
+      },
+    },
+    {
+      name: "Doré",
+      colours: {
+        paper: "#F6EDD8",
+        ink: "#2E2414",
+        inkSoft: "#75654A",
+        gold: ["#A3740E", "#E3BC48", "#FFF0B2"],
+        ribbon: "#FAF1D9",
+        ribbonEdge: "#E3C77E",
+        seal: "gold",
+        sealInk: "#6A4F14",
+        heart: "#D8B04A",
+      },
+    },
   ],
   fonts: { arDisplay: "Aref Ruqaa", frDisplay: "Pinyon Script" },
   flora: {
@@ -712,7 +894,6 @@ const dar: SignatureStyle = {
     ],
   },
 };
-
 
 /**
  * SG14 Sidi Bou Saïd (Dec 8 2026, Mohamed: "on the edges, something that explains the theme"): after ChungDoi's
@@ -840,9 +1021,7 @@ const sahara: SignatureStyle = {
   flora: {
     coverLeft: [],
     coverRight: [],
-    heroTop: [
-      { src: "sah-grove-r", w: 160, right: -56, top: 20, rot: 0 },
-    ],
+    heroTop: [{ src: "sah-grove-r", w: 160, right: -56, top: 20, rot: 0 }],
     heroBottom: [{ src: "sah-grove-l", w: 190, left: -74, bottom: -150, rot: 0 }],
     calendar: [{ src: "sah-grove-r", w: 150, right: -62, top: 10, rot: 0 }],
     programme: [{ src: "sah-grove-r", w: 160, left: -60, top: 0, rot: 0, flip: true }],
@@ -850,6 +1029,226 @@ const sahara: SignatureStyle = {
     closing: [
       { src: "sah-grove-r", w: 170, left: -60, bottom: -10, rot: 0, flip: true },
       { src: "sah-grove-l", w: 190, right: -70, bottom: -10, rot: 0, flip: true },
+    ],
+  },
+};
+
+/*
+ * Dec 10 2026, after the Far7a study: three templates built on the objects of a Tunisian wedding, drawn by us
+ * (SVG/CSS openings in src/components/invitation/signature/RitualGates.tsx), light ivory and gold.
+ */
+
+/** SG18 Fil d'or: a gold line draws an arched medina door nail by nail; gold line art and harqus, few flowers. */
+const filDor: SignatureStyle = {
+  calFrame: { kind: "arch", flora: corners("jasmine", 100, JASMINE_SOFT) },
+  petals: ["#FFFFFF", "#F6EEDC", "#EAD9B4"],
+  paper: "#FAF6EE",
+  ink: "#2E2924",
+  inkSoft: "#6C625A",
+  gold: ["#7A5A2B", "#B8914F", "#E6C98C"],
+  ribbon: "#EFE6D6",
+  ribbonEdge: "#CDB79A",
+  seal: "gold",
+  sealInk: "#7E5A2A",
+  verse: "rum-21",
+  swatches: [],
+  heart: "#E2C48E",
+  gate: "trace",
+  arch: true,
+  ornament: "harqus",
+  fonts: { arDisplay: "Aref Ruqaa", frDisplay: "Parisienne", scaleFr: 0.95 },
+  variants: [
+    {
+      name: "Sauge & or",
+      colours: {
+        paper: "#F4F5EE",
+        ink: "#2E3B33",
+        inkSoft: "#637067",
+        gold: ["#6E5A35", "#A99064", "#E3D3AE"],
+        ribbon: "#E4E9DC",
+        ribbonEdge: "#B7C2AC",
+        seal: "sage",
+        sealInk: "#4C5A45",
+        heart: "#BFC9AE",
+      },
+    },
+    {
+      name: "Blanc & argent",
+      colours: {
+        paper: "#F7F7F5",
+        ink: "#2B2F33",
+        inkSoft: "#666C72",
+        gold: ["#5E6670", "#9AA3AD", "#DDE2E7"],
+        ribbon: "#ECEEF0",
+        ribbonEdge: "#BFC5CC",
+        seal: "pearl",
+        sealInk: "#5E6670",
+        heart: "#C9D0D7",
+      },
+    },
+  ],
+  flora: {
+    coverLeft: [{ src: "jasmine", w: 160, left: -70, top: -70, rot: 160, filter: JASMINE_SOFT }],
+    coverRight: [{ src: "olive", w: 150, right: -70, bottom: -50, rot: -16 }],
+    heroTop: [
+      { src: "jasmine", w: 190, right: -90, top: -120, rot: 205, sway: 11, filter: JASMINE_SOFT },
+      { src: "olive", w: 160, left: -80, top: -120, rot: 160, sway: 9 },
+    ],
+    heroBottom: [{ src: "jasmine", w: 150, left: -60, bottom: -70, rot: 26, sway: 11, filter: JASMINE_SOFT }],
+    calendar: [],
+    programme: [{ src: "olive", w: 110, left: -55, top: 20, rot: 36, sway: 9 }],
+    dress: [],
+    closing: [
+      { src: "olive", w: 160, left: -50, bottom: -40, rot: 14, sway: 10 },
+      { src: "jasmine", w: 170, right: -60, bottom: -50, rot: -18, sway: 12, filter: JASMINE_SOFT },
+    ],
+  },
+};
+
+/**
+ * SG19 Sendouk: the bride's chest, ivory lacquer with brass bands, mother-of-pearl and painted roses; the lock
+ * turns, the lid lifts and the invitation rises out of it. Redouté roses and peonies on warm ivory.
+ */
+const sendouk: SignatureStyle = {
+  calFrame: { kind: "cartouche", flora: corners("rose-centifolia", 110) },
+  petals: ["#FFFFFF", "#F7E7E2", "#EBD3C8"],
+  paper: "#F8F3EA",
+  ink: "#3A3027",
+  inkSoft: "#6E6155",
+  gold: ["#7A5A2B", "#B8914F", "#E6C98C"],
+  ribbon: "#F3E6DA",
+  ribbonEdge: "#D2B9A2",
+  seal: "gold",
+  sealInk: "#7E5A2A",
+  verse: "rum-21",
+  swatches: [],
+  heart: "#DDB0A6",
+  gate: "sendouk",
+  fonts: { arDisplay: "Gulzar", frDisplay: "Great Vibes", arWeight: 400, tallAr: true, scaleAr: 0.84, scaleFr: 1.02 },
+  variants: [
+    {
+      name: "Nacre rosée",
+      colours: {
+        paper: "#FAF1EE",
+        ink: "#4A3236",
+        inkSoft: "#7D6467",
+        gold: ["#7E4E43", "#B98474", "#EBC6B6"],
+        ribbon: "#F6E3DE",
+        ribbonEdge: "#D9B5AC",
+        seal: "rosegold",
+        sealInk: "#7A473E",
+        heart: "#DDA2A0",
+      },
+    },
+    {
+      name: "Vert d'eau",
+      colours: {
+        paper: "#F1F5F2",
+        ink: "#26413A",
+        inkSoft: "#5D7770",
+        gold: ["#6E5A35", "#A99064", "#E3D3AE"],
+        ribbon: "#E2EEE9",
+        ribbonEdge: "#AFCBBF",
+        seal: "sage",
+        sealInk: "#3F5A4E",
+        heart: "#C7B9A0",
+      },
+    },
+  ],
+  flora: {
+    coverLeft: [{ src: "rose-alba", w: 180, left: -85, top: -70, rot: 155 }],
+    coverRight: [
+      { src: "rose-centifolia", w: 170, right: -70, top: -60, rot: 200 },
+      { src: "jasmine", w: 160, right: -70, bottom: -40, rot: -14, filter: JASMINE_SOFT },
+    ],
+    heroTop: [
+      { src: "rose-damascena", w: 240, right: -110, top: -150, rot: 212, sway: 11 },
+      { src: "peony-white", w: 200, left: -100, top: -130, rot: 150, sway: 12 },
+      { src: "jasmine", w: 150, left: 100, top: -150, rot: 178, sway: 9, filter: JASMINE_SOFT },
+    ],
+    heroBottom: [
+      { src: "rose-alba", w: 210, left: -70, bottom: -90, rot: 28, sway: 11 },
+      { src: "rose-centifolia", w: 150, right: -60, bottom: -60, rot: -30, sway: 9 },
+    ],
+    calendar: [],
+    programme: [{ src: "jasmine", w: 130, left: -60, top: 20, rot: 40, sway: 9, filter: JASMINE_SOFT }],
+    dress: [{ src: "rose-alba", w: 120, right: -80, top: -40, rot: -36, sway: 10 }],
+    closing: [
+      { src: "peony-white", w: 200, left: -60, bottom: -50, rot: 16, sway: 12 },
+      { src: "rose-damascena", w: 220, right: -90, bottom: -40, rot: -10, sway: 10 },
+    ],
+  },
+};
+
+/**
+ * SG20 Nuit du henné: the henna tray seen from above under its embroidered dome cover (mkabb); the tassel is
+ * pulled, the cover lifts and the bowl, the candles and the rose petals appear. Harqus bands, orange blossom.
+ */
+const henne: SignatureStyle = {
+  calFrame: { kind: "harqus", flora: corners("orange-blossom", 100) },
+  petals: ["#FFFFFF", "#F6DCD6", "#E8B9AE"],
+  paper: "#FBF5EE",
+  ink: "#3B2E2A",
+  inkSoft: "#76655D",
+  gold: ["#7A5A2B", "#B8914F", "#E6C98C"],
+  ribbon: "#F2E2D7",
+  ribbonEdge: "#D6B3A1",
+  seal: "rosegold",
+  sealInk: "#7A473E",
+  verse: "rum-21",
+  swatches: [],
+  heart: "#D99A92",
+  gate: "mkabb",
+  ornament: "harqus",
+  fonts: { arDisplay: "Mirza", frDisplay: "Allura", arWeight: 600, scaleAr: 0.92, scaleFr: 1.1 },
+  variants: [
+    {
+      name: "Pistache & or",
+      colours: {
+        paper: "#F5F6EE",
+        ink: "#33392C",
+        inkSoft: "#6B6E5E",
+        gold: ["#6E5A35", "#A99064", "#E3D3AE"],
+        ribbon: "#E7ECD9",
+        ribbonEdge: "#BCC6A4",
+        seal: "sage",
+        sealInk: "#4C5A45",
+        heart: "#D7A59A",
+      },
+    },
+    {
+      name: "Ivoire & or",
+      colours: {
+        paper: "#F7F1E6",
+        ink: "#3A3027",
+        inkSoft: "#6E6155",
+        gold: ["#7A5A2B", "#B8914F", "#E6C98C"],
+        ribbon: "#EFE1D2",
+        ribbonEdge: "#CDB39A",
+        seal: "gold",
+        sealInk: "#7E5A2A",
+        heart: "#D8A497",
+      },
+    },
+  ],
+  flora: {
+    coverLeft: [{ src: "orange-blossom", w: 170, left: -80, top: -70, rot: 165 }],
+    coverRight: [{ src: "jasmine", w: 160, right: -70, bottom: -40, rot: -14, filter: JASMINE_SOFT }],
+    heroTop: [
+      { src: "orange-blossom", w: 220, right: -100, top: -150, rot: 205, sway: 11 },
+      { src: "rose-provence", w: 180, left: -90, top: -130, rot: 150, sway: 12 },
+      { src: "jasmine", w: 150, left: 100, top: -150, rot: 178, sway: 9, filter: JASMINE_SOFT },
+    ],
+    heroBottom: [
+      { src: "olive", w: 170, left: -60, bottom: -90, rot: 26, sway: 11 },
+      { src: "orange-blossom", w: 160, right: -70, bottom: -70, rot: -30, sway: 9 },
+    ],
+    calendar: [],
+    programme: [{ src: "orange-blossom", w: 120, left: -55, top: 20, rot: 36, sway: 9 }],
+    dress: [{ src: "jasmine", w: 120, right: -80, top: -40, rot: -40, sway: 10, filter: JASMINE_SOFT }],
+    closing: [
+      { src: "orange-blossom", w: 210, left: -50, bottom: -40, rot: 14, sway: 10 },
+      { src: "rose-provence", w: 170, right: -50, bottom: -50, rot: -20, sway: 12 },
     ],
   },
 };
@@ -1261,7 +1660,8 @@ const BASE_TEMPLATES: TemplateDefinition[] = [
     fonts: { latin: "Cormorant Garamond", arabic: "Amiri" },
     eventTypes: ["wedding", "engagement"],
     idea: "The village in watercolour at the edges: bougainvillea, blue doors and moucharabieh, the gulf from the Café des Délices, jasmine.",
-    opening: "A studded blue door in a whitewashed wall swings open slowly onto a whitewashed stepped alley with blue moucharabieh.",
+    opening:
+      "A studded blue door in a whitewashed wall swings open slowly onto a whitewashed stepped alley with blue moucharabieh.",
     fit: "Weddings and engagements by the sea, summer evenings",
     sort: 14,
     hq: [0],
@@ -1296,7 +1696,15 @@ const BASE_TEMPLATES: TemplateDefinition[] = [
     sort: 15,
     hq: [0],
     palettes: [
-      { name: "Lagune", light: "#F6F9F9", sky: "#E8F3F4", mid: "#BFE3EA", deep: "#17657A", accent: "#EE9AAE", ink: "#1D4F5C" },
+      {
+        name: "Lagune",
+        light: "#F6F9F9",
+        sky: "#E8F3F4",
+        mid: "#BFE3EA",
+        deep: "#17657A",
+        accent: "#EE9AAE",
+        ink: "#1D4F5C",
+      },
     ],
     layout: "signature",
     signature: djerba,
@@ -1318,7 +1726,15 @@ const BASE_TEMPLATES: TemplateDefinition[] = [
     sort: 16,
     hq: [0],
     palettes: [
-      { name: "Oasis", light: "#F8F7F3", sky: "#EEF1EA", mid: "#D8E4DC", deep: "#3F6B5E", accent: "#C95A9E", ink: "#2F4A44" },
+      {
+        name: "Oasis",
+        light: "#F8F7F3",
+        sky: "#EEF1EA",
+        mid: "#D8E4DC",
+        deep: "#3F6B5E",
+        accent: "#C95A9E",
+        ink: "#2F4A44",
+      },
     ],
     layout: "signature",
     signature: sahara,
@@ -1341,10 +1757,111 @@ const BASE_TEMPLATES: TemplateDefinition[] = [
     sort: 17,
     hq: [0],
     palettes: [
-      { name: "Médina", light: "#F3F5F4", sky: "#EEF1F0", mid: "#DCD6C6", deep: "#5B6A72", accent: "#A0977F", ink: "#21323B" },
+      {
+        name: "Médina",
+        light: "#F3F5F4",
+        sky: "#EEF1F0",
+        mid: "#DCD6C6",
+        deep: "#5B6A72",
+        accent: "#A0977F",
+        ink: "#21323B",
+      },
     ],
     layout: "signature",
     signature: dar,
+  },
+  {
+    code: "SG18",
+    slug: "fil-dor",
+    name: "Fil d'or",
+    theme: "mariage",
+    launch: true,
+    dark: false,
+    scene: "fil-dor",
+    event: "wedding",
+    fonts: { latin: "Cormorant Garamond", arabic: "Amiri" },
+    eventTypes: ["wedding", "engagement"],
+    idea: "Ivory paper and nothing but gold line: a medina door, harqus bands and the calendar trace themselves as you scroll.",
+    opening:
+      "A gold line draws an arched medina door by itself, nail by nail; the wax seal appears, breaks, and the leaves swing open onto the light.",
+    fit: "Weddings and kteb with a refined, minimal look",
+    sort: 18,
+    hq: [0],
+    palettes: [
+      {
+        name: "Ivoire & or",
+        light: "#FAF6EE",
+        sky: "#EFE6D6",
+        mid: "#E6C98C",
+        deep: "#A8834A",
+        accent: "#B8914F",
+        ink: "#2E2924",
+      },
+    ],
+    layout: "signature",
+    signature: filDor,
+  },
+  {
+    code: "SG19",
+    slug: "sendouk",
+    name: "Sendouk",
+    theme: "mariage",
+    launch: true,
+    dark: false,
+    scene: "sendouk",
+    event: "wedding",
+    fonts: { latin: "Cormorant Garamond", arabic: "Amiri" },
+    eventTypes: ["wedding", "engagement"],
+    idea: "The bride's chest in ivory lacquer, brass and mother-of-pearl, painted with roses; Redouté roses and peonies.",
+    opening:
+      "The brass lock turns, the lid of the sendouk lifts in a warm light and the invitation card rises out of the chest.",
+    fit: "Weddings and the jhez, traditional and luminous",
+    sort: 19,
+    hq: [0],
+    palettes: [
+      {
+        name: "Ivoire & laiton",
+        light: "#F8F3EA",
+        sky: "#F3E6DA",
+        mid: "#E6C98C",
+        deep: "#A8834A",
+        accent: "#B8914F",
+        ink: "#3A3027",
+      },
+    ],
+    layout: "signature",
+    signature: sendouk,
+  },
+  {
+    code: "SG20",
+    slug: "nuit-du-henne",
+    name: "Nuit du henné",
+    theme: "fiancailles",
+    launch: true,
+    dark: false,
+    scene: "nuit-du-henne",
+    event: "henna",
+    fonts: { latin: "Cormorant Garamond", arabic: "Amiri" },
+    eventTypes: ["wedding", "engagement"],
+    idea: "The henna night: an embroidered tray cover, candles and rose petals, harqus bands in gold and orange blossom.",
+    opening:
+      "Seen from above, the henna tray rests under its embroidered dome cover; the tassel is pulled, the cover lifts away and shows the bowl of henna, the candles and the petals.",
+    fit: "Henna night, outiya, hammam and the small ceremonies of the wedding week",
+    sort: 20,
+    hq: [0],
+    palettes: [
+      {
+        name: "Rose & or",
+        light: "#FBF5EE",
+        sky: "#F2E2D7",
+        mid: "#E6C98C",
+        deep: "#A8834A",
+        accent: "#B8914F",
+        ink: "#3B2E2A",
+      },
+    ],
+    layout: "signature",
+    signature: henne,
   },
 ];
 

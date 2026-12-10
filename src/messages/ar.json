@@ -51,11 +51,7 @@
     "titleStart": "افتح الباب ",
     "titleAccent": "لضيوفك",
     "titleEnd": " برابط واحد.",
-    "trust": [
-      "مسودة مجانية",
-      "بالعربية والفرنسية",
-      "بطاقة للطباعة هدية"
-    ],
+    "trust": ["مسودة مجانية", "بالعربية والفرنسية", "بطاقة للطباعة هدية"],
     "chipMabrouk": "مبروك!",
     "chipMabroukSub": "12 تهنئة وصلت",
     "chipCountdown": "بقي 24 يومًا",
@@ -182,6 +178,16 @@
       "touchSeal": "المس الختم لفتح الدعوة",
       "touchBadge": "المس البطاقة للدخول",
       "touchDoor": "المس الباب لفتح الدعوة",
+      "scratch": "امسح لاكتشاف التاريخ",
+      "replay": "إعادة مشاهدة الافتتاح",
+      "calendarGoogle": "تقويم Google",
+      "calendarApple": "iPhone / Outlook",
+      "noticeEyebrow": "للعلم",
+      "kickerHenna": "سهرة الحنّة",
+      "kickerHammam": "حمّام العروسة",
+      "kickerOutia": "الوطيّة",
+      "touchLock": "المس القفل لفتح الصندوق",
+      "touchTassel": "المس الشرّابة لكشف الطبق",
       "touchBow": "المس الشريطة لفتح الدعوة",
       "family": "عائلة",
       "saveDate": "احفظوا التاريخ",
@@ -298,6 +304,12 @@
     "age": "العمر",
     "families": "العائلات (اختياري)",
     "message": "نص الدعوة",
+    "notice": "للعلم (اختياري)",
+    "presets": {
+      "title": "اقتراحات:",
+      "message": { "classic": "كلاسيكي", "warm": "دافئ", "henna": "حنّة", "hammam": "حمّام" },
+      "notice": { "noKids": "بدون أطفال", "arrival": "وقت الوصول", "parking": "مأوى السيارات", "gift": "الهدية" }
+    },
     "inFrench": "بالفرنسية",
     "inArabic": "بالعربية",
     "addCeremony": "أضف مناسبة",
@@ -336,7 +348,8 @@
       "gifts": "الهدايا",
       "contact": "الاتصال",
       "rsvp": "تأكيد الحضور",
-      "mabrouk": "مبروك على واتساب"
+      "mabrouk": "مبروك على واتساب",
+      "scratchDate": "تاريخ للكشط"
     },
     "preview": "معاينة",
     "showPreview": "عرض المعاينة",

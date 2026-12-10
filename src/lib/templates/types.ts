@@ -56,7 +56,7 @@ export interface SignatureVariant {
  * template", after ChungDoi's Qasr gold cartouche with flowers in its corners). `flora` sits on the frame itself.
  */
 export interface CalendarFrame {
-  kind: "cartouche" | "arch" | "round" | "deco";
+  kind: "cartouche" | "arch" | "round" | "deco" | "harqus";
   flora?: FloraPiece[];
 }
 
@@ -120,7 +120,7 @@ export interface SignatureStyle {
   /** Gold arch drawn around the names, as on a framed stationery card. */
   arch?: boolean;
   /** Opening: gatefold card with ribbon (default) or an envelope whose flap is sealed. */
-  gate?: "gatefold" | "envelope" | "door" | "badge" | "slide" | "palace" | "portal" | "curtain" | "veil" | "bloom" | "none";
+  gate?: "gatefold" | "envelope" | "door" | "badge" | "slide" | "palace" | "portal" | "curtain" | "veil" | "bloom" | "trace" | "sendouk" | "mkabb" | "none";
   /** Rendered entrance (public/signature/<folder>/hall, door-l, door-r, frame .webp) for the palace gate. */
   palace?: string;
   /**
@@ -129,6 +129,8 @@ export interface SignatureStyle {
    * view.webp (the place seen through the door, also the hero's background).
    */
   portal?: string;
+  /** Section ornaments: the default gold flourish, or a band of harqus (henna line patterns) that draws itself. */
+  ornament?: "flourish" | "harqus";
   /** Art-deco gold corners (pro events). */
   deco?: boolean;
   /** Gold foil confetti on the cover and the hero (birthdays). */
