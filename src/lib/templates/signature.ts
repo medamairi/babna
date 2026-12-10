@@ -1109,10 +1109,13 @@ const filDor: SignatureStyle = {
  * SG19 Sendouk: the bride's walnut chest with gold bands, set with diamonds and rare stones, modelled in Blender;
  * a short film opens the (empty) lid. Brown walnut paper, ivory ink, gold foil, gem sprays instead of flowers.
  * Mohamed, Dec 10: "make it brown, even the theme", "diamonds and other rare jewellery", "the sendouk empty".
- * No petal burst: flowers were replaced by diamonds.
+ * The opening bursts into cut gems instead of petals.
  */
 const sendouk: SignatureStyle = {
   calFrame: { kind: "cartouche", flora: corners("gems-scatter", 84) },
+  // Far7a-style themed confetti: cut diamonds and rare stones instead of petals.
+  petals: ["#FFFFFF", "#DCEBFF", "#C2183B", "#1F4FB8", "#138A5B", "#F3C64C"],
+  burst: "gems",
   tone: "dark",
   paper: "#3B2A20",
   ink: "#F5EBDD",
@@ -1263,6 +1266,9 @@ const henne: SignatureStyle = {
  */
 const hikayetna: SignatureStyle = {
   calFrame: { kind: "cartouche" },
+  // Golden dust drifting in the lantern light once the book opens (no flowers, Mohamed Dec 10).
+  petals: ["#E6C98C", "#F6E2AE", "#C9A45C"],
+  burst: "dust",
   paper: "#F5EAD2",
   ink: "#2F2015",
   inkSoft: "#5E4A36",

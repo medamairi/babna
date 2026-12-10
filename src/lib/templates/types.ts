@@ -123,6 +123,9 @@ export interface SignatureStyle {
   stripSoft?: boolean;
   /** Petals that burst out when the card opens (ChungDoi-style); off for professional templates. */
   petals?: string[];
+  /** Shape of that burst, themed like Far7a's per-model confetti: petals (default), cut gems with a glint, or
+   *  slow golden dust motes (old book). The colours come from `petals`. */
+  burst?: "petals" | "gems" | "dust";
   /** Gold arch drawn around the names, as on a framed stationery card. */
   arch?: boolean;
   /** Opening: gatefold card with ribbon (default) or an envelope whose flap is sealed. */

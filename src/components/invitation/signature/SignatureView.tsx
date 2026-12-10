@@ -146,6 +146,7 @@ export function SignatureView({
       <SignatureGate
         kind={sg.gate ?? "gatefold"}
         petals={sg.petals}
+        burst={sg.burst}
         bypass={(preview && !showOpening) || sg.gate === "none"}
         contained={preview}
         left={
