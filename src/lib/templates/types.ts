@@ -65,6 +65,26 @@ export interface SignatureStyle {
   bareDoor?: boolean;
   /** Palace templates whose film ends on plain light: no faded hall behind the hero. */
   noHallHero?: boolean;
+  /** The last frame of the opening film stays behind the hero, softly blurred, with the hero text on a frosted
+   *  panel over it, so the page continues the scene (Far7a's pages, Dec 10 2026). */
+  hallSoft?: boolean;
+  /** Small gold line icon above the invitation text that names the theme. */
+  emblem?:
+    | "rose"
+    | "rings"
+    | "blossom"
+    | "heart"
+    | "star8"
+    | "crown"
+    | "key"
+    | "cage"
+    | "fish"
+    | "moon"
+    | "door"
+    | "gem"
+    | "book";
+  /** Metal of the scratch-to-reveal foil (dark, mid, light), when it should not be the template's gold. */
+  foil?: [string, string, string];
   /** Frame around the month grid; none = the plain grid. */
   calFrame?: CalendarFrame;
   paper: string;
@@ -129,7 +149,21 @@ export interface SignatureStyle {
   /** Gold arch drawn around the names, as on a framed stationery card. */
   arch?: boolean;
   /** Opening: gatefold card with ribbon (default) or an envelope whose flap is sealed. */
-  gate?: "gatefold" | "envelope" | "door" | "badge" | "slide" | "palace" | "portal" | "curtain" | "veil" | "bloom" | "trace" | "sendouk" | "book" | "none";
+  gate?:
+    | "gatefold"
+    | "envelope"
+    | "door"
+    | "badge"
+    | "slide"
+    | "palace"
+    | "portal"
+    | "curtain"
+    | "veil"
+    | "bloom"
+    | "trace"
+    | "sendouk"
+    | "book"
+    | "none";
   /** Rendered entrance (public/signature/<folder>/hall, door-l, door-r, frame .webp) for the palace gate. */
   palace?: string;
   /**

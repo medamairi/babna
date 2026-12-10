@@ -15,6 +15,7 @@ import { VersionWatcher } from "../VersionWatcher";
 import { PageLanterns } from "./Candle";
 import { ReplayOpening } from "./ReplayOpening";
 import { ScratchDate } from "./ScratchDate";
+import { Emblem } from "./Emblem";
 import { SignatureCountdown } from "./SignatureCountdown";
 import { SignatureGate } from "./SignatureGate";
 import s from "./signature.module.css";
@@ -59,6 +60,7 @@ export function SignatureView({
     "--sg-gold-1": sg.gold[0],
     "--sg-gold-2": sg.gold[1],
     "--sg-gold-3": sg.gold[2],
+    ...(sg.foil ? { "--sg-foil-1": sg.foil[0], "--sg-foil-2": sg.foil[1], "--sg-foil-3": sg.foil[2] } : {}),
     "--sg-ribbon": sg.ribbon,
     "--sg-ribbon-edge": sg.ribbonEdge,
     "--sg-seal-ink": sg.sealInk,
@@ -205,7 +207,12 @@ export function SignatureView({
           {/* 1. Verse, families, names, date */}
           <header className={`${s.section} ${s.hero}`}>
             {sg.palace && !sg.noHallHero && (
-              <div className={s.heroHall} style={{ backgroundImage: `url(${sg.palace}/hall.webp)` }} aria-hidden />
+              <div
+                className={s.heroHall}
+                data-soft={sg.hallSoft ? "" : undefined}
+                style={{ backgroundImage: `url(${sg.palace}/hall.webp)` }}
+                aria-hidden
+              />
             )}
             {sg.portal && (
               <div
@@ -243,6 +250,7 @@ export function SignatureView({
                 height={760}
               />
             )}
+            {sg.emblem && <Emblem kind={sg.emblem} />}
             {verse !== "none" && (
               <div data-rv>
                 <p className={`${s.bism} ${s.foil}`} lang="ar" dir="rtl">
@@ -317,7 +325,7 @@ export function SignatureView({
               <>
                 {c.sections.scratchDate && !preview ? (
                   <div data-rv>
-                    <ScratchDate label={L.scratch}>
+                    <ScratchDate label={L.scratch} gems={sg.burst === "gems"}>
                       <div className={s.dateline}>
                         <span className={s.side}>{dp.weekday}</span>
                         <span className={s.day}>{dp.day}</span>
