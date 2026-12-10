@@ -1106,83 +1106,86 @@ const filDor: SignatureStyle = {
 };
 
 /**
- * SG19 Sendouk: the bride's chest, ivory lacquer with brass bands, mother-of-pearl and painted roses; the lock
- * turns, the lid lifts and the invitation rises out of it. Redouté roses and peonies on warm ivory.
+ * SG19 Sendouk: the bride's walnut chest with brass bands, mother-of-pearl and her jewellery, modelled in Blender;
+ * a short film opens the lid on the pearls and the gold. Brown walnut paper, ivory ink, gold foil, white roses.
+ * Mohamed, Dec 10: "make it brown, even the theme", "3D designed and with jewelry".
  */
 const sendouk: SignatureStyle = {
-  calFrame: { kind: "cartouche", flora: corners("rose-centifolia", 110) },
-  petals: ["#FFFFFF", "#F7E7E2", "#EBD3C8"],
-  paper: "#F8F3EA",
-  ink: "#3A3027",
-  inkSoft: "#6E6155",
-  gold: ["#7A5A2B", "#B8914F", "#E6C98C"],
-  ribbon: "#F3E6DA",
-  ribbonEdge: "#D2B9A2",
+  calFrame: { kind: "cartouche", flora: corners("rose-alba-d", 110) },
+  petals: ["#F6EBDD", "#E9D3B8", "#D9B47A"],
+  tone: "dark",
+  paper: "#3B2A20",
+  ink: "#F5EBDD",
+  inkSoft: "#D2C0AA",
+  gold: ["#9C7638", "#D8B46E", "#F6E2AE"],
+  ribbon: "#EFE2CF",
+  ribbonEdge: "#C9AE88",
   seal: "gold",
-  sealInk: "#7E5A2A",
+  sealInk: "#6A4B22",
   verse: "rum-21",
   swatches: [],
-  heart: "#DDB0A6",
+  heart: "#D8B46E",
   gate: "sendouk",
+  palace: "/signature/sendouk",
   fonts: { arDisplay: "Gulzar", frDisplay: "Great Vibes", arWeight: 400, tallAr: true, scaleAr: 0.84, scaleFr: 1.02 },
   variants: [
     {
-      name: "Nacre rosée",
+      name: "Chocolat",
       colours: {
-        paper: "#FAF1EE",
-        ink: "#4A3236",
-        inkSoft: "#7D6467",
-        gold: ["#7E4E43", "#B98474", "#EBC6B6"],
-        ribbon: "#F6E3DE",
-        ribbonEdge: "#D9B5AC",
-        seal: "rosegold",
-        sealInk: "#7A473E",
-        heart: "#DDA2A0",
+        paper: "#2E2019",
+        ink: "#F3E8DA",
+        inkSoft: "#CDBBA6",
+        gold: ["#9A7438", "#D6B06A", "#F4DFA8"],
+        ribbon: "#EBDDC9",
+        ribbonEdge: "#C4A883",
+        seal: "gold",
+        sealInk: "#5E4220",
+        heart: "#D6B06A",
       },
     },
     {
-      name: "Vert d'eau",
+      name: "Cannelle",
       colours: {
-        paper: "#F1F5F2",
-        ink: "#26413A",
-        inkSoft: "#5D7770",
-        gold: ["#6E5A35", "#A99064", "#E3D3AE"],
-        ribbon: "#E2EEE9",
-        ribbonEdge: "#AFCBBF",
-        seal: "sage",
-        sealInk: "#3F5A4E",
-        heart: "#C7B9A0",
+        paper: "#5A3A26",
+        ink: "#FAF0E2",
+        inkSoft: "#E0CCB4",
+        gold: ["#A27C3E", "#E0BE7A", "#F8E8BC"],
+        ribbon: "#F2E6D4",
+        ribbonEdge: "#CFB48E",
+        seal: "gold",
+        sealInk: "#6E4F25",
+        heart: "#E0BE7A",
       },
     },
   ],
   flora: {
-    coverLeft: [{ src: "rose-alba", w: 180, left: -85, top: -70, rot: 155 }],
+    coverLeft: [{ src: "rose-alba-d", w: 180, left: -85, top: -70, rot: 155 }],
     coverRight: [
-      { src: "rose-centifolia", w: 170, right: -70, top: -60, rot: 200 },
-      { src: "jasmine", w: 160, right: -70, bottom: -40, rot: -14, filter: JASMINE_SOFT },
+      { src: "magnolia-d", w: 170, right: -70, top: -60, rot: 200 },
+      { src: "rose-leucantha-d", w: 150, right: -70, bottom: -40, rot: -14 },
     ],
     heroTop: [
-      { src: "rose-damascena", w: 240, right: -110, top: -150, rot: 212, sway: 11 },
-      { src: "peony-white", w: 200, left: -100, top: -130, rot: 150, sway: 12 },
-      { src: "jasmine", w: 150, left: 100, top: -150, rot: 178, sway: 9, filter: JASMINE_SOFT },
+      { src: "rose-alba-d", w: 240, right: -110, top: -150, rot: 212, sway: 11 },
+      { src: "magnolia-d", w: 210, left: -100, top: -130, rot: 150, sway: 12 },
+      { src: "rose-pompon-d", w: 130, left: 110, top: -140, rot: 178, sway: 9 },
     ],
     heroBottom: [
-      { src: "rose-alba", w: 210, left: -70, bottom: -90, rot: 28, sway: 11 },
-      { src: "rose-centifolia", w: 150, right: -60, bottom: -60, rot: -30, sway: 9 },
+      { src: "rose-muscosa-d", w: 190, left: -70, bottom: -90, rot: 28, sway: 11 },
+      { src: "rose-leucantha-d", w: 160, right: -60, bottom: -60, rot: -30, sway: 9 },
     ],
     calendar: [],
-    programme: [{ src: "jasmine", w: 130, left: -60, top: 20, rot: 40, sway: 9, filter: JASMINE_SOFT }],
-    dress: [{ src: "rose-alba", w: 120, right: -80, top: -40, rot: -36, sway: 10 }],
+    programme: [{ src: "rose-pompon-d", w: 120, left: -60, top: 20, rot: 40, sway: 9 }],
+    dress: [{ src: "rose-alba-d", w: 120, right: -80, top: -40, rot: -36, sway: 10 }],
     closing: [
-      { src: "peony-white", w: 200, left: -60, bottom: -50, rot: 16, sway: 12 },
-      { src: "rose-damascena", w: 220, right: -90, bottom: -40, rot: -10, sway: 10 },
+      { src: "magnolia-d", w: 200, left: -60, bottom: -50, rot: 16, sway: 12 },
+      { src: "rose-malmaison-d", w: 210, right: -90, bottom: -40, rot: -10, sway: 10 },
     ],
   },
 };
 
 /**
- * SG20 Nuit du henné: the henna tray seen from above under its embroidered dome cover (mkabb); the tassel is
- * pulled, the cover lifts and the bowl, the candles and the rose petals appear. Harqus bands, orange blossom.
+ * SG20 Nuit du henné: harqus bands in gold, orange blossom and jasmine on rosy ivory; opens directly, with no
+ * opening (Mohamed, Dec 10: he did not like the henna tray opening, "remove it completely").
  */
 const henne: SignatureStyle = {
   calFrame: { kind: "harqus", flora: corners("orange-blossom", 100) },
@@ -1198,7 +1201,7 @@ const henne: SignatureStyle = {
   verse: "rum-21",
   swatches: [],
   heart: "#D99A92",
-  gate: "mkabb",
+  gate: "none",
   ornament: "harqus",
   fonts: { arDisplay: "Mirza", frDisplay: "Allura", arWeight: 600, scaleAr: 0.92, scaleFr: 1.1 },
   variants: [
@@ -1250,6 +1253,76 @@ const henne: SignatureStyle = {
       { src: "orange-blossom", w: 210, left: -50, bottom: -40, rot: 14, sway: 10 },
       { src: "rose-provence", w: 170, right: -50, bottom: -50, rot: -20, sway: 12 },
     ],
+  },
+};
+
+/**
+ * SG21 Hikayetna (حكايتنا, "our story"): an old leather-bound book tooled in gold rests between candles; the cover
+ * opens, three leaves turn and we fall into the first page. The invitation is that page: aged parchment, foxed and
+ * darker at the edges, pressed roses, candles burning at the edges. Mohamed, Dec 10: "a book opening, the book of
+ * our stories, then an old paper of book with candles on the edges". Light and warm.
+ */
+const PRESSED = "sepia(.38) saturate(.78) brightness(1.03)";
+const hikayetna: SignatureStyle = {
+  calFrame: { kind: "cartouche", flora: corners("rose-centifolia", 104, PRESSED) },
+  petals: ["#F6EAD3", "#EBD3B0", "#D9B47A"],
+  paper: "#F3E7CF",
+  ink: "#3E2C1C",
+  inkSoft: "#6F5A44",
+  gold: ["#7A5A2B", "#B8914F", "#E6C98C"],
+  ribbon: "#8E3A33",
+  ribbonEdge: "#6B2621",
+  seal: "gold",
+  sealInk: "#7E5A2A",
+  verse: "rum-21",
+  swatches: [],
+  heart: "#B07A52",
+  gate: "book",
+  aged: true,
+  candles: true,
+  fonts: { arDisplay: "Amiri", frDisplay: "Pinyon Script", scaleAr: 0.9 },
+  variants: [
+    {
+      name: "Rose ancien",
+      colours: {
+        paper: "#F5E9E0",
+        ink: "#47302F",
+        inkSoft: "#7A6260",
+        gold: ["#7E4E43", "#B98474", "#EBC6B6"],
+        ribbon: "#9B4A4C",
+        ribbonEdge: "#7A3537",
+        seal: "rosegold",
+        sealInk: "#7A473E",
+        heart: "#B98474",
+      },
+    },
+    {
+      name: "Sauge ancienne",
+      colours: {
+        paper: "#EEEAD6",
+        ink: "#34392B",
+        inkSoft: "#66695A",
+        gold: ["#6E5A35", "#A99064", "#E3D3AE"],
+        ribbon: "#5E6B4A",
+        ribbonEdge: "#465236",
+        seal: "sage",
+        sealInk: "#4C5A45",
+        heart: "#A99064",
+      },
+    },
+  ],
+  flora: {
+    coverLeft: [],
+    coverRight: [],
+    heroTop: [
+      { src: "rose-centifolia", w: 210, right: -100, top: -140, rot: 212, sway: 11, filter: PRESSED },
+      { src: "olive", w: 190, left: -90, top: -120, rot: 150, sway: 12, filter: PRESSED },
+    ],
+    heroBottom: [],
+    calendar: [],
+    programme: [{ src: "jasmine", w: 130, left: -60, top: 20, rot: 40, sway: 9, filter: PRESSED }],
+    dress: [{ src: "rose-alba", w: 120, right: -80, top: -40, rot: -36, sway: 10, filter: PRESSED }],
+    closing: [],
   },
 };
 
@@ -1807,26 +1880,26 @@ const BASE_TEMPLATES: TemplateDefinition[] = [
     name: "Sendouk",
     theme: "mariage",
     launch: true,
-    dark: false,
+    dark: true,
     scene: "sendouk",
     event: "wedding",
     fonts: { latin: "Cormorant Garamond", arabic: "Amiri" },
     eventTypes: ["wedding", "engagement"],
-    idea: "The bride's chest in ivory lacquer, brass and mother-of-pearl, painted with roses; Redouté roses and peonies.",
+    idea: "The bride's walnut chest modelled in 3D with brass, mother-of-pearl, pearls and gold jewellery; brown walnut paper, ivory ink and gold.",
     opening:
-      "The brass lock turns, the lid of the sendouk lifts in a warm light and the invitation card rises out of the chest.",
+      "A short 3D film: the walnut sendouk rests in warm light, its lid lifts and shows the pearls, the bangles and the gold, then the camera leans in to the invitation.",
     fit: "Weddings and the jhez, traditional and luminous",
     sort: 19,
     hq: [0],
     palettes: [
       {
-        name: "Ivoire & laiton",
-        light: "#F8F3EA",
-        sky: "#F3E6DA",
-        mid: "#E6C98C",
-        deep: "#A8834A",
-        accent: "#B8914F",
-        ink: "#3A3027",
+        name: "Noyer & or",
+        light: "#3B2A20",
+        sky: "#4A3628",
+        mid: "#D8B46E",
+        deep: "#2A1C14",
+        accent: "#D8B46E",
+        ink: "#F5EBDD",
       },
     ],
     layout: "signature",
@@ -1843,9 +1916,8 @@ const BASE_TEMPLATES: TemplateDefinition[] = [
     event: "henna",
     fonts: { latin: "Cormorant Garamond", arabic: "Amiri" },
     eventTypes: ["wedding", "engagement"],
-    idea: "The henna night: an embroidered tray cover, candles and rose petals, harqus bands in gold and orange blossom.",
-    opening:
-      "Seen from above, the henna tray rests under its embroidered dome cover; the tassel is pulled, the cover lifts away and shows the bowl of henna, the candles and the petals.",
+    idea: "The henna night: harqus bands drawn in gold, orange blossom and jasmine on rosy ivory.",
+    opening: "No opening: the invitation shows at once, the harqus bands draw themselves in gold as the guest scrolls.",
     fit: "Henna night, outiya, hammam and the small ceremonies of the wedding week",
     sort: 20,
     hq: [0],
@@ -1862,6 +1934,37 @@ const BASE_TEMPLATES: TemplateDefinition[] = [
     ],
     layout: "signature",
     signature: henne,
+  },
+  {
+    code: "SG21",
+    slug: "hikayetna",
+    name: "Hikayetna",
+    theme: "mariage",
+    launch: true,
+    dark: false,
+    scene: "hikayetna",
+    event: "wedding",
+    fonts: { latin: "Cormorant Garamond", arabic: "Amiri" },
+    eventTypes: ["wedding", "engagement"],
+    idea: "The book of our story (حكايتنا): aged parchment pages foxed at the edges, pressed roses and candles burning at the edges.",
+    opening:
+      "An old leather book tooled in gold rests between three candles; the cover opens, three leaves turn and we fall into the first page.",
+    fit: "Weddings and engagements told as a love story, warm and romantic",
+    sort: 21,
+    hq: [0],
+    palettes: [
+      {
+        name: "Parchemin & cuir",
+        light: "#F3E7CF",
+        sky: "#EAD9B8",
+        mid: "#E6C98C",
+        deep: "#8E3A33",
+        accent: "#B8914F",
+        ink: "#3E2C1C",
+      },
+    ],
+    layout: "signature",
+    signature: hikayetna,
   },
 ];
 

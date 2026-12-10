@@ -19,7 +19,7 @@ interface Props {
   /** Text above the seal (kicker, names, date). */
   top: ReactNode;
   monogram: string;
-  /** Text on the card that rises out of the bride's chest (sendouk). */
+  /** Title tooled on the cover of the book (Hikayetna). */
   cardTitle?: ReactNode;
   /** Folder of the rendered palace entrance (hall, door leaves, frame). */
   palace?: string;
@@ -76,7 +76,10 @@ export function SignatureGate({
   children,
 }: Props) {
   const [state, setState] = useState<State>(bypass ? "open" : "closed");
-  const ritual = kind === "trace" || kind === "sendouk" || kind === "mkabb";
+  const ritual = kind === "trace" || kind === "book";
+  // The sendouk opening is a Blender film, played like the palace one (the whole chest is the tap).
+  const film = kind === "palace" || kind === "sendouk";
+  const bare = bareDoor || kind === "sendouk";
   const audio = useRef<HTMLAudioElement>(null);
   const [fading, setFading] = useState(false);
   const finish = useCallback(() => {
@@ -112,10 +115,10 @@ export function SignatureGate({
     // the palace film ends the opening itself; the timer is only its safety net
     const id = window.setTimeout(
       () => setState("open"),
-      reduced ? 50 : kind === "palace" || kind === "portal" ? 12000 : 5600,
+      reduced ? 50 : film || kind === "portal" ? 12000 : 5600,
     );
     return () => window.clearTimeout(id);
-  }, [state, kind]);
+  }, [state, kind, film]);
 
   const open = useCallback(() => {
     if (audio.current) {
@@ -133,7 +136,8 @@ export function SignatureGate({
       {state !== "open" && (
         <div
           className={s.gate}
-          data-kind={kind}
+          data-kind={film ? "palace" : kind}
+          data-film={kind}
           data-state={state}
           data-fading={fading ? "" : undefined}
           data-contained={contained ? "" : undefined}
@@ -142,21 +146,21 @@ export function SignatureGate({
             {ritual ? (
               <>
                 <RitualStage
-                  kind={kind as "trace" | "sendouk" | "mkabb"}
+                  kind={kind as "trace" | "book"}
+                  title={cardTitle}
                   state={state}
                   onOpen={open}
                   label={sealLabel}
                   monogram={monogram}
                   sealSrc={sealSrc}
-                  cardTitle={cardTitle ?? monogram}
                 />
                 <div className={s.envHalfL}>{left}</div>
                 <div className={s.envHalfR}>{right}</div>
               </>
             ) : kind === "portal" && portal ? (
               <Portal folder={portal} playing={state === "opening"} onEnd={finish} />
-            ) : kind === "palace" && palace ? (
-              <PalaceFilm folder={palace} playing={state === "opening"} onEnd={finish} top={top} bare={bareDoor} />
+            ) : film && palace ? (
+              <PalaceFilm folder={palace} playing={state === "opening"} onEnd={finish} top={top} bare={bare} />
             ) : kind === "badge" ? (
               <div className={s.badgeBg} aria-hidden>
                 <span className={s.badgeGrid} />
@@ -258,7 +262,7 @@ export function SignatureGate({
                   <span className={s.badgeCode} aria-hidden />
                 </span>
               </button>
-            ) : kind === "palace" ? null : kind === "portal" ? (
+            ) : film ? null : kind === "portal" ? (
               <div className={`${s.gateTop} ${s.portalTop}`}>{top}</div>
             ) : (
               <div className={s.gateTop}>{top}</div>
@@ -267,12 +271,12 @@ export function SignatureGate({
               <button
                 type="button"
                 className={s.seal}
-                data-bare={kind === "palace" && bareDoor ? "" : undefined}
+                data-bare={film && bare ? "" : undefined}
                 onClick={open}
                 aria-label={sealLabel}
                 disabled={state !== "closed"}
               >
-                {kind === "portal" || (kind === "palace" && bareDoor) ? null : kind === "door" || kind === "palace" ? (
+                {kind === "portal" || (film && bare) ? null : kind === "door" || film ? (
                   <Bow />
                 ) : (
                   (["a", "b"] as const).map((h) => (

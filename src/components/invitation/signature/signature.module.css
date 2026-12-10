@@ -2637,10 +2637,9 @@
   box-shadow: none;
 }
 
-/* ---------- ritual openings (Dec 10 2026): gold-line door, bride's chest, henna tray (rituals.module.css) ---------- */
+/* ---------- ritual openings (Dec 10 2026): gold-line door and the book of our story (rituals.module.css) ---------- */
 .gate[data-kind="trace"] .gateInner::before,
-.gate[data-kind="sendouk"] .gateInner::before,
-.gate[data-kind="mkabb"] .gateInner::before {
+.gate[data-kind="book"] .gateInner::before {
   background-color: color-mix(in srgb, var(--sg-paper) 88%, var(--sg-gold-3));
   background-image: url(/signature/grain.webp);
   background-size: 384px;
@@ -2648,16 +2647,11 @@
   transition: opacity 1s 3.6s;
 }
 .gate[data-kind="trace"] .gateTop,
-.gate[data-kind="sendouk"] .gateTop,
-.gate[data-kind="mkabb"] .gateTop {
+.gate[data-kind="book"] .gateTop {
   top: 7%;
 }
-.gate[data-kind="sendouk"] .gateTop {
-  top: 12%;
-}
 .gate[data-kind="trace"] .gateHint,
-.gate[data-kind="sendouk"] .gateHint,
-.gate[data-kind="mkabb"] .gateHint {
+.gate[data-kind="book"] .gateHint {
   top: auto;
   bottom: calc(max(1.5rem, env(safe-area-inset-bottom)) + 48px);
 }
@@ -2674,27 +2668,21 @@
 }
 .gate[data-kind="trace"] .envHalfL .flora,
 .gate[data-kind="trace"] .envHalfR .flora,
-.gate[data-kind="sendouk"] .envHalfL .flora,
-.gate[data-kind="sendouk"] .envHalfR .flora,
-.gate[data-kind="mkabb"] .envHalfL .flora,
-.gate[data-kind="mkabb"] .envHalfR .flora {
+.gate[data-kind="book"] .envHalfL .flora,
+.gate[data-kind="book"] .envHalfR .flora {
   z-index: 4;
 }
 .gate[data-kind="trace"][data-state="opening"] .envHalfL,
 .gate[data-kind="trace"][data-state="opening"] .envHalfR,
-.gate[data-kind="sendouk"][data-state="opening"] .envHalfL,
-.gate[data-kind="sendouk"][data-state="opening"] .envHalfR,
-.gate[data-kind="mkabb"][data-state="opening"] .envHalfL,
-.gate[data-kind="mkabb"][data-state="opening"] .envHalfR {
+.gate[data-kind="book"][data-state="opening"] .envHalfL,
+.gate[data-kind="book"][data-state="opening"] .envHalfR {
   opacity: 0;
   transition: opacity 1.2s 0.6s;
 }
 .gate[data-kind="trace"] .envHalfL,
 .gate[data-kind="trace"] .envHalfR,
-.gate[data-kind="sendouk"] .envHalfL,
-.gate[data-kind="sendouk"] .envHalfR,
-.gate[data-kind="mkabb"] .envHalfL,
-.gate[data-kind="mkabb"] .envHalfR {
+.gate[data-kind="book"] .envHalfL,
+.gate[data-kind="book"] .envHalfR {
   pointer-events: none;
 }
 .gate[data-kind="trace"][data-state="opening"] .gateHint {
@@ -2794,4 +2782,40 @@
 .replay svg {
   width: 15px;
   height: 15px;
+}
+
+/* ---------- old book page (Hikayetna, Dec 10 2026): aged parchment, foxed and darker at the edges ---------- */
+.root[data-aged] {
+  background-color: color-mix(in srgb, var(--sg-paper) 90%, #a77a3e);
+}
+.root[data-aged] .page {
+  background:
+    radial-gradient(circle at 14% 9%, rgb(150 100 40 / 0.1) 0 14px, transparent 34px),
+    radial-gradient(circle at 88% 23%, rgb(150 100 40 / 0.08) 0 22px, transparent 52px),
+    radial-gradient(circle at 9% 47%, rgb(150 100 40 / 0.07) 0 10px, transparent 30px),
+    radial-gradient(circle at 81% 71%, rgb(150 100 40 / 0.08) 0 16px, transparent 44px),
+    radial-gradient(circle at 23% 89%, rgb(150 100 40 / 0.07) 0 20px, transparent 50px),
+    url(/signature/grain.webp) 0 0 / 300px,
+    var(--sg-paper);
+  background-size:
+    100% 1600px,
+    100% 1600px,
+    100% 1600px,
+    100% 1600px,
+    100% 1600px,
+    300px,
+    auto;
+  background-blend-mode: normal, normal, normal, normal, normal, multiply, normal;
+  box-shadow:
+    inset 30px 0 42px -30px rgb(125 80 28 / 0.45),
+    inset -30px 0 42px -30px rgb(125 80 28 / 0.45);
+}
+.root[data-aged] .page::before {
+  /* a burnt, slightly darker rim at the top of the first page */
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 160px;
+  background: linear-gradient(to bottom, rgb(125 80 28 / 0.16), transparent);
+  pointer-events: none;
 }

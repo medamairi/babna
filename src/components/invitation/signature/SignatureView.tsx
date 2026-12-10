@@ -12,6 +12,7 @@ import { MabroukBox } from "../MabroukBox";
 import { RsvpForm } from "../RsvpForm";
 import { StoryMotion } from "../StoryMotion";
 import { VersionWatcher } from "../VersionWatcher";
+import { PageCandles } from "./Candle";
 import { ReplayOpening } from "./ReplayOpening";
 import { ScratchDate } from "./ScratchDate";
 import { SignatureCountdown } from "./SignatureCountdown";
@@ -136,6 +137,7 @@ export function SignatureView({
       data-tone={sg.tone ?? "light"}
       data-upper={sg.fonts.upper ? "" : undefined}
       data-arch={sg.arch ? "" : undefined}
+      data-aged={sg.aged ? "" : undefined}
       className={s.root}
       style={style}
     >
@@ -174,7 +176,7 @@ export function SignatureView({
           </>
         }
         monogram={mono}
-        cardTitle={mono}
+        cardTitle={sg.gate === "book" ? L.bookTitle : mono}
         palace={sg.palace}
         bareDoor={sg.bareDoor}
         portal={sg.portal}
@@ -185,8 +187,8 @@ export function SignatureView({
             ? L.touchBadge
             : sg.gate === "sendouk"
               ? L.touchLock
-              : sg.gate === "mkabb"
-                ? L.touchTassel
+              : sg.gate === "book"
+                ? L.touchBook
                 : sg.gate === "portal" || (sg.gate === "palace" && sg.bareDoor)
                   ? L.touchDoor
                   : sg.gate === "door" || sg.gate === "palace"
@@ -342,6 +344,7 @@ export function SignatureView({
               </>
             )}
             <Flora pieces={sg.flora.heroBottom} eager />
+            {sg.candles && <PageCandles id="cdh" />}
           </header>
           {sg.strip && <Strip name={sg.strip} soft={sg.stripSoft} />}
 
@@ -562,6 +565,7 @@ export function SignatureView({
               </a>
             )}
             <Flora pieces={sg.flora.closing} />
+            {sg.candles && <PageCandles id="cdf" />}
           </footer>
         </StoryMotion>
       </SignatureGate>

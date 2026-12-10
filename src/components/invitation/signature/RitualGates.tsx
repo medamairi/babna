@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { Candle } from "./Candle";
 import r from "./rituals.module.css";
 
 /**
@@ -6,12 +7,11 @@ import r from "./rituals.module.css";
  * celebrations instead of photoreal AI video. All SVG + CSS, in the template's colours, nothing heavy before the
  * tap.
  * - trace: a gold line draws an arched medina door by itself, nail by nail, then the leaves open.
- * - sendouk: the bride's chest, ivory lacquer with brass bands and mother-of-pearl; the lock turns, the lid lifts
- *   and the invitation rises out of it in a warm light.
- * - mkabb: the henna tray seen from above under its embroidered dome cover; the tassel is pulled, the cover
- *   lifts away and shows the henna bowl, the candles and the rose petals.
+ * - book: "the book of our story" (حكايتنا), an old leather-bound book tooled in gold between two candles; the cover
+ *   opens, three leaves turn and the camera falls into the first page, which becomes the invitation.
+ * (The sendouk became a Blender film played like the palace one; Mohamed removed the henna tray opening.)
  */
-export type RitualKind = "trace" | "sendouk" | "mkabb";
+export type RitualKind = "trace" | "book";
 
 interface Props {
   kind: RitualKind;
@@ -20,41 +20,36 @@ interface Props {
   label: string;
   monogram: string;
   sealSrc: string;
-  /** Text printed on the card that rises out of the chest. */
-  cardTitle: ReactNode;
+  /** Title tooled on the book's cover. */
+  title?: ReactNode;
 }
 
-export function RitualStage({ kind, state, onOpen, label, monogram, sealSrc, cardTitle }: Props) {
+export function RitualStage({ kind, state, onOpen, label, monogram, sealSrc, title }: Props) {
+  if (kind === "book") {
+    return (
+      <div className={r.stage} data-kind={kind} data-state={state}>
+        <Book title={title} monogram={monogram} onOpen={onOpen} label={label} state={state} />
+      </div>
+    );
+  }
   const tap = (
     <button type="button" className={r.tap} onClick={onOpen} aria-label={label} disabled={state !== "closed"}>
-      {kind === "trace" ? (
-        <span className={r.traceSeal}>
-          {(["a", "b"] as const).map((h) => (
-            <span key={h} className={r.half} data-half={h}>
-              {/* eslint-disable-next-line @next/next/no-img-element -- wax seal render, tiny and above the fold */}
-              <img src={sealSrc} alt="" fetchPriority="high" />
-              <span className={r.mono} aria-hidden>
-                {monogram}
-              </span>
+      <span className={r.traceSeal}>
+        {(["a", "b"] as const).map((h) => (
+          <span key={h} className={r.half} data-half={h}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- wax seal render, tiny and above the fold */}
+            <img src={sealSrc} alt="" fetchPriority="high" />
+            <span className={r.mono} aria-hidden>
+              {monogram}
             </span>
-          ))}
-        </span>
-      ) : kind === "sendouk" ? (
-        <Lock />
-      ) : (
-        <Tassel />
-      )}
+          </span>
+        ))}
+      </span>
     </button>
   );
   return (
     <div className={r.stage} data-kind={kind} data-state={state}>
-      {kind === "trace" ? (
-        <TraceDoor tap={tap} />
-      ) : kind === "sendouk" ? (
-        <Sendouk cardTitle={cardTitle} tap={tap} />
-      ) : (
-        <Mkabb tap={tap} />
-      )}
+      <TraceDoor tap={tap} />
     </div>
   );
 }
@@ -186,333 +181,96 @@ function TraceDoor({ tap }: { tap: ReactNode }) {
   );
 }
 
-/* --------------------------------------------------------------- sendouk --------------------------------- */
+/* ----------------------------------------------------------------- book ---------------------------------- */
 
-/** Brass band with rivets and mother-of-pearl lozenges, along the top or bottom of the chest. */
-function Band({ y, w = 300, x = 10 }: { y: number; w?: number; x?: number }) {
-  const n = Math.floor(w / 25);
+/** Gold tooling of the cover: double fillet, corner fleurons and the lozenge around the medallion. */
+function Tooling() {
+  const corner = "M0 26 C10 26 16 20 16 10 C16 4 20 0 26 0 M8 34 C20 30 30 20 34 8";
   return (
-    <g>
-      <rect className={r.brass} x={x} y={y} width={w} height="10" rx="1.5" />
-      {Array.from({ length: n }, (_, i) => {
-        const cx = x + 12.5 + i * (w / n);
-        return i % 2 ? (
-          <path key={i} className={r.nacre} d={`M${cx} ${y + 1.5} l5 3.5 -5 3.5 -5 -3.5z`} />
-        ) : (
-          <circle key={i} className={r.rivet} cx={cx} cy={y + 5} r="2.1" />
-        );
-      })}
-    </g>
+    <svg className={r.tooling} viewBox="0 0 300 420" preserveAspectRatio="none" aria-hidden>
+      <rect x="16" y="16" width="268" height="388" rx="3" className={r.fillet} />
+      <rect x="24" y="24" width="252" height="372" rx="2" className={r.filletThin} />
+      {[
+        [30, 30, 1, 1],
+        [270, 30, -1, 1],
+        [30, 390, 1, -1],
+        [270, 390, -1, -1],
+      ].map(([x, y, sx, sy], i) => (
+        <g key={i} transform={`translate(${x} ${y}) scale(${sx} ${sy})`}>
+          <path d={corner} className={r.filletThin} />
+          <circle cx="9" cy="9" r="2.6" className={r.stud} />
+        </g>
+      ))}
+      <path d="M150 92 L252 210 L150 328 L48 210 Z" className={r.filletThin} />
+      <path d="M150 104 L240 210 L150 316 L60 210 Z" className={r.filletDot} />
+      {[92, 328].map((y) => (
+        <circle key={y} cx="150" cy={y} r="3.2" className={r.stud} />
+      ))}
+      {[48, 252].map((x) => (
+        <circle key={x} cx={x} cy="210" r="3.2" className={r.stud} />
+      ))}
+    </svg>
   );
 }
 
-function Sendouk({ cardTitle, tap }: { cardTitle: ReactNode; tap: ReactNode }) {
+function Book({
+  title,
+  monogram,
+  onOpen,
+  label,
+  state,
+}: {
+  title?: ReactNode;
+  monogram: string;
+  onOpen: () => void;
+  label: string;
+  state: "closed" | "opening" | "open";
+}) {
   return (
-    <div className={r.chest}>
-      <div className={r.chest3d}>
-        {/* inside of the chest, lit when the lid lifts */}
-        <div className={r.inside} />
-        <div className={r.card}>
-          <span className={r.cardBorder} />
-          <span className={r.cardTitle}>{cardTitle}</span>
-        </div>
-        {/* lid: a box hinged at the back edge of the chest */}
-        <div className={r.lid}>
-          <div className={r.lidTop} />
-          <div className={r.lidLining} />
-          <div className={r.lidFront}>
-            <svg viewBox="0 0 320 56" preserveAspectRatio="none" aria-hidden>
-              <rect className={r.lacquer} x="0" y="0" width="320" height="56" rx="4" />
-              <Band x={0} y={44} w={320} />
-              <path className={r.gilt} d="M14 10 H306 M14 36 H306" />
-              {Array.from({ length: 11 }, (_, i) => (
-                <path key={i} className={i % 2 ? r.nacre : r.giltFill} d={`M${30 + i * 26} 23 l7 -7 7 7 -7 7z`} />
-              ))}
+    <>
+      <div className={r.bookLight} aria-hidden />
+      <div className={r.book}>
+        <div className={r.bookBody}>
+          <div className={r.bookBack} aria-hidden />
+          <div className={r.foreEdge} aria-hidden />
+          <div className={r.headEdge} aria-hidden />
+          {/* the first page, where the camera falls at the end */}
+          <div className={r.firstPage} aria-hidden>
+            <svg viewBox="0 0 120 24" className={r.pageOrn}>
+              <path d="M4 12 H48 M72 12 H116 M60 4 L68 12 L60 20 L52 12 Z" />
             </svg>
+            <span className={r.pageMono}>{monogram}</span>
+          </div>
+          {[0, 1, 2].map((i) => (
+            <div key={i} className={r.leaf2} style={{ "--i": i } as CSSProperties} aria-hidden>
+              <span className={r.leafFront} />
+              <span className={r.leafBack} />
+            </div>
+          ))}
+          <span className={r.bookmark} aria-hidden />
+          <div className={r.cover}>
+            <span className={r.coverInside} aria-hidden />
+            <button
+              type="button"
+              className={r.coverFront}
+              onClick={onOpen}
+              aria-label={label}
+              disabled={state !== "closed"}
+            >
+              <span className={r.spineBands} aria-hidden />
+              <Tooling />
+              <span className={r.coverTitle}>{title}</span>
+              <span className={r.medal} aria-hidden>
+                <span>{monogram}</span>
+              </span>
+            </button>
           </div>
         </div>
-        <div className={r.front}>
-          <svg viewBox="0 0 320 210" aria-hidden>
-            <defs>
-              <clipPath id="sdkL">
-                <path d="M26 192 V76 Q26 34 70 30 Q114 34 114 76 V192 Z" />
-              </clipPath>
-              <clipPath id="sdkR">
-                <path d="M206 192 V76 Q206 34 250 30 Q294 34 294 76 V192 Z" />
-              </clipPath>
-            </defs>
-            <rect className={r.lacquer} x="0" y="0" width="320" height="200" rx="4" />
-            <Band x={0} y={0} w={320} />
-            <Band x={0} y={186} w={320} />
-            {/* painted panels with Redouté roses, as the painters of Tunis decorated the bride's chest */}
-            <path className={r.panel} d="M26 192 V76 Q26 34 70 30 Q114 34 114 76 V192 Z" />
-            <path className={r.panel} d="M206 192 V76 Q206 34 250 30 Q294 34 294 76 V192 Z" />
-            <g clipPath="url(#sdkL)">
-              <image
-                href="/signature/flora/rose-alba.webp"
-                x="18"
-                y="60"
-                width="110"
-                height="140"
-                preserveAspectRatio="xMidYMid slice"
-              />
-            </g>
-            <g clipPath="url(#sdkR)">
-              <image
-                href="/signature/flora/rose-damascena.webp"
-                x="194"
-                y="60"
-                width="110"
-                height="140"
-                preserveAspectRatio="xMidYMid slice"
-              />
-            </g>
-            <path className={r.gilt} d="M26 192 V76 Q26 34 70 30 Q114 34 114 76 V192 Z" />
-            <path className={r.gilt} d="M206 192 V76 Q206 34 250 30 Q294 34 294 76 V192 Z" />
-            <path className={r.giltThin} d="M32 186 V78 Q32 40 70 36 Q108 40 108 78 V186" />
-            <path className={r.giltThin} d="M212 186 V78 Q212 40 250 36 Q288 40 288 78 V186" />
-            {/* centre panel: lock plate background, mother-of-pearl rosette */}
-            <path className={r.panel} d="M126 192 V40 H194 V192 Z" />
-            <path className={r.gilt} d="M126 192 V40 H194 V192 Z" />
-            {Array.from({ length: 8 }, (_, i) => (
-              <ellipse
-                key={i}
-                className={r.nacre}
-                cx="160"
-                cy="150"
-                rx="5"
-                ry="13"
-                transform={`rotate(${i * 45} 160 150) translate(0 -14)`}
-              />
-            ))}
-            <circle className={r.giltFill} cx="160" cy="150" r="5" />
-            {/* corner brass */}
-            {[
-              [0, 10],
-              [320, 10],
-              [0, 186],
-              [320, 186],
-            ].map(([x, y], i) => (
-              <path key={i} className={r.brass} d={`M${x} ${y} h${x ? -18 : 18} l${x ? 6 : -6} 6 h${x ? 12 : -12}z`} />
-            ))}
-          </svg>
-        </div>
-        <div className={r.feet}>
-          <span />
-          <span />
-        </div>
-        {tap}
       </div>
-      <span className={r.glow} />
-    </div>
-  );
-}
-
-/** Brass lock plate with its keyhole: the tap target of the chest. */
-function Lock() {
-  return (
-    <span className={r.lock}>
-      <svg viewBox="0 0 60 84" aria-hidden>
-        <defs>
-          <linearGradient id="lockGold" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="var(--sg-gold-3)" />
-            <stop offset=".5" stopColor="var(--sg-gold-2)" />
-            <stop offset="1" stopColor="var(--sg-gold-1)" />
-          </linearGradient>
-        </defs>
-        <path
-          d="M30 2 C40 10 54 12 56 24 C58 40 50 50 50 62 C50 74 40 82 30 82 C20 82 10 74 10 62 C10 50 2 40 4 24 C6 12 20 10 30 2 Z"
-          fill="url(#lockGold)"
-          stroke="var(--sg-gold-1)"
-          strokeWidth="1"
-        />
-        <path
-          d="M30 9 C38 15 48 17 49 26 C50 39 44 48 44 60 C44 69 37 75 30 75 C23 75 16 69 16 60 C16 48 10 39 11 26 C12 17 22 15 30 9 Z"
-          fill="none"
-          stroke="#fff"
-          strokeOpacity=".5"
-          strokeWidth=".8"
-        />
-        <g className={r.key}>
-          <circle cx="30" cy="40" r="6" fill="#3b2a12" />
-          <path d="M27 44 L33 44 L35 60 L25 60 Z" fill="#3b2a12" />
-        </g>
-      </svg>
-    </span>
-  );
-}
-
-/* ----------------------------------------------------------------- mkabb --------------------------------- */
-
-function Mkabb({ tap }: { tap: ReactNode }) {
-  const petals = Array.from({ length: 26 }, (_, i) => {
-    const a = i * 2.39996;
-    const d = 70 + ((i * 37) % 80);
-    return {
-      x: Math.round((180 + d * Math.cos(a)) * 10) / 10,
-      y: Math.round((180 + d * Math.sin(a)) * 10) / 10,
-      rot: (i * 53) % 360,
-      tone: i % 3,
-    };
-  });
-  const candles = Array.from({ length: 6 }, (_, i) => {
-    const a = (i / 6) * Math.PI * 2 + Math.PI / 6;
-    return { x: Math.round((180 + 92 * Math.cos(a)) * 10) / 10, y: Math.round((180 + 92 * Math.sin(a)) * 10) / 10 };
-  });
-  return (
-    <div className={r.tray}>
-      <svg className={r.trayArt} viewBox="0 0 360 360" aria-hidden>
-        <defs>
-          <radialGradient id="trayMetal" cx="45%" cy="40%" r="70%">
-            <stop offset="0" stopColor="var(--sg-gold-3)" />
-            <stop offset=".7" stopColor="var(--sg-gold-2)" />
-            <stop offset="1" stopColor="var(--sg-gold-1)" />
-          </radialGradient>
-          <radialGradient id="flame" cx="50%" cy="50%" r="50%">
-            <stop offset="0" stopColor="#fff8e0" />
-            <stop offset=".4" stopColor="#ffd98a" stopOpacity=".9" />
-            <stop offset="1" stopColor="#ffb547" stopOpacity="0" />
-          </radialGradient>
-          <radialGradient id="henna" cx="45%" cy="40%" r="60%">
-            <stop offset="0" stopColor="#8d7a45" />
-            <stop offset="1" stopColor="#5f5129" />
-          </radialGradient>
-        </defs>
-        {/* tray: chased rim, plain well */}
-        <circle cx="180" cy="180" r="176" fill="url(#trayMetal)" />
-        <circle cx="180" cy="180" r="160" className={r.trayWell} />
-        <circle cx="180" cy="180" r="168" className={r.chase} />
-        {Array.from({ length: 48 }, (_, i) => (
-          <path key={i} className={r.chase} d="M180 8 q4 4 0 8 q-4 -4 0 -8z" transform={`rotate(${i * 7.5} 180 180)`} />
-        ))}
-        {/* rose petals and jasmine buds on the tray */}
-        {petals.map((p, i) => (
-          <ellipse
-            key={i}
-            className={r.petal}
-            data-tone={p.tone}
-            cx={p.x}
-            cy={p.y}
-            rx="7"
-            ry="4.5"
-            transform={`rotate(${p.rot} ${p.x} ${p.y})`}
-          />
-        ))}
-        {petals.slice(0, 12).map((p, i) => (
-          <g key={i} transform={`translate(${Math.round((360 - p.x) * 10) / 10} ${p.y}) rotate(${p.rot})`}>
-            {Array.from({ length: 5 }, (_, k) => (
-              <ellipse
-                key={k}
-                className={r.jasmine}
-                cx="0"
-                cy="-3.4"
-                rx="1.8"
-                ry="3.4"
-                transform={`rotate(${k * 72})`}
-              />
-            ))}
-          </g>
-        ))}
-        {/* candles, seen from above */}
-        {candles.map((c, i) => (
-          <g key={i}>
-            <circle cx={c.x} cy={c.y} r="11" className={r.candle} />
-            <circle
-              className={r.flame}
-              cx={c.x}
-              cy={c.y}
-              r="20"
-              fill="url(#flame)"
-              style={{ animationDelay: `${i * 0.23}s` }}
-            />
-            <circle cx={c.x} cy={c.y} r="1.6" fill="#5a4630" />
-          </g>
-        ))}
-        {/* henna bowl */}
-        <circle cx="180" cy="180" r="50" className={r.bowl} />
-        <circle cx="180" cy="180" r="44" className={r.bowlRim} />
-        <circle cx="180" cy="180" r="38" fill="url(#henna)" />
-        <path
-          className={r.swirl}
-          d="M180 180 m-4 0 a4 4 0 1 1 8 0 a9 9 0 1 1 -17 0 a15 15 0 1 1 29 0 a21 21 0 1 1 -40 0"
-        />
-      </svg>
-      <div className={r.cover}>
-        <svg viewBox="0 0 360 360" aria-hidden>
-          <defs>
-            <radialGradient id="satin" cx="42%" cy="36%" r="72%">
-              <stop offset="0" stopColor="#fff" stopOpacity=".9" />
-              <stop offset=".35" stopColor="var(--sg-ribbon)" />
-              <stop offset="1" stopColor="var(--sg-ribbon-edge)" />
-            </radialGradient>
-          </defs>
-          {/* gold fringe around the edge */}
-          {Array.from({ length: 120 }, (_, i) => (
-            <path key={i} className={r.fringe} d="M180 4 v12" transform={`rotate(${i * 3} 180 180)`} />
-          ))}
-          <circle cx="180" cy="180" r="166" fill="url(#satin)" />
-          {/* folds of the silk, radiating from the top of the dome */}
-          {Array.from({ length: 16 }, (_, i) => (
-            <path key={i} className={r.fold} d="M180 180 Q196 100 180 16" transform={`rotate(${i * 22.5} 180 180)`} />
-          ))}
-          {/* embroidered harqus band: lozenges, dots and chevrons in gold thread */}
-          <circle cx="180" cy="180" r="150" className={r.thread} />
-          <circle cx="180" cy="180" r="128" className={r.thread} />
-          {Array.from({ length: 24 }, (_, i) => (
-            <g key={i} transform={`rotate(${i * 15} 180 180)`}>
-              <path className={r.thread} d="M180 33 l7 6 -7 6 -7 -6z" />
-              <circle className={r.threadDot} cx="180" cy="39" r="1.3" />
-              <path className={r.thread} d="M173 48 l7 -4 7 4" transform="rotate(7.5 180 180)" />
-            </g>
-          ))}
-          {Array.from({ length: 12 }, (_, i) => (
-            <g key={i} transform={`rotate(${i * 30} 180 180)`}>
-              <path className={r.thread} d="M180 70 C190 86 190 100 180 112 C170 100 170 86 180 70 Z" />
-              <circle className={r.threadDot} cx="180" cy="62" r="1.6" />
-            </g>
-          ))}
-          <circle cx="180" cy="180" r="62" className={r.thread} />
-          <circle cx="180" cy="180" r="56" className={r.threadThin} />
-          {Array.from({ length: 8 }, (_, i) => (
-            <path
-              key={i}
-              className={r.thread}
-              d="M180 128 C198 146 198 160 180 172 C162 160 162 146 180 128 Z"
-              transform={`rotate(${i * 45} 180 180)`}
-            />
-          ))}
-        </svg>
-      </div>
-      {tap}
-    </div>
-  );
-}
-
-/** Silk tassel at the top of the cover: the tap target of the henna tray. */
-function Tassel() {
-  return (
-    <span className={r.tassel}>
-      <svg viewBox="0 0 80 80" aria-hidden>
-        <defs>
-          <radialGradient id="knot" cx="40%" cy="35%" r="65%">
-            <stop offset="0" stopColor="var(--sg-gold-3)" />
-            <stop offset=".6" stopColor="var(--sg-gold-2)" />
-            <stop offset="1" stopColor="var(--sg-gold-1)" />
-          </radialGradient>
-        </defs>
-        {Array.from({ length: 48 }, (_, i) => (
-          <path
-            key={i}
-            d="M40 40 L40 4"
-            stroke={i % 2 ? "var(--sg-gold-2)" : "var(--sg-gold-3)"}
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            transform={`rotate(${i * 7.5} 40 40)`}
-          />
-        ))}
-        <circle cx="40" cy="40" r="16" fill="url(#knot)" stroke="var(--sg-gold-1)" strokeWidth=".8" />
-        <circle cx="40" cy="40" r="8" fill="none" stroke="#fff" strokeOpacity=".55" strokeWidth=".8" />
-      </svg>
-    </span>
+      <Candle id="bkc1" len={150} className={r.gateCandle} style={{ insetInlineStart: "3cqw" }} />
+      <Candle id="bkc2" len={96} delay={0.7} className={r.gateCandle} style={{ insetInlineStart: "13cqw" }} />
+      <Candle id="bkc3" len={124} delay={0.35} className={r.gateCandle} style={{ insetInlineEnd: "3cqw" }} />
+      <Candle id="bkc4" len={70} delay={1.1} className={r.gateCandle} style={{ insetInlineEnd: "15cqw" }} />
+    </>
   );
 }

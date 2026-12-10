@@ -97,6 +97,12 @@ export interface SignatureStyle {
     /** Names and titles in spaced capitals instead of a script (professional events). */
     upper?: boolean;
   };
+  /**
+   * The page is an old book page (Hikayetna, Dec 10): aged parchment with darker, foxed edges, like a leaf of an
+   * old book; with candles burning at the edges of the hero, the calendar and the closing.
+   */
+  aged?: boolean;
+  candles?: boolean;
   /** Dark paper (emerald, bordeaux, navy) with ivory ink; light by default. */
   tone?: "light" | "dark";
   /**
@@ -120,7 +126,7 @@ export interface SignatureStyle {
   /** Gold arch drawn around the names, as on a framed stationery card. */
   arch?: boolean;
   /** Opening: gatefold card with ribbon (default) or an envelope whose flap is sealed. */
-  gate?: "gatefold" | "envelope" | "door" | "badge" | "slide" | "palace" | "portal" | "curtain" | "veil" | "bloom" | "trace" | "sendouk" | "mkabb" | "none";
+  gate?: "gatefold" | "envelope" | "door" | "badge" | "slide" | "palace" | "portal" | "curtain" | "veil" | "bloom" | "trace" | "sendouk" | "book" | "none";
   /** Rendered entrance (public/signature/<folder>/hall, door-l, door-r, frame .webp) for the palace gate. */
   palace?: string;
   /**
