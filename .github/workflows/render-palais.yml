@@ -1,6 +1,8 @@
 # Renders the Palais opening film (design/signature/_generator/palais_film.py) with Blender (free, pip bpy)
 # in parallel chunks, encodes it and commits it to the branch. Long renders run here (decided 2026-12-05).
 # Start it by changing design/signature/_generator/palais-film-request.json on a claude/* branch, or by hand.
+# The request may name another film: "script" (default palais_film.py) and "dest" folder under public/signature
+# (default palais), e.g. dar_film.py -> dar.
 name: Render Palais film (Blender)
 
 on:
@@ -42,9 +44,9 @@ jobs:
           export SAMPLES=$(jq -r .samples $req)
           mkdir -p out
           if [ "${{ matrix.chunk }}" = "cover" ]; then
-            SAMPLES=$(jq -r .cover_samples $req) python design/signature/_generator/palais_film.py out $(jq -r .scale $req) 0 0 cover | grep -E "Saved|Error"
+            SAMPLES=$(jq -r .cover_samples $req) python design/signature/_generator/$(jq -r '.script // "palais_film.py"' $req) out $(jq -r .scale $req) 0 0 cover | grep -E "Saved|Error"
           else
-            python design/signature/_generator/palais_film.py out $(jq -r .scale $req) ${{ matrix.chunk }} | grep -E "Saved|Error"
+            python design/signature/_generator/$(jq -r '.script // "palais_film.py"' $req) out $(jq -r .scale $req) ${{ matrix.chunk }} | grep -E "Saved|Error"
           fi
           ls out
       - uses: actions/upload-artifact@v4
@@ -72,7 +74,7 @@ jobs:
           # the opening holds on the closed door for 12 frames (the cover) while the bow slips away
           for f in $(seq 0 11); do cp cover.png $(printf "f%04d.png" $f); done
           ls f*.png | wc -l
-          dst=../public/signature/palais
+          dst=../public/signature/$(jq -r '.dest // "palais"' ../design/signature/_generator/palais-film-request.json)
           mkdir -p $dst
           ffmpeg -loglevel error -y -framerate 30 -i f%04d.png -c:v libx264 -preset slow -crf 21 -pix_fmt yuv420p -movflags +faststart -an $dst/opening.mp4
           cwebp -quiet -q 84 cover.png -o $dst/cover.webp
@@ -82,8 +84,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/signature/palais
+          dest=$(jq -r '.dest // "palais"' design/signature/_generator/palais-film-request.json)
+          git add public/signature/$dest
           git diff --cached --quiet && { echo "Nothing new"; exit 0; }
-          git commit -m "Palais opening film from Blender (render-palais run ${{ github.run_id }})"
+          git commit -m "Opening film $dest from Blender (render-palais run ${{ github.run_id }})"
           for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done
           exit 1

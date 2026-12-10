@@ -1,6 +1,6 @@
 """Catalogue thumbnails for the floral Signature templates: their own botanical cut-outs gathered around their wax
 seal, on their paper (Dec 8 2026), instead of a screenshot of the verse. Run: python3 scripts/thumbs/floral.py
-(reads the styles from /tmp/sg.json, dumped from src/lib/templates/signature.ts)."""
+(reads the styles from /tmp/sg.json, dumped from src/lib/templates/signature.ts: one image per palette)."""
 import json
 import sys
 from PIL import Image
@@ -18,7 +18,7 @@ def piece(name, w, rot):
     return im.rotate(rot, Image.BICUBIC, expand=True)
 
 
-def compose(code, s):
+def compose(code, s, idx=1):
     c = Image.new("RGBA", (W, H), s["paper"])
     f = s["flora"]
     names = [p["src"] for p in f["coverLeft"] + f["coverRight"] + f["closing"] + f["heroBottom"]]
@@ -33,9 +33,12 @@ def compose(code, s):
     seal = Image.open(f"{ROOT}/seal-{s.get('seal', 'gold')}.webp").convert("RGBA")
     seal = seal.resize((250, round(seal.height * 250 / seal.width)), Image.LANCZOS)
     c.alpha_composite(seal, ((W - seal.width) // 2, 700 - seal.height // 2))
-    c.convert("RGB").save(f"public/templates-hq/{code}/palette-1.webp", quality=86)
+    c.convert("RGB").save(f"public/templates-hq/{code}/palette-{idx}.webp", quality=86)
 
 
 styles = json.load(open("/tmp/sg.json"))
 for code in sys.argv[1:] or ["SG1", "SG2", "SG3", "SG4", "SG5", "SG10", "SG11", "SG12"]:
     compose(code, styles[code])
+    # extra palettes (Dec 9): the same bouquet on the variant's paper, with its seal
+    for i, v in enumerate(styles[code].get("variants", []), start=2):
+        compose(code, {**styles[code], **v["colours"]}, i)

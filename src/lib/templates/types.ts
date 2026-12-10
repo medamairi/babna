@@ -28,6 +28,8 @@ export interface FloraPiece {
   sway?: number;
   /** CSS filter, for leaves that print too dark. */
   filter?: string;
+  /** Mirror the piece (a left-edge cut-out reused on the right). */
+  flip?: boolean;
 }
 
 /**
@@ -35,7 +37,36 @@ export interface FloraPiece {
  * watercolours (public domain), a gatefold card closed by a satin ribbon and a wax seal, Quran verse,
  * families side by side, calligraphy names in gold foil.
  */
+/** Colours of one extra palette of a Signature template (palette 2, 3...): replaces the template's own. */
+export interface SignatureVariant {
+  paper: string;
+  ink: string;
+  inkSoft: string;
+  gold: [string, string, string];
+  ribbon: string;
+  ribbonEdge: string;
+  seal: SignatureStyle["seal"];
+  sealInk: string;
+  heart?: string;
+  petals?: string[];
+}
+
+/**
+ * The frame drawn around the calendar (Mohamed, Dec 9: "customize the edges of the calendar depending on the
+ * template", after ChungDoi's Qasr gold cartouche with flowers in its corners). `flora` sits on the frame itself.
+ */
+export interface CalendarFrame {
+  kind: "cartouche" | "arch" | "round" | "deco";
+  flora?: FloraPiece[];
+}
+
 export interface SignatureStyle {
+  /** Palace door shown without its satin ribbon and bow. */
+  bareDoor?: boolean;
+  /** Palace templates whose film ends on plain light: no faded hall behind the hero. */
+  noHallHero?: boolean;
+  /** Frame around the month grid; none = the plain grid. */
+  calFrame?: CalendarFrame;
   paper: string;
   ink: string;
   inkSoft: string;
@@ -78,6 +109,8 @@ export interface SignatureStyle {
    * seen from behind, so no face is shown (Sahara: jebba and kaftan, design/signature/_generator/couple.py).
    */
   couple?: string;
+  /** Extra colour palettes; variants[0] is palette 2 (palette 1 is the style itself). */
+  variants?: { name: string; colours: SignatureVariant }[];
   /** Wide watercolour panorama (flora name) that separates the hero from the rest and closes the page. */
   strip?: string;
   /** The panorama stays faint in the background, behind the next section, instead of a full-colour band. */
@@ -87,7 +120,7 @@ export interface SignatureStyle {
   /** Gold arch drawn around the names, as on a framed stationery card. */
   arch?: boolean;
   /** Opening: gatefold card with ribbon (default) or an envelope whose flap is sealed. */
-  gate?: "gatefold" | "envelope" | "door" | "badge" | "slide" | "palace" | "portal" | "none";
+  gate?: "gatefold" | "envelope" | "door" | "badge" | "slide" | "palace" | "portal" | "curtain" | "veil" | "bloom" | "none";
   /** Rendered entrance (public/signature/<folder>/hall, door-l, door-r, frame .webp) for the palace gate. */
   palace?: string;
   /**

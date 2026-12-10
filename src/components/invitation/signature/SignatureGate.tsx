@@ -5,7 +5,11 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Reac
 import s from "./signature.module.css";
 
 interface Props {
-  /** gatefold: two panels tied by a ribbon. envelope: a pointed flap sealed with wax, the envelope slides away. */
+  /**
+   * gatefold: two panels tied by a ribbon. envelope: a pointed flap sealed with wax, the envelope slides away.
+   * curtain: satin drapes part to the sides. veil: a lace-edged tulle veil lifts away. bloom: the cover opens
+   * in a widening circle from the seal, its flowers drifting outward.
+   */
   kind?: NonNullable<SignatureStyle["gate"]>;
   /** Botanical cut-outs printed on each panel of the card (server-rendered). */
   left: ReactNode;
@@ -15,6 +19,8 @@ interface Props {
   monogram: string;
   /** Folder of the rendered palace entrance (hall, door leaves, frame). */
   palace?: string;
+  /** Palace door without the satin ribbon and bow (Palais, Dec 9): the whole door is the tap target. */
+  bareDoor?: boolean;
   /** Folder of a themed door (facade, two leaves, the view behind). */
   portal?: string;
   sealSrc: string;
@@ -49,6 +55,7 @@ export function SignatureGate({
   top,
   monogram,
   palace,
+  bareDoor = false,
   portal,
   sealSrc,
   sealLabel,
@@ -86,7 +93,7 @@ export function SignatureGate({
     if (state !== "opening") return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     // the palace film ends the opening itself; the timer is only its safety net
-    const id = window.setTimeout(() => setState("open"), reduced ? 50 : kind === "palace" || kind === "portal" ? 12000 : 2700);
+    const id = window.setTimeout(() => setState("open"), reduced ? 50 : kind === "palace" || kind === "portal" ? 12000 : 5600);
     return () => window.clearTimeout(id);
   }, [state, kind]);
 
@@ -120,6 +127,7 @@ export function SignatureGate({
                 playing={state === "opening"}
                 onEnd={finish}
                 top={top}
+                bare={bareDoor}
               />
             ) : kind === "badge" ? (
               <div className={s.badgeBg} aria-hidden>
@@ -152,6 +160,29 @@ export function SignatureGate({
                 <div className={s.envHalfL}>{left}</div>
                 <div className={s.envHalfR}>{right}</div>
               </>
+            ) : kind === "curtain" ? (
+              <>
+                {(["L", "R"] as const).map((side) => (
+                  <div key={side} className={`${s.drape} ${side === "L" ? s.drapeL : s.drapeR}`}>
+                    <span className={s.drapeTie} />
+                  </div>
+                ))}
+                <div className={s.envHalfL}>{left}</div>
+                <div className={s.envHalfR}>{right}</div>
+                <span className={s.valance} />
+              </>
+            ) : kind === "veil" ? (
+              <div className={s.veil}>
+                <span className={s.veilLace} />
+                <div className={s.envHalfL}>{left}</div>
+                <div className={s.envHalfR}>{right}</div>
+              </div>
+            ) : kind === "bloom" ? (
+              <div className={s.bloom}>
+                <span className={s.bloomRing} />
+                <div className={s.envHalfL}>{left}</div>
+                <div className={s.envHalfR}>{right}</div>
+              </div>
             ) : kind === "envelope" ? (
               <div className={s.env}>
                 <span className={s.envBottom} />
@@ -208,11 +239,12 @@ export function SignatureGate({
               <button
                 type="button"
                 className={s.seal}
+                data-bare={kind === "palace" && bareDoor ? "" : undefined}
                 onClick={open}
                 aria-label={sealLabel}
                 disabled={state !== "closed"}
               >
-                {kind === "portal" ? null : kind === "door" || kind === "palace" ? (
+                {kind === "portal" || (kind === "palace" && bareDoor) ? null : kind === "door" || kind === "palace" ? (
                   <Bow />
                 ) : (
                   (["a", "b"] as const).map((h) => (
@@ -322,7 +354,19 @@ function DecoPanel() {
  * until the palace fills the screen. The closed door (the film's first frame) is the cover; the film itself is
  * fetched once the page has loaded, never in the first load, and plays on the tap.
  */
-function PalaceFilm({ folder, playing, onEnd, top }: { folder: string; playing: boolean; onEnd: () => void; top: ReactNode }) {
+function PalaceFilm({
+  folder,
+  playing,
+  onEnd,
+  top,
+  bare = false,
+}: {
+  folder: string;
+  playing: boolean;
+  onEnd: () => void;
+  top: ReactNode;
+  bare?: boolean;
+}) {
   const video = useRef<HTMLVideoElement>(null);
   const [src, setSrc] = useState<string>();
   const [rolling, setRolling] = useState(false);
@@ -383,7 +427,7 @@ function PalaceFilm({ folder, playing, onEnd, top }: { folder: string; playing: 
         onEnded={onEnd}
         aria-hidden
       />
-      <span className={s.palRibbon} />
+      {!bare && <span className={s.palRibbon} />}
       <div className={s.palPlaque}>{top}</div>
     </div>
   );

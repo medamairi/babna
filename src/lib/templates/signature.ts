@@ -1,4 +1,12 @@
-import type { SignatureStyle, TemplateDefinition } from "./types";
+import type { FloraPiece, SignatureStyle, TemplateDefinition } from "./types";
+
+/** Two flower plates at the bottom corners of the calendar frame, the right one mirrored (as ChungDoi's Qasr). */
+function corners(src: string, w = 130, filter?: string): FloraPiece[] {
+  return [
+    { src, w, left: -60, bottom: -66, rot: 26, sway: 11, filter },
+    { src, w: w - 10, right: -56, bottom: -60, rot: -26, sway: 12, flip: true, filter },
+  ];
+}
 
 /**
  * Signature collection (Dec 2026, Mohamed: "fewer templates, but top quality"). Hand-tuned, not generated.
@@ -7,6 +15,7 @@ import type { SignatureStyle, TemplateDefinition } from "./types";
  */
 
 const rosesBlanches: SignatureStyle = {
+  calFrame: { kind: "cartouche", flora: corners("rose-indica", 120) },
   petals: ["#FFFDF8", "#F3EADB", "#EADFC9"],
   paper: "#F7F1E6",
   ink: "#3A3027",
@@ -19,6 +28,10 @@ const rosesBlanches: SignatureStyle = {
   verse: "rum-21",
   swatches: ["#EADBC8", "#D9C3A0", "#C6CDBA", "#E7CFC5"],
   fonts: { arDisplay: "Aref Ruqaa", frDisplay: "Pinyon Script" },
+  variants: [
+    { name: "Blush & or rose", colours: { paper: "#F9EFEC", ink: "#4A3236", inkSoft: "#7D6467", gold: ["#7E4E43", "#B98474", "#EBC6B6"], ribbon: "#F4E1DC", ribbonEdge: "#D6B2A9", seal: "rosegold", sealInk: "#7A473E", heart: "#DDA2A0" } },
+    { name: "Sauge & or pâle", colours: { paper: "#F3F4EC", ink: "#2E3B33", inkSoft: "#637067", gold: ["#6E5A35", "#A99064", "#E3D3AE"], ribbon: "#E4E9DC", ribbonEdge: "#B7C2AC", seal: "sage", sealInk: "#4C5A45", heart: "#AFBE9F" } },
+  ],
   flora: {
     coverLeft: [
       { src: "rose-alba", w: 200, left: -95, top: -70, rot: 150 },
@@ -86,6 +99,7 @@ const JASMINE_SOFT = "saturate(.75) brightness(1.18) contrast(.9)";
 
 /** SG2: white magnolia, Madonna lily and white peony on champagne ivory, sealed envelope with a pearl seal. */
 const magnolia: SignatureStyle = {
+  calFrame: { kind: "cartouche", flora: corners("magnolia", 100) },
   petals: ["#FFFFFF", "#F1ECE2", "#E4E9DC"],
   paper: "#F8F4EC",
   ink: "#2F3A33",
@@ -100,6 +114,10 @@ const magnolia: SignatureStyle = {
   heart: "#B9C4AC",
   gate: "envelope",
   fonts: { arDisplay: "Amiri", frDisplay: "Great Vibes", scaleAr: 0.86, scaleFr: 1.02 },
+  variants: [
+    { name: "Bleu poudré", colours: { paper: "#F1F4F7", ink: "#24323F", inkSoft: "#5E6B78", gold: ["#4F6278", "#8DA0B6", "#D5DFEA"], ribbon: "#E3EAF1", ribbonEdge: "#B4C3D3", seal: "pearl", sealInk: "#4F6278", heart: "#A9BCD0" } },
+    { name: "Ivoire & or", colours: { paper: "#F7F1E6", ink: "#3A3027", inkSoft: "#6E6155", gold: ["#7A5A2B", "#B8914F", "#E6C98C"], ribbon: "#EFE1D2", ribbonEdge: "#CDB39A", seal: "gold", sealInk: "#7E5A2A", heart: "#D8B98A" } },
+  ],
   flora: {
     coverLeft: [
       { src: "peony-white", w: 210, left: -90, top: -70, rot: 160 },
@@ -130,6 +148,7 @@ const magnolia: SignatureStyle = {
 
 /** SG3: Tunisian orange blossom (zhar), olive and jasmine on warm ivory, gatefold card with a gold seal. */
 const fleurDoranger: SignatureStyle = {
+  calFrame: { kind: "cartouche", flora: corners("orange-blossom", 120) },
   petals: ["#FFFFFF", "#FBF3E2", "#F3E3C4"],
   paper: "#FAF5EA",
   ink: "#33392C",
@@ -142,7 +161,12 @@ const fleurDoranger: SignatureStyle = {
   verse: "dhariyat-49",
   swatches: ["#F3E9D6", "#EBCFAE", "#C8D0B5", "#F0DCB8"],
   heart: "#E2B884",
+  gate: "curtain",
   fonts: { arDisplay: "Gulzar", frDisplay: "Parisienne", arWeight: 400, tallAr: true, scaleAr: 0.84, scaleFr: 0.92 },
+  variants: [
+    { name: "Pêche douce", colours: { paper: "#FBF1EA", ink: "#4A362C", inkSoft: "#7E675B", gold: ["#8A5A3C", "#C48E6A", "#F0CDB5"], ribbon: "#F6E2D6", ribbonEdge: "#D9B49E", seal: "rosegold", sealInk: "#7A473E", heart: "#E3A98E" } },
+    { name: "Vert d'eau", colours: { paper: "#F0F5F2", ink: "#26413A", inkSoft: "#5D7770", gold: ["#3F6B5E", "#7FA89A", "#C9DED5"], ribbon: "#E2EEE9", ribbonEdge: "#AFCBBF", seal: "sage", sealInk: "#3F5A4E", heart: "#9FC2B3" } },
+  ],
   flora: {
     coverLeft: [
       { src: "orange-blossom", w: 210, left: -80, top: -70, rot: 165 },
@@ -175,6 +199,7 @@ const BLUSH = "saturate(.62) brightness(1.1)";
 
 /** SG4: tree peonies and Redouté's pink roses on blush paper, sealed envelope with a rose-gold seal. */
 const pivoine: SignatureStyle = {
+  calFrame: { kind: "cartouche", flora: corners("rose-centifolia", 120, BLUSH) },
   petals: ["#F6D9DA", "#FBE9E8", "#EFC6C8"],
   paper: "#FAF2EE",
   ink: "#4A3237",
@@ -187,8 +212,12 @@ const pivoine: SignatureStyle = {
   verse: "naba-8",
   swatches: ["#F2D9D2", "#E3BAB4", "#DCCBC0", "#C9D1C0"],
   heart: "#DDA2A0",
-  gate: "envelope",
+  gate: "veil",
   fonts: { arDisplay: "Mirza", frDisplay: "Allura", scaleAr: 0.9, scaleFr: 1.08 },
+  variants: [
+    { name: "Ivoire & or", colours: { paper: "#F7F1E6", ink: "#3A3027", inkSoft: "#6E6155", gold: ["#7A5A2B", "#B8914F", "#E6C98C"], ribbon: "#EFE1D2", ribbonEdge: "#CDB39A", seal: "gold", sealInk: "#7E5A2A", heart: "#DDA2A0" } },
+    { name: "Rose poudré & argent", colours: { paper: "#F8F1F1", ink: "#3F3438", inkSoft: "#776A6E", gold: ["#6F6A70", "#A9A3AA", "#DEDAE0"], ribbon: "#F0E4E6", ribbonEdge: "#CDBDC1", seal: "pearl", sealInk: "#6F6A70", heart: "#D9AFB6" } },
+  ],
   flora: {
     coverLeft: [
       { src: "peony-tree", w: 230, left: -90, top: -60, rot: 160, filter: BLUSH },
@@ -219,6 +248,7 @@ const pivoine: SignatureStyle = {
 
 /** SG5: jasmine (mechmoum), olive branches and white roses on cool ivory, gatefold card with a sage seal. */
 const jasmin: SignatureStyle = {
+  calFrame: { kind: "cartouche", flora: corners("jasmine", 120, JASMINE_SOFT) },
   petals: ["#FFFFFF", "#F4F6EE", "#E3EAD6"],
   paper: "#F6F4EC",
   ink: "#2E3B33",
@@ -233,6 +263,10 @@ const jasmin: SignatureStyle = {
   heart: "#AFBE9F",
   gate: "door",
   fonts: { arDisplay: "Reem Kufi", frDisplay: "Italianno", arWeight: 600, scaleAr: 0.8, scaleFr: 1.28 },
+  variants: [
+    { name: "Ivoire & or", colours: { paper: "#F7F1E6", ink: "#3A3027", inkSoft: "#6E6155", gold: ["#7A5A2B", "#B8914F", "#E6C98C"], ribbon: "#EFE1D2", ribbonEdge: "#CDB39A", seal: "gold", sealInk: "#7E5A2A", heart: "#D8B98A" } },
+    { name: "Bleu ciel", colours: { paper: "#F1F5F8", ink: "#23364A", inkSoft: "#5C6E80", gold: ["#3E5C7A", "#7E9DBB", "#CFDDEA"], ribbon: "#E2EBF3", ribbonEdge: "#B2C6D9", seal: "pearl", sealInk: "#3E5C7A", heart: "#9DB7CF" } },
+  ],
   flora: {
     coverLeft: [
       { src: "jasmine", w: 180, left: -95, top: -95, rot: 160, filter: JASMINE_SOFT },
@@ -265,6 +299,7 @@ const GARDEN = "saturate(.85) brightness(1.04)";
 
 /** SG6 birthday: Redouté garden roses in many colours, gold confetti, sealed envelope. */
 const jardin: SignatureStyle = {
+  calFrame: { kind: "cartouche", flora: corners("rose-monsoniana", 120, GARDEN) },
   paper: "#FAF6EF",
   ink: "#3B3330",
   inkSoft: "#75685F",
@@ -309,6 +344,7 @@ const jardin: SignatureStyle = {
 
 /** SG7 birthday: bitter oranges in fruit and flower, olive and jasmine, gold confetti, gatefold card. */
 const agrumes: SignatureStyle = {
+  calFrame: { kind: "cartouche", flora: corners("orange-blossom", 120) },
   paper: "#FBF7EC",
   ink: "#353B2C",
   inkSoft: "#6B6E5E",
@@ -356,6 +392,7 @@ const agrumes: SignatureStyle = {
  * an access badge hanging on a gold lanyard.
  */
 const horizon: SignatureStyle = {
+  calFrame: { kind: "deco" },
   tone: "dark",
   paper: "#0F1C2E",
   ink: "#EEF1F5",
@@ -393,6 +430,7 @@ const horizon: SignatureStyle = {
 
 /** SG9 Gala: charcoal and gold, art-deco corners and sliding deco doors, Bodoni Moda and Reem Kufi, no flowers. */
 const gala: SignatureStyle = {
+  calFrame: { kind: "deco" },
   tone: "dark",
   paper: "#17181C",
   ink: "#F2EEE6",
@@ -434,6 +472,7 @@ const gala: SignatureStyle = {
  * white Redouté roses and a magnolia cut out solid for dark paper (flora "-d"), ivory satin ribbon, gold seal.
  */
 const emeraude: SignatureStyle = {
+  calFrame: { kind: "cartouche", flora: corners("rose-leucantha-d", 120) },
   petals: ["#FFFFFF", "#F3EFE4", "#E6D6A8"],
   tone: "dark",
   paper: "#103A2E",
@@ -447,8 +486,12 @@ const emeraude: SignatureStyle = {
   verse: "rum-21",
   swatches: [],
   heart: "#D9B56E",
-  gate: "gatefold",
+  gate: "bloom",
   fonts: { arDisplay: "Aref Ruqaa", frDisplay: "Pinyon Script" },
+  variants: [
+    { name: "Charbon & or", colours: { paper: "#1F2321", ink: "#F4ECDD", inkSoft: "#CFC9BD", gold: ["#9C7838", "#D9B56E", "#F6E3AE"], ribbon: "#EFE5D3", ribbonEdge: "#C8B48E", seal: "gold", sealInk: "#6E5124", heart: "#D9B56E" } },
+    { name: "Olive & or", colours: { paper: "#2C3524", ink: "#F2EEE4", inkSoft: "#CFD0C2", gold: ["#9C7838", "#D9B56E", "#F6E3AE"], ribbon: "#EFE5D3", ribbonEdge: "#C8B48E", seal: "gold", sealInk: "#6E5124", heart: "#D9B56E" } },
+  ],
   flora: {
     coverLeft: [
       { src: "rose-alba-d", w: 210, left: -95, top: -60, rot: 152 },
@@ -479,6 +522,7 @@ const emeraude: SignatureStyle = {
 
 /** SG11 Bordeaux: deep burgundy paper, white roses and lilies, gold foil, envelope with an ivory liner. */
 const bordeaux: SignatureStyle = {
+  calFrame: { kind: "cartouche", flora: corners("rose-muscosa-d", 120) },
   petals: ["#F4E8E2", "#E9CFC8", "#D9B47A"],
   tone: "dark",
   paper: "#4B1420",
@@ -524,6 +568,7 @@ const bordeaux: SignatureStyle = {
 
 /** SG12 Rose rouge: ivory paper, Redouté crimson roses, names inside a gold arch, envelope with a crimson seal. */
 const roseRouge: SignatureStyle = {
+  calFrame: { kind: "cartouche", flora: corners("rose-pompon", 120) },
   petals: ["#C2333F", "#E06470", "#F4D6D3"],
   paper: "#F8F2E8",
   ink: "#3B2326",
@@ -575,6 +620,15 @@ const roseRouge: SignatureStyle = {
  * lives on as SG17 Dar.
  */
 const palais: SignatureStyle = {
+  calFrame: {
+    kind: "round",
+    flora: [
+      { src: "pal-column", w: 50, left: -40, bottom: -6, rot: 0 },
+      { src: "pal-column", w: 50, right: -40, bottom: -6, rot: 0 },
+      { src: "rose-alba", w: 100, left: -66, bottom: -50, rot: 24, sway: 11 },
+      { src: "rose-alba", w: 92, right: -62, bottom: -46, rot: -24, sway: 12, flip: true },
+    ],
+  },
   paper: "#F6F4EF",
   ink: "#2B2A26",
   inkSoft: "#6B675E",
@@ -587,11 +641,22 @@ const palais: SignatureStyle = {
   swatches: [],
   gate: "palace",
   palace: "/signature/palais",
+  // the door without its ribbon (Mohamed, Dec 9: "remove the tape from the door")
+  bareDoor: true,
+  // Dec 9, Mohamed: "add other colour palettes, gold and doré"
+  variants: [
+    { name: "Or", colours: { paper: "#FAF7F0", ink: "#3A2E1C", inkSoft: "#7A6A50", gold: ["#5E410F", "#A97B2C", "#DDBE82"], ribbon: "#F6EEDC", ribbonEdge: "#D9C28E", seal: "gold", sealInk: "#5E4718", heart: "#C9A05A" } },
+    { name: "Doré", colours: { paper: "#F6EDD8", ink: "#2E2414", inkSoft: "#75654A", gold: ["#A3740E", "#E3BC48", "#FFF0B2"], ribbon: "#FAF1D9", ribbonEdge: "#E3C77E", seal: "gold", sealInk: "#6A4F14", heart: "#D8B04A" } },
+  ],
   fonts: { arDisplay: "Aref Ruqaa", frDisplay: "Pinyon Script" },
   flora: {
     coverLeft: [],
     coverRight: [],
-    heroTop: [],
+    // Ivory Corinthian columns cropped by the screen edge (Mohamed's reference, Dec 9): palais_column.py.
+    heroTop: [
+      { src: "pal-column", w: 112, left: -46, top: 40, rot: 0, sway: 0 },
+      { src: "pal-column", w: 112, right: -46, top: 40, rot: 0, sway: 0 },
+    ],
     heroBottom: [
       { src: "rose-alba", w: 200, left: -80, bottom: -80, rot: 26, sway: 11 },
       { src: "magnolia", w: 180, right: -80, bottom: -70, rot: -26, sway: 9 },
@@ -600,6 +665,8 @@ const palais: SignatureStyle = {
     programme: [{ src: "rose-alba", w: 130, left: -60, top: 20, rot: 38, sway: 9 }],
     dress: [],
     closing: [
+      { src: "pal-column", w: 96, left: -42, bottom: 60, rot: 0, sway: 0 },
+      { src: "pal-column", w: 96, right: -42, bottom: 60, rot: 0, sway: 0 },
       { src: "magnolia", w: 200, left: -50, bottom: -40, rot: 14, sway: 10 },
       { src: "rose-alba", w: 190, right: -60, bottom: -40, rot: -18, sway: 12 },
     ],
@@ -612,6 +679,7 @@ const palais: SignatureStyle = {
  * CC BY-SA), champagne gilding, cool daylight, blue-grey ink. Film: design/signature/_generator/dar_film.py.
  */
 const dar: SignatureStyle = {
+  calFrame: { kind: "arch", flora: corners("rose-muscosa", 120) },
   paper: "#F3F5F4",
   ink: "#21323B",
   inkSoft: "#5B6A72",
@@ -624,6 +692,8 @@ const dar: SignatureStyle = {
   swatches: [],
   gate: "palace",
   palace: "/signature/dar",
+  // Dec 9, Mohamed: arched door without the ribbon; the patio stays as the page background
+  bareDoor: true,
   fonts: { arDisplay: "Aref Ruqaa", frDisplay: "Pinyon Script" },
   flora: {
     coverLeft: [],
@@ -652,6 +722,13 @@ const dar: SignatureStyle = {
  * panorama between sections and a white street faded behind the names. Jasmine (mechmoum) from Redouté.
  */
 const sidiBouSaid: SignatureStyle = {
+  calFrame: {
+    kind: "arch",
+    flora: [
+      { src: "sbs-bougain", w: 170, left: -60, top: -30, rot: 0 },
+      { src: "jasmine", w: 110, right: -44, bottom: -34, rot: -24, flip: true, filter: JASMINE_SOFT },
+    ],
+  },
   petals: ["#D63C8C", "#E86FAA", "#B8337A", "#FFFFFF"],
   paper: "#F7F8F6",
   ink: "#1E3F66",
@@ -692,6 +769,13 @@ const sidiBouSaid: SignatureStyle = {
 
 /** SG15 Djerba (Dec 8 2026): the island at the edges, in watercolour (fishing boat, flamingos of Guellala, palm, a white door under bougainvillea, the lagoon); no opening, the invitation shows at once. */
 const djerba: SignatureStyle = {
+  calFrame: {
+    kind: "arch",
+    flora: [
+      { src: "dje-palm", w: 100, left: -74, bottom: -24, rot: 0 },
+      { src: "dje-flamingos", w: 130, right: -56, bottom: -30, rot: 0 },
+    ],
+  },
   petals: ["#F2A7B8", "#F7C6D0", "#FFFFFF"],
   paper: "#F6F9F9",
   ink: "#1D4F5C",
@@ -727,8 +811,15 @@ const djerba: SignatureStyle = {
   },
 };
 
-/** SG16 Sahara (Dec 8 2026): light and clean, only a faint watercolour oasis behind the verse; no edge pieces, no opening (Mohamed, Dec 8 evening). */
+/** SG16 Sahara (Dec 8 2026): light and airy: a faint watercolour oasis behind the verse, a few small, soft pieces at the edges (palm, dates, a caravan); no opening. */
 const sahara: SignatureStyle = {
+  calFrame: {
+    kind: "arch",
+    flora: [
+      { src: "sah-grove-l", w: 96, left: -78, bottom: -34, rot: 0 },
+      { src: "sah-grove-r", w: 88, right: -70, bottom: -34, rot: 0, flip: true },
+    ],
+  },
   petals: ["#B8338A", "#D660A8", "#FFFFFF"],
   paper: "#F8F7F3",
   ink: "#2F4A44",
@@ -744,19 +835,26 @@ const sahara: SignatureStyle = {
   gate: "none",
   scene: "sah-scene",
   fonts: { arDisplay: "Aref Ruqaa", frDisplay: "Pinyon Script", scaleAr: 0.92, scaleFr: 1.0 },
+  // Oasis groves on the edges, cropped by the screen (Mohamed's ChungDoi Qasr reference, Dec 9): date palms, a white
+  // domed kiosk, agaves and flowering shrubs, modelled in Blender (sahara_grove.py) and painted by figure_wc.py.
   flora: {
     coverLeft: [],
     coverRight: [],
-    heroTop: [],
-    heroBottom: [],
-    calendar: [],
-    programme: [],
+    heroTop: [
+      { src: "sah-grove-r", w: 160, right: -56, top: 20, rot: 0 },
+    ],
+    heroBottom: [{ src: "sah-grove-l", w: 190, left: -74, bottom: -150, rot: 0 }],
+    calendar: [{ src: "sah-grove-r", w: 150, right: -62, top: 10, rot: 0 }],
+    programme: [{ src: "sah-grove-r", w: 160, left: -60, top: 0, rot: 0, flip: true }],
     dress: [],
-    closing: [],
+    closing: [
+      { src: "sah-grove-r", w: 170, left: -60, bottom: -10, rot: 0, flip: true },
+      { src: "sah-grove-l", w: 190, right: -70, bottom: -10, rot: 0, flip: true },
+    ],
   },
 };
 
-export const SIGNATURE_TEMPLATES: TemplateDefinition[] = [
+const BASE_TEMPLATES: TemplateDefinition[] = [
   {
     code: "SG1",
     slug: "roses-blanches",
@@ -831,7 +929,7 @@ export const SIGNATURE_TEMPLATES: TemplateDefinition[] = [
     fonts: { latin: "Cormorant Garamond", arabic: "Amiri" },
     eventTypes: ["wedding", "engagement"],
     idea: "Tunisian orange blossom, olive and jasmine on warm ivory, Gulzar calligraphy and Parisienne script.",
-    opening: "A gatefold card tied with a sage satin ribbon and a gold wax seal.",
+    opening: "Satin curtains with a gold-fringed valance: the seal breaks and the drapes part slowly to the sides.",
     fit: "Weddings, kteb and engagements with a Tunisian spring feel",
     sort: 2,
     hq: [0],
@@ -861,7 +959,7 @@ export const SIGNATURE_TEMPLATES: TemplateDefinition[] = [
     fonts: { latin: "Cormorant Garamond", arabic: "Amiri" },
     eventTypes: ["wedding", "engagement"],
     idea: "Blush paper, tree peonies and Redouté pink roses in soft tones, rose-gold foil, Mirza calligraphy and Allura script.",
-    opening: "A blush envelope with a rose-gold wax seal: the flap lifts and the envelope slides away.",
+    opening: "A lace-edged tulle veil over the card: the seal breaks and the veil lifts away, petals falling.",
     fit: "Weddings and engagements in powder pink",
     sort: 3,
     hq: [0],
@@ -1042,7 +1140,7 @@ export const SIGNATURE_TEMPLATES: TemplateDefinition[] = [
     fonts: { latin: "Cormorant Garamond", arabic: "Amiri" },
     eventTypes: ["wedding", "engagement"],
     idea: "Deep emerald paper, gold foil calligraphy, white Redouté roses and a magnolia, Quran verse and both families.",
-    opening: "An emerald gatefold card tied with an ivory satin ribbon and a gold wax seal.",
+    opening: "A gold ring around the seal on emerald paper: the seal breaks and the card opens in a widening circle.",
     fit: "Evening weddings, soirées and kteb",
     sort: 9,
     hq: [0],
@@ -1214,7 +1312,7 @@ export const SIGNATURE_TEMPLATES: TemplateDefinition[] = [
     event: "wedding",
     fonts: { latin: "Cormorant Garamond", arabic: "Amiri" },
     eventTypes: ["wedding", "engagement"],
-    idea: "Light and airy: a faint watercolour oasis behind the verse, sage ink on sand-white paper.",
+    idea: "Light and airy: a faint watercolour oasis behind the verse, a palm, dates and a caravan at the edges, sage ink on sand-white paper.",
     opening: "No opening: the invitation appears at once, under a faint oasis.",
     fit: "Weddings and engagements in the south, desert evenings",
     sort: 16,
@@ -1249,6 +1347,31 @@ export const SIGNATURE_TEMPLATES: TemplateDefinition[] = [
     signature: dar,
   },
 ];
+
+/** Palettes 2, 3... of a Signature template come from its style's colour variants. */
+function withVariantPalettes(t: TemplateDefinition): TemplateDefinition {
+  const v = t.signature?.variants;
+  if (!v?.length) return t;
+  return {
+    ...t,
+    palettes: [
+      ...t.palettes,
+      ...v.map(({ name, colours: c }) => ({
+        name,
+        light: c.paper,
+        sky: c.ribbon,
+        mid: c.gold[2],
+        deep: c.gold[0],
+        accent: c.gold[1],
+        ink: c.ink,
+      })),
+    ],
+    // each extra palette has its own thumbnail (scripts/thumbs/floral.py writes palette-2, palette-3...)
+    hq: [...(t.hq ?? []), ...v.map((_, i) => t.palettes.length + i)],
+  };
+}
+
+export const SIGNATURE_TEMPLATES: TemplateDefinition[] = BASE_TEMPLATES.map(withVariantPalettes);
 
 /** Dec 7 2026, Mohamed: birthdays are hidden from the catalogue for now (they still render and stay editable). */
 export const HIDDEN_SIGNATURE_CODES: readonly string[] = ["SG6", "SG7"];

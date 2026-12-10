@@ -290,10 +290,10 @@
  {
   "code": "SG17",
   "palette": 1,
-  "author": "Citizen59",
-  "source": "Wikimedia Commons",
-  "licence": "CC BY-SA 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:PatioDarBenAbdallah.JPG"
+  "author": "Babna (Blender render, design/signature/_generator/dar_film.py)",
+  "source": "Own work",
+  "licence": "CC0",
+  "page": "https://github.com/medamairi/babna"
  },
  {
   "code": "SG14",
@@ -314,9 +314,9 @@
  {
   "code": "SG16",
   "palette": 1,
-  "author": "Rawen Ab (watercolour adaptation)",
+  "author": "Rawen Ab, Skander zarrad, Houss 2020, veroyama (watercolour adaptations)",
   "source": "Wikimedia Commons",
-  "licence": "CC BY-SA 4.0",
+  "licence": "CC BY-SA 4.0, CC BY 2.0, CC0",
   "page": "https://commons.wikimedia.org/wiki/File:Bled_El_Hadhar_valley_in_Tozeur,_Tunisia_(Djerid_Oasis).jpg"
  }
 ]

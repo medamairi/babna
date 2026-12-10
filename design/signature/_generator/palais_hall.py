@@ -3,8 +3,8 @@ built behind the carved door so the film's camera really moves into it.
 
 Film coordinates (as palais_film.py): x to the right, y up, z towards the camera; the door is in the plane z = 0,
 the hall floor is at y = FLOOR. Everything here is procedural, free (Blender + bpy), and tuned for a high-key,
-cream-and-champagne look: polished marble floor with a gilt medallion, a central flight to a landing, two
-sweeping curved flights to a gallery, columns, a coffered ceiling with a glowing dome and a crystal chandelier.
+cream-and-champagne look: polished marble floor with a gilt medallion, a double (imperial) staircase whose two
+curved arms meet at a landing, a gallery, columns, a coffered ceiling with a glowing dome and a crystal chandelier.
 """
 import math
 import random
@@ -187,6 +187,81 @@ def curved_flight(side, paint, marble, g):
     baluster_row(edge_out, 0.9, paint, g, every=0.3)
 
 
+def twin_flight(side, paint, marble, g):
+    """One arm of the double (imperial) staircase: it leaves the floor at the front of the hall on its side, sweeps
+    outward and back along an arc and arrives at the landing near the middle, facing its twin (Mohamed, Dec 9:
+    "the palais with two staircases"). Treads in marble on a smooth curved body with panelled cheeks."""
+    # Mohamed (Dec 9): "the inverse": both arms start together at the middle of the hall and curve OUTWARD,
+    # one to each side of the landing, like open arms.
+    R = 3.0
+    cz = LAND_Z + 0.47 * R
+    th0, th1 = math.radians(12), math.radians(118)
+    n = 24
+    w = 1.7
+    rin, rout = R - w / 2, R + w / 2
+
+    def at(rr, th):
+        return side * rr * math.sin(th), cz + rr * math.cos(th)
+
+    edge_in, edge_out = [], []
+    for k in range(n):
+        t0, t1 = k / n, (k + 1) / n
+        tm = (t0 + t1) / 2
+        top = LAND_Y * (k + 1) / n
+        # a tread is a thin wedge between two radii and two angles, with a nosing overhang
+        bm = bmesh.new()
+        ths = [th0 + (th1 - th0) * t for t in (t0 - 0.004, t1)]
+        vs = []
+        for hh in (top - 0.15, top):
+            for rr in (rin - 0.04, rout + 0.04):
+                for th in ths:
+                    x, z = at(rr, th)
+                    vs.append(bm.verts.new((x, Y(hh), z)))
+        bmesh.ops.convex_hull(bm, input=vs)
+        me = bpy.data.meshes.new("tread")
+        bm.to_mesh(me)
+        bm.free()
+        o = P.link(bpy.data.objects.new("tread", me))
+        o.data.materials.append(marble)
+        th = th0 + (th1 - th0) * tm
+        for rr, lst in ((rin - 0.02, edge_in), (rout + 0.02, edge_out)):
+            x, z = at(rr, th)
+            lst.append((x, Y(top), z))
+    # the body: curved inner and outer cheeks from the floor to just under the treads, and the risers' face
+    bm = bmesh.new()
+    m = 64
+    for rr in (rin, rout):
+        prev = None
+        for i in range(m + 1):
+            t = i / m
+            th = th0 + (th1 - th0) * t
+            x, z = at(rr, th)
+            hi = max(0.05, LAND_Y * t - 0.15)
+            pair = (bm.verts.new((x, Y(0), z)), bm.verts.new((x, Y(hi), z)))
+            if prev:
+                f = (prev[0], pair[0], pair[1], prev[1])
+                bm.faces.new(f if rr == rout else tuple(reversed(f)))
+            prev = pair
+    me = bpy.data.meshes.new("body")
+    bm.to_mesh(me)
+    bm.free()
+    body = P.link(bpy.data.objects.new("body", me))
+    body.data.materials.append(paint)
+    # gilt mouldings along both cheeks, following the rake
+    for rr in (rin - 0.005, rout + 0.005):
+        pts = []
+        for i in range(33):
+            t = i / 32
+            x, z = at(rr, th0 + (th1 - th0) * t)
+            pts.append((x, Y(max(0.08, LAND_Y * t - 0.35)), z))
+        P.curve_obj("cheekGold", pts, g, 0.022, res=6)
+    baluster_row(edge_in, 0.9, paint, g, every=0.24)
+    baluster_row(edge_out, 0.9, paint, g, every=0.24)
+    x, z = at(rout, th0)
+    P.box("tnewel", (0.34, 1.25, 0.34), (x, Y(0.62), z + 0.12), marble, bevel=0.03)
+    candelabra(x, Y(1.25), z + 0.12, g)
+
+
 def gallery(paint, marble, g):
     """Landing across the back and the upper gallery with its balustrade."""
     P.box("landing", (2 * X, LAND_Y, 3.6), (0, Y(LAND_Y / 2), LAND_Z - 1.8), marble, bevel=0.02)
@@ -328,12 +403,16 @@ def build_hall(scale=0.55, front=True):
     d.data.materials.append(dome)
     ring(3.25, 0.06, Y(CEIL - 0.02), CENTER_Z, g)
     # staircase, landing, gallery
-    straight_flight(paint, marble, g)
+    for s_ in (-1, 1):
+        twin_flight(s_, paint, marble, g)
     gallery(paint, marble, g)
     # balustrades: the landing reads as a terrace, the back gallery as a bridge
     for s in (-1, 1):
-        baluster_row([(s * 2.15, Y(LAND_Y), LAND_Z + 0.15), (s * (X - 0.3), Y(LAND_Y), LAND_Z + 0.15)], 0.9, paint, g)
-        P.box("lnewel", (0.36, 1.2, 0.36), (s * 2.15, Y(LAND_Y + 0.6), LAND_Z + 0.15), marble, bevel=0.03)
+        # the arms arrive at x = +-2.65: balustrade between them and outside them
+        baluster_row([(s * 0.05, Y(LAND_Y), LAND_Z + 0.15), (s * 1.75, Y(LAND_Y), LAND_Z + 0.15)], 0.9, paint, g)
+        baluster_row([(s * 3.55, Y(LAND_Y), LAND_Z + 0.15), (s * (X - 0.3), Y(LAND_Y), LAND_Z + 0.15)], 0.9, paint, g)
+        for xx in (1.75, 3.55):
+            P.box("lnewel", (0.36, 1.2, 0.36), (s * xx, Y(LAND_Y + 0.6), LAND_Z + 0.15), marble, bevel=0.03)
     baluster_row([(-X + 0.3, Y(GAL_Y), -D + 2.25), (X - 0.3, Y(GAL_Y), -D + 2.25)], 0.85, paint, g)
     chandelier(0, Y(6.3), CENTER_Z, 1.25, g, crystal)
     for s in (-1, 1):
