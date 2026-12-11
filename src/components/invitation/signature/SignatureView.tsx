@@ -215,7 +215,16 @@ export function SignatureView({
                     aria-hidden
                   />
                 ) : (
-                  <Flora pieces={sg.flora.heroTop} eager />
+                  <>
+                    {sg.scene && (
+                      <div
+                        className={s.heroScene}
+                        style={{ backgroundImage: `url(/signature/flora/${sg.scene}.webp)` }}
+                        aria-hidden
+                      />
+                    )}
+                    <Flora pieces={sg.flora.heroTop} eager />
+                  </>
                 )}
                 {other && !preview && (
                   <a

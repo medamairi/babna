@@ -3071,3 +3071,18 @@
   margin-top: 16px;
   max-width: 100%;
 }
+/* the card is itself the arch: no second arch around the names inside it */
+.root[data-arch] .revealCard .names {
+  max-width: none;
+  margin: 12px auto 0;
+  padding: 0;
+}
+.root[data-arch] .revealCard .names::before,
+.root[data-arch] .revealCard .names::after {
+  display: none;
+}
+/* over a photograph the card is more opaque, so the gold names keep their contrast */
+.revealBg ~ .revealCard {
+  background: var(--sg-paper) url(/signature/grain.webp) 0 0 / 320px;
+  background-blend-mode: multiply;
+}
