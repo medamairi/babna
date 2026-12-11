@@ -15,7 +15,6 @@ function corners(src: string, w = 130, filter?: string): FloraPiece[] {
  */
 
 const rosesBlanches: SignatureStyle = {
-  reveal: {},
   emblem: "rose",
   calFrame: { kind: "cartouche", flora: corners("rose-indica", 120) },
   petals: ["#FFFDF8", "#F3EADB", "#EADFC9"],
@@ -127,7 +126,6 @@ const JASMINE_SOFT = "saturate(.75) brightness(1.18) contrast(.9)";
 
 /** SG2: white magnolia, Madonna lily and white peony on champagne ivory, sealed envelope with a pearl seal. */
 const magnolia: SignatureStyle = {
-  reveal: {},
   emblem: "rings",
   foil: ["#6F6A62", "#C9C3B8", "#F6F3EC"],
   calFrame: { kind: "cartouche", flora: corners("magnolia", 100) },
@@ -205,7 +203,6 @@ const magnolia: SignatureStyle = {
 
 /** SG3: Tunisian orange blossom (zhar), olive and jasmine on warm ivory, gatefold card with a gold seal. */
 const fleurDoranger: SignatureStyle = {
-  reveal: {},
   emblem: "blossom",
   calFrame: { kind: "cartouche", flora: corners("orange-blossom", 120) },
   petals: ["#FFFFFF", "#FBF3E2", "#F3E3C4"],
@@ -284,7 +281,6 @@ const BLUSH = "saturate(.62) brightness(1.1)";
 
 /** SG4: tree peonies and Redouté's pink roses on blush paper, sealed envelope with a rose-gold seal. */
 const pivoine: SignatureStyle = {
-  reveal: {},
   emblem: "heart",
   foil: ["#8E5A55", "#C98F86", "#F3D3CB"],
   calFrame: { kind: "cartouche", flora: corners("rose-centifolia", 120, BLUSH) },
@@ -362,7 +358,6 @@ const pivoine: SignatureStyle = {
 
 /** SG5: jasmine (mechmoum), olive branches and white roses on cool ivory, gatefold card with a sage seal. */
 const jasmin: SignatureStyle = {
-  reveal: {},
   emblem: "blossom",
   calFrame: { kind: "cartouche", flora: corners("jasmine", 120, JASMINE_SOFT) },
   petals: ["#FFFFFF", "#F4F6EE", "#E3EAD6"],
@@ -614,7 +609,6 @@ const gala: SignatureStyle = {
  * white Redouté roses and a magnolia cut out solid for dark paper (flora "-d"), ivory satin ribbon, gold seal.
  */
 const emeraude: SignatureStyle = {
-  reveal: { card: "dark" },
   emblem: "star8",
   calFrame: { kind: "cartouche", flora: corners("rose-leucantha-d", 120) },
   petals: ["#FFFFFF", "#F3EFE4", "#E6D6A8"],
@@ -692,7 +686,6 @@ const emeraude: SignatureStyle = {
 
 /** SG11 Bordeaux: deep burgundy paper, white roses and lilies, gold foil, envelope with an ivory liner. */
 const bordeaux: SignatureStyle = {
-  reveal: { card: "dark" },
   emblem: "crown",
   calFrame: { kind: "cartouche", flora: corners("rose-muscosa-d", 120) },
   petals: ["#F4E8E2", "#E9CFC8", "#D9B47A"],
@@ -740,7 +733,6 @@ const bordeaux: SignatureStyle = {
 
 /** SG12 Rose rouge: ivory paper, Redouté crimson roses, names inside a gold arch, envelope with a crimson seal. */
 const roseRouge: SignatureStyle = {
-  reveal: {},
   emblem: "rose",
   foil: ["#7E1F2A", "#C0505C", "#F2B8BD"],
   calFrame: { kind: "cartouche", flora: corners("rose-pompon", 120) },
@@ -880,7 +872,6 @@ const palais: SignatureStyle = {
  * CC BY-SA), champagne gilding, cool daylight, blue-grey ink. Film: design/signature/_generator/dar_film.py.
  */
 const dar: SignatureStyle = {
-  reveal: { bg: "/signature/dar/hall.webp", pos: "50% 55%" },
   emblem: "key",
   calFrame: { kind: "arch", flora: corners("rose-muscosa", 120) },
   paper: "#F3F5F4",
@@ -924,7 +915,6 @@ const dar: SignatureStyle = {
  * panorama between sections and a white street faded behind the names. Jasmine (mechmoum) from Redouté.
  */
 const sidiBouSaid: SignatureStyle = {
-  reveal: { bg: "/signature/portal/sbs/view.webp", pos: "50% 40%" },
   emblem: "cage",
   foil: ["#1F4F7A", "#5B8DB8", "#D3E5F4"],
   calFrame: {
@@ -974,7 +964,6 @@ const sidiBouSaid: SignatureStyle = {
 
 /** SG15 Djerba (Dec 8 2026): the island at the edges, in watercolour (fishing boat, flamingos of Guellala, palm, a white door under bougainvillea, the lagoon); no opening, the invitation shows at once. */
 const djerba: SignatureStyle = {
-  reveal: { sceneOpacity: 0.85 },
   emblem: "fish",
   foil: ["#1E6B66", "#4FA39C", "#CFEDE8"],
   calFrame: {
@@ -1021,7 +1010,6 @@ const djerba: SignatureStyle = {
 
 /** SG16 Sahara (Dec 8 2026): light and airy: a faint watercolour oasis behind the verse, a few small, soft pieces at the edges (palm, dates, a caravan); no opening. */
 const sahara: SignatureStyle = {
-  reveal: {},
   emblem: "moon",
   foil: ["#7A3E1E", "#B8683A", "#EDB48A"],
   calFrame: {
@@ -1070,7 +1058,6 @@ const sahara: SignatureStyle = {
 
 /** SG18 Fil d'or: a gold line draws an arched medina door nail by nail; gold line art and harqus, few flowers. */
 const filDor: SignatureStyle = {
-  reveal: { art: "door" },
   emblem: "door",
   calFrame: { kind: "arch", flora: corners("jasmine", 100, JASMINE_SOFT) },
   petals: ["#FFFFFF", "#F6EEDC", "#EAD9B4"],
@@ -1144,7 +1131,6 @@ const filDor: SignatureStyle = {
  * The opening bursts into cut gems instead of petals.
  */
 const sendouk: SignatureStyle = {
-  reveal: { bg: "/signature/sendouk/hall.webp", pos: "50% 58%", card: "dark" },
   emblem: "gem",
   calFrame: { kind: "cartouche", flora: corners("gems-scatter", 84) },
   // Far7a-style themed confetti: cut diamonds and rare stones instead of petals.
@@ -1224,7 +1210,6 @@ const sendouk: SignatureStyle = {
  * opening (Mohamed, Dec 10: he did not like the henna tray opening, "remove it completely").
  */
 const henne: SignatureStyle = {
-  reveal: { art: "harqus" },
   emblem: "star8",
   foil: ["#8E5A55", "#C98F86", "#F3D3CB"],
   calFrame: { kind: "harqus", flora: corners("orange-blossom", 100) },
@@ -1302,7 +1287,6 @@ const henne: SignatureStyle = {
  * our stories, then an old paper of book with candles on the edges". Light and warm.
  */
 const hikayetna: SignatureStyle = {
-  reveal: {},
   emblem: "book",
   foil: ["#5E4220", "#9A7442", "#D9BD86"],
   calFrame: { kind: "cartouche" },
