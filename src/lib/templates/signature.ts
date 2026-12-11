@@ -15,6 +15,7 @@ function corners(src: string, w = 130, filter?: string): FloraPiece[] {
  */
 
 const rosesBlanches: SignatureStyle = {
+  reveal: {},
   emblem: "rose",
   calFrame: { kind: "cartouche", flora: corners("rose-indica", 120) },
   petals: ["#FFFDF8", "#F3EADB", "#EADFC9"],
@@ -915,6 +916,7 @@ const dar: SignatureStyle = {
  * panorama between sections and a white street faded behind the names. Jasmine (mechmoum) from Redouté.
  */
 const sidiBouSaid: SignatureStyle = {
+  reveal: { bg: "/signature/portal/sbs/view.webp", pos: "50% 40%" },
   emblem: "cage",
   foil: ["#1F4F7A", "#5B8DB8", "#D3E5F4"],
   calFrame: {
@@ -1131,6 +1133,7 @@ const filDor: SignatureStyle = {
  * The opening bursts into cut gems instead of petals.
  */
 const sendouk: SignatureStyle = {
+  reveal: { bg: "/signature/sendouk/hall.webp", pos: "50% 58%", card: "dark" },
   emblem: "gem",
   calFrame: { kind: "cartouche", flora: corners("gems-scatter", 84) },
   // Far7a-style themed confetti: cut diamonds and rare stones instead of petals.

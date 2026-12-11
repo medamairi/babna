@@ -205,155 +205,256 @@ export function SignatureView({
       >
         <StoryMotion className={s.page}>
           {/* 1. Verse, families, names, date */}
-          <header className={`${s.section} ${s.hero}`}>
-            {sg.palace && !sg.noHallHero && (
-              <div
-                className={s.heroHall}
-                data-soft={sg.hallSoft ? "" : undefined}
-                style={{ backgroundImage: `url(${sg.palace}/hall.webp)` }}
-                aria-hidden
-              />
-            )}
-            {sg.portal && (
-              <div
-                className={`${s.heroHall} ${s.heroPortal}`}
-                style={{ backgroundImage: `url(${sg.portal}/view.webp)` }}
-                aria-hidden
-              />
-            )}
-            {sg.scene && (
-              <div
-                className={s.heroScene}
-                style={{ backgroundImage: `url(/signature/flora/${sg.scene}.webp)` }}
-                aria-hidden
-              />
-            )}
-            <Flora pieces={sg.flora.heroTop} eager />
-            {sg.deco && <Deco side="both" />}
-            {sg.confetti && <Confetti seed={7} />}
-            {other && !preview && (
-              <a
-                href={`?lang=${other}`}
-                hrefLang={other}
-                className={`${s.btn} ${s.langSwitch} absolute end-4 top-4 z-10 !px-3 !py-1.5 !text-xs`}
-              >
-                {other === "ar" ? "العربية" : "Français"}
-              </a>
-            )}
-            {sg.couple && (
-              // eslint-disable-next-line @next/next/no-img-element -- a painted cut-out, first thing after the opening
-              <img
-                className={s.heroCouple}
-                src={`/signature/flora/${sg.couple}.webp`}
-                alt=""
-                width={682}
-                height={760}
-              />
-            )}
-            {sg.emblem && <Emblem kind={sg.emblem} />}
-            {verse !== "none" && (
-              <div data-rv>
-                <p className={`${s.bism} ${s.foil}`} lang="ar" dir="rtl">
-                  {BISMILLAH}
-                </p>
-                {verse !== "bismillah" && (
-                  <>
-                    <p className={s.verse} lang="ar" dir="rtl">
-                      {VERSES[verse].text}
+          {sg.reveal ? (
+            <>
+              <header className={`${s.section} ${s.hero}`} data-reveal={sg.reveal.card ?? "light"}>
+                {sg.reveal.bg ? (
+                  <div
+                    className={s.revealBg}
+                    style={{ backgroundImage: `url(${sg.reveal.bg})`, backgroundPosition: sg.reveal.pos ?? "50% 50%" }}
+                    aria-hidden
+                  />
+                ) : (
+                  <Flora pieces={sg.flora.heroTop} eager />
+                )}
+                {other && !preview && (
+                  <a
+                    href={`?lang=${other}`}
+                    hrefLang={other}
+                    className={`${s.btn} ${s.langSwitch} absolute end-4 top-4 z-10 !px-3 !py-1.5 !text-xs`}
+                  >
+                    {other === "ar" ? "العربية" : "Français"}
+                  </a>
+                )}
+                <div className={s.revealCard}>
+                  {sg.emblem && <Emblem kind={sg.emblem} />}
+                  {verse !== "none" && (
+                    <p data-rv className={`${s.bism} ${s.foil}`} lang="ar" dir="rtl">
+                      {BISMILLAH}
                     </p>
-                    <p className={s.verseRef}>{verseReference(verse, locale)}</p>
+                  )}
+                  {(famA || famB || famLine) && (
+                    <p data-rv className={s.revealFamilies}>
+                      {famA && famB
+                        ? `${stripFamily(famA)} ${locale === "ar" ? "و" : "& "}${stripFamily(famB)}`
+                        : famA || famB || famLine}
+                    </p>
+                  )}
+                  {message && (
+                    <p data-rv className={s.inviteLine}>
+                      {message}
+                    </p>
+                  )}
+                  <h1 data-rv className={s.names}>
+                    <span className={`${s.n} ${s.foil}`}>{nameA}</span>
+                    {nameB && (
+                      <>
+                        <span className={s.amp}>{locale === "ar" ? "و" : "&"}</span>
+                        <span className={`${s.n} ${s.foil}`}>{nameB}</span>
+                      </>
+                    )}
+                  </h1>
+                  {age !== undefined && (
+                    <p data-rv className={s.age}>
+                      <span className={s.foil}>{formatNumber(age, locale)}</span>
+                      <small>{locale === "ar" && age >= 3 && age <= 10 ? L.yearsFew : L.years}</small>
+                    </p>
+                  )}
+                  {dp && (
+                    <>
+                      {c.sections.scratchDate && !preview ? (
+                        <div data-rv>
+                          <ScratchDate label={L.scratch} gems={sg.burst === "gems"}>
+                            <div className={s.dateline}>
+                              <span className={s.side}>{dp.weekday}</span>
+                              <span className={s.day}>{dp.day}</span>
+                              <span className={s.side}>{dp.month}</span>
+                            </div>
+                            <p className={s.year}>{dp.year}</p>
+                          </ScratchDate>
+                        </div>
+                      ) : (
+                        <>
+                          <div data-rv className={s.dateline}>
+                            <span className={s.side}>{dp.weekday}</span>
+                            <span className={s.day}>{dp.day}</span>
+                            <span className={s.side}>{dp.month}</span>
+                          </div>
+                          <p data-rv className={s.year}>
+                            {dp.year}
+                          </p>
+                        </>
+                      )}
+                      <p data-rv className={s.place}>
+                        {[big!.venueName, big!.address].filter(Boolean).join(locale === "ar" ? "، " : ", ")}
+                      </p>
+                    </>
+                  )}
+                </div>
+                {!sg.reveal.bg && <Flora pieces={sg.flora.heroBottom} eager />}
+                {sg.candles && <PageLanterns id="cdh" />}
+              </header>
+              {verse !== "none" && verse !== "bismillah" && (
+                <section data-rv className={`${s.section} ${s.verseSection}`}>
+                  <p className={s.verse} lang="ar" dir="rtl">
+                    {VERSES[verse].text}
+                  </p>
+                  <p className={s.verseRef}>{verseReference(verse, locale)}</p>
+                  {!sg.deco && <Ornament harqus={sg.ornament === "harqus"} />}
+                </section>
+              )}
+            </>
+          ) : (
+            <header className={`${s.section} ${s.hero}`}>
+              {sg.palace && !sg.noHallHero && (
+                <div
+                  className={s.heroHall}
+                  data-soft={sg.hallSoft ? "" : undefined}
+                  style={{ backgroundImage: `url(${sg.palace}/hall.webp)` }}
+                  aria-hidden
+                />
+              )}
+              {sg.portal && (
+                <div
+                  className={`${s.heroHall} ${s.heroPortal}`}
+                  style={{ backgroundImage: `url(${sg.portal}/view.webp)` }}
+                  aria-hidden
+                />
+              )}
+              {sg.scene && (
+                <div
+                  className={s.heroScene}
+                  style={{ backgroundImage: `url(/signature/flora/${sg.scene}.webp)` }}
+                  aria-hidden
+                />
+              )}
+              <Flora pieces={sg.flora.heroTop} eager />
+              {sg.deco && <Deco side="both" />}
+              {sg.confetti && <Confetti seed={7} />}
+              {other && !preview && (
+                <a
+                  href={`?lang=${other}`}
+                  hrefLang={other}
+                  className={`${s.btn} ${s.langSwitch} absolute end-4 top-4 z-10 !px-3 !py-1.5 !text-xs`}
+                >
+                  {other === "ar" ? "العربية" : "Français"}
+                </a>
+              )}
+              {sg.couple && (
+                // eslint-disable-next-line @next/next/no-img-element -- a painted cut-out, first thing after the opening
+                <img
+                  className={s.heroCouple}
+                  src={`/signature/flora/${sg.couple}.webp`}
+                  alt=""
+                  width={682}
+                  height={760}
+                />
+              )}
+              {sg.emblem && <Emblem kind={sg.emblem} />}
+              {verse !== "none" && (
+                <div data-rv>
+                  <p className={`${s.bism} ${s.foil}`} lang="ar" dir="rtl">
+                    {BISMILLAH}
+                  </p>
+                  {verse !== "bismillah" && (
+                    <>
+                      <p className={s.verse} lang="ar" dir="rtl">
+                        {VERSES[verse].text}
+                      </p>
+                      <p className={s.verseRef}>{verseReference(verse, locale)}</p>
+                    </>
+                  )}
+                </div>
+              )}
+              {!sg.deco && <Ornament harqus={sg.ornament === "harqus"} />}
+              {famA && famB ? (
+                <div data-rv className={s.families}>
+                  <p>
+                    <small>{L.family}</small>
+                    {stripFamily(famA)}
+                  </p>
+                  <span className={s.diamond} />
+                  <p>
+                    <small>{L.family}</small>
+                    {stripFamily(famB)}
+                  </p>
+                </div>
+              ) : (
+                (famA || famB || famLine) && (
+                  <p data-rv className={s.familiesLine}>
+                    {famA || famB || famLine}
+                  </p>
+                )
+              )}
+              {sg.deco && <Crest />}
+              {conf && (conf.logoUrl || conf.organizer) && (
+                <div data-rv className={s.organizer}>
+                  {conf.logoUrl && (
+                    // eslint-disable-next-line @next/next/no-img-element -- host logo, small data URL or https
+                    <img src={conf.logoUrl} alt="" />
+                  )}
+                  {conf.organizer && (
+                    <p>
+                      <small>{L.organizedBy}</small>
+                      {pickText(conf.organizer, locale)}
+                    </p>
+                  )}
+                </div>
+              )}
+              {message && (
+                <p data-rv className={s.inviteLine}>
+                  {message}
+                </p>
+              )}
+              <h1 data-rv className={s.names}>
+                <span className={`${s.n} ${s.foil}`}>{nameA}</span>
+                {nameB && (
+                  <>
+                    <span className={s.amp}>{locale === "ar" ? "و" : "&"}</span>
+                    <span className={`${s.n} ${s.foil}`}>{nameB}</span>
                   </>
                 )}
-              </div>
-            )}
-            {!sg.deco && <Ornament harqus={sg.ornament === "harqus"} />}
-            {famA && famB ? (
-              <div data-rv className={s.families}>
-                <p>
-                  <small>{L.family}</small>
-                  {stripFamily(famA)}
+              </h1>
+              {age !== undefined && (
+                <p data-rv className={s.age}>
+                  <span className={s.foil}>{formatNumber(age, locale)}</span>
+                  <small>{locale === "ar" && age >= 3 && age <= 10 ? L.yearsFew : L.years}</small>
                 </p>
-                <span className={s.diamond} />
-                <p>
-                  <small>{L.family}</small>
-                  {stripFamily(famB)}
-                </p>
-              </div>
-            ) : (
-              (famA || famB || famLine) && (
-                <p data-rv className={s.familiesLine}>
-                  {famA || famB || famLine}
-                </p>
-              )
-            )}
-            {sg.deco && <Crest />}
-            {conf && (conf.logoUrl || conf.organizer) && (
-              <div data-rv className={s.organizer}>
-                {conf.logoUrl && (
-                  // eslint-disable-next-line @next/next/no-img-element -- host logo, small data URL or https
-                  <img src={conf.logoUrl} alt="" />
-                )}
-                {conf.organizer && (
-                  <p>
-                    <small>{L.organizedBy}</small>
-                    {pickText(conf.organizer, locale)}
-                  </p>
-                )}
-              </div>
-            )}
-            {message && (
-              <p data-rv className={s.inviteLine}>
-                {message}
-              </p>
-            )}
-            <h1 data-rv className={s.names}>
-              <span className={`${s.n} ${s.foil}`}>{nameA}</span>
-              {nameB && (
-                <>
-                  <span className={s.amp}>{locale === "ar" ? "و" : "&"}</span>
-                  <span className={`${s.n} ${s.foil}`}>{nameB}</span>
-                </>
               )}
-            </h1>
-            {age !== undefined && (
-              <p data-rv className={s.age}>
-                <span className={s.foil}>{formatNumber(age, locale)}</span>
-                <small>{locale === "ar" && age >= 3 && age <= 10 ? L.yearsFew : L.years}</small>
-              </p>
-            )}
-            {dp && (
-              <>
-                {c.sections.scratchDate && !preview ? (
-                  <div data-rv>
-                    <ScratchDate label={L.scratch} gems={sg.burst === "gems"}>
-                      <div className={s.dateline}>
+              {dp && (
+                <>
+                  {c.sections.scratchDate && !preview ? (
+                    <div data-rv>
+                      <ScratchDate label={L.scratch} gems={sg.burst === "gems"}>
+                        <div className={s.dateline}>
+                          <span className={s.side}>{dp.weekday}</span>
+                          <span className={s.day}>{dp.day}</span>
+                          <span className={s.side}>{dp.month}</span>
+                        </div>
+                        <p className={s.year}>{dp.year}</p>
+                      </ScratchDate>
+                    </div>
+                  ) : (
+                    <>
+                      <div data-rv className={s.dateline}>
                         <span className={s.side}>{dp.weekday}</span>
                         <span className={s.day}>{dp.day}</span>
                         <span className={s.side}>{dp.month}</span>
                       </div>
-                      <p className={s.year}>{dp.year}</p>
-                    </ScratchDate>
-                  </div>
-                ) : (
-                  <>
-                    <div data-rv className={s.dateline}>
-                      <span className={s.side}>{dp.weekday}</span>
-                      <span className={s.day}>{dp.day}</span>
-                      <span className={s.side}>{dp.month}</span>
-                    </div>
-                    <p data-rv className={s.year}>
-                      {dp.year}
-                    </p>
-                  </>
-                )}
-                <p data-rv className={s.place}>
-                  {[big!.venueName, big!.address].filter(Boolean).join(locale === "ar" ? "، " : ", ")}
-                </p>
-              </>
-            )}
-            <Flora pieces={sg.flora.heroBottom} eager />
-            {sg.candles && <PageLanterns id="cdh" />}
-          </header>
+                      <p data-rv className={s.year}>
+                        {dp.year}
+                      </p>
+                    </>
+                  )}
+                  <p data-rv className={s.place}>
+                    {[big!.venueName, big!.address].filter(Boolean).join(locale === "ar" ? "، " : ", ")}
+                  </p>
+                </>
+              )}
+              <Flora pieces={sg.flora.heroBottom} eager />
+              {sg.candles && <PageLanterns id="cdh" />}
+            </header>
+          )}
           {sg.strip && <Strip name={sg.strip} soft={sg.stripSoft} />}
 
           {/* 2. Calendar with the day in a heart, countdown */}

@@ -68,6 +68,11 @@ export interface SignatureStyle {
   /** The last frame of the opening film stays behind the hero, softly blurred, with the hero text on a frosted
    *  panel over it, so the page continues the scene (Far7a's pages, Dec 10 2026). */
   hallSoft?: boolean;
+  /** Reveal screen (Dec 11 2026, after Far7a's pages): the first screen after the opening is the theme's scene
+   *  full bleed with an arched card holding the icon, the invitation line, the names large and the date; the
+   *  verse follows below. `bg` is an image path (none: the template's own flowers frame the card), `pos` its
+   *  background-position, `tone` the card (light ivory or dark). */
+  reveal?: { bg?: string; pos?: string; card?: "light" | "dark" };
   /** Small gold line icon above the invitation text that names the theme. */
   emblem?:
     | "rose"

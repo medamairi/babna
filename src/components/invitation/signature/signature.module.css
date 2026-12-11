@@ -2986,3 +2986,88 @@
     transparent 75%
   );
 }
+
+/* ---------- reveal screen (Dec 11 2026, after Far7a): the theme's scene full bleed, an arched card on top with
+   the icon, families, invitation line, the names large and the date; the verse follows in its own section ---------- */
+.hero[data-reveal] {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100svh;
+  padding: 84px 34px 70px;
+}
+/* the template's flowers frame the card: they sit over its corners */
+.hero[data-reveal] > .flora {
+  z-index: 3;
+}
+.revealBg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  pointer-events: none;
+  /* the scene melts into the paper at the bottom, so the next section follows without a cut */
+  mask-image: linear-gradient(to bottom, black 78%, transparent 100%);
+}
+.revealCard {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 318px);
+  margin: 0 auto;
+  padding: 46px 18px 28px;
+  border-radius: 176px 176px 16px 16px / 150px 150px 16px 16px;
+  background: color-mix(in srgb, var(--sg-paper) 90%, transparent);
+  backdrop-filter: blur(14px) saturate(1.1);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+  border: 1px solid color-mix(in srgb, var(--sg-gold-2) 70%, transparent);
+  box-shadow:
+    0 30px 60px -30px rgb(40 30 15 / 0.45),
+    inset 0 0 0 6px color-mix(in srgb, var(--sg-paper) 40%, transparent),
+    inset 0 0 0 7px color-mix(in srgb, var(--sg-gold-2) 45%, transparent);
+}
+.hero[data-reveal="dark"] .revealCard {
+  background: color-mix(in srgb, var(--sg-paper) 80%, transparent);
+  box-shadow:
+    0 30px 60px -24px rgb(0 0 0 / 0.7),
+    inset 0 0 0 6px color-mix(in srgb, var(--sg-paper) 30%, transparent),
+    inset 0 0 0 7px color-mix(in srgb, var(--sg-gold-2) 55%, transparent);
+}
+.revealCard .emblem {
+  margin: 0 auto 8px;
+}
+.revealCard .bism {
+  font-size: 22px;
+}
+.revealCard .inviteLine {
+  font-size: 15px;
+}
+.revealFamilies {
+  margin-top: 10px;
+  font-size: 13px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--sg-ink-soft);
+}
+.root[data-lang="ar"] .revealFamilies {
+  font-size: 17px;
+  letter-spacing: 0;
+}
+.revealCard .inviteLine {
+  margin-top: 6px;
+}
+.revealCard .names {
+  margin-top: 12px;
+}
+.revealCard .names .n {
+  font-size: calc(clamp(48px, 15vw, 64px) * var(--sg-scale, 1));
+}
+.revealCard .dateline {
+  margin-top: 14px;
+}
+.verseSection {
+  padding-top: 64px;
+  padding-bottom: 24px;
+}
+.revealCard .scratch {
+  margin-top: 16px;
+  max-width: 100%;
+}
