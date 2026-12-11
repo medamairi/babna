@@ -2025,7 +2025,6 @@
   animation: gateOut 0.6s ease forwards;
 }
 
-
 /* the hall stays behind the first section, fading into the paper */
 .heroHall {
   position: absolute;
@@ -2159,6 +2158,77 @@
   }
 }
 
+/* Cut gems: a brilliant seen from above (kite facets through a clip path), with a white glint that twinkles. */
+.petals[data-shape="gems"] span {
+  border-radius: 0;
+  clip-path: polygon(50% 0, 100% 38%, 50% 100%, 0 38%);
+  background-image:
+    linear-gradient(135deg, rgb(255 255 255 / 0.85) 0 18%, transparent 30%),
+    linear-gradient(90deg, rgb(0 0 0 / 0.18) 0 50%, rgb(255 255 255 / 0.12) 50%),
+    linear-gradient(180deg, transparent 0 38%, rgb(0 0 0 / 0.22) 38%) !important;
+  box-shadow: none;
+  filter: drop-shadow(0 0 3px rgb(255 255 255 / 0.7));
+  animation-name: petal, glint;
+  animation-timing-function: cubic-bezier(0.3, 0.1, 0.5, 1), ease-in-out;
+  animation-iteration-count: 1, 3;
+  animation-fill-mode: forwards, none;
+}
+@keyframes glint {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 2px rgb(255 255 255 / 0.5)) brightness(1);
+  }
+  50% {
+    filter: drop-shadow(0 0 7px rgb(255 255 255 / 0.95)) brightness(1.35);
+  }
+}
+/* Golden dust in candle light: small glowing motes that float down slowly. */
+.petals[data-shape="dust"] span {
+  border-radius: 50%;
+  box-shadow: 0 0 6px 1px currentColor;
+  animation-name: mote;
+  animation-timing-function: ease-in-out;
+}
+@keyframes mote {
+  0% {
+    opacity: 0;
+    transform: translate(0, 18vh);
+  }
+  15% {
+    opacity: 0.9;
+  }
+  70% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), 86vh);
+  }
+}
+
+/* Names after the opening: the first name, then "&", then the second, each melting in from a soft blur
+   (as on Far7a's invitation pages). Only with motion on; the h1 itself still fades in with data-rv. */
+:global([data-motion="on"]) .names > span {
+  opacity: 0;
+  filter: blur(10px);
+  transform: translateY(0.18em);
+}
+:global([data-motion="on"]) .names[data-in] > span {
+  animation: nameIn 1.3s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+:global([data-motion="on"]) .names[data-in] > span:nth-child(2) {
+  animation-delay: 0.75s;
+}
+:global([data-motion="on"]) .names[data-in] > span:nth-child(3) {
+  animation-delay: 1.05s;
+}
+@keyframes nameIn {
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
 
 /* ---------------------------------------------------------------- portal: a themed door onto a real place */
 .gate[data-kind="portal"] {
@@ -2360,7 +2430,9 @@
       color-mix(in srgb, var(--sg-ribbon) 92%, white) 44px
     );
   box-shadow: inset 0 0 40px rgb(80 60 30 / 0.12);
-  transition: transform 3.4s cubic-bezier(0.45, 0, 0.2, 1) 0.6s, filter 3.4s 0.6s;
+  transition:
+    transform 3.4s cubic-bezier(0.45, 0, 0.2, 1) 0.6s,
+    filter 3.4s 0.6s;
   will-change: transform;
 }
 .drapeL {
@@ -2439,12 +2511,27 @@
   inset: 0;
   background-color: color-mix(in srgb, var(--sg-paper) 80%, white);
   background-image:
-    linear-gradient(100deg, transparent 20%, rgb(255 255 255 / 0.45) 35%, transparent 50%, rgb(255 255 255 / 0.3) 70%, transparent 85%),
+    linear-gradient(
+      100deg,
+      transparent 20%,
+      rgb(255 255 255 / 0.45) 35%,
+      transparent 50%,
+      rgb(255 255 255 / 0.3) 70%,
+      transparent 85%
+    ),
     radial-gradient(circle, color-mix(in srgb, var(--sg-gold-2) 45%, transparent) 0.9px, transparent 1.3px),
     radial-gradient(circle, color-mix(in srgb, var(--sg-gold-3) 50%, transparent) 0.7px, transparent 1.1px),
     url(/signature/grain.webp);
-  background-size: 100% 100%, 10px 10px, 10px 10px, 384px;
-  background-position: 0 0, 0 0, 5px 5px, 0 0;
+  background-size:
+    100% 100%,
+    10px 10px,
+    10px 10px,
+    384px;
+  background-position:
+    0 0,
+    0 0,
+    5px 5px,
+    0 0;
   background-blend-mode: normal, normal, normal, multiply;
   box-shadow: 0 10px 30px rgb(60 40 30 / 0.18);
   transform-origin: 50% 0;
@@ -2457,8 +2544,10 @@
   inset: auto 0 -1px;
   height: 46px;
   background:
-    radial-gradient(circle at 50% 0, transparent 9px, var(--sg-gold-2) 9.5px 10.5px, transparent 11px) 0 0 / 30px 30px repeat-x,
-    radial-gradient(circle at 50% 0, color-mix(in srgb, var(--sg-paper) 82%, white) 14px, transparent 14.5px) 0 0 / 30px 30px repeat-x;
+    radial-gradient(circle at 50% 0, transparent 9px, var(--sg-gold-2) 9.5px 10.5px, transparent 11px) 0 0 / 30px 30px
+      repeat-x,
+    radial-gradient(circle at 50% 0, color-mix(in srgb, var(--sg-paper) 82%, white) 14px, transparent 14.5px) 0 0 / 30px
+      30px repeat-x;
   transform: translateY(100%);
 }
 .gate[data-kind="veil"][data-state="opening"] .veil {
@@ -2618,4 +2707,420 @@
   border-radius: 0;
   background: none;
   box-shadow: none;
+}
+
+/* ---------- ritual openings (Dec 10 2026): gold-line door and the book of our story (rituals.module.css) ---------- */
+.gate[data-kind="trace"] .gateInner::before,
+.gate[data-kind="book"] .gateInner::before {
+  background-color: color-mix(in srgb, var(--sg-paper) 88%, var(--sg-gold-3));
+  background-image: url(/signature/grain.webp);
+  background-size: 384px;
+  background-blend-mode: multiply;
+  transition: opacity 1s 3.6s;
+}
+.gate[data-kind="trace"] .gateTop,
+.gate[data-kind="book"] .gateTop {
+  top: 7%;
+}
+.gate[data-kind="trace"] .gateHint,
+.gate[data-kind="book"] .gateHint {
+  top: auto;
+  bottom: calc(max(1.5rem, env(safe-area-inset-bottom)) + 48px);
+}
+.gate[data-kind="trace"] .gateHint {
+  opacity: 0;
+  animation:
+    fadeHint 0.8s ease 3s forwards,
+    breathe 2.4s ease-in-out 3.8s infinite;
+}
+@keyframes fadeHint {
+  to {
+    opacity: 1;
+  }
+}
+.gate[data-kind="trace"] .envHalfL .flora,
+.gate[data-kind="trace"] .envHalfR .flora,
+.gate[data-kind="book"] .envHalfL .flora,
+.gate[data-kind="book"] .envHalfR .flora {
+  z-index: 4;
+}
+.gate[data-kind="trace"][data-state="opening"] .envHalfL,
+.gate[data-kind="trace"][data-state="opening"] .envHalfR,
+.gate[data-kind="book"][data-state="opening"] .envHalfL,
+.gate[data-kind="book"][data-state="opening"] .envHalfR {
+  opacity: 0;
+  transition: opacity 1.2s 0.6s;
+}
+.gate[data-kind="trace"] .envHalfL,
+.gate[data-kind="trace"] .envHalfR,
+.gate[data-kind="book"] .envHalfL,
+.gate[data-kind="book"] .envHalfR {
+  pointer-events: none;
+}
+.gate[data-kind="trace"][data-state="opening"] .gateHint {
+  animation: none;
+  opacity: 0;
+}
+
+/* ---------- gold lines that draw themselves (Dec 10 2026, after Far7a's "trait d'or"): ornaments, harqus
+   bands and the calendar frame trace in when they scroll into view ---------- */
+.harqus {
+  width: min(300px, 80%);
+  height: 22px;
+}
+[data-motion="on"] .orn path,
+[data-motion="on"] .calLine,
+[data-motion="on"] .calLine2 {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 2.2s cubic-bezier(0.45, 0, 0.25, 1) 0.2s;
+}
+[data-motion="on"] .calLine2 {
+  transition-delay: 0.6s;
+}
+[data-motion="on"] .orn[data-in] path,
+[data-motion="on"] [data-in] .calLine,
+[data-motion="on"] [data-in] .calLine2 {
+  stroke-dashoffset: 0;
+}
+[data-motion="on"] .harqus .hdot {
+  opacity: 0;
+  transition: opacity 0.4s 1.4s;
+}
+[data-motion="on"] .harqus[data-in] .hdot {
+  opacity: 1;
+}
+
+/* ---------- date to scratch, calendar buttons, good to know, replay (Dec 10 2026) ---------- */
+.scratch {
+  position: relative;
+  margin: 26px auto 0;
+  max-width: 330px;
+  padding: 4px 0 10px;
+}
+.scratch .dateline {
+  margin-top: 0;
+}
+.scratchFoil {
+  position: absolute;
+  inset: -6px -8px;
+  width: calc(100% + 16px);
+  height: calc(100% + 12px);
+  border-radius: 14px;
+  touch-action: none;
+  cursor: grab;
+  box-shadow: 0 6px 16px -6px rgb(80 60 25 / 0.35);
+  transition: opacity 0.8s ease;
+}
+.scratch[data-state="clearing"] .scratchFoil {
+  opacity: 0;
+  pointer-events: none;
+}
+.calButtons {
+  margin-top: 26px;
+}
+.calButtons .btn {
+  min-height: 44px;
+  padding: 9px 16px;
+  font-size: 13px;
+}
+.notice {
+  padding-top: 56px;
+  padding-bottom: 6px;
+}
+.noticeText {
+  position: relative;
+  margin: 10px auto 0;
+  max-width: 300px;
+  padding: 18px 22px;
+  font-size: 15.5px;
+  line-height: 1.7;
+  white-space: pre-line;
+  border-block: 1px solid color-mix(in srgb, var(--sg-gold-2) 55%, transparent);
+}
+.replay {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 26px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--sg-gold-2) 50%, transparent);
+  background: transparent;
+  color: var(--sg-ink-soft);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.replay svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* ---------- old book page (Hikayetna, Dec 10 2026). Mohamed's reference (a book opening onto its pages): a soft, warm
+   cream leaf, lighter in the middle, gently mottled with old age and toned golden towards the edges, with the
+   shadow of the binding along the gutter; no rules, spots or burnt rims ---------- */
+.root[data-aged] {
+  background-color: color-mix(in srgb, var(--sg-paper) 86%, #b08a50);
+}
+.root[data-aged] .page {
+  background:
+    /* the gutter: the leaf curves into the binding on the spine side */
+    linear-gradient(
+      to right,
+      rgb(120 84 36 / 0.3),
+      rgb(120 84 36 / 0.1) 18px,
+      rgb(255 250 238 / 0.25) 42px,
+      transparent 90px,
+      transparent calc(100% - 60px),
+      rgb(150 110 55 / 0.16)
+    ),
+    /* large soft age mottling, like watercolour paper that has yellowed */
+    radial-gradient(ellipse 260px 200px at 18% 12%, rgb(205 165 100 / 0.16), transparent 70%),
+    radial-gradient(ellipse 300px 240px at 86% 38%, rgb(205 165 100 / 0.14), transparent 70%),
+    radial-gradient(ellipse 240px 220px at 12% 66%, rgb(205 165 100 / 0.12), transparent 70%),
+    radial-gradient(ellipse 280px 220px at 78% 90%, rgb(205 165 100 / 0.14), transparent 70%),
+    url(/signature/grain.webp) 0 0 / 320px,
+    var(--sg-paper);
+  background-size:
+    auto,
+    100% 1400px,
+    100% 1400px,
+    100% 1400px,
+    100% 1400px,
+    320px,
+    auto;
+  background-blend-mode: normal, normal, normal, normal, normal, multiply, normal;
+  box-shadow:
+    inset 0 0 60px rgb(176 132 70 / 0.22),
+    inset 0 0 14px rgb(150 110 55 / 0.14);
+}
+:global([dir="rtl"]) .root[data-aged] .page,
+.root[data-aged][dir="rtl"] .page {
+  background-image:
+    linear-gradient(
+      to left,
+      rgb(120 84 36 / 0.3),
+      rgb(120 84 36 / 0.1) 18px,
+      rgb(255 250 238 / 0.25) 42px,
+      transparent 90px,
+      transparent calc(100% - 60px),
+      rgb(150 110 55 / 0.16)
+    ),
+    radial-gradient(ellipse 260px 200px at 82% 12%, rgb(205 165 100 / 0.16), transparent 70%),
+    radial-gradient(ellipse 300px 240px at 14% 38%, rgb(205 165 100 / 0.14), transparent 70%),
+    radial-gradient(ellipse 240px 220px at 88% 66%, rgb(205 165 100 / 0.12), transparent 70%),
+    radial-gradient(ellipse 280px 220px at 22% 90%, rgb(205 165 100 / 0.14), transparent 70%),
+    url(/signature/grain.webp);
+}
+.root[data-aged] .page::before {
+  /* the head of the leaf, a little more toned */
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 120px;
+  background: linear-gradient(to bottom, rgb(176 132 70 / 0.14), transparent);
+  pointer-events: none;
+}
+
+/* ---------- Sendouk (Dec 10 2026): the walnut chest film plays in the palace film player; the chest is the tap ---------- */
+.gate[data-film="sendouk"] {
+  --door-x: 8%;
+  --door-y: 40%;
+  --door-w: 84%;
+  --door-h: 32%;
+  background: #3b2a20;
+}
+.gate[data-film="sendouk"] .palPlaque {
+  color: #f5ebdd;
+  text-shadow: 0 1px 8px rgb(40 20 8 / 0.5);
+}
+.gate[data-film="sendouk"] .seal[data-bare]::after {
+  inset: auto 30% -18px;
+  height: 1px;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(to right, transparent, var(--sg-gold-3), transparent);
+}
+
+/* ---------- design pass (Dec 10 2026, tasteskill checks that fit an invitation): every tap target 44px, small
+   gold labels readable on dark paper ---------- */
+.langSwitch::after {
+  content: "";
+  position: absolute;
+  inset: -8px -4px;
+}
+.root :global(.inv-eyebrow) {
+  color: var(--sg-gold-1);
+}
+.root[data-tone="dark"] .eyebrow,
+.root[data-tone="dark"] :global(.inv-eyebrow) {
+  color: var(--sg-gold-2);
+}
+
+/* ---------- Far7a ideas, Dec 10 2026: theme emblem, and the opening's last scene carried into the hero ---------- */
+.emblem {
+  width: 46px;
+  height: 46px;
+  margin: 6px auto 18px;
+  color: var(--sg-gold-2);
+  filter: drop-shadow(0 1px 0 color-mix(in srgb, var(--sg-gold-3) 50%, transparent));
+}
+/* the film's last frame stays behind the hero, softly out of focus, melting into the paper (Far7a's frosted
+   card over the end of their video); a pool of paper light keeps the text readable */
+.heroHall[data-soft] {
+  height: 760px;
+  opacity: 0.6;
+  filter: blur(5px) saturate(0.9);
+  transform: scale(1.04);
+  background-position: 50% 62%;
+  mask-image: linear-gradient(to bottom, black 35%, transparent 100%);
+}
+.heroHall[data-soft]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 70% 42% at 50% 42%,
+    color-mix(in srgb, var(--sg-paper) 72%, transparent),
+    transparent 75%
+  );
+}
+
+/* ---------- reveal screen (Dec 11 2026, after Far7a): the theme's scene full bleed, an arched card on top with
+   the icon, families, invitation line, the names large and the date; the verse follows in its own section ---------- */
+.hero[data-reveal] {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100svh;
+  padding: 84px 34px 70px;
+}
+/* the template's flowers frame the card: they sit over its corners */
+.hero[data-reveal] > .flora {
+  z-index: 3;
+}
+.revealBg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  pointer-events: none;
+  /* the scene melts into the paper at the bottom, so the next section follows without a cut */
+  mask-image: linear-gradient(to bottom, black 78%, transparent 100%);
+}
+.revealCard {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 318px);
+  margin: 0 auto;
+  padding: 46px 18px 28px;
+  border-radius: 176px 176px 16px 16px / 150px 150px 16px 16px;
+  background: color-mix(in srgb, var(--sg-paper) 90%, transparent);
+  backdrop-filter: blur(14px) saturate(1.1);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+  border: 1px solid color-mix(in srgb, var(--sg-gold-2) 70%, transparent);
+  box-shadow:
+    0 30px 60px -30px rgb(40 30 15 / 0.45),
+    inset 0 0 0 6px color-mix(in srgb, var(--sg-paper) 40%, transparent),
+    inset 0 0 0 7px color-mix(in srgb, var(--sg-gold-2) 45%, transparent);
+}
+.hero[data-reveal="dark"] .revealCard {
+  background: color-mix(in srgb, var(--sg-paper) 80%, transparent);
+  box-shadow:
+    0 30px 60px -24px rgb(0 0 0 / 0.7),
+    inset 0 0 0 6px color-mix(in srgb, var(--sg-paper) 30%, transparent),
+    inset 0 0 0 7px color-mix(in srgb, var(--sg-gold-2) 55%, transparent);
+}
+.revealCard .emblem {
+  margin: 0 auto 8px;
+}
+.revealCard .bism {
+  font-size: 22px;
+}
+.revealCard .inviteLine {
+  font-size: 15px;
+}
+.revealFamilies {
+  margin-top: 10px;
+  font-size: 13px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--sg-ink-soft);
+}
+.root[data-lang="ar"] .revealFamilies {
+  font-size: 17px;
+  letter-spacing: 0;
+}
+.revealCard .inviteLine {
+  margin-top: 6px;
+}
+.revealCard .names {
+  margin-top: 12px;
+}
+.revealCard .names .n {
+  font-size: calc(clamp(48px, 15vw, 64px) * var(--sg-scale, 1));
+}
+.revealCard .dateline {
+  margin-top: 14px;
+}
+.verseSection {
+  padding-top: 64px;
+  padding-bottom: 24px;
+}
+.revealCard .scratch {
+  margin-top: 16px;
+  max-width: 100%;
+}
+/* the card is itself the arch: no second arch around the names inside it */
+.root[data-arch] .revealCard .names {
+  max-width: none;
+  margin: 12px auto 0;
+  padding: 0;
+}
+.root[data-arch] .revealCard .names::before,
+.root[data-arch] .revealCard .names::after {
+  display: none;
+}
+/* over a photograph the card is more opaque, so the gold names keep their contrast */
+.revealBg ~ .revealCard {
+  background: var(--sg-paper) url(/signature/grain.webp) 0 0 / 320px;
+  background-blend-mode: multiply;
+}
+
+/* gold line scenes behind the reveal card (Fil d'or's doorway, Nuit du henné's lace) */
+.revealArt {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--sg-gold-2);
+  pointer-events: none;
+  z-index: 0;
+}
+.revealArt[data-kind="harqus"] {
+  color: color-mix(in srgb, var(--sg-foil-2, var(--sg-gold-2)) 85%, var(--sg-ink));
+  opacity: 0.75;
+}
+[data-motion="on"] .revealArt path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 2.4s cubic-bezier(0.45, 0, 0.25, 1) calc(var(--d, 0s) + 0.3s);
+}
+[data-motion="on"] .revealArt[data-in] path {
+  stroke-dashoffset: 0;
+}
+[data-motion="on"] .revealArt .revealDot {
+  opacity: 0;
+  transition: opacity 0.5s calc(var(--d, 0s) + 0.6s);
+}
+[data-motion="on"] .revealArt[data-in] .revealDot {
+  opacity: 1;
+}
+/* a watercolour scene shown at full strength behind the card (Djerba) */
+.heroScene[data-strong] {
+  inset: 0;
+  height: auto;
+  background-size: cover;
+  background-position: 50% 20%;
+  mask-image: linear-gradient(to bottom, black 70%, transparent 100%);
 }

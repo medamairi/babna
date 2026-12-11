@@ -56,7 +56,7 @@ export interface SignatureVariant {
  * template", after ChungDoi's Qasr gold cartouche with flowers in its corners). `flora` sits on the frame itself.
  */
 export interface CalendarFrame {
-  kind: "cartouche" | "arch" | "round" | "deco";
+  kind: "cartouche" | "arch" | "round" | "deco" | "harqus";
   flora?: FloraPiece[];
 }
 
@@ -65,6 +65,39 @@ export interface SignatureStyle {
   bareDoor?: boolean;
   /** Palace templates whose film ends on plain light: no faded hall behind the hero. */
   noHallHero?: boolean;
+  /** The last frame of the opening film stays behind the hero, softly blurred, with the hero text on a frosted
+   *  panel over it, so the page continues the scene (Far7a's pages, Dec 10 2026). */
+  hallSoft?: boolean;
+  /** Reveal screen (Dec 11 2026, after Far7a's pages): the first screen after the opening is the theme's scene
+   *  full bleed with an arched card holding the icon, the invitation line, the names large and the date; the
+   *  verse follows below. `bg` is an image path (none: the template's own flowers frame the card), `pos` its
+   *  background-position, `tone` the card (light ivory or dark). */
+  reveal?: {
+    bg?: string;
+    pos?: string;
+    card?: "light" | "dark";
+    /** A scene drawn in gold line behind the card (RevealArt). */
+    art?: "door" | "harqus";
+    /** Strength of the template's watercolour scene behind the card (default: its faint page opacity). */
+    sceneOpacity?: number;
+  };
+  /** Small gold line icon above the invitation text that names the theme. */
+  emblem?:
+    | "rose"
+    | "rings"
+    | "blossom"
+    | "heart"
+    | "star8"
+    | "crown"
+    | "key"
+    | "cage"
+    | "fish"
+    | "moon"
+    | "door"
+    | "gem"
+    | "book";
+  /** Metal of the scratch-to-reveal foil (dark, mid, light), when it should not be the template's gold. */
+  foil?: [string, string, string];
   /** Frame around the month grid; none = the plain grid. */
   calFrame?: CalendarFrame;
   paper: string;
@@ -97,6 +130,12 @@ export interface SignatureStyle {
     /** Names and titles in spaced capitals instead of a script (professional events). */
     upper?: boolean;
   };
+  /**
+   * The page is an old book page (Hikayetna, Dec 10): aged parchment with darker, foxed edges, like a leaf of an
+   * old book; with candles burning at the edges of the hero, the calendar and the closing.
+   */
+  aged?: boolean;
+  candles?: boolean;
   /** Dark paper (emerald, bordeaux, navy) with ivory ink; light by default. */
   tone?: "light" | "dark";
   /**
@@ -117,10 +156,27 @@ export interface SignatureStyle {
   stripSoft?: boolean;
   /** Petals that burst out when the card opens (ChungDoi-style); off for professional templates. */
   petals?: string[];
+  /** Shape of that burst, themed like Far7a's per-model confetti: petals (default), cut gems with a glint, or
+   *  slow golden dust motes (old book). The colours come from `petals`. */
+  burst?: "petals" | "gems" | "dust";
   /** Gold arch drawn around the names, as on a framed stationery card. */
   arch?: boolean;
   /** Opening: gatefold card with ribbon (default) or an envelope whose flap is sealed. */
-  gate?: "gatefold" | "envelope" | "door" | "badge" | "slide" | "palace" | "portal" | "curtain" | "veil" | "bloom" | "none";
+  gate?:
+    | "gatefold"
+    | "envelope"
+    | "door"
+    | "badge"
+    | "slide"
+    | "palace"
+    | "portal"
+    | "curtain"
+    | "veil"
+    | "bloom"
+    | "trace"
+    | "sendouk"
+    | "book"
+    | "none";
   /** Rendered entrance (public/signature/<folder>/hall, door-l, door-r, frame .webp) for the palace gate. */
   palace?: string;
   /**
@@ -129,6 +185,8 @@ export interface SignatureStyle {
    * view.webp (the place seen through the door, also the hero's background).
    */
   portal?: string;
+  /** Section ornaments: the default gold flourish, or a band of harqus (henna line patterns) that draws itself. */
+  ornament?: "flourish" | "harqus";
   /** Art-deco gold corners (pro events). */
   deco?: boolean;
   /** Gold foil confetti on the cover and the hero (birthdays). */

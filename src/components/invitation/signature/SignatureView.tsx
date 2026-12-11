@@ -12,6 +12,11 @@ import { MabroukBox } from "../MabroukBox";
 import { RsvpForm } from "../RsvpForm";
 import { StoryMotion } from "../StoryMotion";
 import { VersionWatcher } from "../VersionWatcher";
+import { PageLanterns } from "./Candle";
+import { ReplayOpening } from "./ReplayOpening";
+import { ScratchDate } from "./ScratchDate";
+import { Emblem } from "./Emblem";
+import { RevealArt } from "./RevealArt";
 import { SignatureCountdown } from "./SignatureCountdown";
 import { SignatureGate } from "./SignatureGate";
 import s from "./signature.module.css";
@@ -56,6 +61,7 @@ export function SignatureView({
     "--sg-gold-1": sg.gold[0],
     "--sg-gold-2": sg.gold[1],
     "--sg-gold-3": sg.gold[2],
+    ...(sg.foil ? { "--sg-foil-1": sg.foil[0], "--sg-foil-2": sg.foil[1], "--sg-foil-3": sg.foil[2] } : {}),
     "--sg-ribbon": sg.ribbon,
     "--sg-ribbon-edge": sg.ribbonEdge,
     "--sg-seal-ink": sg.sealInk,
@@ -80,14 +86,22 @@ export function SignatureView({
   // Personal per-guest links are a Prestige extra (business study v3).
   const guest = invitation.plan === "prestige" ? guestName : undefined;
   const age = c.eventType === "birthday" ? c.age : undefined;
+  // One small ceremony of the wedding week (henna, hammam, outiya) names itself on the cover.
+  const only = c.ceremonies.length === 1 ? c.ceremonies[0].kind : undefined;
   const kicker =
-    c.eventType === "engagement"
-      ? L.kickerEngagement
-      : c.eventType === "birthday"
-        ? L.kickerBirthday
-        : c.eventType === "conference"
-          ? L.kickerConference
-          : L.kicker;
+    c.eventType !== "conference" && c.eventType !== "birthday" && only === "henna"
+      ? L.kickerHenna
+      : c.eventType !== "conference" && c.eventType !== "birthday" && only === "hammam"
+        ? L.kickerHammam
+        : c.eventType !== "conference" && c.eventType !== "birthday" && only === "outia"
+          ? L.kickerOutia
+          : c.eventType === "engagement"
+            ? L.kickerEngagement
+            : c.eventType === "birthday"
+              ? L.kickerBirthday
+              : c.eventType === "conference"
+                ? L.kickerConference
+                : L.kicker;
   const ceremonies = [...c.ceremonies]
     .filter((cer) => !Number.isNaN(new Date(cer.startsAt).getTime()))
     .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
@@ -97,6 +111,7 @@ export function SignatureView({
   const famB = couple?.familyB && pickText(couple.familyB, locale);
   const famLine = couple?.families && pickText(couple.families, locale);
   const message = c.message && pickText(c.message, locale);
+  const notice = c.notice && pickText(c.notice, locale);
   const dressCodes = c.sections.dressCode
     ? ceremonies.map((cer) => pickText(cer.dressCode, locale)).filter(Boolean)
     : [];
@@ -125,6 +140,7 @@ export function SignatureView({
       data-tone={sg.tone ?? "light"}
       data-upper={sg.fonts.upper ? "" : undefined}
       data-arch={sg.arch ? "" : undefined}
+      data-aged={sg.aged ? "" : undefined}
       className={s.root}
       style={style}
     >
@@ -133,6 +149,7 @@ export function SignatureView({
       <SignatureGate
         kind={sg.gate ?? "gatefold"}
         petals={sg.petals}
+        burst={sg.burst}
         bypass={(preview && !showOpening) || sg.gate === "none"}
         contained={preview}
         left={
@@ -150,19 +167,19 @@ export function SignatureView({
         }
         top={
           <>
-            {/* Mohamed (Dec 7): no names, family or date on the cover; they are revealed after the opening. */}
+            {/* Mohamed (Dec 7): no names, family or date on the cover; they are revealed after the opening.
+                Dec 10: no "Vous êtes invités" either; only the kicker, and the guest's name on a personal link. */}
             <p className={s.kicker}>{kicker}</p>
-            {guest ? (
+            {guest && (
               <>
                 <p className={s.gateTo}>{L.to}</p>
                 <p className={s.gateNames}>{guest}</p>
               </>
-            ) : (
-              <p className={s.gateNames}>{L.invited}</p>
             )}
           </>
         }
         monogram={mono}
+        cardTitle={sg.gate === "book" ? L.bookTitle : mono}
         palace={sg.palace}
         bareDoor={sg.bareDoor}
         portal={sg.portal}
@@ -171,11 +188,15 @@ export function SignatureView({
         hint={
           sg.gate === "badge"
             ? L.touchBadge
-            : sg.gate === "portal" || (sg.gate === "palace" && sg.bareDoor)
-              ? L.touchDoor
-              : sg.gate === "door" || sg.gate === "palace"
-                ? L.touchBow
-                : L.touchSeal
+            : sg.gate === "sendouk"
+              ? L.touchLock
+              : sg.gate === "book"
+                ? L.touchBook
+                : sg.gate === "portal" || (sg.gate === "palace" && sg.bareDoor)
+                  ? L.touchDoor
+                  : sg.gate === "door" || sg.gate === "palace"
+                    ? L.touchBow
+                    : L.touchSeal
         }
         skipLabel={t.skip}
         languages={languages}
@@ -185,127 +206,270 @@ export function SignatureView({
       >
         <StoryMotion className={s.page}>
           {/* 1. Verse, families, names, date */}
-          <header className={`${s.section} ${s.hero}`}>
-            {sg.palace && !sg.noHallHero && (
-              <div className={s.heroHall} style={{ backgroundImage: `url(${sg.palace}/hall.webp)` }} aria-hidden />
-            )}
-            {sg.portal && (
-              <div
-                className={`${s.heroHall} ${s.heroPortal}`}
-                style={{ backgroundImage: `url(${sg.portal}/view.webp)` }}
-                aria-hidden
-              />
-            )}
-            {sg.scene && (
-              <div
-                className={s.heroScene}
-                style={{ backgroundImage: `url(/signature/flora/${sg.scene}.webp)` }}
-                aria-hidden
-              />
-            )}
-            <Flora pieces={sg.flora.heroTop} eager />
-            {sg.deco && <Deco side="both" />}
-            {sg.confetti && <Confetti seed={7} />}
-            {other && !preview && (
-              <a
-                href={`?lang=${other}`}
-                hrefLang={other}
-                className={`${s.btn} absolute end-4 top-4 z-10 !px-3 !py-1.5 !text-xs`}
-              >
-                {other === "ar" ? "العربية" : "Français"}
-              </a>
-            )}
-            {sg.couple && (
-              // eslint-disable-next-line @next/next/no-img-element -- a painted cut-out, first thing after the opening
-              <img className={s.heroCouple} src={`/signature/flora/${sg.couple}.webp`} alt="" width={682} height={760} />
-            )}
-            {verse !== "none" && (
-              <div data-rv>
-                <p className={`${s.bism} ${s.foil}`} lang="ar" dir="rtl">
-                  {BISMILLAH}
-                </p>
-                {verse !== "bismillah" && (
+          {sg.reveal ? (
+            <>
+              <header className={`${s.section} ${s.hero}`} data-reveal={sg.reveal.card ?? "light"}>
+                {sg.reveal.bg ? (
+                  <div
+                    className={s.revealBg}
+                    style={{ backgroundImage: `url(${sg.reveal.bg})`, backgroundPosition: sg.reveal.pos ?? "50% 50%" }}
+                    aria-hidden
+                  />
+                ) : (
                   <>
-                    <p className={s.verse} lang="ar" dir="rtl">
-                      {VERSES[verse].text}
-                    </p>
-                    <p className={s.verseRef}>{verseReference(verse, locale)}</p>
+                    {sg.scene && (
+                      <div
+                        className={s.heroScene}
+                        style={{
+                          backgroundImage: `url(/signature/flora/${sg.scene}.webp)`,
+                          ...(sg.reveal.sceneOpacity ? { opacity: sg.reveal.sceneOpacity } : {}),
+                        }}
+                        data-strong={sg.reveal.sceneOpacity ? "" : undefined}
+                        aria-hidden
+                      />
+                    )}
+                    {sg.reveal.art && <RevealArt kind={sg.reveal.art} />}
+                    <Flora pieces={sg.flora.heroTop} eager />
                   </>
                 )}
-              </div>
-            )}
-            {!sg.deco && <Ornament />}
-            {famA && famB ? (
-              <div data-rv className={s.families}>
-                <p>
-                  <small>{L.family}</small>
-                  {stripFamily(famA)}
-                </p>
-                <span className={s.diamond} />
-                <p>
-                  <small>{L.family}</small>
-                  {stripFamily(famB)}
-                </p>
-              </div>
-            ) : (
-              (famA || famB || famLine) && (
-                <p data-rv className={s.familiesLine}>
-                  {famA || famB || famLine}
-                </p>
-              )
-            )}
-            {sg.deco && <Crest />}
-            {conf && (conf.logoUrl || conf.organizer) && (
-              <div data-rv className={s.organizer}>
-                {conf.logoUrl && (
-                  // eslint-disable-next-line @next/next/no-img-element -- host logo, small data URL or https
-                  <img src={conf.logoUrl} alt="" />
+                {other && !preview && (
+                  <a
+                    href={`?lang=${other}`}
+                    hrefLang={other}
+                    className={`${s.btn} ${s.langSwitch} absolute end-4 top-4 z-10 !px-3 !py-1.5 !text-xs`}
+                  >
+                    {other === "ar" ? "العربية" : "Français"}
+                  </a>
                 )}
-                {conf.organizer && (
-                  <p>
-                    <small>{L.organizedBy}</small>
-                    {pickText(conf.organizer, locale)}
+                <div className={s.revealCard}>
+                  {sg.emblem && <Emblem kind={sg.emblem} />}
+                  {verse !== "none" && (
+                    <p data-rv className={`${s.bism} ${s.foil}`} lang="ar" dir="rtl">
+                      {BISMILLAH}
+                    </p>
+                  )}
+                  {(famA || famB || famLine) && (
+                    <p data-rv className={s.revealFamilies}>
+                      {famA && famB
+                        ? `${stripFamily(famA)} ${locale === "ar" ? "و" : "& "}${stripFamily(famB)}`
+                        : famA || famB || famLine}
+                    </p>
+                  )}
+                  {message && (
+                    <p data-rv className={s.inviteLine}>
+                      {message}
+                    </p>
+                  )}
+                  <h1 data-rv className={s.names}>
+                    <span className={`${s.n} ${s.foil}`}>{nameA}</span>
+                    {nameB && (
+                      <>
+                        <span className={s.amp}>{locale === "ar" ? "و" : "&"}</span>
+                        <span className={`${s.n} ${s.foil}`}>{nameB}</span>
+                      </>
+                    )}
+                  </h1>
+                  {age !== undefined && (
+                    <p data-rv className={s.age}>
+                      <span className={s.foil}>{formatNumber(age, locale)}</span>
+                      <small>{locale === "ar" && age >= 3 && age <= 10 ? L.yearsFew : L.years}</small>
+                    </p>
+                  )}
+                  {dp && (
+                    <>
+                      {c.sections.scratchDate && !preview ? (
+                        <div data-rv>
+                          <ScratchDate label={L.scratch} gems={sg.burst === "gems"}>
+                            <div className={s.dateline}>
+                              <span className={s.side}>{dp.weekday}</span>
+                              <span className={s.day}>{dp.day}</span>
+                              <span className={s.side}>{dp.month}</span>
+                            </div>
+                            <p className={s.year}>{dp.year}</p>
+                          </ScratchDate>
+                        </div>
+                      ) : (
+                        <>
+                          <div data-rv className={s.dateline}>
+                            <span className={s.side}>{dp.weekday}</span>
+                            <span className={s.day}>{dp.day}</span>
+                            <span className={s.side}>{dp.month}</span>
+                          </div>
+                          <p data-rv className={s.year}>
+                            {dp.year}
+                          </p>
+                        </>
+                      )}
+                      <p data-rv className={s.place}>
+                        {[big!.venueName, big!.address].filter(Boolean).join(locale === "ar" ? "، " : ", ")}
+                      </p>
+                    </>
+                  )}
+                </div>
+                {!sg.reveal.bg && <Flora pieces={sg.flora.heroBottom} eager />}
+                {sg.candles && <PageLanterns id="cdh" />}
+              </header>
+              {verse !== "none" && verse !== "bismillah" && (
+                <section data-rv className={`${s.section} ${s.verseSection}`}>
+                  <p className={s.verse} lang="ar" dir="rtl">
+                    {VERSES[verse].text}
                   </p>
+                  <p className={s.verseRef}>{verseReference(verse, locale)}</p>
+                  {!sg.deco && <Ornament harqus={sg.ornament === "harqus"} />}
+                </section>
+              )}
+            </>
+          ) : (
+            <header className={`${s.section} ${s.hero}`}>
+              {sg.palace && !sg.noHallHero && (
+                <div
+                  className={s.heroHall}
+                  data-soft={sg.hallSoft ? "" : undefined}
+                  style={{ backgroundImage: `url(${sg.palace}/hall.webp)` }}
+                  aria-hidden
+                />
+              )}
+              {sg.portal && (
+                <div
+                  className={`${s.heroHall} ${s.heroPortal}`}
+                  style={{ backgroundImage: `url(${sg.portal}/view.webp)` }}
+                  aria-hidden
+                />
+              )}
+              {sg.scene && (
+                <div
+                  className={s.heroScene}
+                  style={{ backgroundImage: `url(/signature/flora/${sg.scene}.webp)` }}
+                  aria-hidden
+                />
+              )}
+              <Flora pieces={sg.flora.heroTop} eager />
+              {sg.deco && <Deco side="both" />}
+              {sg.confetti && <Confetti seed={7} />}
+              {other && !preview && (
+                <a
+                  href={`?lang=${other}`}
+                  hrefLang={other}
+                  className={`${s.btn} ${s.langSwitch} absolute end-4 top-4 z-10 !px-3 !py-1.5 !text-xs`}
+                >
+                  {other === "ar" ? "العربية" : "Français"}
+                </a>
+              )}
+              {sg.couple && (
+                // eslint-disable-next-line @next/next/no-img-element -- a painted cut-out, first thing after the opening
+                <img
+                  className={s.heroCouple}
+                  src={`/signature/flora/${sg.couple}.webp`}
+                  alt=""
+                  width={682}
+                  height={760}
+                />
+              )}
+              {sg.emblem && <Emblem kind={sg.emblem} />}
+              {verse !== "none" && (
+                <div data-rv>
+                  <p className={`${s.bism} ${s.foil}`} lang="ar" dir="rtl">
+                    {BISMILLAH}
+                  </p>
+                  {verse !== "bismillah" && (
+                    <>
+                      <p className={s.verse} lang="ar" dir="rtl">
+                        {VERSES[verse].text}
+                      </p>
+                      <p className={s.verseRef}>{verseReference(verse, locale)}</p>
+                    </>
+                  )}
+                </div>
+              )}
+              {!sg.deco && <Ornament harqus={sg.ornament === "harqus"} />}
+              {famA && famB ? (
+                <div data-rv className={s.families}>
+                  <p>
+                    <small>{L.family}</small>
+                    {stripFamily(famA)}
+                  </p>
+                  <span className={s.diamond} />
+                  <p>
+                    <small>{L.family}</small>
+                    {stripFamily(famB)}
+                  </p>
+                </div>
+              ) : (
+                (famA || famB || famLine) && (
+                  <p data-rv className={s.familiesLine}>
+                    {famA || famB || famLine}
+                  </p>
+                )
+              )}
+              {sg.deco && <Crest />}
+              {conf && (conf.logoUrl || conf.organizer) && (
+                <div data-rv className={s.organizer}>
+                  {conf.logoUrl && (
+                    // eslint-disable-next-line @next/next/no-img-element -- host logo, small data URL or https
+                    <img src={conf.logoUrl} alt="" />
+                  )}
+                  {conf.organizer && (
+                    <p>
+                      <small>{L.organizedBy}</small>
+                      {pickText(conf.organizer, locale)}
+                    </p>
+                  )}
+                </div>
+              )}
+              {message && (
+                <p data-rv className={s.inviteLine}>
+                  {message}
+                </p>
+              )}
+              <h1 data-rv className={s.names}>
+                <span className={`${s.n} ${s.foil}`}>{nameA}</span>
+                {nameB && (
+                  <>
+                    <span className={s.amp}>{locale === "ar" ? "و" : "&"}</span>
+                    <span className={`${s.n} ${s.foil}`}>{nameB}</span>
+                  </>
                 )}
-              </div>
-            )}
-            {message && (
-              <p data-rv className={s.inviteLine}>
-                {message}
-              </p>
-            )}
-            <h1 data-rv className={s.names}>
-              <span className={`${s.n} ${s.foil}`}>{nameA}</span>
-              {nameB && (
+              </h1>
+              {age !== undefined && (
+                <p data-rv className={s.age}>
+                  <span className={s.foil}>{formatNumber(age, locale)}</span>
+                  <small>{locale === "ar" && age >= 3 && age <= 10 ? L.yearsFew : L.years}</small>
+                </p>
+              )}
+              {dp && (
                 <>
-                  <span className={s.amp}>{locale === "ar" ? "و" : "&"}</span>
-                  <span className={`${s.n} ${s.foil}`}>{nameB}</span>
+                  {c.sections.scratchDate && !preview ? (
+                    <div data-rv>
+                      <ScratchDate label={L.scratch} gems={sg.burst === "gems"}>
+                        <div className={s.dateline}>
+                          <span className={s.side}>{dp.weekday}</span>
+                          <span className={s.day}>{dp.day}</span>
+                          <span className={s.side}>{dp.month}</span>
+                        </div>
+                        <p className={s.year}>{dp.year}</p>
+                      </ScratchDate>
+                    </div>
+                  ) : (
+                    <>
+                      <div data-rv className={s.dateline}>
+                        <span className={s.side}>{dp.weekday}</span>
+                        <span className={s.day}>{dp.day}</span>
+                        <span className={s.side}>{dp.month}</span>
+                      </div>
+                      <p data-rv className={s.year}>
+                        {dp.year}
+                      </p>
+                    </>
+                  )}
+                  <p data-rv className={s.place}>
+                    {[big!.venueName, big!.address].filter(Boolean).join(locale === "ar" ? "، " : ", ")}
+                  </p>
                 </>
               )}
-            </h1>
-            {age !== undefined && (
-              <p data-rv className={s.age}>
-                <span className={s.foil}>{formatNumber(age, locale)}</span>
-                <small>{locale === "ar" && age >= 3 && age <= 10 ? L.yearsFew : L.years}</small>
-              </p>
-            )}
-            {dp && (
-              <>
-                <div data-rv className={s.dateline}>
-                  <span className={s.side}>{dp.weekday}</span>
-                  <span className={s.day}>{dp.day}</span>
-                  <span className={s.side}>{dp.month}</span>
-                </div>
-                <p data-rv className={s.year}>
-                  {dp.year}
-                </p>
-                <p data-rv className={s.place}>
-                  {[big!.venueName, big!.address].filter(Boolean).join(locale === "ar" ? "، " : ", ")}
-                </p>
-              </>
-            )}
-            <Flora pieces={sg.flora.heroBottom} eager />
-          </header>
+              <Flora pieces={sg.flora.heroBottom} eager />
+              {sg.candles && <PageLanterns id="cdh" />}
+            </header>
+          )}
           {sg.strip && <Strip name={sg.strip} soft={sg.stripSoft} />}
 
           {/* 2. Calendar with the day in a heart, countdown */}
@@ -332,6 +496,16 @@ export function SignatureView({
               {c.sections.countdown && (
                 <SignatureCountdown target={big.startsAt} locale={locale} units={t.units} today={t.today} />
               )}
+              <div className={`${s.buttons} ${s.calButtons}`}>
+                <a className={s.btn} href={calendarUrl(big, locale, title)} target="_blank" rel="noopener noreferrer">
+                  <CalendarIcon />
+                  {L.calendarGoogle}
+                </a>
+                <a className={s.btn} href={`/api/ics/${invitation.slug}?lang=${locale}`} download>
+                  <CalendarIcon />
+                  {L.calendarApple}
+                </a>
+              </div>
             </section>
           )}
 
@@ -358,7 +532,7 @@ export function SignatureView({
           {/* 4. Venue of the big day */}
           {big && c.sections.map && (
             <section data-rv className={`${s.section} ${s.venue}`}>
-              <Ornament diamond />
+              <Ornament diamond harqus={sg.ornament === "harqus"} />
               <p className={s.eyebrow}>{L.venueEyebrow}</p>
               <h2 className={s.title}>{L.venue}</h2>
               <p className={s.venueName}>{big.venueName}</p>
@@ -381,9 +555,6 @@ export function SignatureView({
                     Waze
                   </a>
                 )}
-                <a className={s.btn} href={calendarUrl(big, locale, title)} target="_blank" rel="noopener noreferrer">
-                  {t.calendar}
-                </a>
               </div>
             </section>
           )}
@@ -454,6 +625,14 @@ export function SignatureView({
             </section>
           )}
 
+          {/* 5b. Good to know: a practical note from the host (no children, parking...) */}
+          {notice && (
+            <section data-rv className={`${s.section} ${s.notice}`}>
+              <p className={s.eyebrow}>{L.noticeEyebrow}</p>
+              <p className={s.noticeText}>{notice}</p>
+            </section>
+          )}
+
           {/* 6. Answer */}
           {rsvpOn && (
             <div className={s.answer}>
@@ -489,7 +668,7 @@ export function SignatureView({
           {/* 7. Closing */}
           {sg.strip && <Strip name={sg.strip} flip soft={sg.stripSoft} />}
           <footer className={`${s.section} ${s.closing}`}>
-            <Ornament />
+            <Ornament harqus={sg.ornament === "harqus"} />
             <p data-rv className={`${s.bye} ${s.foil}`}>
               {conf ? L.closingConference : L.closing}
             </p>
@@ -503,12 +682,14 @@ export function SignatureView({
                 </>
               )}
             </p>
+            {!preview && sg.gate !== "none" && <ReplayOpening label={L.replay} />}
             {invitation.plan !== "prestige" && (
               <a href={`/${locale}`} className={s.made}>
                 {t.madeWith}
               </a>
             )}
             <Flora pieces={sg.flora.closing} />
+            {sg.candles && <PageLanterns id="cdf" />}
           </footer>
         </StoryMotion>
       </SignatureGate>
@@ -564,6 +745,7 @@ function CalendarFrameArt({ kind }: { kind: NonNullable<SignatureStyle["calFrame
     if (kind === "round") return `M${P(x0, y1)}V180A${P(170 - i, 166 - i)} 0 0 1 ${P(x1, 180)}V${P(y1)}Z`;
     const y0 = 22 + i;
     const c = 24 - i * 0.5;
+    if (kind === "harqus") return `M${P(x0, y0)}H${P(x1)}V${P(y1)}H${P(x0)}Z`;
     if (kind === "deco")
       return `M${P(x0 + c, y0)}H${P(x1 - c)}V${P(y0 + c * 0.5)}H${P(x1 - c * 0.5)}V${P(y0 + c)}H${P(x1)}V${P(y1 - c)}H${P(x1 - c * 0.5)}V${P(y1 - c * 0.5)}H${P(x1 - c)}V${P(y1)}H${P(x0 + c)}V${P(y1 - c * 0.5)}H${P(x0 + c * 0.5)}V${P(y1 - c)}H${P(x0)}V${P(y0 + c)}H${P(x0 + c * 0.5)}V${P(y0 + c * 0.5)}H${P(x0 + c)}Z`;
     // cartouche: concave corners and a raised scallop in the middle of the top and bottom edges
@@ -585,8 +767,8 @@ function CalendarFrameArt({ kind }: { kind: NonNullable<SignatureStyle["calFrame
   return (
     <svg className={s.calArt} viewBox="0 0 360 430" preserveAspectRatio="xMidYMid meet" aria-hidden>
       <path className={s.calFill} d={shape(0)} />
-      <path className={s.calLine} d={shape(0)} />
-      <path className={s.calLine2} d={shape(7)} />
+      <path className={s.calLine} pathLength={1} d={shape(0)} />
+      <path className={s.calLine2} pathLength={1} d={shape(7)} />
       {kind === "cartouche" && (
         <>
           {crest(12, true)}
@@ -596,6 +778,24 @@ function CalendarFrameArt({ kind }: { kind: NonNullable<SignatureStyle["calFrame
       {(kind === "arch" || kind === "round") && (
         <>
           <circle className={s.calDot} cx="180" cy={kind === "arch" ? 6 : 8} r="3.2" />
+          {crest(418, false)}
+        </>
+      )}
+      {kind === "harqus" && (
+        <>
+          {[
+            [10, 22, 1, 1],
+            [350, 22, -1, 1],
+            [10, 410, 1, -1],
+            [350, 410, -1, -1],
+          ].map(([x, y, sx, sy], i) => (
+            <g key={i} className={s.calCrest} transform={`translate(${x} ${y}) scale(${sx} ${sy})`}>
+              <path d="M14 14l9-9 9 9-9 9z" fill="none" />
+              <path d="M20 14l3-3 3 3-3 3z" />
+              <path d="M38 6l5 4-5 4M46 6l5 4-5 4M6 38l4 5 4-5M6 46l4 5 4-5" fill="none" />
+            </g>
+          ))}
+          {crest(12, true)}
           {crest(418, false)}
         </>
       )}
@@ -712,21 +912,71 @@ function Confetti({ seed }: { seed: number }) {
   );
 }
 
-function Ornament({ diamond = false }: { diamond?: boolean }) {
+function Ornament({ diamond = false, harqus = false }: { diamond?: boolean; harqus?: boolean }) {
+  if (harqus) return <HarqusBand />;
   return (
-    <svg className={s.orn} viewBox="0 0 180 18" fill="none" stroke="currentColor" strokeWidth=".8" aria-hidden>
+    <svg data-rv className={s.orn} viewBox="0 0 180 18" fill="none" stroke="currentColor" strokeWidth=".8" aria-hidden>
       {diamond ? (
         <>
-          <path d="M2 9h70M108 9h70" />
-          <path d="M90 2l7 7-7 7-7-7z" />
+          <path pathLength={1} d="M2 9h70M108 9h70" />
+          <path pathLength={1} d="M90 2l7 7-7 7-7-7z" />
         </>
       ) : (
         <>
-          <path d="M2 9h62M116 9h62" />
-          <path d="M70 9c6-7 14-7 20 0 6 7 14 7 20 0-6-7-14-7-20 0-6 7-14 7-20 0z" />
+          <path pathLength={1} d="M2 9h62M116 9h62" />
+          <path pathLength={1} d="M70 9c6-7 14-7 20 0 6 7 14 7 20 0-6-7-14-7-20 0-6 7-14 7-20 0z" />
           <circle cx="90" cy="9" r="2" fill="currentColor" />
         </>
       )}
+    </svg>
+  );
+}
+
+/**
+ * Band of harqus, the dotted geometric lines Tunisian brides draw with henna (lozenges, chevrons, crosses and
+ * dots), traced in gold. It draws itself when it scrolls into view (Fil d'or, Nuit du henné).
+ */
+function HarqusBand() {
+  const side = (
+    <>
+      <path pathLength={1} d="M8 13H52" />
+      <path pathLength={1} d="M56 13l6-6 6 6-6 6z" />
+      <path pathLength={1} d="M74 7l6 6-6 6M84 7l6 6-6 6" />
+      <path pathLength={1} d="M96 13h14M103 6v14" />
+      <path pathLength={1} d="M116 13l8-9 8 9-8 9z" />
+      <path pathLength={1} d="M138 9l5 4-5 4" />
+    </>
+  );
+  const dots = [20, 30, 40, 62, 103, 124];
+  return (
+    <svg
+      data-rv
+      className={`${s.orn} ${s.harqus}`}
+      viewBox="0 0 360 26"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1"
+      aria-hidden
+    >
+      {side}
+      <g transform="matrix(-1 0 0 1 360 0)">{side}</g>
+      <path pathLength={1} d="M164 13l16-12 16 12-16 12z" />
+      <path pathLength={1} d="M172 13l8-6 8 6-8 6z" />
+      <g fill="currentColor" stroke="none">
+        <circle cx="180" cy="13" r="1.8" />
+        {dots.flatMap((x) => [
+          <circle key={`a${x}`} className={s.hdot} cx={x} cy={x === 62 || x === 124 || x === 103 ? 13 : 8} r="1.2" />,
+          <circle
+            key={`b${x}`}
+            className={s.hdot}
+            cx={360 - x}
+            cy={x === 62 || x === 124 || x === 103 ? 13 : 8}
+            r="1.2"
+          />,
+        ])}
+        <circle cx="152" cy="13" r="1.4" />
+        <circle cx="208" cy="13" r="1.4" />
+      </g>
     </svg>
   );
 }
@@ -919,6 +1169,15 @@ function iconFor(c: Ceremony, i: number): keyof typeof ICONS {
     default:
       return (["glass", "dinner", "star"] as const)[i % 3];
   }
+}
+
+function CalendarIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
+      <rect x="3.5" y="5" width="17" height="15" rx="2" />
+      <path d="M3.5 10h17M8 3v4M16 3v4M12 13v4M10 15h4" strokeLinecap="round" />
+    </svg>
+  );
 }
 
 function mapsUrl(c: Ceremony): string {

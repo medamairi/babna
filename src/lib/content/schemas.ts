@@ -69,6 +69,8 @@ const sections = z
     contact: z.boolean().default(true),
     rsvp: z.boolean().default(true),
     mabrouk: z.boolean().default(true),
+    /** Gold foil over the date that guests scratch off (Signature templates). Absent = off. */
+    scratchDate: z.boolean().optional(),
   })
   .default({
     countdown: true,
@@ -88,6 +90,8 @@ const common = {
     .min(1)
     .default(["fr", "ar"]),
   message: optionalI18nText,
+  /** "Bon à savoir": a short practical note (no children, parking, arrival time), from presets or typed. */
+  notice: optionalI18nText,
   hostWhatsapp: z
     .string()
     .regex(/^\+?[0-9 ]{8,16}$/, "invalid_phone")
@@ -182,6 +186,20 @@ export const invitationContent = z.discriminatedUnion("eventType", [
 
 export type InvitationContent = z.infer<typeof invitationContent>;
 export type EventTypeKey = InvitationContent["eventType"];
+/** Section switches shown in the editor, in this order. */
+export const SECTION_KEYS = [
+  "countdown",
+  "programme",
+  "map",
+  "gallery",
+  "dressCode",
+  "gifts",
+  "contact",
+  "rsvp",
+  "mabrouk",
+  "scratchDate",
+] as const;
+
 export const EVENT_TYPES: EventTypeKey[] = ["wedding", "engagement", "birthday", "conference"];
 
 /** Display title for an invitation, used in the page title and the WhatsApp preview. */

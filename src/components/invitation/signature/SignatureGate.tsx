@@ -2,6 +2,8 @@
 
 import type { SignatureStyle } from "@/lib/templates";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { REPLAY_EVENT } from "./ReplayOpening";
+import { RitualStage } from "./RitualGates";
 import s from "./signature.module.css";
 
 interface Props {
@@ -17,6 +19,8 @@ interface Props {
   /** Text above the seal (kicker, names, date). */
   top: ReactNode;
   monogram: string;
+  /** Title tooled on the cover of the book (Hikayetna). */
+  cardTitle?: ReactNode;
   /** Folder of the rendered palace entrance (hall, door leaves, frame). */
   palace?: string;
   /** Palace door without the satin ribbon and bow (Palais, Dec 9): the whole door is the tap target. */
@@ -33,6 +37,8 @@ interface Props {
   songStart: number;
   /** Petal colours for the burst when the card opens (none: no petals). */
   petals?: string[];
+  /** Shape of the burst (see SignatureStyle.burst). */
+  burst?: "petals" | "gems" | "dust";
   /** Editor preview without the card. */
   bypass?: boolean;
   /** Fill the parent (editor phone frame) instead of the screen. */
@@ -54,6 +60,7 @@ export function SignatureGate({
   right,
   top,
   monogram,
+  cardTitle,
   palace,
   bareDoor = false,
   portal,
@@ -68,15 +75,31 @@ export function SignatureGate({
   bypass = false,
   contained = false,
   petals,
+  burst,
   children,
 }: Props) {
   const [state, setState] = useState<State>(bypass ? "open" : "closed");
+  const ritual = kind === "trace" || kind === "book";
+  // The sendouk opening is a Blender film, played like the palace one (the whole chest is the tap).
+  const film = kind === "palace" || kind === "sendouk";
+  const bare = bareDoor || kind === "sendouk";
   const audio = useRef<HTMLAudioElement>(null);
   const [fading, setFading] = useState(false);
   const finish = useCallback(() => {
     setFading(true);
     window.setTimeout(() => setState("open"), 650);
   }, []);
+
+  // "Revoir l'ouverture" at the bottom of the page closes the card again.
+  useEffect(() => {
+    if (bypass) return;
+    const replay = () => {
+      setFading(false);
+      setState("closed");
+    };
+    window.addEventListener(REPLAY_EVENT, replay);
+    return () => window.removeEventListener(REPLAY_EVENT, replay);
+  }, [bypass]);
 
   // The page stays still under the closed card.
   useEffect(() => {
@@ -93,9 +116,9 @@ export function SignatureGate({
     if (state !== "opening") return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     // the palace film ends the opening itself; the timer is only its safety net
-    const id = window.setTimeout(() => setState("open"), reduced ? 50 : kind === "palace" || kind === "portal" ? 12000 : 5600);
+    const id = window.setTimeout(() => setState("open"), reduced ? 50 : film || kind === "portal" ? 12000 : 5600);
     return () => window.clearTimeout(id);
-  }, [state, kind]);
+  }, [state, kind, film]);
 
   const open = useCallback(() => {
     if (audio.current) {
@@ -109,26 +132,35 @@ export function SignatureGate({
     <>
       {songUrl && <audio ref={audio} src={songUrl} preload="none" loop />}
       {children}
-      {petals && petals.length > 0 && state !== "closed" && !contained && !bypass && <Petals colors={petals} />}
+      {petals && petals.length > 0 && state !== "closed" && !contained && !bypass && <Petals colors={petals} shape={burst} />}
       {state !== "open" && (
         <div
           className={s.gate}
-          data-kind={kind}
+          data-kind={film ? "palace" : kind}
+          data-film={kind}
           data-state={state}
           data-fading={fading ? "" : undefined}
           data-contained={contained ? "" : undefined}
         >
           <div className={s.gateInner}>
-            {kind === "portal" && portal ? (
+            {ritual ? (
+              <>
+                <RitualStage
+                  kind={kind as "trace" | "book"}
+                  title={cardTitle}
+                  state={state}
+                  onOpen={open}
+                  label={sealLabel}
+                  monogram={monogram}
+                  sealSrc={sealSrc}
+                />
+                <div className={s.envHalfL}>{left}</div>
+                <div className={s.envHalfR}>{right}</div>
+              </>
+            ) : kind === "portal" && portal ? (
               <Portal folder={portal} playing={state === "opening"} onEnd={finish} />
-            ) : kind === "palace" && palace ? (
-              <PalaceFilm
-                folder={palace}
-                playing={state === "opening"}
-                onEnd={finish}
-                top={top}
-                bare={bareDoor}
-              />
+            ) : film && palace ? (
+              <PalaceFilm folder={palace} playing={state === "opening"} onEnd={finish} top={top} bare={bare} />
             ) : kind === "badge" ? (
               <div className={s.badgeBg} aria-hidden>
                 <span className={s.badgeGrid} />
@@ -230,21 +262,21 @@ export function SignatureGate({
                   <span className={s.badgeCode} aria-hidden />
                 </span>
               </button>
-            ) : kind === "palace" ? null : kind === "portal" ? (
+            ) : film ? null : kind === "portal" ? (
               <div className={`${s.gateTop} ${s.portalTop}`}>{top}</div>
             ) : (
               <div className={s.gateTop}>{top}</div>
             )}
-            {kind !== "badge" && (
+            {kind !== "badge" && !ritual && (
               <button
                 type="button"
                 className={s.seal}
-                data-bare={kind === "palace" && bareDoor ? "" : undefined}
+                data-bare={film && bare ? "" : undefined}
                 onClick={open}
                 aria-label={sealLabel}
                 disabled={state !== "closed"}
               >
-                {kind === "portal" || (kind === "palace" && bareDoor) ? null : kind === "door" || kind === "palace" ? (
+                {kind === "portal" || (film && bare) ? null : kind === "door" || film ? (
                   <Bow />
                 ) : (
                   (["a", "b"] as const).map((h) => (
@@ -464,7 +496,7 @@ function Portal({ folder, playing, onEnd }: { folder: string; playing: boolean; 
  * A burst of petals when the card opens, drifting down over the invitation and gone after a few seconds.
  * Drawn in CSS (no images); rendered only after the tap, so it costs nothing on the first load.
  */
-function Petals({ colors }: { colors: string[] }) {
+function Petals({ colors, shape = "petals" }: { colors: string[]; shape?: "petals" | "gems" | "dust" }) {
   const [done, setDone] = useState(false);
   useEffect(() => {
     const id = window.setTimeout(() => setDone(true), 7000);
@@ -474,19 +506,20 @@ function Petals({ colors }: { colors: string[] }) {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return [];
     let seed = 7;
     const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
-    return Array.from({ length: 34 }, (_, i) => ({
+    const dust = shape === "dust";
+    return Array.from({ length: dust ? 46 : shape === "gems" ? 26 : 34 }, (_, i) => ({
       x: rnd() * 100,
-      dx: (rnd() - 0.5) * 160,
-      size: 9 + rnd() * 12,
-      delay: 0.25 + rnd() * 1.4,
-      dur: 3.6 + rnd() * 2.4,
-      spin: (rnd() - 0.5) * 900,
+      dx: (rnd() - 0.5) * (dust ? 70 : 160),
+      size: dust ? 2.5 + rnd() * 4 : shape === "gems" ? 11 + rnd() * 9 : 9 + rnd() * 12,
+      delay: 0.25 + rnd() * (dust ? 2.4 : 1.4),
+      dur: dust ? 5.5 + rnd() * 3 : 3.6 + rnd() * 2.4,
+      spin: (rnd() - 0.5) * (dust ? 0 : 900),
       color: colors[i % colors.length],
     }));
   });
   if (done) return null;
   return (
-    <div className={s.petals} aria-hidden>
+    <div className={s.petals} data-shape={shape} aria-hidden>
       {items.map((p, i) => (
         <span
           key={i}
@@ -494,8 +527,9 @@ function Petals({ colors }: { colors: string[] }) {
             {
               left: `${p.x}%`,
               width: p.size,
-              height: p.size * 0.72,
+              height: shape === "petals" ? p.size * 0.72 : p.size,
               background: p.color,
+              color: p.color,
               animationDelay: `${p.delay}s`,
               animationDuration: `${p.dur}s`,
               "--dx": `${p.dx}px`,

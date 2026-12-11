@@ -1,1 +1,1 @@
-{ "samples": 48, "cover_samples": 128, "scale": 1.0, "script": "dar_film.py", "dest": "dar", "rev": "dar-v4-patio-new-fountain" }
+{ "samples": 32, "cover_samples": 96, "scale": 1.0, "script": "sendouk_film.py", "dest": "sendouk", "rev": "sendouk-v3-diamonds-empty" }
