@@ -16,6 +16,7 @@ import { PageLanterns } from "./Candle";
 import { ReplayOpening } from "./ReplayOpening";
 import { ScratchDate } from "./ScratchDate";
 import { Emblem } from "./Emblem";
+import { RevealArt } from "./RevealArt";
 import { SignatureCountdown } from "./SignatureCountdown";
 import { SignatureGate } from "./SignatureGate";
 import s from "./signature.module.css";
@@ -219,10 +220,15 @@ export function SignatureView({
                     {sg.scene && (
                       <div
                         className={s.heroScene}
-                        style={{ backgroundImage: `url(/signature/flora/${sg.scene}.webp)` }}
+                        style={{
+                          backgroundImage: `url(/signature/flora/${sg.scene}.webp)`,
+                          ...(sg.reveal.sceneOpacity ? { opacity: sg.reveal.sceneOpacity } : {}),
+                        }}
+                        data-strong={sg.reveal.sceneOpacity ? "" : undefined}
                         aria-hidden
                       />
                     )}
+                    {sg.reveal.art && <RevealArt kind={sg.reveal.art} />}
                     <Flora pieces={sg.flora.heroTop} eager />
                   </>
                 )}

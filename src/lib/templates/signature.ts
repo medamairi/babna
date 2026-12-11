@@ -974,7 +974,7 @@ const sidiBouSaid: SignatureStyle = {
 
 /** SG15 Djerba (Dec 8 2026): the island at the edges, in watercolour (fishing boat, flamingos of Guellala, palm, a white door under bougainvillea, the lagoon); no opening, the invitation shows at once. */
 const djerba: SignatureStyle = {
-  reveal: {},
+  reveal: { sceneOpacity: 0.85 },
   emblem: "fish",
   foil: ["#1E6B66", "#4FA39C", "#CFEDE8"],
   calFrame: {
@@ -1070,7 +1070,7 @@ const sahara: SignatureStyle = {
 
 /** SG18 Fil d'or: a gold line draws an arched medina door nail by nail; gold line art and harqus, few flowers. */
 const filDor: SignatureStyle = {
-  reveal: {},
+  reveal: { art: "door" },
   emblem: "door",
   calFrame: { kind: "arch", flora: corners("jasmine", 100, JASMINE_SOFT) },
   petals: ["#FFFFFF", "#F6EEDC", "#EAD9B4"],
@@ -1224,7 +1224,7 @@ const sendouk: SignatureStyle = {
  * opening (Mohamed, Dec 10: he did not like the henna tray opening, "remove it completely").
  */
 const henne: SignatureStyle = {
-  reveal: {},
+  reveal: { art: "harqus" },
   emblem: "star8",
   foil: ["#8E5A55", "#C98F86", "#F3D3CB"],
   calFrame: { kind: "harqus", flora: corners("orange-blossom", 100) },

@@ -3086,3 +3086,41 @@
   background: var(--sg-paper) url(/signature/grain.webp) 0 0 / 320px;
   background-blend-mode: multiply;
 }
+
+/* gold line scenes behind the reveal card (Fil d'or's doorway, Nuit du henné's lace) */
+.revealArt {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--sg-gold-2);
+  pointer-events: none;
+  z-index: 0;
+}
+.revealArt[data-kind="harqus"] {
+  color: color-mix(in srgb, var(--sg-foil-2, var(--sg-gold-2)) 85%, var(--sg-ink));
+  opacity: 0.75;
+}
+[data-motion="on"] .revealArt path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 2.4s cubic-bezier(0.45, 0, 0.25, 1) calc(var(--d, 0s) + 0.3s);
+}
+[data-motion="on"] .revealArt[data-in] path {
+  stroke-dashoffset: 0;
+}
+[data-motion="on"] .revealArt .revealDot {
+  opacity: 0;
+  transition: opacity 0.5s calc(var(--d, 0s) + 0.6s);
+}
+[data-motion="on"] .revealArt[data-in] .revealDot {
+  opacity: 1;
+}
+/* a watercolour scene shown at full strength behind the card (Djerba) */
+.heroScene[data-strong] {
+  inset: 0;
+  height: auto;
+  background-size: cover;
+  background-position: 50% 20%;
+  mask-image: linear-gradient(to bottom, black 70%, transparent 100%);
+}

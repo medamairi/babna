@@ -72,7 +72,15 @@ export interface SignatureStyle {
    *  full bleed with an arched card holding the icon, the invitation line, the names large and the date; the
    *  verse follows below. `bg` is an image path (none: the template's own flowers frame the card), `pos` its
    *  background-position, `tone` the card (light ivory or dark). */
-  reveal?: { bg?: string; pos?: string; card?: "light" | "dark" };
+  reveal?: {
+    bg?: string;
+    pos?: string;
+    card?: "light" | "dark";
+    /** A scene drawn in gold line behind the card (RevealArt). */
+    art?: "door" | "harqus";
+    /** Strength of the template's watercolour scene behind the card (default: its faint page opacity). */
+    sceneOpacity?: number;
+  };
   /** Small gold line icon above the invitation text that names the theme. */
   emblem?:
     | "rose"
