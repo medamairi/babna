@@ -29,7 +29,7 @@ export function RitualStage({ kind, state, onOpen, label, monogram, sealSrc, tit
   if (kind === "book") {
     return (
       <div className={r.stage} data-kind={kind} data-state={state}>
-        <Book title={title} monogram={monogram} onOpen={onOpen} label={label} state={state} />
+        <Book title={title} onOpen={onOpen} label={label} state={state} />
       </div>
     );
   }
@@ -244,13 +244,11 @@ function Corner({ pos }: { pos: "tl" | "tr" | "bl" | "br" }) {
 
 function Book({
   title,
-  monogram,
   onOpen,
   label,
   state,
 }: {
   title?: ReactNode;
-  monogram: string;
   onOpen: () => void;
   label: string;
   state: "closed" | "opening" | "open";
@@ -266,7 +264,6 @@ function Book({
           <svg viewBox="0 0 120 24" className={r.pageOrn}>
             <path d="M4 12 H48 M72 12 H116 M60 4 L68 12 L60 20 L52 12 Z" />
           </svg>
-          <span className={r.pageMono}>{monogram}</span>
         </div>
         {[0, 1, 2].map((i) => (
           <div key={i} className={r.leaf2} style={{ "--i": i } as CSSProperties} aria-hidden>
@@ -292,9 +289,6 @@ function Book({
             <span className={r.clasp} data-at="top" aria-hidden />
             <span className={r.clasp} data-at="bottom" aria-hidden />
             <span className={r.coverTitle}>{title}</span>
-            <span className={r.medal} aria-hidden>
-              <span>{monogram}</span>
-            </span>
           </button>
         </div>
       </div>

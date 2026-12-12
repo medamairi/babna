@@ -1300,7 +1300,8 @@ const hikayetna: SignatureStyle = {
   paper: "#F5EAD2",
   ink: "#2F2015",
   inkSoft: "#5E4A36",
-  gold: ["#7A5A2B", "#B8914F", "#E6C98C"],
+  // darker gold so the names read on the tan parchment (Dec 12)
+  gold: ["#5C3F18", "#8A642A", "#C9A55E"],
   ribbon: "#8E3A33",
   ribbonEdge: "#6B2621",
   seal: "gold",

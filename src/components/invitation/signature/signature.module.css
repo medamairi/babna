@@ -3064,70 +3064,48 @@
   height: 15px;
 }
 
-/* ---------- old book page (Hikayetna, Dec 10 2026). Mohamed's reference (a book opening onto its pages): a soft, warm
-   cream leaf, lighter in the middle, gently mottled with old age and toned golden towards the edges, with the
-   shadow of the binding along the gutter; no rules, spots or burnt rims ---------- */
+/* ---------- old book page (Hikayetna). Dec 12 2026, Mohamed's reference: an old stained parchment, burnt and torn at
+   the edges, inside an illuminated border with corner medallions. All drawn by us (design/signature/_generator/
+   parchment.py and public/signature/aged/*.svg): the tile, the burnt torn rims (as images and as masks), the border. */
 .root[data-aged] {
-  background-color: color-mix(in srgb, var(--sg-paper) 86%, #b08a50);
+  background-color: #efe6d3;
 }
 .root[data-aged] .page {
+  --rim: 30px;
+  padding-inline: 20px;
   background:
-    /* the gutter: the leaf curves into the binding on the spine side */
-    linear-gradient(
-      to right,
-      rgb(120 84 36 / 0.3),
-      rgb(120 84 36 / 0.1) 18px,
-      rgb(255 250 238 / 0.25) 42px,
-      transparent 90px,
-      transparent calc(100% - 60px),
-      rgb(150 110 55 / 0.16)
-    ),
-    /* large soft age mottling, like watercolour paper that has yellowed */
-    radial-gradient(ellipse 260px 200px at 18% 12%, rgb(205 165 100 / 0.16), transparent 70%),
-    radial-gradient(ellipse 300px 240px at 86% 38%, rgb(205 165 100 / 0.14), transparent 70%),
-    radial-gradient(ellipse 240px 220px at 12% 66%, rgb(205 165 100 / 0.12), transparent 70%),
-    radial-gradient(ellipse 280px 220px at 78% 90%, rgb(205 165 100 / 0.14), transparent 70%),
-    url(/signature/grain.webp) 0 0 / 320px,
-    var(--sg-paper);
-  background-size:
-    auto,
-    100% 1400px,
-    100% 1400px,
-    100% 1400px,
-    100% 1400px,
-    320px,
-    auto;
-  background-blend-mode: normal, normal, normal, normal, normal, multiply, normal;
-  box-shadow:
-    inset 0 0 60px rgb(176 132 70 / 0.22),
-    inset 0 0 14px rgb(150 110 55 / 0.14);
+    url(/signature/aged/edge-t.webp) left top / 512px var(--rim) repeat-x,
+    url(/signature/aged/edge-b.webp) left bottom / 512px var(--rim) repeat-x,
+    url(/signature/aged/edge-l.webp) left top / var(--rim) 512px repeat-y,
+    url(/signature/aged/edge-r.webp) right top / var(--rim) 512px repeat-y,
+    radial-gradient(ellipse 120% 60% at 50% 30%, rgb(255 246 220 / 0.22), transparent 70%),
+    url(/signature/aged/parchment.webp) 0 0 / 512px,
+    #d9c08e;
+  mask:
+    linear-gradient(#000 0 0) center / calc(100% - 2 * var(--rim)) calc(100% - 2 * var(--rim)) no-repeat,
+    url(/signature/aged/mask-t.png) left top / 512px var(--rim) repeat-x,
+    url(/signature/aged/mask-b.png) left bottom / 512px var(--rim) repeat-x,
+    url(/signature/aged/mask-l.png) left top / var(--rim) 512px repeat-y,
+    url(/signature/aged/mask-r.png) right top / var(--rim) 512px repeat-y;
+  filter: drop-shadow(0 6px 14px rgb(70 45 15 / 0.25));
 }
-:global([dir="rtl"]) .root[data-aged] .page,
-.root[data-aged][dir="rtl"] .page {
-  background-image:
-    linear-gradient(
-      to left,
-      rgb(120 84 36 / 0.3),
-      rgb(120 84 36 / 0.1) 18px,
-      rgb(255 250 238 / 0.25) 42px,
-      transparent 90px,
-      transparent calc(100% - 60px),
-      rgb(150 110 55 / 0.16)
-    ),
-    radial-gradient(ellipse 260px 200px at 82% 12%, rgb(205 165 100 / 0.16), transparent 70%),
-    radial-gradient(ellipse 300px 240px at 14% 38%, rgb(205 165 100 / 0.14), transparent 70%),
-    radial-gradient(ellipse 240px 220px at 88% 66%, rgb(205 165 100 / 0.12), transparent 70%),
-    radial-gradient(ellipse 280px 220px at 22% 90%, rgb(205 165 100 / 0.14), transparent 70%),
-    url(/signature/grain.webp);
-}
-.root[data-aged] .page::before {
-  /* the head of the leaf, a little more toned */
+.root[data-aged] .page::after {
+  /* the illuminated border: gold-ringed lapis roundels at the corners, a madder band with a gold vine between them */
   content: "";
   position: absolute;
-  inset: 0 0 auto;
-  height: 120px;
-  background: linear-gradient(to bottom, rgb(176 132 70 / 0.14), transparent);
+  inset: 24px 12px;
+  z-index: 3;
   pointer-events: none;
+  background:
+    url(/signature/aged/corner.svg) left top / 50px no-repeat,
+    url(/signature/aged/corner.svg) right top / 50px no-repeat,
+    url(/signature/aged/corner.svg) left bottom / 50px no-repeat,
+    url(/signature/aged/corner.svg) right bottom / 50px no-repeat,
+    url(/signature/aged/side-v.svg) 18px 0 / 14px 66px repeat-y,
+    url(/signature/aged/side-v.svg) calc(100% - 18px) 0 / 14px 66px repeat-y,
+    url(/signature/aged/side-h.svg) 0 18px / 66px 14px repeat-x,
+    url(/signature/aged/side-h.svg) 0 calc(100% - 18px) / 66px 14px repeat-x;
+  filter: drop-shadow(0 1px 0 rgb(60 35 10 / 0.3));
 }
 
 /* ---------- Sendouk (Dec 10 2026): the walnut chest film plays in the palace film player; the chest is the tap ---------- */

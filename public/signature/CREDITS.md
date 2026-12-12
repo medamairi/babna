@@ -74,3 +74,6 @@ portal/sbs5/ (Sidi Bou Saïd studded door, Dec 12 2026): the door, sandstone arc
 
 ## door/jasmin1, door/gala1, door/fil1 (Dec 12 2026)
 Modelled and rendered by Babna in Blender (design/signature/_generator/themed_doors.py, themes ivo, gala, fil). No photographs.
+
+## aged/ (Hikayetna parchment, Dec 12 2026)
+Generated and drawn by Babna: parchment tile and burnt torn rims from numpy noise (design/signature/_generator/parchment.py), illuminated border and corner medallion SVGs drawn by hand. No stock image (Mohamed's reference was only a mood).
