@@ -471,7 +471,7 @@ export function SignatureView({
               {sg.candles && <PageLanterns id="cdh" />}
             </header>
           )}
-          {sg.strip && <Strip name={sg.strip} soft={sg.stripSoft} />}
+          {/* no picture between the opening screen and the calendar (Mohamed, Dec 12) */}
 
           {/* 2. Calendar with the day in a heart, countdown */}
           {big && dp && (
