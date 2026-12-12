@@ -144,14 +144,15 @@
 /* the camera walks in while the card or door opens, like a guest stepping through (not the films nor the
    Sidi Bou door, which move their own camera) */
 .gate[data-state="opening"]:not([data-kind="palace"], [data-kind="portal"]) .gateInner {
-  animation: gateWalkIn 4.6s cubic-bezier(0.45, 0, 0.6, 1) 0.15s both;
+  /* no delay and a curve that already moves on the first frame: the step forward starts with the opening */
+  animation: gateWalkIn 5s cubic-bezier(0.3, 0.3, 0.55, 1) both;
 }
 @keyframes gateWalkIn {
   from {
     transform: scale(1);
   }
   to {
-    transform: scale(1.32);
+    transform: scale(1.38);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2454,7 +2455,7 @@
   animation: portalSwingR 3.8s cubic-bezier(0.42, 0, 0.3, 1) 0.3s both;
 }
 .gate[data-kind="portal"][data-light][data-state="opening"] .portalMove {
-  animation: portalLightMove 5.8s cubic-bezier(0.45, 0, 0.55, 1) 0.3s both;
+  animation: portalLightMove 5.8s linear 0.3s both;
 }
 .gate[data-kind="portal"][data-light][data-state="opening"] .portalLight {
   animation: portalLightFlood 5.4s ease-in-out 0.7s both;
@@ -2469,11 +2470,19 @@
 }
 /* the camera walks up to the door while it opens, then on through the doorway */
 @keyframes portalLightMove {
-  45% {
-    transform: scale(1.08);
+  /* moving from the very first frame of the swing, steadily, then on through the doorway */
+  0% {
+    transform: scale(1);
     opacity: 1;
+    animation-timing-function: cubic-bezier(0.3, 0.35, 0.6, 0.85);
+  }
+  45% {
+    transform: scale(1.38);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.35, 0.3, 0.7, 1);
   }
   80% {
+    transform: scale(2.2);
     opacity: 1;
   }
   to {
