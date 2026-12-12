@@ -937,7 +937,7 @@ const sidiBouSaid: SignatureStyle = {
   swatches: [],
   heart: "#D2508A",
   gate: "portal",
-  portal: "/signature/portal/sbs3",
+  portal: "/signature/portal/sbs4",
   portalLight: true,
   scene: "sbs-scene",
   strip: "sbs-strip",

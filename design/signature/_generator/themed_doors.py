@@ -687,11 +687,8 @@ def s2_facade():
     s2_stone_arch(st)
     P.box("lane", (W * 1.6, H / 2 + yb, 0.4), (0, (yb - 0.09 - H / 2) / 2 - 0.045, 0.0), stone("#D6CFC2"), bevel=0.01)
     # the flowers drawn for the front layer cast their shadows on the wall and the stone (they are not seen)
-    fl = os.environ.get("FRONT")
-    if fl:
-        o = P.image_plane(fl, W, (0.06, -0.08, 0.22))
-        o.visible_camera = False
-        o.visible_glossy = False
+    import sbs_flowers3d
+    sbs_flowers3d.build(cast_only=True)
 
 
 def s2_leaf(side):
@@ -730,7 +727,15 @@ def s2_leaf(side):
         P.cyl("keyplate", 0.03, 0.012, (kx, ky - 0.36, 0.006), ir, rot=(0, 0, 0), verts=24)
     # the stone arch and the wall stay out of the picture but shade the top of the leaf
     s2_stone_arch(sandstone(), cast_only=True)
+    import sbs_flowers3d
+    sbs_flowers3d.build(cast_only=True)
     return leaf
+
+
+def s2_front():
+    """The jasmine and bougainvillea alone, drawn over the door leaves in the page."""
+    import sbs_flowers3d
+    sbs_flowers3d.build(cast_only=False)
 
 
 # ------------------------------------------------------------------ rendering
@@ -763,3 +768,5 @@ if __name__ == "__main__":
         render_part("door-l.png", lambda: leaf(-1), warm)
     if "door-r" in only:
         render_part("door-r.png", lambda: leaf(1), warm)
+    if "front" in only and theme == "sbs2":
+        render_part("front.png", s2_front, warm)

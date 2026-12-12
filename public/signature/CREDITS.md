@@ -64,5 +64,5 @@ Quran text: Uthmani script from the Noble Qur'an Encyclopedia (quranenc.com), vi
 
 - pal-column (Palais Corinthian column) and sah-grove-l / sah-grove-r (Sahara oasis groves with a domed kiosk): modelled and rendered by Babna in Blender (design/signature/_generator/palais_column.py, sahara_grove.py), painted with figure_wc.py. Own work, no third-party source.
 
-portal/sbs3/ (Sidi Bou Saïd studded door, Dec 12 2026): the door, sandstone arch and wall are Babna's own Blender render (design/signature/_generator/themed_doors.py, theme sbs2); the jasmine and bougainvillea are Babna's own SVG drawing (sbs_door_svg.py, sbs_door_render.js).
-| portal/sbs3/view.webp | Supplied by the client for review; source and licence UNKNOWN (looks AI-generated). Must be replaced by a free-licence or Babna-made image before launch. | ? |
+portal/sbs4/ (Sidi Bou Saïd studded door, Dec 12 2026): the door, sandstone arch and wall are Babna's own Blender render (design/signature/_generator/themed_doors.py, theme sbs2); the jasmine and bougainvillea are modelled too (sbs_flowers3d.py).
+| portal/sbs4/view.webp | Supplied by the client for review; source and licence UNKNOWN (looks AI-generated). Must be replaced by a free-licence or Babna-made image before launch. | ? |
