@@ -27,6 +27,8 @@ interface Props {
   bareDoor?: boolean;
   /** Folder of a themed door (facade, two leaves, the view behind). */
   portal?: string;
+  /** Light floods through the opened door, then the place clears slowly (see SignatureStyle.portalLight). */
+  portalLight?: boolean;
   sealSrc: string;
   sealLabel: string;
   hint: string;
@@ -64,6 +66,7 @@ export function SignatureGate({
   palace,
   bareDoor = false,
   portal,
+  portalLight = false,
   sealSrc,
   sealLabel,
   hint,
@@ -140,6 +143,7 @@ export function SignatureGate({
           data-film={kind}
           data-state={state}
           data-fading={fading ? "" : undefined}
+          data-light={kind === "portal" && portalLight ? "" : undefined}
           data-contained={contained ? "" : undefined}
         >
           <div className={s.gateInner}>
@@ -158,7 +162,7 @@ export function SignatureGate({
                 <div className={s.envHalfR}>{right}</div>
               </>
             ) : kind === "portal" && portal ? (
-              <Portal folder={portal} playing={state === "opening"} onEnd={finish} />
+              <Portal folder={portal} light={portalLight} playing={state === "opening"} onEnd={finish} />
             ) : film && palace ? (
               <PalaceFilm folder={palace} playing={state === "opening"} onEnd={finish} top={top} bare={bare} />
             ) : kind === "badge" ? (
@@ -470,13 +474,13 @@ function PalaceFilm({
  * On the tap the leaves swing in slowly, the camera moves through the doorway and the view settles; about five
  * seconds, all CSS on four still images (no video, nothing heavy before the tap).
  */
-function Portal({ folder, playing, onEnd }: { folder: string; playing: boolean; onEnd: () => void }) {
+function Portal({ folder, light, playing, onEnd }: { folder: string; light: boolean; playing: boolean; onEnd: () => void }) {
   useEffect(() => {
     if (!playing) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const id = window.setTimeout(onEnd, reduced ? 50 : 5500);
+    const id = window.setTimeout(onEnd, reduced ? 50 : light ? 8400 : 5500);
     return () => window.clearTimeout(id);
-  }, [playing, onEnd]);
+  }, [playing, onEnd, light]);
   /* eslint-disable @next/next/no-img-element -- pre-rendered stills of the door, above the fold */
   return (
     <div className={s.portalStage} aria-hidden>
@@ -485,7 +489,9 @@ function Portal({ folder, playing, onEnd }: { folder: string; playing: boolean; 
         <img className={s.portalFacade} src={`${folder}/facade.webp`} alt="" fetchPriority="high" />
         <img className={`${s.portalLeaf} ${s.portalLeafL}`} src={`${folder}/door-l.webp`} alt="" fetchPriority="high" />
         <img className={`${s.portalLeaf} ${s.portalLeafR}`} src={`${folder}/door-r.webp`} alt="" fetchPriority="high" />
+        {light && <img className={s.portalFacade} src={`${folder}/front.webp`} alt="" fetchPriority="high" />}
       </div>
+      {light && <div className={s.portalLight} />}
       <div className={s.portalVeil} />
     </div>
   );

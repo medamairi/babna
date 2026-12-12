@@ -185,6 +185,8 @@ export interface SignatureStyle {
    * view.webp (the place seen through the door, also the hero's background).
    */
   portal?: string;
+  /** Portal opening where light floods through the doorway, then the place clears while the camera moves on (Sidi Bou, Dec 12). The folder also holds front.webp (flowers over the leaves). */
+  portalLight?: boolean;
   /** Section ornaments: the default gold flourish, or a band of harqus (henna line patterns) that draws itself. */
   ornament?: "flourish" | "harqus";
   /** Art-deco gold corners (pro events). */

@@ -2399,12 +2399,113 @@
 .gate[data-kind="portal"][data-fading] {
   animation: gateOut 0.9s ease forwards;
 }
+/* portal with light (Sidi Bou, Dec 12): the studded door opens, light floods through and covers everything,
+   then the street clears slowly out of the light while the camera keeps walking forward */
+.gate[data-kind="portal"][data-light] {
+  --door-x: 14.87%; /* 58 / 390 */
+  --door-y: 20.73%; /* 175 / 844 */
+  --door-w: 70.26%; /* 274 / 390 */
+  --door-h: 72.87%; /* 615 / 844 */
+  background: #f2f0eb;
+}
+.gate[data-kind="portal"][data-light] .seal {
+  border-radius: 999px 999px 0 0 / 50% 50% 0 0;
+}
+.gate[data-kind="portal"][data-light] .portalView {
+  transform: none;
+  transform-origin: 50% 62%;
+}
+.portalLight {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: 50% 57%;
+  background: radial-gradient(
+    circle at 50% 57%,
+    #fffdf7 0 30%,
+    rgb(255 251 238 / 0.92) 44%,
+    rgb(255 246 222 / 0.45) 58%,
+    rgb(255 244 218 / 0) 72%
+  );
+}
+.gate[data-kind="portal"][data-light][data-state="opening"] .portalLeafL {
+  animation: portalSwingL 2.8s cubic-bezier(0.45, 0, 0.25, 1) 0.25s both;
+}
+.gate[data-kind="portal"][data-light][data-state="opening"] .portalLeafR {
+  animation: portalSwingR 2.8s cubic-bezier(0.45, 0, 0.25, 1) 0.25s both;
+}
+.gate[data-kind="portal"][data-light][data-state="opening"] .portalMove {
+  animation: portalLightMove 3.2s cubic-bezier(0.4, 0, 0.6, 1) 0.2s both;
+}
+.gate[data-kind="portal"][data-light][data-state="opening"] .portalLight {
+  animation: portalLightFlood 6.4s cubic-bezier(0.4, 0, 0.3, 1) 0.5s both;
+}
+.gate[data-kind="portal"][data-light][data-state="opening"] .portalView {
+  animation:
+    portalCam 8.4s cubic-bezier(0.25, 0, 0.45, 1) 0.3s both,
+    portalClear 3.8s cubic-bezier(0.2, 0, 0.3, 1) 2.9s both;
+}
+.gate[data-kind="portal"][data-light][data-state="opening"] .portalVeil {
+  animation: portalVeil 1.6s ease-in-out 6.8s both;
+}
+@keyframes portalLightMove {
+  90% {
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.12);
+    opacity: 0;
+  }
+}
+@keyframes portalLightFlood {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  12% {
+    opacity: 0.75;
+    transform: scale(0.45);
+  }
+  32% {
+    opacity: 1;
+    transform: scale(1.5);
+  }
+  44% {
+    opacity: 1;
+    transform: scale(4.2);
+  }
+  to {
+    opacity: 0;
+    transform: scale(4.2);
+  }
+}
+@keyframes portalCam {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.2);
+  }
+}
+@keyframes portalClear {
+  from {
+    filter: brightness(1.75) saturate(0.35) blur(6px);
+  }
+  to {
+    filter: none;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .gate[data-kind="portal"][data-state="opening"] .portalLeafL,
   .gate[data-kind="portal"][data-state="opening"] .portalLeafR,
   .gate[data-kind="portal"][data-state="opening"] .portalMove,
   .gate[data-kind="portal"][data-state="opening"] .portalView,
-  .gate[data-kind="portal"][data-state="opening"] .portalVeil {
+  .gate[data-kind="portal"][data-state="opening"] .portalVeil,
+  .gate[data-kind="portal"][data-state="opening"] .portalLight {
+    animation: none;
+  }
+  .gate[data-kind="portal"][data-light][data-state="opening"] .portalStage * {
     animation: none;
   }
 }

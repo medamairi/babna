@@ -183,6 +183,7 @@ export function SignatureView({
         palace={sg.palace}
         bareDoor={sg.bareDoor}
         portal={sg.portal}
+        portalLight={sg.portalLight}
         sealSrc={`/signature/seal-${sg.seal}.webp`}
         sealLabel={t.openingLabels.seal}
         hint={

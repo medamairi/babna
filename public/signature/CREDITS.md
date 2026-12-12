@@ -63,3 +63,6 @@ Djerba and Sahara watercolours (flora/dje-*.webp, flora/sah-*.webp), painted the
 Quran text: Uthmani script from the Noble Qur'an Encyclopedia (quranenc.com), via npm quran-json 3.1.2.
 
 - pal-column (Palais Corinthian column) and sah-grove-l / sah-grove-r (Sahara oasis groves with a domed kiosk): modelled and rendered by Babna in Blender (design/signature/_generator/palais_column.py, sahara_grove.py), painted with figure_wc.py. Own work, no third-party source.
+
+portal/sbs2/ (Sidi Bou Saïd studded door, Dec 12 2026): the door, arch, wall, jasmine and bougainvillea are Babna's own SVG drawing (design/signature/_generator/sbs_door_svg.py, rendered by sbs_door_render.js).
+| portal/sbs2/view.webp | Supplied by the client for review; source and licence UNKNOWN (looks AI-generated). Must be replaced by a free-licence or Babna-made image before launch. | ? |
