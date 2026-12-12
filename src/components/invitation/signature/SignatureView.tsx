@@ -196,15 +196,15 @@ export function SignatureView({
                 : sg.filmHint === "window"
                   ? L.touchWindow
                   : L.touchEnter
-            : sg.gate === "sendouk"
-              ? L.touchLock
-              : sg.gate === "book"
-                ? L.touchBook
-                : sg.gate === "portal" || (sg.gate === "palace" && sg.bareDoor)
-                  ? L.touchDoor
-                  : sg.gate === "door" || sg.gate === "palace"
-                    ? L.touchBow
-                    : L.touchSeal
+              : sg.gate === "sendouk"
+                ? L.touchLock
+                : sg.gate === "book"
+                  ? L.touchBook
+                  : sg.gate === "portal" || (sg.gate === "palace" && sg.bareDoor)
+                    ? L.touchDoor
+                    : sg.gate === "door" || sg.gate === "palace"
+                      ? L.touchBow
+                      : L.touchSeal
         }
         skipLabel={t.skip}
         languages={languages}

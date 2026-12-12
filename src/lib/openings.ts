@@ -47,6 +47,9 @@ const TEMPLATE_OPENING: Record<string, OpeningKey> = {
   SG19: "seal", // Sendouk: 3D film, the walnut chest opens on the jewellery
   SG20: "seal", // Nuit du henné: no opening, the page shows at once
   SG21: "seal", // Hikayetna: the book of our story opens between candles
+  SG22: "seal", // L'écrin: Blender film, the ring box opens
+  SG23: "seal", // Hammam de la mariée: Blender film, into the marble hammam
+  SG24: "seal", // Chebbek: Blender film, the blue shutters open on the sea
   W1: "envelope", // Champagne: gold wax seal
   W2: "door", // Arche ivoire: the Babna arch
   W3: "veil", // Lune dorée

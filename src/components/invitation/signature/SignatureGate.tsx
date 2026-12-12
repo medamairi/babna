@@ -163,7 +163,9 @@ export function SignatureGate({
     <>
       {songUrl && <audio ref={audio} src={songUrl} preload="none" loop />}
       {children}
-      {petals && petals.length > 0 && state !== "closed" && !contained && !bypass && <Petals colors={petals} shape={burst} />}
+      {petals && petals.length > 0 && state !== "closed" && !contained && !bypass && (
+        <Petals colors={petals} shape={burst} />
+      )}
       {state !== "open" && (
         <div
           ref={gateRef}
@@ -207,7 +209,12 @@ export function SignatureGate({
                   <div key={side} className={`${s.slab} ${side === "L" ? s.slabL : s.slabR}`}>
                     {doorArt ? (
                       // eslint-disable-next-line @next/next/no-img-element -- pre-rendered slab, above the fold
-                      <img className={s.slabImg} src={`${doorArt}/door-${side === "L" ? "l" : "r"}.webp`} alt="" fetchPriority="high" />
+                      <img
+                        className={s.slabImg}
+                        src={`${doorArt}/door-${side === "L" ? "l" : "r"}.webp`}
+                        alt=""
+                        fetchPriority="high"
+                      />
                     ) : (
                       <svg className={s.slabArt} viewBox="0 0 200 844" preserveAspectRatio="xMidYMid slice" aria-hidden>
                         <DecoPanel />
@@ -225,7 +232,12 @@ export function SignatureGate({
                   <img className={s.portalFacade} src={`${doorArt}/facade.webp`} alt="" fetchPriority="high" />
                   {(["L", "R"] as const).map((side) => (
                     <div key={side} className={`${s.doorArtLeaf} ${side === "L" ? s.doorArtL : s.doorArtR}`}>
-                      <img className={s.portalLeaf} src={`${doorArt}/door-${side === "L" ? "l" : "r"}.webp`} alt="" fetchPriority="high" />
+                      <img
+                        className={s.portalLeaf}
+                        src={`${doorArt}/door-${side === "L" ? "l" : "r"}.webp`}
+                        alt=""
+                        fetchPriority="high"
+                      />
                       <span className={s.ribbon} />
                     </div>
                   ))}
@@ -527,7 +539,17 @@ function PalaceFilm({
  * On the tap the leaves swing in slowly, the camera moves through the doorway and the view settles; about five
  * seconds, all CSS on four still images (no video, nothing heavy before the tap).
  */
-function Portal({ folder, light, playing, onEnd }: { folder: string; light: boolean; playing: boolean; onEnd: () => void }) {
+function Portal({
+  folder,
+  light,
+  playing,
+  onEnd,
+}: {
+  folder: string;
+  light: boolean;
+  playing: boolean;
+  onEnd: () => void;
+}) {
   useEffect(() => {
     if (!playing) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
