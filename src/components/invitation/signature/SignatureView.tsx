@@ -190,6 +190,12 @@ export function SignatureView({
         hint={
           sg.gate === "badge"
             ? L.touchBadge
+            : sg.gate === "film"
+              ? sg.filmHint === "box"
+                ? L.touchBox
+                : sg.filmHint === "window"
+                  ? L.touchWindow
+                  : L.touchEnter
             : sg.gate === "sendouk"
               ? L.touchLock
               : sg.gate === "book"

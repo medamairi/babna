@@ -1,0 +1,8 @@
+{
+  "rev": "v1-ecrin-hammam-chebbek",
+  "films": [
+    { "script": "ecrin_film.py", "dest": "ecrin", "samples": 48, "cover_samples": 128, "scale": 1.0, "chunk": 10 },
+    { "script": "hammam_film.py", "dest": "hammam", "samples": 32, "cover_samples": 64, "scale": 0.8, "chunk": 4 },
+    { "script": "chebbek_film.py", "dest": "chebbek", "samples": 48, "cover_samples": 128, "scale": 1.0, "chunk": 10 }
+  ]
+}

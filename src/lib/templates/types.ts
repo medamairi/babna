@@ -176,7 +176,10 @@ export interface SignatureStyle {
     | "trace"
     | "sendouk"
     | "book"
+    | "film"
     | "none";
+  /** Tap hint of the "film" gate (a Blender opening film in `palace`): the ring box, a room to enter, a window. */
+  filmHint?: "box" | "enter" | "window";
   /** Rendered entrance (public/signature/<folder>/hall, door-l, door-r, frame .webp) for the palace gate. */
   palace?: string;
   /**
