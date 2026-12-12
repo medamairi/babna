@@ -56,6 +56,9 @@ type State = "closed" | "opening" | "open";
  * the two panels swing open and the invitation, already underneath, shows through. The envelope variant lifts
  * a pointed flap and slides the envelope down, so the invitation reads as the card pulled out of it. CSS only.
  */
+/** Speed of the drawn openings: 0.65 stretches the ~5.5 s cards to the ~8.5 s of the Sidi Bou door. */
+const OPENING_RATE = 0.65;
+
 export function SignatureGate({
   kind = "gatefold",
   left,
@@ -119,8 +122,28 @@ export function SignatureGate({
     if (state !== "opening") return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     // the palace film ends the opening itself; the timer is only its safety net
-    const id = window.setTimeout(() => setState("open"), reduced ? 50 : film || kind === "portal" ? 15000 : 5600);
+    const id = window.setTimeout(
+      () => setState("open"),
+      reduced ? 50 : film || kind === "portal" ? 15000 : Math.ceil(5600 / OPENING_RATE),
+    );
     return () => window.clearTimeout(id);
+  }, [state, kind, film]);
+
+  // Every drawn opening plays at the unhurried pace of the Sidi Bou door (Mohamed, Dec 12): all the CSS animations and
+  // transitions of the card are slowed together, so their timings stay in step. Films and the Sidi Bou door keep their own.
+  const gateRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (state !== "opening" || film || kind === "portal") return;
+    const slow = () =>
+      gateRef.current?.getAnimations({ subtree: true }).forEach((a) => {
+        if (a.playbackRate === 1) a.playbackRate = OPENING_RATE;
+      });
+    const raf = requestAnimationFrame(slow);
+    const ids = [60, 250, 800, 2000].map((t) => window.setTimeout(slow, t));
+    return () => {
+      cancelAnimationFrame(raf);
+      ids.forEach((i) => window.clearTimeout(i));
+    };
   }, [state, kind, film]);
 
   const open = useCallback(() => {
@@ -138,6 +161,7 @@ export function SignatureGate({
       {petals && petals.length > 0 && state !== "closed" && !contained && !bypass && <Petals colors={petals} shape={burst} />}
       {state !== "open" && (
         <div
+          ref={gateRef}
           className={s.gate}
           data-kind={film ? "palace" : kind}
           data-film={kind}

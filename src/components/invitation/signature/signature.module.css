@@ -141,6 +141,24 @@
 .gate[data-state="opening"] .gateInner::before {
   opacity: 0;
 }
+/* the camera walks in while the card or door opens, like a guest stepping through (not the films nor the
+   Sidi Bou door, which move their own camera) */
+.gate[data-state="opening"]:not([data-kind="palace"], [data-kind="portal"]) .gateInner {
+  animation: gateWalkIn 4.6s cubic-bezier(0.45, 0, 0.6, 1) 0.15s both;
+}
+@keyframes gateWalkIn {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.32);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gate[data-state="opening"] .gateInner {
+    animation: none;
+  }
+}
 .flap {
   position: absolute;
   top: 0;
