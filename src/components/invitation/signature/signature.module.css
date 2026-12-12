@@ -2402,10 +2402,10 @@
 /* portal with light (Sidi Bou, Dec 12): the studded door opens, light floods through and covers everything,
    then the street clears slowly out of the light while the camera keeps walking forward */
 .gate[data-kind="portal"][data-light] {
-  --door-x: 14.87%; /* 58 / 390 */
-  --door-y: 20.73%; /* 175 / 844 */
-  --door-w: 70.26%; /* 274 / 390 */
-  --door-h: 72.87%; /* 615 / 844 */
+  --door-x: 16.67%; /* 65 / 390 */
+  --door-y: 23.7%; /* 200 / 844 */
+  --door-w: 66.67%; /* 260 / 390 */
+  --door-h: 63.98%; /* 540 / 844 */
   background: #f2f0eb;
 }
 .gate[data-kind="portal"][data-light] .seal {
@@ -2423,31 +2423,31 @@
   transform-origin: 50% 57%;
   background: radial-gradient(
     circle at 50% 57%,
-    rgb(255 253 246 / 0.8) 0,
-    rgb(255 251 238 / 0.55) 22%,
-    rgb(255 246 222 / 0.2) 42%,
-    rgb(255 244 218 / 0) 62%
+    rgb(255 252 242 / 0.95) 0,
+    rgb(255 250 236 / 0.8) 24%,
+    rgb(255 246 224 / 0.42) 44%,
+    rgb(255 244 218 / 0) 66%
   );
 }
 .gate[data-kind="portal"][data-light][data-state="opening"] .portalLeafL {
-  animation: portalSwingL 4.6s cubic-bezier(0.42, 0, 0.3, 1) 0.3s both;
+  animation: portalSwingL 3.8s cubic-bezier(0.42, 0, 0.3, 1) 0.3s both;
 }
 .gate[data-kind="portal"][data-light][data-state="opening"] .portalLeafR {
-  animation: portalSwingR 4.6s cubic-bezier(0.42, 0, 0.3, 1) 0.3s both;
+  animation: portalSwingR 3.8s cubic-bezier(0.42, 0, 0.3, 1) 0.3s both;
 }
 .gate[data-kind="portal"][data-light][data-state="opening"] .portalMove {
-  animation: portalLightMove 7.6s cubic-bezier(0.45, 0, 0.55, 1) 0.3s both;
+  animation: portalLightMove 5.8s cubic-bezier(0.45, 0, 0.55, 1) 0.3s both;
 }
 .gate[data-kind="portal"][data-light][data-state="opening"] .portalLight {
-  animation: portalLightFlood 7.4s ease-in-out 0.8s both;
+  animation: portalLightFlood 5.4s ease-in-out 0.7s both;
 }
 .gate[data-kind="portal"][data-light][data-state="opening"] .portalView {
   animation:
-    portalCam 12s cubic-bezier(0.25, 0, 0.45, 1) 0.3s both,
-    portalClear 5s cubic-bezier(0.3, 0, 0.3, 1) 3.6s both;
+    portalCam 8.4s cubic-bezier(0.25, 0, 0.45, 1) 0.3s both,
+    portalClear 3.2s cubic-bezier(0.3, 0, 0.3, 1) 3.1s both;
 }
 .gate[data-kind="portal"][data-light][data-state="opening"] .portalVeil {
-  animation: portalVeil 2s ease-in-out 10s both;
+  animation: portalVeil 1.4s ease-in-out 6.6s both;
 }
 /* the camera walks up to the door while it opens, then on through the doorway */
 @keyframes portalLightMove {
@@ -2464,22 +2464,22 @@
   }
 }
 @keyframes portalLightFlood {
-  /* only a soft glow through the doorway, never a white flash */
+  /* a warm light pours through the doorway and softly veils the place, never a hard white flash */
   0% {
     opacity: 0;
-    transform: scale(0.5);
+    transform: scale(0.45);
   }
-  45% {
-    opacity: 0.55;
-    transform: scale(1.2);
+  30% {
+    opacity: 0.7;
+    transform: scale(1.1);
   }
-  70% {
-    opacity: 0.4;
-    transform: scale(1.8);
+  52% {
+    opacity: 0.85;
+    transform: scale(2.6);
   }
   to {
     opacity: 0;
-    transform: scale(2.2);
+    transform: scale(3);
   }
 }
 @keyframes portalCam {
@@ -2492,7 +2492,7 @@
 }
 @keyframes portalClear {
   from {
-    filter: brightness(1.22) saturate(0.75) blur(3px);
+    filter: brightness(1.4) saturate(0.6) blur(4px);
   }
   to {
     filter: none;

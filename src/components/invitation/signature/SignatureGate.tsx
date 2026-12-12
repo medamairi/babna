@@ -478,7 +478,7 @@ function Portal({ folder, light, playing, onEnd }: { folder: string; light: bool
   useEffect(() => {
     if (!playing) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const id = window.setTimeout(onEnd, reduced ? 50 : light ? 12000 : 5500);
+    const id = window.setTimeout(onEnd, reduced ? 50 : light ? 8000 : 5500);
     return () => window.clearTimeout(id);
   }, [playing, onEnd, light]);
   /* eslint-disable @next/next/no-img-element -- pre-rendered stills of the door, above the fold */

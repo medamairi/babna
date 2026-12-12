@@ -420,12 +420,6 @@ def front():
         '<defs><radialGradient id="jas" cx="50%" cy="85%" r="80%">'
         '<stop offset="0" stop-color="#fff6d8"/><stop offset=".5" stop-color="#ffffff"/><stop offset="1" stop-color="#ece8ec"/></radialGradient></defs>'
     ]
-    # imposts: the little carved blocks where the arch starts (in front of the leaves)
-    for x in (DX0 - STONE, DX1 - 4):
-        o.append(f'<rect x="{x}" y="{SPRING - 7}" width="{STONE + 4}" height="14" fill="url(#stoneG)" filter="url(#stone)"/>')
-        o.append(f'<rect x="{x}" y="{SPRING - 7}" width="{STONE + 4}" height="2" fill="#f3e2c0"/>')
-        o.append(f'<rect x="{x}" y="{SPRING + 5}" width="{STONE + 4}" height="2" fill="#8a6a43" opacity=".6"/>')
-
     # jasmine: from the top-left corner, over the arch and down the left jamb
     J = []
     J.append(bezier((-10, 40), (60, 60), (120, 110), (175, 150), 60))

@@ -502,9 +502,241 @@ def dar_leaf(side):
     # a heavy ring knocker on each leaf, and the little wicket door's knocker on the left
     knocker(cx, fy - 0.45, 0.0, ir, r=0.07)
 
+
+# ------------------------------------------------------------------ Sidi Bou Saïd v2 (Dec 12 2026, after Mohamed's reference)
+# A blue arched double door studded in stars, horseshoe niches and lancets, in a thick carved sandstone arch.
+# Geometry in phone pixels (390 x 844, y down), converted to metres here. The stud motifs come from
+# sbs_door_svg.py (the same drawing as the flat version), mapped onto this door.
+S2_X0, S2_X1, S2_TOP, S2_BOT, S2_STONE = 65.0, 325.0, 200.0, 740.0, 44.0
+S2_HALF = (S2_X1 - S2_X0) / 2
+S2_SPRING = S2_TOP + S2_HALF
+S2_BLUE = "#1474BF"
+
+
+def px(x, y):
+    return ((x - 195.0) * P.PX, (422.0 - y) * P.PX)
+
+
+def weathered_paint(color, worn="#8FB9D6", wood="#7A6650"):
+    """Old gloss paint on planks: grain in the relief, chalky worn patches, bare wood where it flaked."""
+    m = P.mat("wpaint_" + color, color, 0.55, coat=0.12)
+    nt = m.node_tree
+    b = nt.nodes["Principled BSDF"]
+    wave = nt.nodes.new("ShaderNodeTexWave")
+    wave.wave_type = "BANDS"
+    wave.bands_direction = "X"
+    wave.inputs["Scale"].default_value = 22
+    wave.inputs["Distortion"].default_value = 6
+    wave.inputs["Detail"].default_value = 8
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    mp = nt.nodes.new("ShaderNodeMapping")
+    mp.inputs["Scale"].default_value = (6.0, 0.8, 1.0)
+    nt.links.new(tc.outputs["Object"], mp.inputs["Vector"])
+    n = nt.nodes.new("ShaderNodeTexNoise")
+    nt.links.new(mp.outputs["Vector"], n.inputs["Vector"])
+    n.inputs["Scale"].default_value = 3
+    n.inputs["Detail"].default_value = 14
+    n.inputs["Roughness"].default_value = 0.68
+    # chalky lighter paint in broad patches
+    r1 = nt.nodes.new("ShaderNodeMapRange")
+    r1.inputs["From Min"].default_value = 0.5
+    r1.inputs["From Max"].default_value = 0.72
+    nt.links.new(n.outputs["Fac"], r1.inputs["Value"])
+    m1 = nt.nodes.new("ShaderNodeMix")
+    m1.data_type = "RGBA"
+    m1.inputs["A"].default_value = P.srgb(color)
+    m1.inputs["B"].default_value = P.srgb(worn)
+    r1b = nt.nodes.new("ShaderNodeMath")
+    r1b.operation = "MULTIPLY"
+    r1b.inputs[1].default_value = 0.28
+    nt.links.new(r1.outputs["Result"], r1b.inputs[0])
+    nt.links.new(r1b.outputs["Value"], m1.inputs["Factor"])
+    # flakes: small spots of bare wood
+    n2 = nt.nodes.new("ShaderNodeTexNoise")
+    n2.inputs["Scale"].default_value = 38
+    n2.inputs["Detail"].default_value = 6
+    r2 = nt.nodes.new("ShaderNodeMapRange")
+    r2.inputs["From Min"].default_value = 0.68
+    r2.inputs["From Max"].default_value = 0.72
+    nt.links.new(n2.outputs["Fac"], r2.inputs["Value"])
+    m2 = nt.nodes.new("ShaderNodeMix")
+    m2.data_type = "RGBA"
+    nt.links.new(m1.outputs["Result"], m2.inputs["A"])
+    m2.inputs["B"].default_value = P.srgb(wood)
+    nt.links.new(r2.outputs["Result"], m2.inputs["Factor"])
+    # grain darkens the paint a little in its furrows
+    m3 = nt.nodes.new("ShaderNodeMix")
+    m3.data_type = "RGBA"
+    m3.blend_type = "MULTIPLY"
+    m3.inputs["Factor"].default_value = 0.12
+    nt.links.new(m2.outputs["Result"], m3.inputs["A"])
+    nt.links.new(wave.outputs["Color"], m3.inputs["B"])
+    nt.links.new(m3.outputs["Result"], b.inputs["Base Color"])
+    add = nt.nodes.new("ShaderNodeMath")
+    add.operation = "ADD"
+    nt.links.new(wave.outputs["Fac"], add.inputs[0])
+    nt.links.new(r2.outputs["Result"], add.inputs[1])
+    bu = nt.nodes.new("ShaderNodeBump")
+    bu.inputs["Strength"].default_value = 0.35
+    bu.inputs["Distance"].default_value = 0.003
+    nt.links.new(add.outputs["Value"], bu.inputs["Height"])
+    nt.links.new(bu.outputs["Normal"], b.inputs["Normal"])
+    return m
+
+
+def sandstone():
+    """Carved yellow sandstone (kadhal): warm, porous, with darker veins and weathered pits."""
+    m = P.mat("sandstone", "#D9B98A", 0.88)
+    nt = m.node_tree
+    b = nt.nodes["Principled BSDF"]
+    n = nt.nodes.new("ShaderNodeTexNoise")
+    n.inputs["Scale"].default_value = 6
+    n.inputs["Detail"].default_value = 15
+    n.inputs["Roughness"].default_value = 0.72
+    cr = nt.nodes.new("ShaderNodeValToRGB")
+    cr.color_ramp.elements[0].position = 0.35
+    cr.color_ramp.elements[0].color = P.srgb("#B08655")
+    cr.color_ramp.elements[1].position = 0.7
+    cr.color_ramp.elements[1].color = P.srgb("#EBD5AA")
+    nt.links.new(n.outputs["Fac"], cr.inputs["Fac"])
+    nt.links.new(cr.outputs["Color"], b.inputs["Base Color"])
+    n2 = nt.nodes.new("ShaderNodeTexNoise")
+    n2.inputs["Scale"].default_value = 160
+    n2.inputs["Detail"].default_value = 4
+    add = nt.nodes.new("ShaderNodeMath")
+    add.operation = "ADD"
+    nt.links.new(n.outputs["Fac"], add.inputs[0])
+    nt.links.new(n2.outputs["Fac"], add.inputs[1])
+    bu = nt.nodes.new("ShaderNodeBump")
+    bu.inputs["Strength"].default_value = 0.45
+    bu.inputs["Distance"].default_value = 0.006
+    nt.links.new(add.outputs["Value"], bu.inputs["Height"])
+    nt.links.new(bu.outputs["Normal"], b.inputs["Normal"])
+    return m
+
+
+def wedge(name, cx, cy, r0, r1, a0, a1, z0, z1, m, seg=8):
+    """A voussoir: the stone between two radii and two angles (metres, angles in radians)."""
+    pts_in = [(cx + r0 * math.cos(a0 + (a1 - a0) * i / seg), cy + r0 * math.sin(a0 + (a1 - a0) * i / seg)) for i in range(seg + 1)]
+    pts_out = [(cx + r1 * math.cos(a0 + (a1 - a0) * i / seg), cy + r1 * math.sin(a0 + (a1 - a0) * i / seg)) for i in range(seg + 1)]
+    ring = pts_in + pts_out[::-1]
+    n = len(ring)
+    verts = [(x, y, z0) for x, y in ring] + [(x, y, z1) for x, y in ring]
+    faces = [list(range(n))[::-1], list(range(n, 2 * n))]
+    for i in range(n):
+        j = (i + 1) % n
+        faces.append([i, j, n + j, n + i])
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(verts, [], faces)
+    me.update()
+    o = P.link(bpy.data.objects.new(name, me))
+    mod = o.modifiers.new("b", "BEVEL")
+    mod.width = 0.008
+    mod.segments = 3
+    o.data.materials.append(m)
+    for f in o.data.polygons:
+        f.use_smooth = True
+    return o
+
+
+def s2_stone_arch(st, cast_only=False):
+    """The sandstone surround: voussoirs, a keystone, imposts and jamb blocks, standing proud of the wall."""
+    objs = []
+    cx, cy = px(195, S2_SPRING)
+    r0, r1 = S2_HALF * P.PX + 0.004, (S2_HALF + S2_STONE) * P.PX
+    n = 13
+    gap = 0.004
+    for i in range(n):
+        a0 = math.pi * i / n
+        a1 = math.pi * (i + 1) / n
+        g = gap / r1
+        extra = 0.025 if i == n // 2 else 0.0  # the keystone stands a little prouder
+        objs.append(wedge("vous", cx, cy, r0, r1 + extra, a0 + g, a1 - g, -0.06, 0.07 + extra * 0.6, st))
+    # jambs: blocks of alternating height
+    x_in = S2_HALF * P.PX + 0.004
+    x_out = (S2_HALF + S2_STONE) * P.PX
+    yb = px(0, S2_BOT)[1]
+    y = cy
+    k = 0
+    while y > yb + 0.01:
+        h = 0.24 if k % 2 == 0 else 0.19
+        h = min(h, y - yb)
+        for s in (-1, 1):
+            o = P.box("jamb", (x_out - x_in - gap, h - gap, 0.13), (s * (x_in + x_out) / 2, y - h / 2, 0.005), st, bevel=0.008)
+            objs.append(o)
+        y -= h
+        k += 1
+    # imposts: carved blocks where the arch springs
+    for s in (-1, 1):
+        objs.append(P.box("impost", (x_out - x_in + 0.05, 0.07, 0.17), (s * ((x_in + x_out) / 2 + 0.02), cy - 0.035, 0.02), st, bevel=0.012))
+    # threshold
+    objs.append(P.box("sill", (2 * x_out + 0.12, 0.09, 0.32), (0, yb - 0.045, 0.06), st, bevel=0.01))
+    if cast_only:
+        for o in objs:
+            o.visible_camera = False
+    return objs
+
+
+def s2_facade():
+    wall = plaster("#F6F4EF", 0.16)
+    _, ys = px(0, S2_SPRING)
+    _, yb = px(0, S2_BOT)
+    x0, x1 = px(S2_X0, 0)[0], px(S2_X1, 0)[0]
+    wall_with_hole(wall, arch_cutter(x0, x1, yb - 0.6, ys, depth=2))
+    st = sandstone()
+    s2_stone_arch(st)
+    P.box("lane", (W * 1.6, H / 2 + yb, 0.4), (0, (yb - 0.09 - H / 2) / 2 - 0.045, 0.0), stone("#D6CFC2"), bevel=0.01)
+    # the flowers drawn for the front layer cast their shadows on the wall and the stone (they are not seen)
+    fl = os.environ.get("FRONT")
+    if fl:
+        o = P.image_plane(fl, W, (0.06, -0.08, 0.22))
+        o.visible_camera = False
+        o.visible_glossy = False
+
+
+def s2_leaf(side):
+    blue = weathered_paint(S2_BLUE)
+    ir = iron()
+    x0, x1 = px(S2_X0, 0)[0], px(S2_X1, 0)[0]
+    _, ys = px(0, S2_SPRING)
+    _, yt = px(0, S2_TOP)
+    _, yb = px(0, S2_BOT)
+    lw = (x1 - x0) / 2
+    planks = []
+    n = 5
+    pw = lw / n
+    for i in range(n):
+        x = side * (i * pw + pw / 2)
+        planks.append(P.box("plank", (pw - 0.004, yt - yb + 0.1, 0.07), (x, (yt + yb) / 2, -0.035), blue, bevel=0.004))
+    leaf = intersect_with(planks, arch_cutter(x0 + 0.004, x1 - 0.004, yb + 0.002, ys, z=0, depth=1))
+    # studs with real relief: domed iron heads
+    import sbs_door_svg as D
+    b = Batch()
+    sx = S2_HALF / D.HALF
+    sy = (S2_BOT - S2_TOP) / (D.DBOT - D.DTOP)
+    for X, Y in D.leaf_studs(side):
+        x = 195 + (X - 195) * sx
+        y = S2_TOP + (Y - D.DTOP) * sy
+        mx, my = px(x, y)
+        stud(b, mx, my, 0.004, 0.0105, ir)
+    for k in (346, 712):  # a big boss in the middle of each rosette
+        lx = (D.DX0 + D.CX) / 2 if side < 0 else (D.CX + D.DX1) / 2
+        mx, my = px(195 + (lx - 195) * sx, S2_TOP + (k - D.DTOP) * sy)
+        stud(b, mx, my, 0.006, 0.016, ir)
+    b.flush()
+    if side > 0:
+        kx, ky = px(195 + 34 * sx, S2_TOP + (486 - D.DTOP) * sy)
+        knocker(kx, ky - 0.05, 0.0, ir, r=0.075)
+        P.cyl("keyplate", 0.03, 0.012, (kx, ky - 0.36, 0.006), ir, rot=(0, 0, 0), verts=24)
+    # the stone arch and the wall stay out of the picture but shade the top of the leaf
+    s2_stone_arch(sandstone(), cast_only=True)
+    return leaf
+
+
 # ------------------------------------------------------------------ rendering
 THEMES = {"sbs": (sbs_facade, sbs_leaf, True), "dje": (dje_facade, dje_leaf, True),
-          "sah": (sah_facade, sah_leaf, True), "dar": (dar_facade, dar_leaf, True)}
+          "sah": (sah_facade, sah_leaf, True), "dar": (dar_facade, dar_leaf, True),
+          "sbs2": (s2_facade, s2_leaf, True)}
 
 
 def render_part(name, build, warm):
