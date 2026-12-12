@@ -64,5 +64,10 @@ Quran text: Uthmani script from the Noble Qur'an Encyclopedia (quranenc.com), vi
 
 - pal-column (Palais Corinthian column) and sah-grove-l / sah-grove-r (Sahara oasis groves with a domed kiosk): modelled and rendered by Babna in Blender (design/signature/_generator/palais_column.py, sahara_grove.py), painted with figure_wc.py. Own work, no third-party source.
 
-portal/sbs4/ (Sidi Bou Saïd studded door, Dec 12 2026): the door, sandstone arch and wall are Babna's own Blender render (design/signature/_generator/themed_doors.py, theme sbs2); the jasmine and bougainvillea are modelled too (sbs_flowers3d.py).
-| portal/sbs4/view.webp | Supplied by the client for review; source and licence UNKNOWN (looks AI-generated). Must be replaced by a free-licence or Babna-made image before launch. | ? |
+portal/sbs5/ (Sidi Bou Saïd studded door, Dec 12 2026): the door, sandstone arch and wall are Babna's own Blender render (design/signature/_generator/themed_doors.py, theme sbs2); the leaves and stems around it are modelled too (sbs_flowers3d.py). The jasmine and bougainvillea blooms are cut out of these photographs from Wikimedia Commons (cut out, recoloured and arranged by sbs_flowers_photo.py; each adaptation is shared under the same licence as its source):
+| portal/sbs5/front.webp (bougainvillea) | commons.wikimedia.org/wiki/File:Bougainvillea_in_Khezershahr.png | خودم, CC0 1.0 |
+| portal/sbs5/front.webp (bougainvillea) | commons.wikimedia.org/wiki/File:(Bougainvillea_glabra)_at_Bakkannapalem.JPG | Adityamadhav83, CC BY-SA (version on the file page) |
+| portal/sbs5/front.webp (bougainvillea) | commons.wikimedia.org/wiki/File:PinkFlowerz.png | Amna Tauqeer, CC BY-SA (version on the file page) |
+| portal/sbs5/front.webp (jasmine) | commons.wikimedia.org/wiki/File:Jasminum_azoricum_kz1.jpg | Krzysztof Ziarnek, Kenraiz, CC BY-SA (version on the file page) |
+| portal/sbs5/front.webp (jasmine) | commons.wikimedia.org/wiki/File:Trachelospermum_jasminoides_flowers.jpg | Broc, CC BY-SA (version on the file page) |
+| portal/sbs5/view.webp | Supplied by the client for review; source and licence UNKNOWN (looks AI-generated). Must be replaced by a free-licence or Babna-made image before launch. | ? |

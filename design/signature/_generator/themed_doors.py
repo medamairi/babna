@@ -733,9 +733,14 @@ def s2_leaf(side):
 
 
 def s2_front():
-    """The jasmine and bougainvillea alone, drawn over the door leaves in the page."""
+    """The jasmine and bougainvillea alone, drawn over the door leaves in the page.
+    PETALS=0: leaves and stems only, and the flower spots written to <out>/spots.json for the photo flowers."""
+    import json
     import sbs_flowers3d
-    sbs_flowers3d.build(cast_only=False)
+    petals = os.environ.get("PETALS", "1") != "0"
+    sbs_flowers3d.build(cast_only=False, petals=petals)
+    with open(os.path.join(out, "spots.json"), "w") as fh:
+        json.dump([(k, x / P.PX + 195, 422 - y / P.PX, z) for k, x, y, z, _ in sbs_flowers3d.SPOTS], fh)
 
 
 # ------------------------------------------------------------------ rendering

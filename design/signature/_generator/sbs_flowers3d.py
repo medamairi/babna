@@ -190,8 +190,13 @@ GREENS = ["#3B6B2A", "#4C7E33", "#2F5A22", "#5A8E3C", "#44752F"]
 WHITES = ["#FFFFFF", "#FBF8F4", "#F7F1F1", "#FFFDF8"]
 
 
-def build(cast_only=False, seed=1212):
+SPOTS = []  # (kind, x, y, z, size): where the photographed flowers go (see sbs_flowers_photo.py)
+
+
+def build(cast_only=False, seed=1212, petals=True):
+    """petals=False: only the leaves and stems; flower positions are still recorded in SPOTS."""
     rng = random.Random(seed)
+    SPOTS.clear()
     bm = Mesh("bougain")
     jm = Mesh("jasmine")
     lm = Mesh("leaves")
@@ -212,6 +217,7 @@ def build(cast_only=False, seed=1212):
         lm.add(kind, M, tuple(min(1, ch * k) for ch in c))
 
     def add_bougain(x, y, z):
+        SPOTS.append(("b", x, y, z, 1.0))
         face = Vector((rng.uniform(-0.6, 0.6), rng.uniform(-0.5, 0.4), 1.0)).normalized()
         R = Vector((0, 0, 1)).rotation_difference(face).to_matrix().to_4x4()
         s = rng.uniform(0.8, 1.2)
@@ -227,6 +233,7 @@ def build(cast_only=False, seed=1212):
         cm.add("jas", Matrix.Translation((x, y, z + 0.004)) @ R @ Matrix.Rotation(-1.5, 4, "X") @ Matrix.Scale(0.35, 4), srgb("#F4EBC8"))
 
     def add_jasmine(x, y, z):
+        SPOTS.append(("j", x, y, z, 1.0))
         face = Vector((rng.uniform(-0.5, 0.5), rng.uniform(-0.5, 0.5), 1.0)).normalized()
         R = Vector((0, 0, 1)).rotation_difference(face).to_matrix().to_4x4()
         s = rng.uniform(0.85, 1.15)
@@ -240,6 +247,7 @@ def build(cast_only=False, seed=1212):
         cm.add("jas", Matrix.Translation((x, y, z + 0.002)) @ R @ Matrix.Scale(0.16, 4), srgb("#E6D27A"))
 
     def bud(x, y, z):
+        SPOTS.append(("u", x, y, z, 1.0))
         d = Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(0.3, 1)))
         M = Matrix.Translation((x, y, z)) @ rot_to(d, 0) @ Matrix.Scale(0.55, 4)
         jm.add("jleaf", M, srgb("#F1D9E0"))
@@ -300,10 +308,11 @@ def build(cast_only=False, seed=1212):
                     add_bougain(x + rng.gauss(0, 0.028), y + rng.gauss(0, 0.028), zf(z + 0.02))
         stem(pts3, 0, brown, cast_only, 0.003)
 
-    objs = [
-        bm.build(petal_mat("bract", 0.5, 0.2, 0.2), cast_only),
-        jm.build(petal_mat("jpetal", 0.45, 0.3, 0.15), cast_only),
-        lm.build(petal_mat("leafm", 0.42, 0.05, 0.15), cast_only),
-        cm.build(petal_mat("centre", 0.6, 0.1, 0.1), cast_only),
-    ]
+    objs = [lm.build(petal_mat("leafm", 0.42, 0.05, 0.15), cast_only)]
+    if petals:
+        objs += [
+            bm.build(petal_mat("bract", 0.5, 0.2, 0.2), cast_only),
+            jm.build(petal_mat("jpetal", 0.45, 0.3, 0.15), cast_only),
+            cm.build(petal_mat("centre", 0.6, 0.1, 0.1), cast_only),
+        ]
     return objs
