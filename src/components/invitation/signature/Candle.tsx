@@ -36,17 +36,17 @@ function OldCandle({ kind, delay = 0, style }: { kind: Kind; delay?: number; sty
   );
 }
 
-/** Candles standing at the edges of a section of the old page, a little cropped by the screen. */
+/** Candles standing at the edges of a section of the old page, above the gilt corner roundels. */
 export function PageCandles({ side = "both" }: { side?: "start" | "end" | "both" }) {
   return (
     <div className={r.pageCandles} data-side={side} aria-hidden>
       {side !== "end" && (
         <>
-          <OldCandle kind="a" style={{ insetInlineStart: -8, bottom: "1%", width: 52 }} />
-          <OldCandle kind="c" delay={0.5} style={{ insetInlineStart: 26, bottom: "0.4%", width: 70 }} />
+          <OldCandle kind="a" style={{ insetInlineStart: -6, bottom: 58, width: 62 }} />
+          <OldCandle kind="c" delay={0.5} style={{ insetInlineStart: 30, bottom: 52, width: 86 }} />
         </>
       )}
-      {side !== "start" && <OldCandle kind="b" delay={0.25} style={{ insetInlineEnd: -6, bottom: "1%", width: 60 }} />}
+      {side !== "start" && <OldCandle kind="b" delay={0.25} style={{ insetInlineEnd: -4, bottom: 56, width: 74 }} />}
     </div>
   );
 }
