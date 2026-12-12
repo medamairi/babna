@@ -271,48 +271,7 @@
   }
 }
 
-/* ================================================================ candles (Candle.tsx), gate and page */
-.candle {
-  position: absolute;
-  display: block;
-  overflow: visible;
-  pointer-events: none;
-}
-.halo {
-  transform-box: fill-box;
-  transform-origin: 50% 50%;
-  animation: halo 3.2s ease-in-out var(--cd, 0s) infinite alternate;
-}
-@keyframes halo {
-  from {
-    opacity: 0.75;
-    transform: scale(0.92);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1.08);
-  }
-}
-.flame {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  animation: flicker 2.1s ease-in-out var(--cd, 0s) infinite;
-}
-@keyframes flicker {
-  0%,
-  100% {
-    transform: scale(1, 1) skewX(0deg);
-  }
-  22% {
-    transform: scale(0.94, 1.06) skewX(2deg);
-  }
-  48% {
-    transform: scale(1.04, 0.95) skewX(-1.5deg);
-  }
-  71% {
-    transform: scale(0.97, 1.04) skewX(1deg);
-  }
-}
+/* ================================================================ candles (Candle.tsx): Blender stills, CSS flames */
 /* candles burning at the edges of the old page (hero, calendar, closing) */
 .pageCandles {
   position: absolute;
@@ -320,28 +279,121 @@
   z-index: 1;
   pointer-events: none;
 }
-.pageCandles .candle {
-  width: 52px;
-}
+/* the warm light the candles throw on the parchment around them */
 .pageCandles::before,
 .pageCandles::after {
   content: "";
   position: absolute;
-  bottom: 2%;
-  width: 180px;
+  bottom: 4%;
+  width: 200px;
   height: 260px;
-  background: radial-gradient(closest-side, rgb(255 214 140 / 0.32), transparent);
-  pointer-events: none;
+  background: radial-gradient(closest-side, rgb(255 200 120 / 0.3), transparent);
+  animation: candleWarm 3.4s ease-in-out infinite alternate;
 }
 .pageCandles::before {
-  inset-inline-start: -90px;
+  inset-inline-start: -80px;
 }
 .pageCandles::after {
   inset-inline-end: -90px;
+  animation-delay: -1.3s;
 }
 .pageCandles[data-side="start"]::after,
 .pageCandles[data-side="end"]::before {
   display: none;
+}
+@keyframes candleWarm {
+  from {
+    opacity: 0.7;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.oldCandle {
+  position: absolute;
+  display: block;
+}
+.oldCandle img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(2px 3px 3px rgb(60 35 12 / 0.35));
+}
+/* the flame sits on the wick: a white-gold core, an orange skin, a blue foot, a soft glow */
+.flame {
+  position: absolute;
+  left: var(--wx);
+  top: calc(var(--wy) + 1px);
+  width: 7px;
+  height: 19px;
+  translate: -50% -100%;
+  border-radius: 50% 50% 46% 46% / 68% 68% 32% 32%;
+  background:
+    radial-gradient(ellipse 40% 22% at 50% 88%, rgb(110 150 255 / 0.55), transparent),
+    radial-gradient(ellipse 50% 60% at 50% 68%, #fffdf0 0 30%, #ffe08a 48%, #ffa63a 68%, rgb(255 120 30 / 0) 80%);
+  box-shadow:
+    0 0 8px 2px rgb(255 176 70 / 0.55),
+    0 -4px 22px 8px rgb(255 200 110 / 0.28);
+  transform-origin: 50% 100%;
+  filter: blur(0.3px);
+  animation: flameDance 1.9s ease-in-out var(--d, 0s) infinite;
+}
+@keyframes flameDance {
+  0%,
+  100% {
+    transform: scale(1, 1) skewX(0deg);
+  }
+  13% {
+    transform: scale(0.93, 1.08) skewX(3deg);
+  }
+  27% {
+    transform: scale(1.04, 0.94) skewX(-2deg);
+  }
+  41% {
+    transform: scale(0.97, 1.05) skewX(1.5deg);
+  }
+  58% {
+    transform: scale(1.02, 0.97) skewX(-3deg);
+  }
+  77% {
+    transform: scale(0.95, 1.1) skewX(2deg);
+  }
+}
+/* a thin wisp of smoke rising from the flame and curling away */
+.smoke {
+  position: absolute;
+  left: var(--wx);
+  top: calc(var(--wy) - 22px);
+  width: 3px;
+  height: 22px;
+  translate: -50% -100%;
+  border-radius: 50%;
+  background: linear-gradient(to top, rgb(70 60 50 / 0.45), rgb(70 60 50 / 0));
+  filter: blur(1.2px);
+  opacity: 0;
+  transform-origin: 50% 100%;
+  animation: smokeRise 5.5s ease-out calc(var(--d, 0s) * 4) infinite;
+}
+@keyframes smokeRise {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(1, 0.6) skewX(0deg);
+  }
+  20% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-34px) translateX(6px) scale(2.2, 1.8) skewX(-18deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flame,
+  .smoke,
+  .pageCandles::before,
+  .pageCandles::after {
+    animation: none;
+  }
 }
 
 /* ================================================================ book: the book of our story */

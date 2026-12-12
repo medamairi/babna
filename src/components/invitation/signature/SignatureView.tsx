@@ -12,7 +12,7 @@ import { MabroukBox } from "../MabroukBox";
 import { RsvpForm } from "../RsvpForm";
 import { StoryMotion } from "../StoryMotion";
 import { VersionWatcher } from "../VersionWatcher";
-import { PageLanterns } from "./Candle";
+import { PageCandles } from "./Candle";
 import { ReplayOpening } from "./ReplayOpening";
 import { ScratchDate } from "./ScratchDate";
 import { Emblem } from "./Emblem";
@@ -309,7 +309,7 @@ export function SignatureView({
                   )}
                 </div>
                 {!sg.reveal.bg && <Flora pieces={sg.flora.heroBottom} eager />}
-                {sg.candles && <PageLanterns id="cdh" />}
+                {sg.candles && <PageCandles />}
               </header>
               {verse !== "none" && verse !== "bismillah" && (
                 <section data-rv className={`${s.section} ${s.verseSection}`}>
@@ -469,7 +469,7 @@ export function SignatureView({
                 </>
               )}
               <Flora pieces={sg.flora.heroBottom} eager />
-              {sg.candles && <PageLanterns id="cdh" />}
+              {sg.candles && <PageCandles />}
             </header>
           )}
           {/* no picture between the opening screen and the calendar (Mohamed, Dec 12) */}
@@ -691,7 +691,7 @@ export function SignatureView({
               </a>
             )}
             <Flora pieces={sg.flora.closing} />
-            {sg.candles && <PageLanterns id="cdf" />}
+            {sg.candles && <PageCandles />}
           </footer>
         </StoryMotion>
       </SignatureGate>

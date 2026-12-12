@@ -88,10 +88,12 @@ export function SignatureGate({
   children,
 }: Props) {
   const [state, setState] = useState<State>(bypass ? "open" : "closed");
-  const ritual = kind === "trace" || kind === "book";
-  // The sendouk opening is a Blender film, played like the palace one (the whole chest is the tap).
-  const film = kind === "palace" || kind === "sendouk";
-  const bare = bareDoor || kind === "sendouk";
+  // The sendouk opening is a Blender film, played like the palace one (the whole chest is the tap). The book
+  // too when its film folder is given (Hikayetna, Dec 12: the book on a table opens like Mohamed's video); without
+  // one it stays the drawn CSS book.
+  const film = kind === "palace" || kind === "sendouk" || (kind === "book" && !!palace);
+  const ritual = (kind === "trace" || kind === "book") && !film;
+  const bare = bareDoor || kind === "sendouk" || kind === "book";
   const audio = useRef<HTMLAudioElement>(null);
   const [fading, setFading] = useState(false);
   const finish = useCallback(() => {

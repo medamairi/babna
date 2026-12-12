@@ -1310,7 +1310,12 @@ const hikayetna: SignatureStyle = {
   swatches: [],
   heart: "#B07A52",
   gate: "book",
+  // Dec 12, Mohamed's video: an ivory book with gilt corners and a painted sprig, on a linen cloth, opens on the
+  // table; a Blender film (book_film.py) played like the palace one. The page itself is the parchment, no hall.
+  palace: "/signature/book",
+  noHallHero: true,
   aged: true,
+  // old candles on brass sticks at the page edges, in place of the lanterns (Mohamed, Dec 12)
   candles: true,
   fonts: { arDisplay: "Amiri", frDisplay: "Pinyon Script", scaleAr: 0.9 },
   variants: [
@@ -1976,9 +1981,9 @@ const BASE_TEMPLATES: TemplateDefinition[] = [
     event: "wedding",
     fonts: { latin: "Cormorant Garamond", arabic: "Amiri" },
     eventTypes: ["wedding", "engagement"],
-    idea: "The book of our story (حكايتنا): an old manuscript page, foxed and burnt at the edges, ruled margins and old candles burning at the edges.",
+    idea: "The book of our story (حكايتنا): an old parchment page, stained and burnt at the edges, with old candles burning at the edges.",
     opening:
-      "A heavy leather book with gold tooling, brass corners and clasps stands straight; the cover opens, three leaves turn and we fall into the first page.",
+      "A short 3D film: an ivory book tooled in gold with a painted jasmine sprig lies on a linen cloth; the cover opens, two leaves turn and we come down into the first page.",
     fit: "Weddings and engagements told as a love story, warm and romantic",
     sort: 21,
     hq: [0],

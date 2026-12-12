@@ -77,3 +77,12 @@ Modelled and rendered by Babna in Blender (design/signature/_generator/themed_do
 
 ## aged/ (Hikayetna parchment, Dec 12 2026)
 Generated and drawn by Babna: parchment tile and burnt torn rims from numpy noise (design/signature/_generator/parchment.py), illuminated border and corner medallion SVGs drawn by hand. No stock image (Mohamed's reference was only a mood).
+
+## candles/ (Hikayetna page edges, Dec 12 2026)
+candle-a/b/c.webp: old drippy wax candles on brass candlesticks and a chamberstick, modelled and rendered by us in
+Blender (design/signature/_generator/candles.py). No third-party material. The flames and smoke are CSS.
+
+## book/ (Hikayetna opening film, Dec 12 2026)
+opening.mp4, cover.webp, hall.webp: the book on the table, modelled and rendered by us in Blender
+(design/signature/_generator/book_film.py). Cover art drawn by book_cover.py; the painted sprig on the cover is our
+cut-out of the jasmine plate in flora/jasmine.webp (public domain, see above). Page = our aged/parchment.webp.

@@ -3090,7 +3090,7 @@
   filter: drop-shadow(0 6px 14px rgb(70 45 15 / 0.25));
 }
 .root[data-aged] .page::after {
-  /* the illuminated border: gold-ringed lapis roundels at the corners, a madder band with a gold vine between them */
+  /* gold-ringed lapis roundels at the four corners of the page */
   content: "";
   position: absolute;
   inset: 24px 12px;
@@ -3100,11 +3100,8 @@
     url(/signature/aged/corner.svg) left top / 50px no-repeat,
     url(/signature/aged/corner.svg) right top / 50px no-repeat,
     url(/signature/aged/corner.svg) left bottom / 50px no-repeat,
-    url(/signature/aged/corner.svg) right bottom / 50px no-repeat,
-    url(/signature/aged/side-v.svg) 18px 0 / 14px 66px repeat-y,
-    url(/signature/aged/side-v.svg) calc(100% - 18px) 0 / 14px 66px repeat-y,
-    url(/signature/aged/side-h.svg) 0 18px / 66px 14px repeat-x,
-    url(/signature/aged/side-h.svg) 0 calc(100% - 18px) / 66px 14px repeat-x;
+    url(/signature/aged/corner.svg) right bottom / 50px no-repeat;
+  /* the red and gold bands between the roundels were removed (Mohamed, Dec 12) */
   filter: drop-shadow(0 1px 0 rgb(60 35 10 / 0.3));
 }
 
@@ -3121,6 +3118,26 @@
   text-shadow: 0 1px 8px rgb(40 20 8 / 0.5);
 }
 .gate[data-film="sendouk"] .seal[data-bare]::after {
+  inset: auto 30% -18px;
+  height: 1px;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(to right, transparent, var(--sg-gold-3), transparent);
+}
+
+/* ---------- Hikayetna (Dec 12 2026): the ivory book on the table is a Blender film; the whole book is the tap ---------- */
+.gate[data-film="book"] {
+  --door-x: 6%;
+  --door-y: 28%;
+  --door-w: 88%;
+  --door-h: 46%;
+  background: #6a4a30;
+}
+.gate[data-film="book"] .palPlaque {
+  color: #f6ecd8;
+  text-shadow: 0 1px 10px rgb(40 22 8 / 0.65);
+}
+.gate[data-film="book"] .seal[data-bare]::after {
   inset: auto 30% -18px;
   height: 1px;
   border: 0;

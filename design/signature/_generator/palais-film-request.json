@@ -1,1 +1,1 @@
-{ "samples": 48, "cover_samples": 128, "scale": 1.0, "rev": "v7-camera-from-first-frame" }
+{ "samples": 48, "cover_samples": 128, "scale": 1.0, "script": "book_film.py", "dest": "book", "rev": "v1-hikayetna-book" }
