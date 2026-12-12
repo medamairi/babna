@@ -187,6 +187,9 @@ export interface SignatureStyle {
   portal?: string;
   /** Portal opening where light floods through the doorway, then the place clears while the camera moves on (Sidi Bou, Dec 12). The folder also holds front.webp (flowers over the leaves). */
   portalLight?: boolean;
+  /** gate "door": the door modelled in Blender instead of CSS, a folder of full-frame stills (facade, door-l,
+   * door-r; the doorway at the place given by the gate's --door-* variables). The satin ribbon and bow stay CSS. */
+  doorArt?: string;
   /** Section ornaments: the default gold flourish, or a band of harqus (henna line patterns) that draws itself. */
   ornament?: "flourish" | "harqus";
   /** Art-deco gold corners (pro events). */

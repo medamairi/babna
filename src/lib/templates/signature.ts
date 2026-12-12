@@ -373,6 +373,7 @@ const jasmin: SignatureStyle = {
   swatches: ["#F4F2EA", "#DDE3D2", "#C9C3AE", "#EDE4D3"],
   heart: "#AFBE9F",
   gate: "door",
+  doorArt: "/signature/door/jasmin1",
   fonts: { arDisplay: "Reem Kufi", frDisplay: "Italianno", arWeight: 600, scaleAr: 0.8, scaleFr: 1.28 },
   variants: [
     {
@@ -582,6 +583,7 @@ const gala: SignatureStyle = {
   heart: "#CFA960",
   deco: true,
   gate: "slide",
+  doorArt: "/signature/door/gala1",
   fonts: {
     arDisplay: "Reem Kufi",
     frDisplay: "Bodoni Moda",
@@ -1074,6 +1076,7 @@ const filDor: SignatureStyle = {
   swatches: [],
   heart: "#E2C48E",
   gate: "trace",
+  doorArt: "/signature/door/fil1",
   arch: true,
   ornament: "harqus",
   fonts: { arDisplay: "Aref Ruqaa", frDisplay: "Parisienne", scaleFr: 0.95 },

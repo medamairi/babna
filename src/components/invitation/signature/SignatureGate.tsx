@@ -29,6 +29,8 @@ interface Props {
   portal?: string;
   /** Light floods through the opened door, then the place clears slowly (see SignatureStyle.portalLight). */
   portalLight?: boolean;
+  /** A Blender-modelled door for the gate "door" (see SignatureStyle.doorArt). */
+  doorArt?: string;
   sealSrc: string;
   sealLabel: string;
   hint: string;
@@ -70,6 +72,7 @@ export function SignatureGate({
   bareDoor = false,
   portal,
   portalLight = false,
+  doorArt,
   sealSrc,
   sealLabel,
   hint,
@@ -168,6 +171,7 @@ export function SignatureGate({
           data-state={state}
           data-fading={fading ? "" : undefined}
           data-light={kind === "portal" && portalLight ? "" : undefined}
+          data-art={(kind === "door" || kind === "slide") && doorArt ? "" : undefined}
           data-contained={contained ? "" : undefined}
         >
           <div className={s.gateInner}>
@@ -181,6 +185,7 @@ export function SignatureGate({
                   label={sealLabel}
                   monogram={monogram}
                   sealSrc={sealSrc}
+                  art={doorArt}
                 />
                 <div className={s.envHalfL}>{left}</div>
                 <div className={s.envHalfR}>{right}</div>
@@ -198,12 +203,34 @@ export function SignatureGate({
               <>
                 {(["L", "R"] as const).map((side) => (
                   <div key={side} className={`${s.slab} ${side === "L" ? s.slabL : s.slabR}`}>
-                    <svg className={s.slabArt} viewBox="0 0 200 844" preserveAspectRatio="xMidYMid slice" aria-hidden>
-                      <DecoPanel />
-                    </svg>
+                    {doorArt ? (
+                      // eslint-disable-next-line @next/next/no-img-element -- pre-rendered slab, above the fold
+                      <img className={s.slabImg} src={`${doorArt}/door-${side === "L" ? "l" : "r"}.webp`} alt="" fetchPriority="high" />
+                    ) : (
+                      <svg className={s.slabArt} viewBox="0 0 200 844" preserveAspectRatio="xMidYMid slice" aria-hidden>
+                        <DecoPanel />
+                      </svg>
+                    )}
                     {side === "L" ? left : right}
                   </div>
                 ))}
+              </>
+            ) : kind === "door" && doorArt ? (
+              <>
+                {/* eslint-disable @next/next/no-img-element -- pre-rendered stills of the door, above the fold */}
+                <div className={`${s.portalStage} ${s.doorArtStage}`} aria-hidden>
+                  <span className={s.doorGlow} />
+                  <img className={s.portalFacade} src={`${doorArt}/facade.webp`} alt="" fetchPriority="high" />
+                  {(["L", "R"] as const).map((side) => (
+                    <div key={side} className={`${s.doorArtLeaf} ${side === "L" ? s.doorArtL : s.doorArtR}`}>
+                      <img className={s.portalLeaf} src={`${doorArt}/door-${side === "L" ? "l" : "r"}.webp`} alt="" fetchPriority="high" />
+                      <span className={s.ribbon} />
+                    </div>
+                  ))}
+                </div>
+                {/* eslint-enable @next/next/no-img-element */}
+                <div className={s.envHalfL}>{left}</div>
+                <div className={s.envHalfR}>{right}</div>
               </>
             ) : kind === "door" ? (
               <>

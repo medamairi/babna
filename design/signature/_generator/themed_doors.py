@@ -177,7 +177,7 @@ def lights(warm=True):
     sun.color = P.srgb("#FFF4E2" if warm else "#FFFFFF")[:3]
     o = P.link(bpy.data.objects.new("sun", sun))
     o.rotation_euler = SUN_ROT
-    P.area("sky", (1.5, 1.0, 5.0), 6.0, float(os.environ.get("FILL", "150")), "#E3ECF8", target=(0, 0, 0))
+    P.area("sky", (1.5, 1.0, 5.0), 6.0, float(os.environ.get("FILL", "150")), os.environ.get("FILLCOL", "#E3ECF8"), target=(0, 0, 0))
 
 
 SUN_ROT = (math.radians(-32), math.radians(-46), 0)  # from the upper left, low: relief and long shadows
@@ -743,14 +743,350 @@ def s2_front():
         json.dump([(k, x / P.PX + 195, 422 - y / P.PX, z) for k, x, y, z, _ in sbs_flowers3d.SPOTS], fh)
 
 
+# ------------------------------------------------------------------ Jasmin: ivory arched double door (Dec 12 2026)
+# Mohamed: "check every door if it is 3D designed or not, they need to be real as much as possible". The Jasmin door
+# was CSS. Now an ivory painted double door with fielded panels and champagne-gold beads, in a chunky moulded
+# limestone arch (stepped fasciae, gold bead, carved keystone, imposts, plinths), on a marble step. The satin ribbon
+# and the bow stay in CSS so they follow the palette.
+IV_X0, IV_X1, IV_SPRING, IV_BOT = 82, 308, 330, 770
+IV_HALF = (IV_X1 - IV_X0) / 2
+
+
+def ivory_stone():
+    m = P.mat("ivstone", "#ECE4D3", 0.72)
+    nt = m.node_tree
+    b = nt.nodes["Principled BSDF"]
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    n = nt.nodes.new("ShaderNodeTexNoise")
+    nt.links.new(tc.outputs["Object"], n.inputs["Vector"])
+    n.inputs["Scale"].default_value = 2.5
+    n.inputs["Detail"].default_value = 12
+    n.inputs["Roughness"].default_value = 0.6
+    cr = nt.nodes.new("ShaderNodeValToRGB")
+    cr.color_ramp.elements[0].position = 0.38
+    cr.color_ramp.elements[0].color = P.srgb("#DCD1BC")
+    cr.color_ramp.elements[1].position = 0.68
+    cr.color_ramp.elements[1].color = P.srgb("#F3EDE1")
+    nt.links.new(n.outputs["Fac"], cr.inputs["Fac"])
+    nt.links.new(cr.outputs["Color"], b.inputs["Base Color"])
+    n2 = nt.nodes.new("ShaderNodeTexNoise")
+    nt.links.new(tc.outputs["Object"], n2.inputs["Vector"])
+    n2.inputs["Scale"].default_value = 90
+    n2.inputs["Detail"].default_value = 3
+    add = nt.nodes.new("ShaderNodeMath")
+    add.operation = "ADD"
+    nt.links.new(n.outputs["Fac"], add.inputs[0])
+    nt.links.new(n2.outputs["Fac"], add.inputs[1])
+    bu = nt.nodes.new("ShaderNodeBump")
+    bu.inputs["Strength"].default_value = 0.14
+    bu.inputs["Distance"].default_value = 0.004
+    nt.links.new(add.outputs["Value"], bu.inputs["Height"])
+    nt.links.new(bu.outputs["Normal"], b.inputs["Normal"])
+    return m
+
+
+def champagne():
+    return P.mat("champagne", "#D8C08C", 0.28, metallic=1.0, bump=0.05, bump_scale=160)
+
+
+def iv_surround(st, g, cast_only=False):
+    """Stepped arch mouldings with straight jambs, keystone, imposts and plinths, all proud of the wall."""
+    objs = []
+    cx, cy = px(195, IV_SPRING)
+    _, yb = px(0, IV_BOT)
+    # (inner px, outer px, front z): an inner fascia, a recessed band, a bold outer roll
+    rings = [(1, 15, 0.085), (15, 33, 0.055), (33, 50, 0.115)]
+    for a, b_, zf in rings:
+        r0, r1 = (IV_HALF + a) * P.PX, (IV_HALF + b_) * P.PX
+        objs.append(wedge("ring", cx, cy, r0, r1, 0.0, math.pi, -0.06, zf, st, seg=64))
+        for sgn in (-1, 1):
+            xm = sgn * (r0 + r1) / 2
+            objs.append(P.box("jamb", (r1 - r0, cy - yb, zf + 0.06), (xm, (cy + yb) / 2, (zf - 0.06) / 2), st, bevel=0.006))
+    # gold beads between the bands
+    for rp, zf in ((15, 0.09), (33, 0.12)):
+        r = (IV_HALF + rp) * P.PX
+        pts = [(sgn_x, y, zf) for sgn_x, y in []]
+        pts = [(-r, yb + 0.02, zf), (-r, cy, zf)]
+        pts += [(cx + r * math.cos(math.pi - math.pi * i / 64), cy + r * math.sin(math.pi - math.pi * i / 64), zf) for i in range(65)]
+        pts += [(r, yb + 0.02, zf)]
+        objs.append(P.curve_obj("bead", pts, g, 0.0055, res=8, poly=True))
+    # keystone: a tapering block standing proud, with a carved rosette
+    ky = cy + (IV_HALF + 25) * P.PX
+    me = bpy.data.meshes.new("key")
+    w0, w1, h = 0.075, 0.11, 0.3
+    vs = []
+    for z in (-0.06, 0.16):
+        vs += [(-w0, ky - h / 2, z), (w0, ky - h / 2, z), (w1, ky + h / 2, z), (-w1, ky + h / 2, z)]
+    me.from_pydata(vs, [], [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)])
+    key = P.link(bpy.data.objects.new("key", me))
+    key.data.materials.append(st)
+    mo = key.modifiers.new("b", "BEVEL")
+    mo.width = 0.012
+    mo.segments = 3
+    objs.append(key)
+    P.rosette(0, ky + 0.01, 0.17, 0.05, st)
+    # imposts where the arch springs, and plinths at the foot
+    xo = (IV_HALF + 50) * P.PX
+    for sgn in (-1, 1):
+        objs.append(P.box("impost", (0.32, 0.07, 0.2), (sgn * (xo - 0.15), cy - 0.035, 0.04), st, bevel=0.015))
+        objs.append(P.box("impostcap", (0.36, 0.025, 0.22), (sgn * (xo - 0.15), cy + 0.012, 0.05), st, bevel=0.008))
+        objs.append(P.box("plinth", (0.34, 0.34, 0.2), (sgn * (xo - 0.155), yb + 0.17, 0.04), st, bevel=0.015))
+    # marble step
+    objs.append(P.box("step", (2 * xo + 0.3, 0.08, 0.5), (0, yb - 0.04, 0.12), P.marble_mat("#F3EEE4", "#DCD0BB"), bevel=0.012))
+    if cast_only:
+        for o in objs:
+            o.visible_camera = False
+    return objs
+
+
+def iv_facade():
+    wall = plaster("#EFE6D5", 0.08)
+    _, ys = px(0, IV_SPRING)
+    _, yb = px(0, IV_BOT)
+    x0, x1 = px(IV_X0, 0)[0], px(IV_X1, 0)[0]
+    wall_with_hole(wall, arch_cutter(x0, x1, yb - 0.6, ys, depth=2))
+    iv_surround(ivory_stone(), champagne())
+    P.box("floor", (W * 1.6, H / 2 + yb, 0.4), (0, (yb - 0.08 - H / 2) / 2 - 0.04, -0.1), P.marble_mat("#EEE7DA", "#E0D5C2"), bevel=0.01)
+
+
+def iv_moulding(cx, cy, w, h, m, arch=False, d=0.032):
+    """A bold ivory bolection moulding standing round a panel, so each panel reads deep in the raking light."""
+    w, h = w + 2 * d, h + 2 * d
+    z = 0.018
+    if arch:
+        r = w / 2
+        top = cy + h / 2 - r
+        pts = [(cx + r * math.cos(math.pi * i / 36), top + r * math.sin(math.pi * i / 36), z) for i in range(37)]
+        pts += [(cx - r, cy - h / 2, z), (cx + r, cy - h / 2, z)]
+    else:
+        x0, x1, y0, y1 = cx - w / 2, cx + w / 2, cy - h / 2, cy + h / 2
+        pts = [(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)]
+    P.curve_obj("bolection", pts, m, 0.016, cyclic=True, res=12, poly=True)
+
+
+def iv_leaf(side):
+    paint = P.mat("ivpaint", "#F5F0E6", 0.36, coat=0.35, bump=0.015, bump_scale=300)
+    g = champagne()
+    x0, x1 = px(IV_X0, 0)[0], px(IV_X1, 0)[0]
+    _, ys = px(0, IV_SPRING)
+    _, yb = px(0, IV_BOT)
+    lw = (x1 - x0) / 2
+    slab = P.box("slab", (lw - 0.004, ys - yb + IV_HALF * P.PX + 0.1, 0.07), (side * lw / 2, (ys + IV_HALF * P.PX + yb) / 2, -0.035), paint, bevel=0.005)
+    leaf = intersect_with([slab], arch_cutter(x0 + 0.004, x1 - 0.004, yb + 0.002, ys, z=0, depth=1))
+    cx = side * lw / 2
+    pw = (IV_HALF - 30) * P.PX
+    # upper panel with a round top, a short frieze panel, a tall lower panel
+    t0, t1 = px(0, 292)[1], px(0, 448)[1]
+    P.panel(cx, (t0 + t1) / 2, pw, t0 - t1, 0.0, paint, g, arch=True)
+    iv_moulding(cx, (t0 + t1) / 2, pw, t0 - t1, paint, arch=True)
+    b0, b1 = px(0, 506)[1], px(0, 742)[1]
+    P.panel(cx, (b0 + b1) / 2, pw, b0 - b1, 0.0, paint, g)
+    iv_moulding(cx, (b0 + b1) / 2, pw, b0 - b1, paint)
+    # a small carved jasmine rosette in each upper panel
+    P.rosette(cx, px(0, 352)[1], 0.03, 0.05, paint)
+    P.rosette(cx, px(0, 352)[1], 0.032, 0.022, g)
+    # meeting stile bead and a slim brass lever under the ribbon
+    xm = 0.004 * -side
+    P.curve_obj("astragal", [(xm, yb + 0.02, 0.012), (xm, ys, 0.014), (xm, ys + IV_HALF * P.PX - 0.03, 0.012)], g, 0.007)
+    hy = px(0, 528)[1]
+    P.cyl("rose", 0.026, 0.012, (side * 0.055, hy, 0.006), g, rot=(0, 0, 0), verts=32)
+    P.curve_obj("lever", [(side * 0.055, hy, 0.02), (side * 0.06, hy - 0.004, 0.04), (side * 0.15, hy - 0.012, 0.045)], g, 0.009)
+    # the arch and the wall stay out of the picture but shade the leaf
+    iv_surround(ivory_stone(), g, cast_only=True)
+    return leaf
+
+
+# ------------------------------------------------------------------ Gala: art-deco sliding doors (Dec 12 2026)
+# Black lacquer slabs with brass inlay standing in relief: double fillet frame, a half sunburst round the seal
+# (rays and two arcs), stepped deco bands, reeded fields top and bottom. Each slab is a full-frame still; the page
+# slides them apart.
+GALA_CY = 473
+
+
+def lacquer():
+    return P.mat("lacquer", "#131417", 0.42, coat=0.35, bump=0.01, bump_scale=400)
+
+
+def brass():
+    return P.mat("brass", "#DDB96E", 0.18, metallic=1.0, bump=0.03, bump_scale=200, aniso=0.4)
+
+
+def gala_slab(side):
+    lq, br = lacquer(), brass()
+    xa, xb = (0, 197) if side < 0 else (193, 390)
+    (x0, y0), (x1, y1) = px(xa, 0), px(xb, 844)
+    P.box("slab", (x1 - x0, y0 - y1, 0.06), ((x0 + x1) / 2, (y0 + y1) / 2, -0.03), lq, bevel=0.003)
+
+    def X(x):  # x in the left slab's drawing, mirrored for the right slab
+        return x if side < 0 else 390 - x
+
+    def tube(pts, r):
+        P.curve_obj("brass", [(*px(X(x), y), z) for x, y, z in pts], br, r, poly=True, res=4)
+
+    def rect(i, r):
+        a, b = X(i) if side < 0 else X(197 - i + 193) , None
+        xl, xr = (i, 197 - i + (0 if side < 0 else 0))
+        pts = [(i, i, 0.006), (186 + (0 if side < 0 else 0), i, 0.006), (186, 844 - i, 0.006), (i, 844 - i, 0.006), (i, i, 0.006)]
+        tube(pts, r)
+    rect(14, 0.0065)
+    rect(22, 0.0036)
+    # meeting edge: a brass astragal
+    tube([(195.5, 6, 0.01), (195.5, 838, 0.01)], 0.006)
+    # half sunburst round the seal
+    for k in range(11):
+        a = math.radians(105 + k * 15)
+        rr = 150 if k % 2 == 0 else 128
+        p0 = (195 + 70 * math.cos(a), GALA_CY + 70 * math.sin(a))
+        p1 = (195 + rr * math.cos(a), GALA_CY + rr * math.sin(a))
+        tube([(p0[0], p0[1], 0.016), (p1[0], p1[1], 0.016)], 0.0045)
+    for rr, t in ((165, 0.0065), (178, 0.004), (60, 0.0045)):
+        pts = [(195 + rr * math.cos(math.radians(a)), GALA_CY + rr * math.sin(math.radians(a)), 0.006 if rr > 160 else 0.016) for a in range(90, 271, 3)]
+        tube(pts, t)
+    # stepped deco bands
+    for (yA, yB, d) in ((120, 100, 1), (744, 764, -1)):
+        tube([(22, yA, 0.006), (120, yA, 0.006), (140, yB, 0.006), (186, yB, 0.006)], 0.0058)
+        tube([(22, yA + 12 * d, 0.006), (114, yA + 12 * d, 0.006), (134, yB + 12 * d, 0.006), (186, yB + 12 * d, 0.006)], 0.0036)
+    # reeded lacquer fields at the top and the bottom
+    for yA, yB in ((28, 92), (772, 816)):
+        for x in range(30, 182, 7):
+            (cx, cy0), (_, cy1) = px(X(x), yA), px(X(x), yB)
+            P.cyl("reed", 0.0125, cy0 - cy1, (cx, (cy0 + cy1) / 2, 0.0), lq, rot=(math.pi / 2, 0, 0), verts=16)
+    # a raised lacquer half-disc carrying the sunburst
+    cx, cy = px(195, GALA_CY)
+    a0, a1 = (math.pi / 2, 3 * math.pi / 2) if side < 0 else (-math.pi / 2, math.pi / 2)
+    wedge("disc", cx, cy, 0.0005, 158 * P.PX, a0, a1, -0.01, 0.012, lq, seg=48)
+    return None
+
+
+def gala_lights():
+    sun = bpy.data.lights.new("sun", "SUN")
+    sun.energy = 2.2
+    sun.angle = math.radians(8)
+    sun.color = P.srgb("#FFF1DC")[:3]
+    o = P.link(bpy.data.objects.new("sun", sun))
+    o.rotation_euler = (math.radians(-28), math.radians(-34), 0)
+    # long soft strips that the lacquer and the brass reflect
+    P.area("stripA", (-3.0, 2.2, 0.9), 1.2, 380, "#FFE9C8", target=(0, 0, 0))
+    P.area("stripB", (3.0, -1.6, 1.0), 1.0, 90, "#DDE6F2", target=(0, 0, 0))
+
+
+# ------------------------------------------------------------------ Fil d'or: the drawn medina door made real (Dec 12)
+# The gold line still draws the door; then this modelled door (same drawing, 300 x 560 viewBox of RitualGates.tsx)
+# fades in under it and the line gives way. Ivory painted leaves with domed gold studs on the drawn nail pattern,
+# raised panels with gold beads, gold ring knockers, in a limestone arch with two gold threads and gold nails.
+def fx(x, y):
+    return ((x - 150.0) * P.PX, (280.0 - y) * P.PX)
+
+
+def fil_nails():
+    pts = []
+    for a in range(180, 269, 8):
+        r = math.radians(a)
+        pts.append((150 + 104 * math.cos(r), 178 + 104 * math.sin(r)))
+    pts += [(46, y) for y in range(190, 531, 17)]
+    pts += [(138, y) for y in range(120, 531, 17)]
+    pts += [(x, 530) for x in range(63, 122, 17)]
+    t = 0.0
+    while t <= 1.0001:
+        a = math.pi * (1 - t / 2)
+        pts.append((92 + 30 * math.cos(a) * (1 - t * 0.1), 250 - 70 * math.sin(a) * t))
+        t += 1 / 7
+    cx, cy = 92, 410
+    for i in range(16):
+        a = i / 16 * 2 * math.pi
+        k = 1 / (abs(math.cos(a)) + abs(math.sin(a)))
+        pts.append((cx + 38 * math.cos(a) * k, cy + 62 * math.sin(a) * k))
+    pts += [(cx, cy + d) for d in (-36, -18, 18, 36)] + [(cx + d, cy) for d in (-20, 20)] + [(cx, cy)]
+    return pts
+
+
+def fil_gold():
+    return P.mat("filgold", "#D9B66A", 0.22, metallic=1.0, bump=0.04, bump_scale=180)
+
+
+def fil_surround(cast_only=False):
+    st = ivory_stone()
+    g = fil_gold()
+    objs = []
+    cx, cy = fx(150, 178)
+    _, yb = fx(0, 548)
+    objs.append(wedge("ring", cx, cy, 116.5 * P.PX, 142 * P.PX, 0.0, math.pi, -0.06, 0.07, st, seg=64))
+    for sgn in (-1, 1):
+        r0, r1 = 116.5 * P.PX, 142 * P.PX
+        objs.append(P.box("jamb", (r1 - r0, cy - yb, 0.13), (sgn * (r0 + r1) / 2, (cy + yb) / 2, 0.005), st, bevel=0.006))
+    for rr in (124, 136):
+        r = rr * P.PX
+        pts = [(-r, yb + 0.01, 0.075), (-r, cy, 0.075)]
+        pts += [(cx + r * math.cos(math.pi - math.pi * i / 64), cy + r * math.sin(math.pi - math.pi * i / 64), 0.075) for i in range(65)]
+        pts += [(r, yb + 0.01, 0.075)]
+        objs.append(P.curve_obj("thread", pts, g, 0.0042 if rr == 124 else 0.006, res=8, poly=True))
+    b = Batch()
+    for i in range(13):
+        a = math.pi + i / 12 * math.pi
+        x, y = fx(150 + 130 * math.cos(a), 178 + 130 * math.sin(a))
+        stud(b, x, y, 0.07, 0.016 if i == 6 else 0.011, g)
+    b.flush()
+    objs.append(P.box("sill", (0.29 * 2 + 0.1, 0.06, 0.3), (0, yb - 0.03, 0.06), P.marble_mat("#F3EEE4", "#DCD0BB"), bevel=0.01))
+    if cast_only:
+        for o in bpy.data.objects:
+            if o.type in ("MESH", "CURVE") and o.name.split(".")[0] in ("ring", "jamb", "thread", "sill") or o.name.startswith("Batch"):
+                pass
+        for o in objs:
+            o.visible_camera = False
+    return objs
+
+
+def fil_facade():
+    fil_surround()
+
+
+def fil_leaf(side):
+    paint = P.mat("filpaint", "#F4EEE2", 0.38, coat=0.3, bump=0.015, bump_scale=300)
+    g = fil_gold()
+
+    def F(x, y):
+        X, Y = fx(x, y)
+        return (X * (1 if side < 0 else -1), Y)
+    cx, cy = fx(150, 178)
+    _, yb = fx(0, 548)
+    lw = 116 * P.PX
+    slab = P.box("slab", (lw - 0.003, cy - yb + lw + 0.05, 0.07), (side * lw / 2, (cy + lw + yb) / 2, -0.035), paint, bevel=0.004)
+    leaf = intersect_with([slab], arch_cutter(-lw + 0.003, lw - 0.003, yb + 0.002, cy, z=0, depth=1))
+    # raised panels: the upper one rises to a curve, the lower one is a rectangle; gold beads round them
+    up = [(58, 300), (58, 246)] + [((1 - t) ** 2 * 58 + 2 * (1 - t) * t * 58 + t * t * 120, (1 - t) ** 2 * 246 + 2 * (1 - t) * t * 168 + t * t * 150) for t in [i / 16 for i in range(1, 17)]] + [(126, 150), (126, 300)]
+    P.curve_obj("upbead", [(*F(x, y), 0.012) for x, y in up], g, 0.0045, cyclic=True, res=6, poly=True)
+    P.curve_obj("upmould", [(*F(x, y), 0.008) for x, y in up], paint, 0.011, cyclic=True, res=6, poly=True)
+    lo = [(58, 330), (126, 330), (126, 490), (58, 490)]
+    P.curve_obj("lobead", [(*F(x, y), 0.012) for x, y in lo], g, 0.0045, cyclic=True, res=6, poly=True)
+    P.curve_obj("lomould", [(*F(x, y), 0.008) for x, y in lo], paint, 0.011, cyclic=True, res=6, poly=True)
+    b = Batch()
+    for i, (x, y) in enumerate(fil_nails()):
+        X, Y = F(x, y)
+        stud(b, X, Y, 0.004, 0.0105 if i % 5 == 0 else 0.0082, g)
+    b.flush()
+    # ring knocker
+    kx, ky = F(122, 318)
+    P.cyl("boss", 0.016, 0.012, (kx, ky, 0.008), g, verts=24)
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.07, minor_radius=0.009, location=(kx, ky - 0.075, 0.018), rotation=(0.2, 0, 0), major_segments=48, minor_segments=10)
+    bpy.context.object.data.materials.append(g)
+    bpy.ops.object.shade_smooth()
+    # meeting stile bead
+    xm = 0.003 * -side
+    P.curve_obj("astragal", [(xm, yb + 0.02, 0.012), (xm, cy + lw - 0.02, 0.012)], g, 0.005)
+    fil_surround(cast_only=True)
+    return leaf
+
+
 # ------------------------------------------------------------------ rendering
 THEMES = {"sbs": (sbs_facade, sbs_leaf, True), "dje": (dje_facade, dje_leaf, True),
           "sah": (sah_facade, sah_leaf, True), "dar": (dar_facade, dar_leaf, True),
-          "sbs2": (s2_facade, s2_leaf, True)}
+          "sbs2": (s2_facade, s2_leaf, True), "ivo": (iv_facade, iv_leaf, True),
+          "gala": (lambda: None, gala_slab, True), "fil": (fil_facade, fil_leaf, True)}
 
 
 def render_part(name, build, warm):
-    sc = P.reset(390 * 2, 844 * 2, int(os.environ.get("SAMPLES", "96")), True)
+    fil = theme == "fil"
+    sc = P.reset(600 if fil else 390 * 2, 1120 if fil else 844 * 2, int(os.environ.get("SAMPLES", "96")), True)
     # Standard keeps the painted blues and ochres saturated (AgX greys them); light is set so the wall sits just under white
     sc.view_settings.view_transform = os.environ.get("VIEW", "Standard")
     sc.view_settings.look = "None"
@@ -758,8 +1094,10 @@ def render_part(name, build, warm):
     sc.world.node_tree.nodes["Background"].inputs[0].default_value = P.srgb("#EAF0F6")
     sc.world.node_tree.nodes["Background"].inputs[1].default_value = 0.2
     build()
-    P.ortho_camera()
-    lights(warm)
+    cam = P.ortho_camera()
+    if fil:
+        cam.data.ortho_scale = 560 * P.PX
+    gala_lights() if theme == "gala" else lights(warm)
     P.render(sc, name)
 
 

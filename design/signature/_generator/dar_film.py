@@ -36,12 +36,19 @@ Z_END = PHOTO_Z + PHOTO_H / 2 / TAN * 0.93  # the photo just overfills the frame
 FOUNT_Y = float(os.environ.get("FOUNT_Y", -1.3)) + Y_END  # the photo floor, at the fountain
 FOUNT_Z = float(os.environ.get("FOUNT_Z", -0.5))
 FOUNT_S = float(os.environ.get("FOUNT_S", 0.85))
-HOLD, OPEN_A, OPEN_B, MOVE_A, MOVE_B = 12, 12, 66, 26, 120
+# Dec 12 2026, Mohamed: the camera starts walking in on the very frame the door starts to open (was frame 26)
+HOLD, OPEN_A, OPEN_B, MOVE_A, MOVE_B = 12, 12, 66, 12, 120
 
 
 def ease(t):
     t = min(1.0, max(0.0, t))
     return t * t * (3 - 2 * t)
+
+
+def walk(t, m0=0.6):
+    """Camera path: already moving at the start (slope m0), easing out at the end (cubic Hermite)."""
+    t = min(1.0, max(0.0, t))
+    return (t ** 3 - 2 * t ** 2 + t) * m0 + (-2 * t ** 3 + 3 * t ** 2)
 
 
 def ease_io(t):
@@ -312,7 +319,7 @@ def pose(f, leaves, cam):
     o = ease_io((f - OPEN_A) / (OPEN_B - OPEN_A))
     for side, hinge in leaves:
         hinge.rotation_euler = (0, -side * math.radians(104) * o, 0)
-    t = ease_io((f - MOVE_A) / (MOVE_B - MOVE_A))
+    t = walk((f - MOVE_A) / (MOVE_B - MOVE_A))
     cam.location = (0, Y_END * t, D0 + (Z_END - D0) * t)
 
 

@@ -1419,6 +1419,65 @@
 .gate[data-kind="door"][data-state="opening"] .doorR {
   transform: rotateY(104deg);
 }
+/* the Blender door (SignatureStyle.doorArt, Dec 12): stills in a 390 x 844 stage, the leaves swing on their hinges */
+.gate[data-kind="door"][data-art] {
+  --door-x: 21.03%; /* 82 / 390 */
+  --door-y: 25.71%; /* 217 / 844 */
+  --door-w: 57.95%; /* 226 / 390 */
+  --door-h: 65.52%; /* 553 / 844 */
+  background: #efe7d8;
+}
+.gate[data-kind="door"][data-art] .gateInner::before {
+  display: none;
+}
+.doorArtStage {
+  perspective: 1500px;
+  perspective-origin: 50% 60%;
+}
+.doorGlow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 42% 34% at 50% 60%, #fffdf8, #fbf6ec 60%, #efe6d6);
+}
+.doorArtLeaf {
+  position: absolute;
+  inset: 0;
+  transition:
+    transform 2.89s cubic-bezier(0.6, 0.02, 0.2, 1) 0.94s,
+    filter 2.89s ease 0.94s;
+}
+.doorArtL {
+  transform-origin: var(--door-x) 50%;
+}
+.doorArtR {
+  transform-origin: calc(var(--door-x) + var(--door-w)) 50%;
+}
+.gate[data-kind="door"][data-art][data-state="opening"] .doorArtL {
+  transform: rotateY(-104deg);
+  filter: brightness(0.7);
+}
+.gate[data-kind="door"][data-art][data-state="opening"] .doorArtR {
+  transform: rotateY(104deg);
+  filter: brightness(0.7);
+}
+.doorArtLeaf .ribbon {
+  top: 55.9%;
+  height: 40px;
+  margin-top: -20px;
+  right: auto;
+  width: calc(var(--door-w) / 2 + 4px);
+}
+.doorArtL .ribbon {
+  left: var(--door-x);
+}
+.doorArtR .ribbon {
+  left: calc(var(--door-x) + var(--door-w) / 2 - 4px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .doorArtLeaf {
+    transition: none;
+  }
+}
 /* raised mouldings */
 .panelTop,
 .panelBottom {
@@ -1858,6 +1917,24 @@
 }
 .slabR .slabArt {
   transform: scaleX(-1);
+}
+/* the Blender slabs (SignatureStyle.doorArt): each still is the whole screen, the slab shows its own half */
+.slabImg {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: calc(100% / 0.505);
+  max-width: none;
+  object-fit: cover;
+}
+.slabL .slabImg {
+  left: 0;
+}
+.slabR .slabImg {
+  right: 0;
+}
+.gate[data-kind="slide"][data-art] .slab {
+  box-shadow: none;
 }
 .gate[data-kind="slide"][data-state="opening"] .slabL {
   transform: translateX(-102%);

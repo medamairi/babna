@@ -71,3 +71,6 @@ portal/sbs5/ (Sidi Bou Saïd studded door, Dec 12 2026): the door, sandstone arc
 | portal/sbs5/front.webp (jasmine) | commons.wikimedia.org/wiki/File:Jasminum_azoricum_kz1.jpg | Krzysztof Ziarnek, Kenraiz, CC BY-SA (version on the file page) |
 | portal/sbs5/front.webp (jasmine) | commons.wikimedia.org/wiki/File:Trachelospermum_jasminoides_flowers.jpg | Broc, CC BY-SA (version on the file page) |
 | portal/sbs5/view.webp | Supplied by the client for review; source and licence UNKNOWN (looks AI-generated). Must be replaced by a free-licence or Babna-made image before launch. | ? |
+
+## door/jasmin1, door/gala1, door/fil1 (Dec 12 2026)
+Modelled and rendered by Babna in Blender (design/signature/_generator/themed_doors.py, themes ivo, gala, fil). No photographs.

@@ -21,9 +21,11 @@ interface Props {
   sealSrc: string;
   /** Title tooled on the book's cover. */
   title?: ReactNode;
+  /** trace: the modelled door (SignatureStyle.doorArt) that the gold drawing turns into. */
+  art?: string;
 }
 
-export function RitualStage({ kind, state, onOpen, label, monogram, sealSrc, title }: Props) {
+export function RitualStage({ kind, state, onOpen, label, monogram, sealSrc, title, art }: Props) {
   if (kind === "book") {
     return (
       <div className={r.stage} data-kind={kind} data-state={state}>
@@ -48,7 +50,7 @@ export function RitualStage({ kind, state, onOpen, label, monogram, sealSrc, tit
   );
   return (
     <div className={r.stage} data-kind={kind} data-state={state}>
-      <TraceDoor tap={tap} />
+      <TraceDoor tap={tap} art={art} />
     </div>
   );
 }
@@ -91,10 +93,12 @@ function nails(): { x: number; y: number }[] {
 }
 const NAILS = nails();
 
-function Leaf({ side }: { side: "L" | "R" }) {
+function Leaf({ side, art }: { side: "L" | "R"; art?: string }) {
   const flip = side === "R" ? "matrix(-1 0 0 1 300 0)" : undefined;
   return (
     <div className={`${r.leaf} ${side === "L" ? r.leafL : r.leafR}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- pre-rendered leaf, above the fold */}
+      {art && <img className={r.real} src={`${art}/door-${side === "L" ? "l" : "r"}.webp`} alt="" fetchPriority="high" />}
       <svg viewBox="0 0 300 560" aria-hidden>
         <g transform={flip}>
           <path className={r.leafFill} d={LEAF_L} />
@@ -136,9 +140,9 @@ function Leaf({ side }: { side: "L" | "R" }) {
   );
 }
 
-function TraceDoor({ tap }: { tap: ReactNode }) {
+function TraceDoor({ tap, art }: { tap: ReactNode; art?: string }) {
   return (
-    <div className={r.door}>
+    <div className={r.door} data-art={art ? "" : undefined}>
       <svg className={r.doorway} viewBox="0 0 300 560" aria-hidden>
         <defs>
           <radialGradient id="traceLight" cx="50%" cy="55%" r="60%">
@@ -149,8 +153,10 @@ function TraceDoor({ tap }: { tap: ReactNode }) {
         </defs>
         <path d={ARCH_MID} fill="url(#traceLight)" />
       </svg>
-      <Leaf side="L" />
-      <Leaf side="R" />
+      <Leaf side="L" art={art} />
+      <Leaf side="R" art={art} />
+      {/* eslint-disable-next-line @next/next/no-img-element -- pre-rendered arch, above the fold */}
+      {art && <img className={r.real} src={`${art}/facade.webp`} alt="" fetchPriority="high" />}
       <svg className={r.frame} viewBox="0 0 300 560" aria-hidden>
         <path
           className={`${r.line} ${r.lineBold}`}
