@@ -119,7 +119,7 @@ export function SignatureGate({
     if (state !== "opening") return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     // the palace film ends the opening itself; the timer is only its safety net
-    const id = window.setTimeout(() => setState("open"), reduced ? 50 : film || kind === "portal" ? 12000 : 5600);
+    const id = window.setTimeout(() => setState("open"), reduced ? 50 : film || kind === "portal" ? 15000 : 5600);
     return () => window.clearTimeout(id);
   }, [state, kind, film]);
 
@@ -478,7 +478,7 @@ function Portal({ folder, light, playing, onEnd }: { folder: string; light: bool
   useEffect(() => {
     if (!playing) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const id = window.setTimeout(onEnd, reduced ? 50 : light ? 8400 : 5500);
+    const id = window.setTimeout(onEnd, reduced ? 50 : light ? 12000 : 5500);
     return () => window.clearTimeout(id);
   }, [playing, onEnd, light]);
   /* eslint-disable @next/next/no-img-element -- pre-rendered stills of the door, above the fold */
