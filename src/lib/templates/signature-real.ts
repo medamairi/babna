@@ -52,6 +52,44 @@ const velours: SignatureStyle = {
   },
 };
 
+const musee: SignatureStyle = {
+  emblem: "rose",
+  calFrame: {
+    kind: "cartouche",
+    flora: [{ src: "pe-blush", w: 104, right: -44, bottom: -38, rot: 16 }],
+  },
+  paper: "#F5F1E8",
+  ink: "#2E2A24",
+  inkSoft: "#6A6256",
+  gold: ["#5C4310", "#A47E2E", "#E2C57A"],
+  ribbon: "#E9E1CF",
+  ribbonEdge: "#B79A5E",
+  seal: "gold",
+  sealInk: "#5C4310",
+  verse: "rum-21",
+  swatches: [],
+  heart: "#A47E2E",
+  gate: "frame",
+  real: {
+    object: "/signature/real/musee",
+    bg: "/signature/real/musee/bg.webp",
+    paper: "/signature/real/musee/paper.webp",
+    photo: "/signature/real/print-rings.webp",
+  },
+  fonts: { arDisplay: "Aref Ruqaa", frDisplay: "Pinyon Script", scaleFr: 0.95 },
+  flora: {
+    coverLeft: [],
+    coverRight: [],
+    heroTop: [],
+    heroBottom: [],
+    calendar: [],
+    programme: [],
+    dress: [],
+    closing: [{ src: "pe-blush", w: 150, left: -60, bottom: -30, rot: -15 }],
+    print: [{ src: "pe-bouquet", w: 180, right: -46, bottom: -26, rot: 8 }],
+  },
+};
+
 export const REAL_TEMPLATES: TemplateDefinition[] = [
   {
     code: "SG25",
@@ -83,5 +121,36 @@ export const REAL_TEMPLATES: TemplateDefinition[] = [
     ],
     layout: "signature",
     signature: velours,
+  },
+  {
+    code: "SG26",
+    slug: "cadre-de-musee",
+    name: "Cadre de musée",
+    theme: "mariage",
+    launch: true,
+    dark: false,
+    scene: "musee",
+    event: "wedding",
+    fonts: { latin: "Cormorant Garamond", arabic: "Amiri" },
+    eventTypes: ["wedding", "engagement"],
+    idea: "A carved gilt frame on a pale gallery wall holds the couple's photo; a brass museum plaque underneath gives the date and the place.",
+    opening:
+      "The camera walks up to the frame, the photo dissolves into the printed card with the names, then steps back as the brass plaque appears.",
+    fit: "Classic weddings and engagements",
+    sort: 26,
+    hq: [0],
+    palettes: [
+      {
+        name: "Or ancien",
+        light: "#F5F1E8",
+        sky: "#E9E1CF",
+        mid: "#E2C57A",
+        deep: "#5C4310",
+        accent: "#A47E2E",
+        ink: "#2E2A24",
+      },
+    ],
+    layout: "signature",
+    signature: musee,
   },
 ];

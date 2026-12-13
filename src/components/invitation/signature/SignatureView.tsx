@@ -19,6 +19,7 @@ import { RevealArt } from "./RevealArt";
 import { SignatureCountdown } from "./SignatureCountdown";
 import { SignatureGate } from "./SignatureGate";
 import { VelvetScene } from "./VelvetScene";
+import { FrameScene } from "./FrameScene";
 import s from "./signature.module.css";
 
 interface Props {
@@ -135,6 +136,14 @@ export function SignatureView({
   const real = sg.real;
   const obj = real?.object;
   const print = c.gallery[0] ?? real?.photo;
+  const framed = sg.gate === "frame";
+  const objectPlaque =
+    framed && dp ? (
+      <>
+        <p className={s.frmPlaqueDate}>{`${dp.weekday} ${dp.day} ${dp.month} ${dp.year}`}</p>
+        <p className={s.frmPlaquePlace}>{big!.venueName}</p>
+      </>
+    ) : undefined;
   const objectCard = obj ? (
     <>
       <p className={s.velKicker}>{kicker}</p>
@@ -147,7 +156,7 @@ export function SignatureView({
           </>
         )}
       </p>
-      {dp && (
+      {dp && !framed && (
         <>
           <p className={s.velDate}>{`${dp.weekday} ${dp.day} ${dp.month} ${dp.year}`}</p>
           <p className={s.velPlace}>{big!.venueName}</p>
@@ -169,7 +178,7 @@ export function SignatureView({
       className={s.root}
       style={style}
     >
-      {real && <div className={s.realBg} style={{ backgroundImage: `url(${real.bg})` }} aria-hidden />}
+      {real && <div className={s.realBg} style={real.bg ? { backgroundImage: `url(${real.bg})` } : undefined} aria-hidden />}
       {!preview && <VersionWatcher slug={invitation.slug} version={invitation.version} label={t.updated} />}
       {draftLabel}
       <SignatureGate
@@ -212,12 +221,16 @@ export function SignatureView({
         doorBox={sg.doorBox}
         objectArt={obj}
         objectCard={objectCard}
+        objectPlaque={objectPlaque}
+        objectPhoto={print}
         sealSrc={`/signature/seal-${sg.seal}.webp`}
         sealLabel={t.openingLabels.seal}
         hint={
           sg.gate === "badge"
             ? L.touchBadge
-            : sg.gate === "portal" || sg.gate === "trace" || (sg.gate === "palace" && sg.bareDoor)
+            : sg.gate === "frame"
+              ? L.touchFrame
+              : sg.gate === "portal" || sg.gate === "trace" || (sg.gate === "palace" && sg.bareDoor)
                   ? L.touchDoor
                   : sg.gate === "door" || sg.gate === "palace"
                     ? L.touchBow
@@ -233,7 +246,11 @@ export function SignatureView({
           {/* 0. Photographic object: the open envelope, the names printed on its card */}
           {obj && (
             <header className={`${s.section} ${s.objectHero}`}>
-              <VelvetScene folder={obj} phase="open" card={objectCard} />
+              {framed ? (
+                <FrameScene folder={obj} phase="open" card={objectCard} plaque={objectPlaque} />
+              ) : (
+                <VelvetScene folder={obj} phase="open" card={objectCard} />
+              )}
               {other && !preview && (
                 <a
                   href={`?lang=${other}`}

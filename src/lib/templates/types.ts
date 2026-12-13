@@ -161,6 +161,7 @@ export interface SignatureStyle {
     | "bloom"
     | "trace"
     | "velvet"
+    | "frame"
     | "none";
   /** Rendered entrance (public/signature/<folder>/hall, door-l, door-r, frame .webp) for the palace gate. */
   palace?: string;
@@ -188,7 +189,8 @@ export interface SignatureStyle {
    * open, card, pocket), whose open state with the names on the card is also the first screen.
    */
   real?: {
-    bg: string;
+    /** Blurred photo behind the page; without it, a linen tone in the paper colour. */
+    bg?: string;
     paper: string;
     object?: string;
     /** Sample print of the couple shown in the demo (the host's first gallery photo replaces it). */

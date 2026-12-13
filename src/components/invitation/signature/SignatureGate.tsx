@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Reac
 import { REPLAY_EVENT } from "./ReplayOpening";
 import { RitualStage } from "./RitualGates";
 import { VelvetScene } from "./VelvetScene";
+import { FrameScene } from "./FrameScene";
 import s from "./signature.module.css";
 
 interface Props {
@@ -35,6 +36,9 @@ interface Props {
   /** Photographed object of the velvet gate (SignatureStyle.real.object) and what its card shows. */
   objectArt?: string;
   objectCard?: ReactNode;
+  /** Frame gate: brass plaque under the frame, and the photo shown in it before the opening. */
+  objectPlaque?: ReactNode;
+  objectPhoto?: string;
   sealSrc: string;
   sealLabel: string;
   hint: string;
@@ -77,6 +81,8 @@ export function SignatureGate({
   doorBox,
   objectArt,
   objectCard,
+  objectPlaque,
+  objectPhoto,
   sealSrc,
   sealLabel,
   hint,
@@ -129,7 +135,7 @@ export function SignatureGate({
     // the palace film ends the opening itself; the timer is only its safety net
     const id = window.setTimeout(
       () => setState("open"),
-      reduced ? 50 : film || kind === "portal" || kind === "velvet" ? 15000 : Math.ceil(5600 / OPENING_RATE),
+      reduced ? 50 : film || kind === "portal" || kind === "velvet" || kind === "frame" ? 15000 : Math.ceil(5600 / OPENING_RATE),
     );
     return () => window.clearTimeout(id);
   }, [state, kind, film]);
@@ -138,7 +144,7 @@ export function SignatureGate({
   // transitions of the card are slowed together, so their timings stay in step. Films and the Sidi Bou door keep their own.
   const gateRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (state !== "opening" || film || kind === "portal" || kind === "velvet") return;
+    if (state !== "opening" || film || kind === "portal" || kind === "velvet" || kind === "frame") return;
     const slow = () =>
       gateRef.current?.getAnimations({ subtree: true }).forEach((a) => {
         if (a.playbackRate === 1) a.playbackRate = OPENING_RATE;
@@ -199,6 +205,16 @@ export function SignatureGate({
                 <div className={s.envHalfL}>{left}</div>
                 <div className={s.envHalfR}>{right}</div>
               </>
+            ) : kind === "frame" && objectArt ? (
+              <Frame
+                folder={objectArt}
+                playing={state === "opening"}
+                onEnd={finish}
+                onTap={open}
+                card={objectCard}
+                plaque={objectPlaque}
+                photo={objectPhoto}
+              />
             ) : kind === "velvet" && objectArt ? (
               <Velvet folder={objectArt} playing={state === "opening"} onEnd={finish} onTap={open} card={objectCard} />
             ) : kind === "portal" && portal ? (
@@ -342,7 +358,7 @@ export function SignatureGate({
                 aria-label={sealLabel}
                 disabled={state !== "closed"}
               >
-                {kind === "portal" || kind === "velvet" || (film && bare) ? null : kind === "door" || film ? (
+                {kind === "portal" || kind === "velvet" || kind === "frame" || (film && bare) ? null : kind === "door" || film ? (
                   <Bow />
                 ) : (
                   (["a", "b"] as const).map((h) => (
@@ -410,6 +426,39 @@ function Velvet({
   return (
     <div className={s.velGate} onClick={playing ? undefined : onTap}>
       <VelvetScene folder={folder} phase={playing ? "opening" : "closed"} card={card} />
+    </div>
+  );
+}
+
+/**
+ * Gilt frame opening (see FrameScene): the camera walks up to the frame, the photo becomes the printed card,
+ * the camera steps back and the brass plaque appears. About seven and a half seconds of CSS.
+ */
+function Frame({
+  folder,
+  playing,
+  onEnd,
+  onTap,
+  card,
+  plaque,
+  photo,
+}: {
+  folder: string;
+  playing: boolean;
+  onEnd: () => void;
+  onTap: () => void;
+  card: ReactNode;
+  plaque?: ReactNode;
+  photo?: string;
+}) {
+  useEffect(() => {
+    if (!playing) return;
+    const id = window.setTimeout(onEnd, 7600);
+    return () => window.clearTimeout(id);
+  }, [playing, onEnd]);
+  return (
+    <div className={s.velGate} onClick={playing ? undefined : onTap}>
+      <FrameScene folder={folder} phase={playing ? "opening" : "closed"} card={card} plaque={plaque} photo={photo} />
     </div>
   );
 }

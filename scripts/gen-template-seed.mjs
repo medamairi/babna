@@ -1,5 +1,5 @@
 // Regenerates supabase/seed-templates.sql from the typed catalogue.
-// Run: node --experimental-strip-types scripts/gen-template-seed.mjs
+// Run: npx tsx scripts/gen-template-seed.mjs (node --experimental-strip-types cannot resolve the extensionless imports)
 import { writeFileSync } from "node:fs";
 
 const { TEMPLATES: library } = await import("../src/lib/templates/catalogue.ts");

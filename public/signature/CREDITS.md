@@ -82,3 +82,9 @@ Cut out (door leaves separated so they swing), placed on the page, some repainte
 - portal/sbs6 (Sidi Bou Saïd): "Doors of Sidi Bou Said. Northern Tunisia, Mediterranean Sea, Northern Africa-15.jpg" by Mstyslav Chernov (mstyslav-chernov.com), CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Doors_of_Sidi_Bou_Said._Northern_Tunisia,_Mediterranean_Sea,_Northern_Africa-15.jpg (portal/sbs6/view.webp is the same street view as portal/sbs5: licence unknown, replace before launch)
 - door/jasmin2 (Jasmin, repainted ivory): "Doors of Sidi Bou Said. Northern Tunisia, Mediterranean Sea, Northern Africa-13.jpg" by Mstyslav Chernov, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Doors_of_Sidi_Bou_Said._Northern_Tunisia,_Mediterranean_Sea,_Northern_Africa-13.jpg
 - door/fil2 (Fil d'or, repainted ivory): "Door Sidi Bou Said.jpg" by Bernard Gagnon, CC BY-SA 3.0 / GFDL, https://commons.wikimedia.org/wiki/File:Door_Sidi_Bou_Said.jpg
+
+## Photographic templates (Dec 13 2026, realism brief)
+
+- real/velours/* (velvet envelope, closed and open), real/musee/frame.webp (gilt frame on a wall), flora/pe-bouquet, pe-blush, pe-wine (peonies): photographs generated for Babna with Canva's AI image generator (Magic Media), approved by Mohamed on Dec 13 2026; cut into layers by design/signature/_generator/real/*.py. Canva's terms let the account holder use AI output commercially.
+- real/print-rings.webp (sample couple photo): "Bride holds wedding bands (Unsplash).jpg", Unsplash photo jNpttMRlb_Y, CC0 1.0, https://commons.wikimedia.org/wiki/File:Bride_holds_wedding_bands_(Unsplash).jpg
+- real/paper/deckle-*.png: made by Babna (noise), no source.
