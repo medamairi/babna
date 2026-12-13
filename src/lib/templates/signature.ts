@@ -373,7 +373,9 @@ const jasmin: SignatureStyle = {
   swatches: ["#F4F2EA", "#DDE3D2", "#C9C3AE", "#EDE4D3"],
   heart: "#AFBE9F",
   gate: "door",
-  doorArt: "/signature/door/jasmin1",
+  // Dec 13: a real Sidi Bou Saïd door (photo, repainted ivory), Mohamed chose real photos over the 3D model
+  doorArt: "/signature/door/jasmin2",
+  doorBox: [14.08, 26.74, 71.79, 60.96],
   fonts: { arDisplay: "Reem Kufi", frDisplay: "Italianno", arWeight: 600, scaleAr: 0.8, scaleFr: 1.28 },
   variants: [
     {
@@ -939,7 +941,9 @@ const sidiBouSaid: SignatureStyle = {
   swatches: [],
   heart: "#D2508A",
   gate: "portal",
-  portal: "/signature/portal/sbs5",
+  // Dec 13: the door is a real photograph of a Sidi Bou Saïd door (Mohamed chose real photos)
+  portal: "/signature/portal/sbs6",
+  doorBox: [11.53, 33.63, 76.92, 52.84],
   portalLight: true,
   scene: "sbs-scene",
   strip: "sbs-strip",
@@ -1076,7 +1080,8 @@ const filDor: SignatureStyle = {
   swatches: [],
   heart: "#E2C48E",
   gate: "trace",
-  doorArt: "/signature/door/fil1",
+  // Dec 13: a real Sidi Bou Saïd door (photo, repainted ivory) takes the place of the gold drawing
+  doorArt: "/signature/door/fil2",
   arch: true,
   ornament: "harqus",
   fonts: { arDisplay: "Aref Ruqaa", frDisplay: "Parisienne", scaleFr: 0.95 },

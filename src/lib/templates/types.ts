@@ -174,6 +174,11 @@ export interface SignatureStyle {
   /** gate "door": the door modelled in Blender instead of CSS, a folder of full-frame stills (facade, door-l,
    * door-r; the doorway at the place given by the gate's --door-* variables). The satin ribbon and bow stay CSS. */
   doorArt?: string;
+  /**
+   * Where the doorway sits in the 390 x 844 stage of a photographed door (doorArt or portal stills), in percent:
+   * [left, top, width, height]. The leaves hinge on its sides. Left out: the modelled door's own box.
+   */
+  doorBox?: [number, number, number, number];
   /** Section ornaments: the default gold flourish, or a band of harqus (henna line patterns) that draws itself. */
   ornament?: "flourish" | "harqus";
   /** Art-deco gold corners (pro events). */

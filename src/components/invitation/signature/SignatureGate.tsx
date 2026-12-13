@@ -29,6 +29,8 @@ interface Props {
   portalLight?: boolean;
   /** A Blender-modelled door for the gate "door" (see SignatureStyle.doorArt). */
   doorArt?: string;
+  /** The doorway of a photographed door, [left, top, width, height] in percent (SignatureStyle.doorBox). */
+  doorBox?: [number, number, number, number];
   sealSrc: string;
   sealLabel: string;
   hint: string;
@@ -68,6 +70,7 @@ export function SignatureGate({
   portal,
   portalLight = false,
   doorArt,
+  doorBox,
   sealSrc,
   sealLabel,
   hint,
@@ -166,6 +169,16 @@ export function SignatureGate({
           data-light={kind === "portal" && portalLight ? "" : undefined}
           data-art={(kind === "door" || kind === "slide") && doorArt ? "" : undefined}
           data-contained={contained ? "" : undefined}
+          style={
+            doorBox
+              ? ({
+                  "--door-x": `${doorBox[0]}%`,
+                  "--door-y": `${doorBox[1]}%`,
+                  "--door-w": `${doorBox[2]}%`,
+                  "--door-h": `${doorBox[3]}%`,
+                } as CSSProperties)
+              : undefined
+          }
         >
           <div className={s.gateInner}>
             {ritual ? (
