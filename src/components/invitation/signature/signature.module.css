@@ -386,11 +386,11 @@
   transition: opacity 0.5s;
 }
 .kicker {
-  font-size: 17px;
+  font-size: calc(17px * var(--sg-text, 1));
   color: var(--sg-gold-1);
 }
 .root[data-lang="fr"] .kicker {
-  font-size: 12px;
+  font-size: calc(12px * var(--sg-text, 1));
   letter-spacing: 0.32em;
   text-transform: uppercase;
 }
@@ -406,7 +406,7 @@
 }
 .gateDate {
   margin-top: 2px;
-  font-size: 15px;
+  font-size: calc(15px * var(--sg-text, 1));
   color: var(--sg-ink-soft);
 }
 .gateHint {
@@ -416,7 +416,7 @@
   top: calc(56% + 96px);
   z-index: 4;
   text-align: center;
-  font-size: 14px;
+  font-size: calc(14px * var(--sg-text, 1));
   color: var(--sg-ink-soft);
   animation: breathe 2.4s ease-in-out infinite;
 }
@@ -434,7 +434,7 @@
   display: flex;
   justify-content: center;
   gap: 6px;
-  font-size: 13px;
+  font-size: calc(13px * var(--sg-text, 1));
 }
 .langs a {
   padding: 5px 14px;
@@ -463,7 +463,7 @@
   z-index: 6;
   margin: auto;
   width: fit-content;
-  font-size: 12px;
+  font-size: calc(12px * var(--sg-text, 1));
   text-decoration: underline;
   opacity: 0.6;
 }
@@ -489,12 +489,12 @@
   margin: 14px auto 0;
   max-width: 330px;
   font-family: var(--sg-quran);
-  font-size: 20.5px;
+  font-size: calc(20.5px * var(--sg-text, 1));
   line-height: 2.15;
 }
 .verseRef {
   margin-top: 6px;
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--sg-text, 1));
   color: var(--sg-ink-soft);
 }
 .orn {
@@ -511,17 +511,17 @@
   gap: 10px;
 }
 .families p {
-  font-size: 17px;
+  font-size: calc(17px * var(--sg-text, 1));
   line-height: 1.5;
 }
 .families small {
   display: block;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--sg-text, 1));
   color: var(--sg-ink-soft);
   margin-bottom: 2px;
 }
 .root[data-lang="fr"] .families p {
-  font-size: 19px;
+  font-size: calc(19px * var(--sg-text, 1));
 }
 .diamond {
   width: 6px;
@@ -530,18 +530,18 @@
   background: var(--sg-gold-2);
 }
 .familiesLine {
-  font-size: 17px;
+  font-size: calc(17px * var(--sg-text, 1));
 }
 .inviteLine {
   margin: 22px auto 0;
   max-width: 310px;
-  font-size: 16.5px;
+  font-size: calc(16.5px * var(--sg-text, 1));
   line-height: 1.9;
   color: var(--sg-ink-soft);
   text-wrap: balance;
 }
 .root[data-lang="fr"] .inviteLine {
-  font-size: 18px;
+  font-size: calc(18px * var(--sg-text, 1));
   font-style: italic;
 }
 .names {
@@ -582,12 +582,12 @@
 .dateline .side {
   border-block: 1px solid color-mix(in srgb, var(--sg-gold-2) 55%, transparent);
   padding: 7px 0;
-  font-size: 15px;
+  font-size: calc(15px * var(--sg-text, 1));
 }
 .root[data-lang="fr"] .dateline .side {
   text-transform: uppercase;
   letter-spacing: 0.25em;
-  font-size: 12px;
+  font-size: calc(12px * var(--sg-text, 1));
 }
 .day {
   padding: 0 16px;
@@ -599,25 +599,25 @@
 .year {
   margin-top: 6px;
   font-family: var(--sg-fr-text);
-  font-size: 18px;
+  font-size: calc(18px * var(--sg-text, 1));
   letter-spacing: 0.35em;
   color: var(--sg-ink-soft);
 }
 .place {
   margin-top: 14px;
-  font-size: 15px;
+  font-size: calc(15px * var(--sg-text, 1));
   color: var(--sg-ink-soft);
 }
 
 .eyebrow {
   margin-bottom: var(--sg-eyebrow-gap, 6px);
-  font-size: 13px;
+  font-size: calc(13px * var(--sg-text, 1));
   color: var(--sg-gold-1);
 }
 .root[data-lang="fr"] .eyebrow {
   text-transform: uppercase;
   letter-spacing: 0.3em;
-  font-size: 11px;
+  font-size: calc(11px * var(--sg-text, 1));
 }
 .title {
   position: relative;
@@ -642,12 +642,12 @@
 }
 .month {
   margin-top: 10px;
-  font-size: 20px;
+  font-size: calc(20px * var(--sg-text, 1));
 }
 .root[data-lang="fr"] .month {
   text-transform: uppercase;
   letter-spacing: 0.3em;
-  font-size: 17px;
+  font-size: calc(17px * var(--sg-text, 1));
 }
 .cal {
   display: grid;
@@ -656,11 +656,11 @@
   margin: 22px auto 0;
   max-width: 320px;
   font-family: var(--sg-fr-text);
-  font-size: 17px;
+  font-size: calc(17px * var(--sg-text, 1));
 }
 .cal b {
   font-weight: 500;
-  font-size: 12px;
+  font-size: calc(12px * var(--sg-text, 1));
   color: var(--sg-gold-1);
 }
 .cal span {
@@ -728,13 +728,13 @@
 .count small {
   display: block;
   margin-top: 6px;
-  font-size: 13px;
+  font-size: calc(13px * var(--sg-text, 1));
   color: var(--sg-ink-soft);
 }
 .root[data-lang="fr"] .count small {
   text-transform: uppercase;
   letter-spacing: 0.2em;
-  font-size: 10px;
+  font-size: calc(10px * var(--sg-text, 1));
 }
 
 .programme {
@@ -792,26 +792,26 @@
 }
 .time {
   font-family: var(--sg-fr-text);
-  font-size: 26px;
+  font-size: calc(26px * var(--sg-text, 1));
   font-weight: 500;
   line-height: 1;
 }
 .eventDay {
   margin-top: 2px;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--sg-text, 1));
   color: var(--sg-gold-1);
 }
 .eventName {
   margin-top: 4px;
-  font-size: 18px;
+  font-size: calc(18px * var(--sg-text, 1));
 }
 .root[data-lang="fr"] .eventName {
-  font-size: 19px;
+  font-size: calc(19px * var(--sg-text, 1));
   font-weight: 600;
 }
 .eventPlace {
   margin-top: 2px;
-  font-size: 13px;
+  font-size: calc(13px * var(--sg-text, 1));
   color: var(--sg-ink-soft);
 }
 .eventPlace a {
@@ -826,15 +826,15 @@
 }
 .venueName {
   margin-top: 8px;
-  font-size: 22px;
+  font-size: calc(22px * var(--sg-text, 1));
 }
 .root[data-lang="fr"] .venueName {
-  font-size: 24px;
+  font-size: calc(24px * var(--sg-text, 1));
   font-weight: 600;
 }
 .venueAddress {
   margin-top: 4px;
-  font-size: 14.5px;
+  font-size: calc(14.5px * var(--sg-text, 1));
   color: var(--sg-ink-soft);
 }
 .buttons {
@@ -850,7 +850,7 @@
   gap: 8px;
   padding: 11px 20px;
   border-radius: 999px;
-  font-size: 14px;
+  font-size: calc(14px * var(--sg-text, 1));
   color: var(--sg-ink);
   border: 1px solid color-mix(in srgb, var(--sg-gold-2) 60%, transparent);
   background: color-mix(in srgb, white 40%, transparent);
@@ -872,7 +872,7 @@
 .dress p {
   margin: 12px auto 0;
   max-width: 300px;
-  font-size: 15.5px;
+  font-size: calc(15.5px * var(--sg-text, 1));
   line-height: 1.8;
   color: var(--sg-ink-soft);
 }
@@ -918,14 +918,14 @@
 }
 .sig {
   margin-top: 10px;
-  font-size: 14px;
+  font-size: calc(14px * var(--sg-text, 1));
   color: var(--sg-ink-soft);
 }
 .made {
   display: inline-block;
   margin-top: 14px;
   font-family: var(--sg-fr-text);
-  font-size: 11px;
+  font-size: calc(11px * var(--sg-text, 1));
   letter-spacing: 0.25em;
   text-transform: uppercase;
   color: var(--sg-ink-soft);
@@ -1135,18 +1135,18 @@
   object-fit: contain;
 }
 .organizer p {
-  font-size: 16px;
+  font-size: calc(16px * var(--sg-text, 1));
   letter-spacing: 0.04em;
 }
 .organizer small {
   display: block;
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--sg-text, 1));
   color: var(--sg-ink-soft);
 }
 .root[data-lang="fr"] .organizer small {
   text-transform: uppercase;
   letter-spacing: 0.3em;
-  font-size: 10px;
+  font-size: calc(10px * var(--sg-text, 1));
 }
 .age {
   margin-top: 6px;
@@ -1162,7 +1162,7 @@
   font-weight: 500;
 }
 .age small {
-  font-size: 18px;
+  font-size: calc(18px * var(--sg-text, 1));
   color: var(--sg-ink-soft);
 }
 .agendaList {
@@ -1184,17 +1184,17 @@
 }
 .agendaList time {
   font-family: var(--sg-fr-text);
-  font-size: 19px;
+  font-size: calc(19px * var(--sg-text, 1));
   color: var(--sg-gold-1);
 }
 .agendaList p {
-  font-size: 17px;
+  font-size: calc(17px * var(--sg-text, 1));
   line-height: 1.45;
 }
 .agendaList small {
   display: block;
   margin-top: 2px;
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--sg-text, 1));
   color: var(--sg-ink-soft);
   font-style: italic;
 }
@@ -1224,16 +1224,16 @@
   outline: 1px solid color-mix(in srgb, var(--sg-gold-2) 40%, transparent);
   outline-offset: 3px;
   font-family: var(--sg-fr-text);
-  font-size: 20px;
+  font-size: calc(20px * var(--sg-text, 1));
   letter-spacing: 0.06em;
   color: var(--sg-gold-1);
 }
 .speakers strong {
   font-weight: 500;
-  font-size: 17px;
+  font-size: calc(17px * var(--sg-text, 1));
 }
 .speakers small {
-  font-size: 13px;
+  font-size: calc(13px * var(--sg-text, 1));
   line-height: 1.4;
   color: var(--sg-ink-soft);
 }
@@ -1592,12 +1592,12 @@
 }
 .gateTo {
   margin-top: 14px;
-  font-size: 13px;
+  font-size: calc(13px * var(--sg-text, 1));
   color: var(--sg-ink-soft);
 }
 .root[data-lang="fr"] .gateTo {
   font-style: italic;
-  font-size: 15px;
+  font-size: calc(15px * var(--sg-text, 1));
 }
 
 /* ---------- dark paper (Dec 7 2026: Émeraude, Bordeaux, pro events) ---------- */
@@ -1832,7 +1832,7 @@
     0 0 0 5px color-mix(in srgb, var(--sg-paper) 92%, white),
     0 0 0 6px var(--sg-gold-1);
   font-family: var(--sg-fr-display);
-  font-size: 26px;
+  font-size: calc(26px * var(--sg-text, 1));
   letter-spacing: 0.06em;
   color: var(--sg-gold-3);
 }
@@ -2072,7 +2072,7 @@
   transition: opacity 0.4s;
 }
 .palPlaque .kicker {
-  font-size: 10px;
+  font-size: calc(10px * var(--sg-text, 1));
   margin: 0;
 }
 .palPlaque .gateNames {
@@ -2844,7 +2844,7 @@
   margin-top: 12px;
   width: 100%;
   gap: 2px 0;
-  font-size: 15px;
+  font-size: calc(15px * var(--sg-text, 1));
 }
 .calInner .cal span {
   height: 30px;
@@ -2981,7 +2981,7 @@
 .calButtons .btn {
   min-height: 44px;
   padding: 9px 16px;
-  font-size: 13px;
+  font-size: calc(13px * var(--sg-text, 1));
 }
 .notice {
   padding-top: 56px;
@@ -2992,7 +2992,7 @@
   margin: 10px auto 0;
   max-width: 300px;
   padding: 18px 22px;
-  font-size: 15.5px;
+  font-size: calc(15.5px * var(--sg-text, 1));
   line-height: 1.7;
   white-space: pre-line;
   border-block: 1px solid color-mix(in srgb, var(--sg-gold-2) 55%, transparent);
@@ -3008,7 +3008,7 @@
   background: transparent;
   color: var(--sg-ink-soft);
   font: inherit;
-  font-size: 13px;
+  font-size: calc(13px * var(--sg-text, 1));
   cursor: pointer;
 }
 .replay svg {
@@ -3087,20 +3087,20 @@
   margin: 0 auto 8px;
 }
 .revealCard .bism {
-  font-size: 22px;
+  font-size: calc(22px * var(--sg-text, 1));
 }
 .revealCard .inviteLine {
-  font-size: 15px;
+  font-size: calc(15px * var(--sg-text, 1));
 }
 .revealFamilies {
   margin-top: 10px;
-  font-size: 13px;
+  font-size: calc(13px * var(--sg-text, 1));
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--sg-ink-soft);
 }
 .root[data-lang="ar"] .revealFamilies {
-  font-size: 17px;
+  font-size: calc(17px * var(--sg-text, 1));
   letter-spacing: 0;
 }
 .revealCard .inviteLine {
@@ -3180,6 +3180,11 @@
 /* ---------- photographic templates (Dec 13 2026, realism brief) ---------- */
 /* Three depth layers, as a photographed piece of stationery: a blurred photo behind everything, cotton-paper panels
    with deckled edges and a soft shadow (light from the top left), sharp photographic flowers over their edges. */
+/* Mohamed (Dec 13): the text of the drawn templates reads small next to the photographic ones, whose panels
+   frame it tighter: body and secondary text is 15% larger there. Titles keep their sizes. */
+.root:not([data-real]) {
+  --sg-text: 1.15;
+}
 .root[data-real] {
   background: color-mix(in srgb, var(--sg-paper) 84%, var(--sg-ink));
 }
