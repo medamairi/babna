@@ -65,6 +65,8 @@ export interface SignatureStyle {
   bareDoor?: boolean;
   /** Palace templates whose film ends on plain light: no faded hall behind the hero. */
   noHallHero?: boolean;
+  /** What the tap hint names when it is not the gate's usual object (Fil d'or's film opens an envelope). */
+  tapHint?: "envelope";
   /** Reveal screen (Dec 11 2026, after Far7a's pages): the first screen after the opening is the theme's scene
    *  full bleed with an arched card holding the icon, the invitation line, the names large and the date; the
    *  verse follows below. `bg` is an image path (none: the template's own flowers frame the card), `pos` its

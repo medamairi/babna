@@ -1063,7 +1063,7 @@ const sahara: SignatureStyle = {
  * (SVG/CSS openings in src/components/invitation/signature/RitualGates.tsx), light ivory and gold.
  */
 
-/** SG18 Fil d'or: a gold line draws an arched medina door nail by nail; gold line art and harqus, few flowers. */
+/** SG18 Fil d'or: an ivory envelope tied with a gold thread opens (film); gold line art and harqus, few flowers. */
 const filDor: SignatureStyle = {
   emblem: "door",
   calFrame: { kind: "arch", flora: corners("jasmine", 100, JASMINE_SOFT) },
@@ -1079,9 +1079,13 @@ const filDor: SignatureStyle = {
   verse: "rum-21",
   swatches: [],
   heart: "#E2C48E",
-  gate: "trace",
-  // Dec 13: a real Sidi Bou Saïd door (photo, repainted ivory) takes the place of the gold drawing
-  doorArt: "/signature/door/fil2",
+  // Dec 13, Mohamed: "remove the door from Fil d'or, make it something like an envelope": a Blender film of an
+  // ivory envelope tied with a gold thread (envelope_film.py); the thread slips off, the flap lifts, the card rises
+  gate: "palace",
+  palace: "/signature/fildor",
+  bareDoor: true,
+  noHallHero: true,
+  tapHint: "envelope",
   arch: true,
   ornament: "harqus",
   fonts: { arDisplay: "Aref Ruqaa", frDisplay: "Parisienne", scaleFr: 0.95 },
