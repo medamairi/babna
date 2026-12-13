@@ -3181,9 +3181,9 @@
 /* Three depth layers, as a photographed piece of stationery: a blurred photo behind everything, cotton-paper panels
    with deckled edges and a soft shadow (light from the top left), sharp photographic flowers over their edges. */
 /* Mohamed (Dec 13): the text of the drawn templates reads small next to the photographic ones, whose panels
-   frame it tighter: body and secondary text is 15% larger there. Titles keep their sizes. */
+   frame it tighter: body and secondary text is 20% larger there. Titles keep their sizes. */
 .root:not([data-real]) {
-  --sg-text: 1.15;
+  --sg-text: 1.2;
 }
 .root[data-real] {
   background: color-mix(in srgb, var(--sg-paper) 84%, var(--sg-ink));
