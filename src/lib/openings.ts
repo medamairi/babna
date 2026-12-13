@@ -45,6 +45,8 @@ const TEMPLATE_OPENING: Record<string, OpeningKey> = {
   SG17: "seal", // Dar: carved doors onto the medina patio
   SG18: "seal", // Fil d'or: a gold line draws the medina door, wax seal
   SG20: "seal", // Nuit du henné: no opening, the page shows at once
+  SG25: "seal", // Velours: the gold wax seal of the velvet envelope cracks
+  SG26: "seal", // Cadre de musée: the camera walks up to the gilt frame
   W1: "envelope", // Champagne: gold wax seal
   W2: "door", // Arche ivoire: the Babna arch
   W3: "veil", // Lune dorée
