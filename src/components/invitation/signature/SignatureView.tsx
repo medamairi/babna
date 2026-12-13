@@ -20,6 +20,7 @@ import { SignatureCountdown } from "./SignatureCountdown";
 import { SignatureGate } from "./SignatureGate";
 import { VelvetScene } from "./VelvetScene";
 import { FrameScene } from "./FrameScene";
+import { VellumScene } from "./VellumScene";
 import s from "./signature.module.css";
 
 interface Props {
@@ -223,6 +224,7 @@ export function SignatureView({
         objectCard={objectCard}
         objectPlaque={objectPlaque}
         objectPhoto={print}
+        objectArea={real?.area}
         sealSrc={`/signature/seal-${sg.seal}.webp`}
         sealLabel={t.openingLabels.seal}
         hint={
@@ -248,6 +250,14 @@ export function SignatureView({
             <header className={`${s.section} ${s.objectHero}`}>
               {framed ? (
                 <FrameScene folder={obj} phase="open" card={objectCard} plaque={objectPlaque} />
+              ) : sg.gate === "vellum" && real?.area ? (
+                <VellumScene
+                  folder={obj}
+                  phase="open"
+                  card={objectCard}
+                  seal={`/signature/seal-${sg.seal}.webp`}
+                  area={real.area}
+                />
               ) : (
                 <VelvetScene folder={obj} phase="open" card={objectCard} />
               )}

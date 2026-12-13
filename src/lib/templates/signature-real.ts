@@ -90,6 +90,45 @@ const musee: SignatureStyle = {
   },
 };
 
+const marbre: SignatureStyle = {
+  emblem: "rose",
+  calFrame: {
+    kind: "cartouche",
+    flora: [{ src: "ra-cluster", w: 120, right: -50, top: -60, rot: 10 }],
+  },
+  paper: "#F7F5F0",
+  ink: "#2B2A27",
+  inkSoft: "#6B6760",
+  gold: ["#6A4C12", "#B08A35", "#EBD18A"],
+  ribbon: "#ECE7DC",
+  ribbonEdge: "#B79A5E",
+  seal: "gold",
+  sealInk: "#6A4C12",
+  verse: "rum-21",
+  swatches: [],
+  heart: "#B08A35",
+  gate: "vellum",
+  real: {
+    object: "/signature/real/marbre",
+    bg: "/signature/real/marbre/bg.webp",
+    paper: "/signature/real/velours/paper.webp",
+    photo: "/signature/real/print-rings.webp",
+    area: [22.1, 26.5, 56, 44.1],
+  },
+  fonts: { arDisplay: "Aref Ruqaa", frDisplay: "Pinyon Script", scaleFr: 0.95 },
+  flora: {
+    coverLeft: [],
+    coverRight: [],
+    heroTop: [],
+    heroBottom: [],
+    calendar: [],
+    programme: [{ src: "ra-cluster", w: 130, left: -56, top: -50, rot: -110 }],
+    dress: [],
+    closing: [{ src: "ra-cluster", w: 170, right: -60, bottom: -40, rot: 170 }],
+    print: [{ src: "ra-cluster", w: 170, right: -50, bottom: -40, rot: 150 }],
+  },
+};
+
 export const REAL_TEMPLATES: TemplateDefinition[] = [
   {
     code: "SG25",
@@ -152,5 +191,36 @@ export const REAL_TEMPLATES: TemplateDefinition[] = [
     ],
     layout: "signature",
     signature: musee,
+  },
+  {
+    code: "SG27",
+    slug: "marbre-et-or",
+    name: "Marbre et or",
+    theme: "mariage",
+    launch: true,
+    dark: false,
+    scene: "marbre",
+    event: "wedding",
+    fonts: { latin: "Cormorant Garamond", arabic: "Amiri" },
+    eventTypes: ["wedding", "engagement"],
+    idea: "A gilt-edged cotton card on white Carrara marble with flakes of gold leaf, white ranunculus and olive sprigs; the names are printed in gold foil.",
+    opening:
+      "The camera moves in on the gold wax seal, the seal lifts away, the sheet of vellum slides off the card and the camera settles on the names.",
+    fit: "Elegant, minimal weddings and engagements",
+    sort: 27,
+    hq: [0],
+    palettes: [
+      {
+        name: "Marbre blanc",
+        light: "#F7F5F0",
+        sky: "#ECE7DC",
+        mid: "#EBD18A",
+        deep: "#6A4C12",
+        accent: "#B08A35",
+        ink: "#2B2A27",
+      },
+    ],
+    layout: "signature",
+    signature: marbre,
   },
 ];

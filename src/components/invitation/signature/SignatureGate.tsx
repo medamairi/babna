@@ -6,6 +6,7 @@ import { REPLAY_EVENT } from "./ReplayOpening";
 import { RitualStage } from "./RitualGates";
 import { VelvetScene } from "./VelvetScene";
 import { FrameScene } from "./FrameScene";
+import { VellumScene } from "./VellumScene";
 import s from "./signature.module.css";
 
 interface Props {
@@ -39,6 +40,8 @@ interface Props {
   /** Frame gate: brass plaque under the frame, and the photo shown in it before the opening. */
   objectPlaque?: ReactNode;
   objectPhoto?: string;
+  /** Vellum gate: printable area of the card (SignatureStyle.real.area). */
+  objectArea?: [number, number, number, number];
   sealSrc: string;
   sealLabel: string;
   hint: string;
@@ -83,6 +86,7 @@ export function SignatureGate({
   objectCard,
   objectPlaque,
   objectPhoto,
+  objectArea,
   sealSrc,
   sealLabel,
   hint,
@@ -135,7 +139,7 @@ export function SignatureGate({
     // the palace film ends the opening itself; the timer is only its safety net
     const id = window.setTimeout(
       () => setState("open"),
-      reduced ? 50 : film || kind === "portal" || kind === "velvet" || kind === "frame" ? 15000 : Math.ceil(5600 / OPENING_RATE),
+      reduced ? 50 : film || kind === "portal" || kind === "velvet" || kind === "frame" || kind === "vellum" ? 15000 : Math.ceil(5600 / OPENING_RATE),
     );
     return () => window.clearTimeout(id);
   }, [state, kind, film]);
@@ -144,7 +148,7 @@ export function SignatureGate({
   // transitions of the card are slowed together, so their timings stay in step. Films and the Sidi Bou door keep their own.
   const gateRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (state !== "opening" || film || kind === "portal" || kind === "velvet" || kind === "frame") return;
+    if (state !== "opening" || film || kind === "portal" || kind === "velvet" || kind === "frame" || kind === "vellum") return;
     const slow = () =>
       gateRef.current?.getAnimations({ subtree: true }).forEach((a) => {
         if (a.playbackRate === 1) a.playbackRate = OPENING_RATE;
@@ -205,6 +209,16 @@ export function SignatureGate({
                 <div className={s.envHalfL}>{left}</div>
                 <div className={s.envHalfR}>{right}</div>
               </>
+            ) : kind === "vellum" && objectArt && objectArea ? (
+              <Vellum
+                folder={objectArt}
+                playing={state === "opening"}
+                onEnd={finish}
+                onTap={open}
+                card={objectCard}
+                seal={sealSrc}
+                area={objectArea}
+              />
             ) : kind === "frame" && objectArt ? (
               <Frame
                 folder={objectArt}
@@ -358,7 +372,7 @@ export function SignatureGate({
                 aria-label={sealLabel}
                 disabled={state !== "closed"}
               >
-                {kind === "portal" || kind === "velvet" || kind === "frame" || (film && bare) ? null : kind === "door" || film ? (
+                {kind === "portal" || kind === "velvet" || kind === "frame" || kind === "vellum" || (film && bare) ? null : kind === "door" || film ? (
                   <Bow />
                 ) : (
                   (["a", "b"] as const).map((h) => (
@@ -459,6 +473,36 @@ function Frame({
   return (
     <div className={s.velGate} onClick={playing ? undefined : onTap}>
       <FrameScene folder={folder} phase={playing ? "opening" : "closed"} card={card} plaque={plaque} photo={photo} />
+    </div>
+  );
+}
+
+/** Vellum opening (see VellumScene): the seal lifts, the vellum slides off the card. About seven and a half seconds. */
+function Vellum({
+  folder,
+  playing,
+  onEnd,
+  onTap,
+  card,
+  seal,
+  area,
+}: {
+  folder: string;
+  playing: boolean;
+  onEnd: () => void;
+  onTap: () => void;
+  card: ReactNode;
+  seal: string;
+  area: [number, number, number, number];
+}) {
+  useEffect(() => {
+    if (!playing) return;
+    const id = window.setTimeout(onEnd, 7800);
+    return () => window.clearTimeout(id);
+  }, [playing, onEnd]);
+  return (
+    <div className={s.velGate} onClick={playing ? undefined : onTap}>
+      <VellumScene folder={folder} phase={playing ? "opening" : "closed"} card={card} seal={seal} area={area} />
     </div>
   );
 }

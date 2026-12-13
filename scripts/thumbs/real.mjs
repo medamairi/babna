@@ -14,6 +14,7 @@ const ONLY = process.argv.slice(2);
 const TEMPLATES = [
   { code: "SG25", slug: "velours", palettes: 1 },
   { code: "SG26", slug: "cadre-de-musee", palettes: 1 },
+  { code: "SG27", slug: "marbre-et-or", palettes: 1 },
 ];
 
 const browser = await chromium.launch();

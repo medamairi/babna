@@ -88,3 +88,4 @@ Cut out (door leaves separated so they swing), placed on the page, some repainte
 - real/velours/* (velvet envelope, closed and open), real/musee/frame.webp (gilt frame on a wall), flora/pe-bouquet, pe-blush, pe-wine (peonies): photographs generated for Babna with Canva's AI image generator (Magic Media), approved by Mohamed on Dec 13 2026; cut into layers by design/signature/_generator/real/*.py. Canva's terms let the account holder use AI output commercially.
 - real/print-rings.webp (sample couple photo): "Bride holds wedding bands (Unsplash).jpg", Unsplash photo jNpttMRlb_Y, CC0 1.0, https://commons.wikimedia.org/wiki/File:Bride_holds_wedding_bands_(Unsplash).jpg
 - real/paper/deckle-*.png: made by Babna (noise), no source.
+- real/marbre/* (marble flat lay with the gilt-edged card), flora/ra-cluster (ranunculus cut out of the second marble photo): Canva AI photos generated for Babna, Dec 13 2026.

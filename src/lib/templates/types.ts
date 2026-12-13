@@ -162,6 +162,7 @@ export interface SignatureStyle {
     | "trace"
     | "velvet"
     | "frame"
+    | "vellum"
     | "none";
   /** Rendered entrance (public/signature/<folder>/hall, door-l, door-r, frame .webp) for the palace gate. */
   palace?: string;
@@ -192,6 +193,8 @@ export interface SignatureStyle {
     /** Blurred photo behind the page; without it, a linen tone in the paper colour. */
     bg?: string;
     paper: string;
+    /** Vellum gate: printable area of the card in the flat-lay photo, percent of it (left, top, width, height). */
+    area?: [number, number, number, number];
     object?: string;
     /** Sample print of the couple shown in the demo (the host's first gallery photo replaces it). */
     photo?: string;
