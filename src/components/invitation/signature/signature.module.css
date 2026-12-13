@@ -3736,3 +3736,9 @@
   top: auto;
   bottom: max(96px, calc(50% - 50cqh + 15%));
 }
+/* the kicker crosses the peony at the top of the velvet photo: a halo of paper keeps it legible */
+.gate[data-kind="velvet"] .kicker {
+  text-shadow:
+    0 0 10px #f4eee3,
+    0 0 4px #f4eee3;
+}
