@@ -205,7 +205,7 @@ export const REAL_TEMPLATES: TemplateDefinition[] = [
     eventTypes: ["wedding", "engagement"],
     idea: "A gilt-edged cotton card on white Carrara marble with flakes of gold leaf, white ranunculus and olive sprigs; the names are printed in gold foil.",
     opening:
-      "The camera moves in on the gold wax seal, the seal lifts away, the sheet of vellum slides off the card and the camera settles on the names.",
+      "The camera moves in, the sheet of vellum slides off the card and the camera settles on the names printed in gold foil.",
     fit: "Elegant, minimal weddings and engagements",
     sort: 27,
     hq: [0],

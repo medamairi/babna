@@ -232,6 +232,8 @@ export function SignatureView({
             ? L.touchBadge
             : sg.gate === "frame"
               ? L.touchFrame
+              : sg.gate === "vellum"
+                ? L.touchCard
               : sg.gate === "portal" || sg.gate === "trace" || (sg.gate === "palace" && sg.bareDoor)
                   ? L.touchDoor
                   : sg.gate === "door" || sg.gate === "palace"
@@ -255,7 +257,6 @@ export function SignatureView({
                   folder={obj}
                   phase="open"
                   card={objectCard}
-                  seal={`/signature/seal-${sg.seal}.webp`}
                   area={real.area}
                 />
               ) : (

@@ -216,7 +216,6 @@ export function SignatureGate({
                 onEnd={finish}
                 onTap={open}
                 card={objectCard}
-                seal={sealSrc}
                 area={objectArea}
               />
             ) : kind === "frame" && objectArt ? (
@@ -477,14 +476,13 @@ function Frame({
   );
 }
 
-/** Vellum opening (see VellumScene): the seal lifts, the vellum slides off the card. About seven and a half seconds. */
+/** Vellum opening (see VellumScene): the vellum slides off the card. About seven and a half seconds. */
 function Vellum({
   folder,
   playing,
   onEnd,
   onTap,
   card,
-  seal,
   area,
 }: {
   folder: string;
@@ -492,7 +490,6 @@ function Vellum({
   onEnd: () => void;
   onTap: () => void;
   card: ReactNode;
-  seal: string;
   area: [number, number, number, number];
 }) {
   useEffect(() => {
@@ -502,7 +499,7 @@ function Vellum({
   }, [playing, onEnd]);
   return (
     <div className={s.velGate} onClick={playing ? undefined : onTap}>
-      <VellumScene folder={folder} phase={playing ? "opening" : "closed"} card={card} seal={seal} area={area} />
+      <VellumScene folder={folder} phase={playing ? "opening" : "closed"} card={card} area={area} />
     </div>
   );
 }
