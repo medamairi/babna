@@ -15,28 +15,13 @@ interface Props {
   state: "closed" | "opening" | "open";
   onOpen: () => void;
   label: string;
-  monogram: string;
-  sealSrc: string;
   /** trace: the modelled door (SignatureStyle.doorArt) that the gold drawing turns into. */
   art?: string;
 }
 
-export function RitualStage({ kind, state, onOpen, label, monogram, sealSrc, art }: Props) {
-  const tap = (
-    <button type="button" className={r.tap} onClick={onOpen} aria-label={label} disabled={state !== "closed"}>
-      <span className={r.traceSeal}>
-        {(["a", "b"] as const).map((h) => (
-          <span key={h} className={r.half} data-half={h}>
-            {/* eslint-disable-next-line @next/next/no-img-element -- wax seal render, tiny and above the fold */}
-            <img src={sealSrc} alt="" fetchPriority="high" />
-            <span className={r.mono} aria-hidden>
-              {monogram}
-            </span>
-          </span>
-        ))}
-      </span>
-    </button>
-  );
+export function RitualStage({ kind, state, onOpen, label, art }: Props) {
+  // Mohamed, Dec 13: no wax seal on the door; the whole door is the tap.
+  const tap = <button type="button" className={r.tap} onClick={onOpen} aria-label={label} disabled={state !== "closed"} />;
   return (
     <div className={r.stage} data-kind={kind} data-state={state}>
       <TraceDoor tap={tap} art={art} />

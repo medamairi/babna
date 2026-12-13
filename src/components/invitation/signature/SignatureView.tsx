@@ -186,7 +186,7 @@ export function SignatureView({
         hint={
           sg.gate === "badge"
             ? L.touchBadge
-            : sg.gate === "portal" || (sg.gate === "palace" && sg.bareDoor)
+            : sg.gate === "portal" || sg.gate === "trace" || (sg.gate === "palace" && sg.bareDoor)
                   ? L.touchDoor
                   : sg.gate === "door" || sg.gate === "palace"
                     ? L.touchBow

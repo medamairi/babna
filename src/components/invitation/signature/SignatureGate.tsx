@@ -175,8 +175,6 @@ export function SignatureGate({
                   state={state}
                   onOpen={open}
                   label={sealLabel}
-                  monogram={monogram}
-                  sealSrc={sealSrc}
                   art={doorArt}
                 />
                 <div className={s.envHalfL}>{left}</div>

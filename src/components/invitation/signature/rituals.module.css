@@ -1,4 +1,4 @@
-/* Ritual openings (RitualGates.tsx): gold-line door (trace) and the book of our story (book). */
+/* Ritual openings (RitualGates.tsx): gold-line door (trace). */
 
 .stage {
   position: absolute;
@@ -173,78 +173,12 @@
   }
 }
 .door .tap {
-  left: 50%;
-  top: 56%;
-  width: 34%;
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  opacity: 0;
-  animation: sealIn 0.9s cubic-bezier(0.3, 1.4, 0.5, 1) 2.7s forwards;
-}
-@keyframes sealIn {
-  from {
-    opacity: 0;
-    transform: scale(0.6);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-.traceSeal {
-  position: absolute;
+  /* the whole door is the tap (Mohamed, Dec 13: no wax seal on Fil d'or) */
   inset: 0;
+  border-radius: 46% 46% 0 0 / 26% 26% 0 0;
 }
-.half {
-  position: absolute;
-  inset: 0;
-  transition:
-    transform 1.6s cubic-bezier(0.5, 0, 0.2, 1),
-    opacity 1.3s 0.3s;
-}
-.half img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  filter: drop-shadow(0 6px 10px rgb(60 40 15 / 0.28));
-}
-.half[data-half="a"] {
-  clip-path: polygon(0 0, 52% 0, 46% 30%, 54% 55%, 47% 100%, 0 100%);
-}
-.half[data-half="b"] {
-  clip-path: polygon(52% 0, 100% 0, 100% 100%, 47% 100%, 54% 55%, 46% 30%);
-}
-.stage[data-state="opening"] .half[data-half="a"] {
-  transform: translateX(-90px) rotate(-14deg);
-  opacity: 0;
-}
-.stage[data-state="opening"] .half[data-half="b"] {
-  transform: translateX(90px) rotate(14deg);
-  opacity: 0;
-}
-.mono {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--sg-ar-display);
-  font-weight: var(--sg-ar-weight, 700);
-  font-size: calc(26px * var(--sg-scale-ar, 1));
-  white-space: nowrap;
-  color: var(--sg-seal-ink);
-  text-shadow:
-    0 -1px 0 rgb(60 35 10 / 0.55),
-    0 1px 0 rgb(255 236 190 / 0.65);
-}
-:global([data-lang="fr"]) .mono {
-  font-family: var(--sg-fr-display);
-  font-weight: 400;
-}
-.stage[data-kind="trace"][data-state="opening"] .door .tap {
-  animation: none;
-  opacity: 1;
+.door .tap::after {
+  display: none;
 }
 .stage[data-state="opening"] .leafL {
   transform: rotateY(-102deg);
@@ -263,8 +197,7 @@
   .knocker,
   .doorway,
   .leafFill,
-  .real,
-  .door .tap {
+  .real {
     animation: none;
     opacity: 1;
     stroke-dashoffset: 0;
