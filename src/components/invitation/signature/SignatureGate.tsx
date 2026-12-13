@@ -19,8 +19,6 @@ interface Props {
   /** Text above the seal (kicker, names, date). */
   top: ReactNode;
   monogram: string;
-  /** Title tooled on the cover of the book (Hikayetna). */
-  cardTitle?: ReactNode;
   /** Folder of the rendered palace entrance (hall, door leaves, frame). */
   palace?: string;
   /** Palace door without the satin ribbon and bow (Palais, Dec 9): the whole door is the tap target. */
@@ -41,8 +39,6 @@ interface Props {
   songStart: number;
   /** Petal colours for the burst when the card opens (none: no petals). */
   petals?: string[];
-  /** Shape of the burst (see SignatureStyle.burst). */
-  burst?: "petals" | "gems" | "dust";
   /** Editor preview without the card. */
   bypass?: boolean;
   /** Fill the parent (editor phone frame) instead of the screen. */
@@ -67,7 +63,6 @@ export function SignatureGate({
   right,
   top,
   monogram,
-  cardTitle,
   palace,
   bareDoor = false,
   portal,
@@ -84,16 +79,12 @@ export function SignatureGate({
   bypass = false,
   contained = false,
   petals,
-  burst,
   children,
 }: Props) {
   const [state, setState] = useState<State>(bypass ? "open" : "closed");
-  // The sendouk opening is a Blender film, played like the palace one (the whole chest is the tap). The book
-  // too when its film folder is given (Hikayetna, Dec 12: the book on a table opens like Mohamed's video); without
-  // one it stays the drawn CSS book.
-  const film = kind === "palace" || kind === "sendouk" || (kind === "book" && !!palace);
-  const ritual = (kind === "trace" || kind === "book") && !film;
-  const bare = bareDoor || kind === "sendouk" || kind === "book";
+  const film = kind === "palace";
+  const ritual = kind === "trace";
+  const bare = bareDoor;
   const audio = useRef<HTMLAudioElement>(null);
   const [fading, setFading] = useState(false);
   const finish = useCallback(() => {
@@ -163,7 +154,7 @@ export function SignatureGate({
     <>
       {songUrl && <audio ref={audio} src={songUrl} preload="none" loop />}
       {children}
-      {petals && petals.length > 0 && state !== "closed" && !contained && !bypass && <Petals colors={petals} shape={burst} />}
+      {petals && petals.length > 0 && state !== "closed" && !contained && !bypass && <Petals colors={petals} />}
       {state !== "open" && (
         <div
           ref={gateRef}
@@ -180,8 +171,7 @@ export function SignatureGate({
             {ritual ? (
               <>
                 <RitualStage
-                  kind={kind as "trace" | "book"}
-                  title={cardTitle}
+                  kind="trace"
                   state={state}
                   onOpen={open}
                   label={sealLabel}
@@ -555,7 +545,7 @@ function Portal({ folder, light, playing, onEnd }: { folder: string; light: bool
  * A burst of petals when the card opens, drifting down over the invitation and gone after a few seconds.
  * Drawn in CSS (no images); rendered only after the tap, so it costs nothing on the first load.
  */
-function Petals({ colors, shape = "petals" }: { colors: string[]; shape?: "petals" | "gems" | "dust" }) {
+function Petals({ colors }: { colors: string[] }) {
   const [done, setDone] = useState(false);
   useEffect(() => {
     const id = window.setTimeout(() => setDone(true), 7000);
@@ -565,20 +555,19 @@ function Petals({ colors, shape = "petals" }: { colors: string[]; shape?: "petal
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return [];
     let seed = 7;
     const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
-    const dust = shape === "dust";
-    return Array.from({ length: dust ? 46 : shape === "gems" ? 26 : 34 }, (_, i) => ({
+    return Array.from({ length: 34 }, (_, i) => ({
       x: rnd() * 100,
-      dx: (rnd() - 0.5) * (dust ? 70 : 160),
-      size: dust ? 2.5 + rnd() * 4 : shape === "gems" ? 11 + rnd() * 9 : 9 + rnd() * 12,
-      delay: 0.25 + rnd() * (dust ? 2.4 : 1.4),
-      dur: dust ? 5.5 + rnd() * 3 : 3.6 + rnd() * 2.4,
-      spin: (rnd() - 0.5) * (dust ? 0 : 900),
+      dx: (rnd() - 0.5) * 160,
+      size: 9 + rnd() * 12,
+      delay: 0.25 + rnd() * 1.4,
+      dur: 3.6 + rnd() * 2.4,
+      spin: (rnd() - 0.5) * 900,
       color: colors[i % colors.length],
     }));
   });
   if (done) return null;
   return (
-    <div className={s.petals} data-shape={shape} aria-hidden>
+    <div className={s.petals} aria-hidden>
       {items.map((p, i) => (
         <span
           key={i}
@@ -586,7 +575,7 @@ function Petals({ colors, shape = "petals" }: { colors: string[]; shape?: "petal
             {
               left: `${p.x}%`,
               width: p.size,
-              height: shape === "petals" ? p.size * 0.72 : p.size,
+              height: p.size * 0.72,
               background: p.color,
               color: p.color,
               animationDelay: `${p.delay}s`,

@@ -276,7 +276,7 @@ export function getDemoInvitation(slug: string): PublishedInvitation | undefined
             ? signatureDemo
             : weddingDemo;
   // The ritual templates (Dec 10 2026) also show the date to scratch and a "good to know" note.
-  const ritual = ["SG18", "SG19", "SG20", "SG21"].includes(template.code);
+  const ritual = ["SG18", "SG20"].includes(template.code);
   return {
     slug,
     templateCode: template.code,

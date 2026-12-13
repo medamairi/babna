@@ -12,7 +12,6 @@ import { MabroukBox } from "../MabroukBox";
 import { RsvpForm } from "../RsvpForm";
 import { StoryMotion } from "../StoryMotion";
 import { VersionWatcher } from "../VersionWatcher";
-import { PageCandles } from "./Candle";
 import { ReplayOpening } from "./ReplayOpening";
 import { ScratchDate } from "./ScratchDate";
 import { Emblem } from "./Emblem";
@@ -140,7 +139,6 @@ export function SignatureView({
       data-tone={sg.tone ?? "light"}
       data-upper={sg.fonts.upper ? "" : undefined}
       data-arch={sg.arch ? "" : undefined}
-      data-aged={sg.aged ? "" : undefined}
       className={s.root}
       style={style}
     >
@@ -149,7 +147,6 @@ export function SignatureView({
       <SignatureGate
         kind={sg.gate ?? "gatefold"}
         petals={sg.petals}
-        burst={sg.burst}
         bypass={(preview && !showOpening) || sg.gate === "none"}
         contained={preview}
         left={
@@ -179,7 +176,6 @@ export function SignatureView({
           </>
         }
         monogram={mono}
-        cardTitle={sg.gate === "book" ? L.bookTitle : mono}
         palace={sg.palace}
         bareDoor={sg.bareDoor}
         portal={sg.portal}
@@ -190,11 +186,7 @@ export function SignatureView({
         hint={
           sg.gate === "badge"
             ? L.touchBadge
-            : sg.gate === "sendouk"
-              ? L.touchLock
-              : sg.gate === "book"
-                ? L.touchBook
-                : sg.gate === "portal" || (sg.gate === "palace" && sg.bareDoor)
+            : sg.gate === "portal" || (sg.gate === "palace" && sg.bareDoor)
                   ? L.touchDoor
                   : sg.gate === "door" || sg.gate === "palace"
                     ? L.touchBow
@@ -281,7 +273,7 @@ export function SignatureView({
                     <>
                       {c.sections.scratchDate && !preview ? (
                         <div data-rv>
-                          <ScratchDate label={L.scratch} gems={sg.burst === "gems"}>
+                          <ScratchDate label={L.scratch}>
                             <div className={s.dateline}>
                               <span className={s.side}>{dp.weekday}</span>
                               <span className={s.day}>{dp.day}</span>
@@ -309,7 +301,6 @@ export function SignatureView({
                   )}
                 </div>
                 {!sg.reveal.bg && <Flora pieces={sg.flora.heroBottom} eager />}
-                {sg.candles && <PageCandles />}
               </header>
               {verse !== "none" && verse !== "bismillah" && (
                 <section data-rv className={`${s.section} ${s.verseSection}`}>
@@ -326,7 +317,6 @@ export function SignatureView({
               {sg.palace && !sg.noHallHero && (
                 <div
                   className={s.heroHall}
-                  data-soft={sg.hallSoft ? "" : undefined}
                   style={{ backgroundImage: `url(${sg.palace}/hall.webp)` }}
                   aria-hidden
                 />
@@ -442,7 +432,7 @@ export function SignatureView({
                 <>
                   {c.sections.scratchDate && !preview ? (
                     <div data-rv>
-                      <ScratchDate label={L.scratch} gems={sg.burst === "gems"}>
+                      <ScratchDate label={L.scratch}>
                         <div className={s.dateline}>
                           <span className={s.side}>{dp.weekday}</span>
                           <span className={s.day}>{dp.day}</span>
@@ -469,7 +459,6 @@ export function SignatureView({
                 </>
               )}
               <Flora pieces={sg.flora.heroBottom} eager />
-              {sg.candles && <PageCandles />}
             </header>
           )}
           {/* no picture between the opening screen and the calendar (Mohamed, Dec 12) */}
@@ -691,7 +680,6 @@ export function SignatureView({
               </a>
             )}
             <Flora pieces={sg.flora.closing} />
-            {sg.candles && <PageCandles />}
           </footer>
         </StoryMotion>
       </SignatureGate>
