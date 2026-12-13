@@ -1,4 +1,5 @@
 import type { FloraPiece, SignatureStyle, TemplateDefinition } from "./types";
+import { REAL_TEMPLATES } from "./signature-real";
 
 /** Two flower plates at the bottom corners of the calendar frame, the right one mirrored (as ChungDoi's Qasr). */
 function corners(src: string, w = 130, filter?: string): FloraPiece[] {
@@ -1811,7 +1812,7 @@ function withVariantPalettes(t: TemplateDefinition): TemplateDefinition {
   };
 }
 
-export const SIGNATURE_TEMPLATES: TemplateDefinition[] = BASE_TEMPLATES.map(withVariantPalettes);
+export const SIGNATURE_TEMPLATES: TemplateDefinition[] = [...BASE_TEMPLATES, ...REAL_TEMPLATES].map(withVariantPalettes);
 
 /** Dec 7 2026, Mohamed: birthdays are hidden from the catalogue for now (they still render and stay editable). */
 export const HIDDEN_SIGNATURE_CODES: readonly string[] = ["SG6", "SG7"];

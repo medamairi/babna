@@ -143,7 +143,7 @@
 }
 /* the camera walks in while the card or door opens, like a guest stepping through (not the films nor the
    Sidi Bou door, which move their own camera) */
-.gate[data-state="opening"]:not([data-kind="palace"], [data-kind="portal"]) .gateInner {
+.gate[data-state="opening"]:not([data-kind="palace"], [data-kind="portal"], [data-kind="velvet"]) .gateInner {
   /* no delay and a curve that already moves on the first frame: the step forward starts with the opening */
   animation: gateWalkIn 5s cubic-bezier(0.3, 0.3, 0.55, 1) both;
 }
@@ -3175,4 +3175,367 @@
   background-size: cover;
   background-position: 50% 20%;
   mask-image: linear-gradient(to bottom, black 70%, transparent 100%);
+}
+
+/* ---------- photographic templates (Dec 13 2026, realism brief) ---------- */
+/* Three depth layers, as a photographed piece of stationery: a blurred photo behind everything, cotton-paper panels
+   with deckled edges and a soft shadow (light from the top left), sharp photographic flowers over their edges. */
+.root[data-real] {
+  background: #e9e1d5;
+}
+.realBg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-size: cover;
+  background-position: center;
+  pointer-events: none;
+}
+.realBg::after {
+  /* faint grain so the blur still reads as a photo */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url(/signature/grain.webp);
+  background-size: 384px;
+  mix-blend-mode: multiply;
+  opacity: 0.5;
+}
+.root[data-real] .page {
+  z-index: 1;
+  padding-bottom: 40px;
+}
+.root[data-real] .page > :is(section:not([data-print]), header[data-intro], .answer, .closing) {
+  isolation: isolate;
+  margin: 30px 14px 0;
+  padding: 52px 26px 46px;
+  rotate: -0.5deg;
+}
+.root[data-real] .page > :is(section:not([data-print]), header[data-intro], .answer, .closing):nth-child(even) {
+  rotate: 0.45deg;
+}
+.root[data-real] .page > :is(section:not([data-print]), header[data-intro], .answer, .closing)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: #f5efe5;
+  background-image:
+    radial-gradient(120% 90% at 18% 0%, rgb(255 255 255 / 0.4), transparent 60%),
+    linear-gradient(170deg, transparent 70%, rgb(120 90 70 / 0.05)),
+    var(--real-paper);
+  background-size:
+    100% 100%,
+    100% 100%,
+    380px 190px;
+  -webkit-mask-image:
+    url(/signature/real/paper/deckle-top.png), url(/signature/real/paper/deckle-bottom.png),
+    url(/signature/real/paper/deckle-left.png), url(/signature/real/paper/deckle-right.png), linear-gradient(#000, #000);
+  mask-image:
+    url(/signature/real/paper/deckle-top.png), url(/signature/real/paper/deckle-bottom.png),
+    url(/signature/real/paper/deckle-left.png), url(/signature/real/paper/deckle-right.png), linear-gradient(#000, #000);
+  -webkit-mask-size:
+    100% 12px,
+    100% 12px,
+    12px 100%,
+    12px 100%,
+    calc(100% - 22px) calc(100% - 22px);
+  mask-size:
+    100% 12px,
+    100% 12px,
+    12px 100%,
+    12px 100%,
+    calc(100% - 22px) calc(100% - 22px);
+  -webkit-mask-position: top, bottom, left, right, center;
+  mask-position: top, bottom, left, right, center;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+.root[data-real] .page > :is(section:not([data-print]), header[data-intro], .answer, .closing)::after {
+  /* contact shadow: the card lies on the cloth, light from the top left */
+  content: "";
+  position: absolute;
+  inset: 16px 9px -6px 15px;
+  z-index: -2;
+  border-radius: 6px;
+  background: rgb(58 34 28 / 0.32);
+  filter: blur(9px);
+}
+.root[data-real] header[data-intro] {
+  min-height: 0;
+  padding-top: 56px;
+  padding-bottom: 50px;
+}
+.root[data-real] .closing {
+  margin-bottom: 30px;
+  padding-bottom: 120px;
+}
+.root[data-real] .flora img {
+  filter: drop-shadow(4px 7px 7px rgb(50 22 20 / 0.32));
+}
+
+/* first screen: the open object, the names printed on its card */
+.objectHero {
+  position: relative;
+  height: 100svh;
+  min-height: 560px;
+  padding: 0;
+  overflow: hidden;
+}
+.velGate {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+}
+.velStage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+  background: #e7dfd2;
+}
+.velBox {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  height: max(100cqh, calc(100cqw * 2720 / 1536));
+  aspect-ratio: 1536 / 2720;
+  translate: -50% -50%;
+  container-type: inline-size;
+}
+.velClosed,
+.velOpen {
+  position: absolute;
+  inset: 0;
+}
+.velClosed > img:first-child,
+.velOpen > img:first-child {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.velSealL,
+.velSealR {
+  position: absolute;
+  left: 42.97%;
+  top: 47.06%;
+  width: 16.41%;
+  filter: drop-shadow(0.3cqw 0.6cqw 0.6cqw rgb(30 5 10 / 0.45));
+}
+.velCard {
+  position: absolute;
+  left: 19.01%;
+  top: 29.41%;
+  width: 61.46%;
+  height: 43.38%;
+  filter: drop-shadow(0 -0.3cqw 0.9cqw rgb(40 8 14 / 0.4));
+}
+.velCard > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.velPocket {
+  position: absolute;
+  left: 9.766%;
+  top: 36.76%;
+  width: 80.08%;
+  height: 41.91%;
+  filter: drop-shadow(0 -0.4cqw 1.1cqw rgb(30 4 10 / 0.5));
+}
+/* what is printed on the card, in the band above the velvet pocket once the card has risen */
+.velPrint {
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  top: 9%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  color: #4a1622;
+}
+.velKicker {
+  font-size: 2.9cqw;
+  letter-spacing: 0.08em;
+  color: #7a4a3a;
+}
+.root[data-lang="fr"] .velKicker {
+  font-family: var(--sg-fr-text);
+  font-style: italic;
+}
+.velNames {
+  margin-top: 1.6cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: var(--sg-ar-display);
+  font-weight: var(--sg-ar-weight, 700);
+  font-size: calc(9cqw * var(--sg-scale, 1));
+  line-height: 1.25;
+}
+.root[data-lang="fr"] .velNames {
+  font-family: var(--sg-fr-display);
+  font-weight: 400;
+  font-size: calc(10.5cqw * var(--sg-scale, 1));
+  line-height: 1.05;
+}
+.velNames .foil {
+  padding: 0 0.12em 0.12em;
+}
+.velAmp {
+  font-size: 0.5em;
+  color: #8a5a3c;
+}
+.velDate {
+  margin-top: 2.4cqw;
+  padding-top: 2cqw;
+  border-top: 1px solid rgb(122 74 58 / 0.35);
+  font-size: 3.2cqw;
+  letter-spacing: 0.04em;
+}
+.root[data-lang="fr"] .velDate {
+  font-family: var(--sg-fr-text);
+  text-transform: uppercase;
+  font-size: 2.7cqw;
+  letter-spacing: 0.18em;
+}
+.velPlace {
+  margin-top: 0.8cqw;
+  font-size: 2.9cqw;
+  color: #7a4a3a;
+}
+
+/* closed: the open layers wait under the closed photo */
+.velStage[data-phase="closed"] .velOpen {
+  opacity: 0;
+}
+.velStage[data-phase="open"] .velOpen {
+  transform: scale(1.05);
+  transform-origin: 50% 42%;
+}
+.velStage[data-phase="open"] .velCard {
+  translate: 0 -23.7%;
+}
+/* opening, ~8 s: the camera pushes in on the seal from the first frame, the seal cracks, the envelope dissolves
+   to its open state and the card rises out of the pocket */
+.velStage[data-phase="opening"] .velClosed {
+  transform-origin: 51.2% 51.7%;
+  animation: velPush 3.7s cubic-bezier(0.45, 0, 0.6, 1) forwards;
+}
+.velStage[data-phase="opening"] .velSealL {
+  animation: velSealL 3.4s cubic-bezier(0.3, 0, 0.5, 1) forwards;
+}
+.velStage[data-phase="opening"] .velSealR {
+  animation: velSealR 3.4s cubic-bezier(0.3, 0, 0.5, 1) forwards;
+}
+.velStage[data-phase="opening"] .velOpen {
+  transform-origin: 50% 42%;
+  animation: velOpen 8.2s cubic-bezier(0.4, 0, 0.3, 1) forwards;
+}
+.velStage[data-phase="opening"] .velCard {
+  animation: velRise 8.2s cubic-bezier(0.45, 0, 0.25, 1) forwards;
+}
+@keyframes velPush {
+  0% {
+    transform: scale(1);
+  }
+  72% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.34);
+    opacity: 0;
+  }
+}
+@keyframes velSealL {
+  0%,
+  14% {
+    transform: none;
+  }
+  18% {
+    transform: translate(-1.5%, 0) rotate(-2deg);
+  }
+  62% {
+    transform: translate(-46%, 22%) rotate(-26deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-70%, 52%) rotate(-38deg);
+    opacity: 0;
+  }
+}
+@keyframes velSealR {
+  0%,
+  14% {
+    transform: none;
+  }
+  18% {
+    transform: translate(1.5%, 0) rotate(2deg);
+  }
+  62% {
+    transform: translate(44%, 26%) rotate(24deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(68%, 56%) rotate(34deg);
+    opacity: 0;
+  }
+}
+@keyframes velOpen {
+  0%,
+  30% {
+    opacity: 0;
+    transform: scale(1);
+  }
+  46% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+@keyframes velRise {
+  0%,
+  44% {
+    translate: 0 0;
+  }
+  92%,
+  100% {
+    translate: 0 -23.7%;
+  }
+}
+
+/* the couple's print: a real photo print with a cream border, tilted, its shadow on the cloth */
+.printSection {
+  padding: 46px 0 20px;
+}
+.print {
+  position: relative;
+  z-index: 0;
+  width: 74%;
+  margin: 0 auto;
+  padding: 12px 12px 44px;
+  background: #f7f2e9 var(--real-paper);
+  background-size: 380px 190px;
+  rotate: -3deg;
+  box-shadow:
+    0 1px 1px rgb(0 0 0 / 0.08),
+    6px 12px 22px rgb(50 26 20 / 0.32),
+    2px 3px 6px rgb(50 26 20 / 0.18);
+}
+.print img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  filter: contrast(1.02) saturate(0.95) sepia(0.06);
+}
+
+/* the velvet opening moves its own camera and ends on the page's first screen: no walk-in, no early fade */
+.gate[data-kind="velvet"][data-state="opening"] {
+  animation: none;
 }

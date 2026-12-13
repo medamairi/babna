@@ -18,6 +18,7 @@ import { Emblem } from "./Emblem";
 import { RevealArt } from "./RevealArt";
 import { SignatureCountdown } from "./SignatureCountdown";
 import { SignatureGate } from "./SignatureGate";
+import { VelvetScene } from "./VelvetScene";
 import s from "./signature.module.css";
 
 interface Props {
@@ -73,6 +74,7 @@ export function SignatureView({
     "--sg-scale-ar": sg.fonts.scaleAr ?? 1,
     "--sg-scale-fr": sg.fonts.scaleFr ?? 1,
     ...(sg.fonts.tallAr && locale === "ar" ? { "--sg-title-lh": 1.9, "--sg-eyebrow-gap": "14px" } : {}),
+    ...(sg.real ? { "--real-paper": `url(${sg.real.paper})` } : {}),
     "--inv-heading": locale === "ar" ? "var(--tf-ruqaa)" : "var(--tf-pinyon)",
     "--inv-body": locale === "ar" ? "var(--tf-amiri)" : "var(--tf-cormorant)",
   } as CSSProperties;
@@ -129,6 +131,30 @@ export function SignatureView({
         }))
       : undefined;
   const dp = big ? dateParts(big, locale) : undefined;
+  // Photographic templates (Dec 13 2026): the names and the date are printed on the object's card.
+  const real = sg.real;
+  const obj = real?.object;
+  const print = c.gallery[0] ?? real?.photo;
+  const objectCard = obj ? (
+    <>
+      <p className={s.velKicker}>{kicker}</p>
+      <p className={s.velNames}>
+        <span className={s.foil}>{nameA}</span>
+        {nameB && (
+          <>
+            <span className={s.velAmp}>{locale === "ar" ? "و" : "&"}</span>
+            <span className={s.foil}>{nameB}</span>
+          </>
+        )}
+      </p>
+      {dp && (
+        <>
+          <p className={s.velDate}>{`${dp.weekday} ${dp.day} ${dp.month} ${dp.year}`}</p>
+          <p className={s.velPlace}>{big!.venueName}</p>
+        </>
+      )}
+    </>
+  ) : undefined;
 
   return (
     <div
@@ -139,9 +165,11 @@ export function SignatureView({
       data-tone={sg.tone ?? "light"}
       data-upper={sg.fonts.upper ? "" : undefined}
       data-arch={sg.arch ? "" : undefined}
+      data-real={real ? "" : undefined}
       className={s.root}
       style={style}
     >
+      {real && <div className={s.realBg} style={{ backgroundImage: `url(${real.bg})` }} aria-hidden />}
       {!preview && <VersionWatcher slug={invitation.slug} version={invitation.version} label={t.updated} />}
       {draftLabel}
       <SignatureGate
@@ -182,6 +210,8 @@ export function SignatureView({
         portalLight={sg.portalLight}
         doorArt={sg.doorArt}
         doorBox={sg.doorBox}
+        objectArt={obj}
+        objectCard={objectCard}
         sealSrc={`/signature/seal-${sg.seal}.webp`}
         sealLabel={t.openingLabels.seal}
         hint={
@@ -200,6 +230,21 @@ export function SignatureView({
         songStart={c.song?.startAt ?? 0}
       >
         <StoryMotion className={s.page}>
+          {/* 0. Photographic object: the open envelope, the names printed on its card */}
+          {obj && (
+            <header className={`${s.section} ${s.objectHero}`}>
+              <VelvetScene folder={obj} phase="open" card={objectCard} />
+              {other && !preview && (
+                <a
+                  href={`?lang=${other}`}
+                  hrefLang={other}
+                  className={`${s.btn} ${s.langSwitch} absolute end-4 top-4 z-10 !px-3 !py-1.5 !text-xs`}
+                >
+                  {other === "ar" ? "العربية" : "Français"}
+                </a>
+              )}
+            </header>
+          )}
           {/* 1. Verse, families, names, date */}
           {sg.reveal ? (
             <>
@@ -314,7 +359,7 @@ export function SignatureView({
               )}
             </>
           ) : (
-            <header className={`${s.section} ${s.hero}`}>
+            <header className={`${s.section} ${s.hero}`} data-intro={obj ? "" : undefined}>
               {sg.palace && !sg.noHallHero && (
                 <div
                   className={s.heroHall}
@@ -339,7 +384,7 @@ export function SignatureView({
               <Flora pieces={sg.flora.heroTop} eager />
               {sg.deco && <Deco side="both" />}
               {sg.confetti && <Confetti seed={7} />}
-              {other && !preview && (
+              {other && !preview && !obj && (
                 <a
                   href={`?lang=${other}`}
                   hrefLang={other}
@@ -414,22 +459,26 @@ export function SignatureView({
                   {message}
                 </p>
               )}
-              <h1 data-rv className={s.names}>
-                <span className={`${s.n} ${s.foil}`}>{nameA}</span>
-                {nameB && (
-                  <>
-                    <span className={s.amp}>{locale === "ar" ? "و" : "&"}</span>
-                    <span className={`${s.n} ${s.foil}`}>{nameB}</span>
-                  </>
-                )}
-              </h1>
+              {obj ? (
+                <h1 className="sr-only">{[nameA, nameB].filter(Boolean).join(locale === "ar" ? " و " : " & ")}</h1>
+              ) : (
+                <h1 data-rv className={s.names}>
+                  <span className={`${s.n} ${s.foil}`}>{nameA}</span>
+                  {nameB && (
+                    <>
+                      <span className={s.amp}>{locale === "ar" ? "و" : "&"}</span>
+                      <span className={`${s.n} ${s.foil}`}>{nameB}</span>
+                    </>
+                  )}
+                </h1>
+              )}
               {age !== undefined && (
                 <p data-rv className={s.age}>
                   <span className={s.foil}>{formatNumber(age, locale)}</span>
                   <small>{locale === "ar" && age >= 3 && age <= 10 ? L.yearsFew : L.years}</small>
                 </p>
               )}
-              {dp && (
+              {dp && !obj && (
                 <>
                   {c.sections.scratchDate && !preview ? (
                     <div data-rv>
@@ -461,6 +510,16 @@ export function SignatureView({
               )}
               <Flora pieces={sg.flora.heroBottom} eager />
             </header>
+          )}
+          {/* 1b. The couple's photo as a real print (realism brief: the photo always sits in an object) */}
+          {real && print && (
+            <section data-rv data-print="" className={`${s.section} ${s.printSection}`}>
+              <figure className={s.print}>
+                {/* eslint-disable-next-line @next/next/no-img-element -- the host's photo (or the demo print) */}
+                <img src={print} alt="" loading="lazy" decoding="async" />
+              </figure>
+              <Flora pieces={sg.flora.print ?? []} />
+            </section>
           )}
           {/* no picture between the opening screen and the calendar (Mohamed, Dec 12) */}
 

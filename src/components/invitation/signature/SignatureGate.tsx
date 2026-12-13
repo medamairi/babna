@@ -4,6 +4,7 @@ import type { SignatureStyle } from "@/lib/templates";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { REPLAY_EVENT } from "./ReplayOpening";
 import { RitualStage } from "./RitualGates";
+import { VelvetScene } from "./VelvetScene";
 import s from "./signature.module.css";
 
 interface Props {
@@ -31,6 +32,9 @@ interface Props {
   doorArt?: string;
   /** The doorway of a photographed door, [left, top, width, height] in percent (SignatureStyle.doorBox). */
   doorBox?: [number, number, number, number];
+  /** Photographed object of the velvet gate (SignatureStyle.real.object) and what its card shows. */
+  objectArt?: string;
+  objectCard?: ReactNode;
   sealSrc: string;
   sealLabel: string;
   hint: string;
@@ -71,6 +75,8 @@ export function SignatureGate({
   portalLight = false,
   doorArt,
   doorBox,
+  objectArt,
+  objectCard,
   sealSrc,
   sealLabel,
   hint,
@@ -123,7 +129,7 @@ export function SignatureGate({
     // the palace film ends the opening itself; the timer is only its safety net
     const id = window.setTimeout(
       () => setState("open"),
-      reduced ? 50 : film || kind === "portal" ? 15000 : Math.ceil(5600 / OPENING_RATE),
+      reduced ? 50 : film || kind === "portal" || kind === "velvet" ? 15000 : Math.ceil(5600 / OPENING_RATE),
     );
     return () => window.clearTimeout(id);
   }, [state, kind, film]);
@@ -132,7 +138,7 @@ export function SignatureGate({
   // transitions of the card are slowed together, so their timings stay in step. Films and the Sidi Bou door keep their own.
   const gateRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (state !== "opening" || film || kind === "portal") return;
+    if (state !== "opening" || film || kind === "portal" || kind === "velvet") return;
     const slow = () =>
       gateRef.current?.getAnimations({ subtree: true }).forEach((a) => {
         if (a.playbackRate === 1) a.playbackRate = OPENING_RATE;
@@ -193,6 +199,8 @@ export function SignatureGate({
                 <div className={s.envHalfL}>{left}</div>
                 <div className={s.envHalfR}>{right}</div>
               </>
+            ) : kind === "velvet" && objectArt ? (
+              <Velvet folder={objectArt} playing={state === "opening"} onEnd={finish} onTap={open} card={objectCard} />
             ) : kind === "portal" && portal ? (
               <Portal folder={portal} light={portalLight} playing={state === "opening"} onEnd={finish} />
             ) : film && palace ? (
@@ -334,7 +342,7 @@ export function SignatureGate({
                 aria-label={sealLabel}
                 disabled={state !== "closed"}
               >
-                {kind === "portal" || (film && bare) ? null : kind === "door" || film ? (
+                {kind === "portal" || kind === "velvet" || (film && bare) ? null : kind === "door" || film ? (
                   <Bow />
                 ) : (
                   (["a", "b"] as const).map((h) => (
@@ -374,6 +382,35 @@ export function SignatureGate({
         </div>
       )}
     </>
+  );
+}
+
+/**
+ * Velvet envelope opening (see VelvetScene): the seal cracks, the envelope opens, the card rises with the names.
+ * About eight seconds of CSS on photographed layers; the whole photo is the tap target.
+ */
+function Velvet({
+  folder,
+  playing,
+  onEnd,
+  onTap,
+  card,
+}: {
+  folder: string;
+  playing: boolean;
+  onEnd: () => void;
+  onTap: () => void;
+  card: ReactNode;
+}) {
+  useEffect(() => {
+    if (!playing) return;
+    const id = window.setTimeout(onEnd, 8300);
+    return () => window.clearTimeout(id);
+  }, [playing, onEnd]);
+  return (
+    <div className={s.velGate} onClick={playing ? undefined : onTap}>
+      <VelvetScene folder={folder} phase={playing ? "opening" : "closed"} card={card} />
+    </div>
   );
 }
 

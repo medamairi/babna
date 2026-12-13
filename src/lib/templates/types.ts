@@ -160,6 +160,7 @@ export interface SignatureStyle {
     | "veil"
     | "bloom"
     | "trace"
+    | "velvet"
     | "none";
   /** Rendered entrance (public/signature/<folder>/hall, door-l, door-r, frame .webp) for the palace gate. */
   palace?: string;
@@ -179,6 +180,20 @@ export interface SignatureStyle {
    * [left, top, width, height]. The leaves hinge on its sides. Left out: the modelled door's own box.
    */
   doorBox?: [number, number, number, number];
+  /**
+   * Photographic templates (Dec 13 2026, realism brief after Inviteness and ChungDoi): the page is built in three
+   * depth layers like a photographed piece of stationery. `bg` is a blurred photo behind everything, `paper` the
+   * texture of the content panels (thick cotton paper with deckled edges and a soft shadow), `object` the folder
+   * of the photographed object the invitation comes out of (public/signature/real/<name>: closed, seal-l, seal-r,
+   * open, card, pocket), whose open state with the names on the card is also the first screen.
+   */
+  real?: {
+    bg: string;
+    paper: string;
+    object?: string;
+    /** Sample print of the couple shown in the demo (the host's first gallery photo replaces it). */
+    photo?: string;
+  };
   /** Section ornaments: the default gold flourish, or a band of harqus (henna line patterns) that draws itself. */
   ornament?: "flourish" | "harqus";
   /** Art-deco gold corners (pro events). */
@@ -196,6 +211,8 @@ export interface SignatureStyle {
     programme: FloraPiece[];
     dress: FloraPiece[];
     closing: FloraPiece[];
+    /** Around the couple's print (photographic templates). */
+    print?: FloraPiece[];
   };
 }
 
