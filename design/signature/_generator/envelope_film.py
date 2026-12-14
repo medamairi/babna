@@ -1,9 +1,9 @@
-"""Fil d'or opening film (Dec 13 2026, Mohamed: "remove the door from Fil d'or, make it something like an envelope;
-the door is too tiny and did not make sense"). An ivory cotton-paper envelope edged in gold lies on a pale linen
-cloth in soft morning light, closed by a gold thread (the "fil d'or") tied in a small bow. On the tap the thread
-slips off the end of the envelope, the flap lifts, and the card rises out of it toward the camera, which moves
-from the first frame and comes down over the card until the ivory card fills the screen: the invitation page
-(same paper) takes over from there. No wax seal (Mohamed removed the seal from this template on Dec 13).
+"""Fil d'or opening film, v2 (Dec 14 2026). Mohamed on v1: "treat it with 3D and be realistic, the thread needs to
+open like it is real". An ivory envelope of thick cotton paper, edged in gold, lies on a linen cloth in soft
+window light, seen at an angle with a shallow depth of field. It is tied with a gold cord in a bow; the cord is
+simulated like a real one (rope_sim.py): one tail is pulled, the loop is drawn through the knot, the cord
+unwinds round the envelope and is drawn away. Then the flap lifts and the card rises toward the camera, which
+comes down over it until the ivory card fills the screen and the invitation page takes over. No wax seal.
 
 Run: python3 envelope_film.py <out_dir> <scale> <first> <last> [cover]
   Renders frames first..last (30 fps) as PNG; "cover" renders frame 0 alone. Rendered by the render-palais
@@ -17,6 +17,9 @@ out, scale = sys.argv[1], float(sys.argv[2])
 first, last = int(sys.argv[3]), int(sys.argv[4])
 cover = len(sys.argv) > 5 and sys.argv[5] == "cover"
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import numpy as np  # noqa: E402
+import rope_sim  # noqa: E402
 import bpy  # noqa: E402,F401  (bpy must load before bmesh)
 import bmesh  # noqa: E402
 from mathutils import Vector  # noqa: E402
@@ -25,14 +28,12 @@ os.makedirs(out, exist_ok=True)
 FPS = 30
 # envelope (portrait, opening along the top edge) and the card inside
 EW, EH = 0.9, 1.3
-ET = 0.006                    # the back panel
-CW, CH, CT = 0.8, 1.2, 0.004  # the card
+ET = 0.011                    # the back panel (thick cotton board)
+CW, CH, CT = 0.8, 1.2, 0.006  # the card
 FLAP_H = 0.62                 # the pointed top flap
 Z_POCKET = ET + CT + 0.0006   # the front flaps lie on the card
-THREAD_Y = -0.3               # the gold thread wraps the envelope here
-THREAD_A, THREAD_B = 12, 42   # the thread slips off the bottom end
-FLAP_A, FLAP_B = 34, 64       # the flap lifts
-CARD_A, CARD_B = 58, 104      # the card rises out of the envelope
+FLAP_A, FLAP_B = 60, 88       # the flap lifts once the cord is off
+CARD_A, CARD_B = 84, 116      # the card rises out of the envelope
 MOVE_A, MOVE_B = 12, 120      # the camera moves from the first frame of the opening
 CARD_RISE = 0.78
 FLAP_REST = math.pi
@@ -126,8 +127,8 @@ def thread_mat():
     wv = nt.nodes.new("ShaderNodeTexWave")
     wv.wave_type = "BANDS"
     wv.bands_direction = "DIAGONAL"
-    wv.inputs["Scale"].default_value = 900
-    nt.links.new(tc.outputs["Object"], wv.inputs["Vector"])
+    wv.inputs["Scale"].default_value = 12
+    nt.links.new(tc.outputs["UV"], wv.inputs["Vector"])
     bu = nt.nodes.new("ShaderNodeBump")
     bu.inputs["Strength"].default_value = 0.5
     nt.links.new(wv.outputs["Fac"], bu.inputs["Height"])
@@ -220,43 +221,78 @@ def tube(name, pts, radius, mat):
     return ob
 
 
-def build_thread(mat, ztop):
-    """The gold thread wound once round the envelope, tied in a small bow at the middle."""
-    root = link(bpy.data.objects.new("thread", None))
-    y = THREAD_Y
-    r = 0.0048
-    z = ztop + r
-    hw = EW / 2 + r
-    # across the top, over both edges, under the envelope
-    loop = [(-hw - 0.004, y, -0.003), (-hw, y, z * 0.6), (-hw + 0.01, y, z), (-0.05, y, z), (0.05, y, z),
-            (hw - 0.01, y, z), (hw, y, z * 0.6), (hw + 0.004, y, -0.003)]
-    tube("cord", loop, r, mat).parent = root
-    # the bow: two loops and two tails
-    zb = z + 2 * r
-    for s in (-1, 1):
-        lp = [(0, y, zb), (s * 0.04, y + 0.03, zb + 0.003), (s * 0.1, y + 0.055, zb + 0.005),
-              (s * 0.13, y + 0.016, zb + 0.005), (s * 0.11, y - 0.028, zb + 0.003), (s * 0.04, y - 0.011, zb),
-              (0, y, zb)]
-        tube(f"bowloop{s}", lp, r * 0.9, mat).parent = root
-        tl = [(0, y, zb), (s * 0.025, y - 0.04, zb - 0.001), (s * 0.05, y - 0.095, z), (s * 0.065, y - 0.15, z),
-              (s * 0.095, y - 0.2, z)]
-        tube(f"tail{s}", tl, r * 0.85, mat).parent = root
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=r * 2.2, location=(0, y, zb), segments=16, ring_count=8)
-    k = bpy.context.object
-    k.scale.z = 0.7
-    k.data.materials.append(mat)
-    bpy.ops.object.shade_smooth()
-    k.parent = root
-    return root
+RING = 10
+SMOOTH = 3
+
+
+def smooth_path(x):
+    """Catmull-Rom through the simulated points, SMOOTH steps per segment."""
+    p = np.vstack([x[0] * 2 - x[1], x, x[-1] * 2 - x[-2]])
+    out = []
+    for i in range(1, len(p) - 2):
+        p0, p1, p2, p3 = p[i - 1], p[i], p[i + 1], p[i + 2]
+        for k in range(SMOOTH):
+            t = k / SMOOTH
+            out.append(0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t
+                              + (-p0 + 3 * p1 - 3 * p2 + p3) * t ** 3))
+    out.append(x[-1])
+    return np.array(out)
+
+
+def tube_verts(x):
+    """Ring vertices round the path, oriented by parallel transport (no twisting flips)."""
+    c = smooth_path(x)
+    t = np.gradient(c, axis=0)
+    t /= np.linalg.norm(t, axis=1)[:, None] + 1e-12
+    n = np.cross(t[0], [0.0, 0.0, 1.0])
+    if np.linalg.norm(n) < 1e-6:
+        n = np.cross(t[0], [1.0, 0.0, 0.0])
+    n /= np.linalg.norm(n)
+    rings = []
+    a = np.linspace(0, 2 * math.pi, RING, endpoint=False)
+    for i in range(len(c)):
+        n = n - t[i] * np.dot(n, t[i])
+        n /= np.linalg.norm(n) + 1e-12
+        bnm = np.cross(t[i], n)
+        rings.append(c[i] + rope_sim.R * (np.outer(np.cos(a), n) + np.outer(np.sin(a), bnm)))
+    return np.vstack(rings), len(c)
+
+
+def build_cord(mat, x):
+    """The cord as a tube mesh (UVs run along it, so the twist of the gold strands follows the cord)."""
+    v, m = tube_verts(x)
+    me = bpy.data.meshes.new("cord")
+    faces, uvs = [], []
+    for i in range(m - 1):
+        for j in range(RING):
+            k = (j + 1) % RING
+            faces.append((i * RING + j, (i + 1) * RING + j, (i + 1) * RING + k, i * RING + k))
+    me.from_pydata(v.tolist(), [], faces)
+    uv = me.uv_layers.new(name="UVMap")
+    for poly in me.polygons:
+        for li in poly.loop_indices:
+            vi = me.loops[li].vertex_index
+            uv.data[li].uv = (vi // RING * 0.004, (vi % RING) / RING)
+    for poly in me.polygons:
+        poly.use_smooth = True
+    ob = link(bpy.data.objects.new("cord", me))
+    ob.data.materials.append(mat)
+    return ob
+
+
+def set_cord(ob, x):
+    v, _ = tube_verts(x)
+    ob.data.vertices.foreach_set("co", v.astype(np.float32).ravel())
+    ob.data.update()
 
 
 def cloth(mat):
     """A pale linen cloth with soft folds, flat where the envelope lies."""
-    bpy.ops.mesh.primitive_grid_add(x_subdivisions=160, y_subdivisions=160, size=4.4, location=(0, 0.3, -0.002))
+    bpy.ops.mesh.primitive_grid_add(x_subdivisions=260, y_subdivisions=260, size=14, location=(0, 4.0, -0.002))
     ob = bpy.context.object
     for v in ob.data.vertices:
-        x, y = v.co.x, v.co.y
-        far = max(0.0, max(abs(x) - 0.65, abs(y - 0.2) - 1.1)) / 0.5
+        x, y = v.co.x, v.co.y + 4.0
+        far = min(1.0, max(0.0, max(abs(x) - 0.65, abs(y - 0.2) - 1.1)) / 0.5)
         k = min(1.0, far)
         h = (0.03 * math.sin(x * 3.1 + y * 1.3) + 0.025 * math.sin(x * 6.3 - y * 4.1 + 1.2)
              + 0.015 * math.sin(y * 9.0 + x * 1.7)) * k
@@ -281,6 +317,7 @@ def build():
     sc.render.resolution_percentage = 100
     sc.render.fps = FPS
     sc.view_settings.view_transform = "AgX"
+    sc.view_settings.look = "AgX - Medium High Contrast"
     sc.view_settings.exposure = float(os.environ.get("EXPOSURE", "0.0"))
     w = bpy.data.worlds.new("w")
     w.use_nodes = True
@@ -288,12 +325,11 @@ def build():
     w.node_tree.nodes["Background"].inputs[1].default_value = 0.35
     sc.world = w
 
-    env = paper("envelope", "#F1E8D6", "#F8F2E5", 1.6)
+    env = paper("envelope", "#EEE4D0", "#F8F2E5", 2.4)
     card_m = paper("card", "#F7F2E7", "#FBF7EE", 0.7)
     lining = paper("lining", "#E9DDC4", "#F1E7D2")
     au = gold()
     cl = cloth(linen())
-    cl.rotation_euler.z = math.radians(-6)
 
     hx, hy = EW / 2, EH / 2
     # back panel (its inside is seen once the flap is open)
@@ -321,18 +357,62 @@ def build():
     flap = slab("flap", [(-hx, 0), (hx, 0), (tip[0] + 0.03, tip[1] + 0.02), (tip[0] - 0.03, tip[1] + 0.02)], 0,
                 0.0025, env)
     flap.parent = hinge
-    for a, b in (((-hx + 0.05, -0.02), (tip[0] - 0.012, tip[1] + 0.075)),
-                 ((hx - 0.05, -0.02), (tip[0] + 0.012, tip[1] + 0.075))):
-        g = strip("flapgilt", a, b, 0.006, 0.0025, 0.0029, au)
+    # a gilt rim right along the flap's two edges (gold-edged stationery)
+    for a, b in (((-hx + 0.006, -0.0035), (tip[0] - 0.03, tip[1] + 0.024)),
+                 ((hx - 0.006, -0.0035), (tip[0] + 0.03, tip[1] + 0.024))):
+        g = strip("flapgilt", a, b, 0.009, 0.0025, 0.0028, au)
         g.parent = hinge
-    thread = build_thread(thread_mat(), zp + 0.0026 + 0.0013)
+    cord = build_cord(thread_mat(), ROPE[0])
     # soft morning light from the upper left, and a broad fill so the paper stays light
     sun = bpy.data.lights.new("sun", "SUN")
-    sun.energy = 4.2
+    sun.energy = 5.0
     sun.angle = math.radians(4)
     sun.color = (1.0, 0.95, 0.88)
     so = link(bpy.data.objects.new("sun", sun))
-    so.rotation_euler = (math.radians(34), math.radians(-26), math.radians(-20))
+    so.rotation_euler = (math.radians(58), math.radians(-14), math.radians(-38))
+    # window light: the sun falls through leaves outside, a soft dappled shade over the cloth (a gobo, unseen)
+    bpy.ops.mesh.primitive_plane_add(size=9, location=(0, 0, 1.4))
+    gobo = bpy.context.object
+    gobo.visible_camera = False
+    gobo.visible_glossy = False
+    gm, gnt, gb = principled("gobo")
+    gnt.nodes.remove(gb)
+    gout = gnt.nodes["Material Output"]
+    tr = gnt.nodes.new("ShaderNodeBsdfTransparent")
+    hold = gnt.nodes.new("ShaderNodeBsdfDiffuse")
+    mix = gnt.nodes.new("ShaderNodeMixShader")
+    tc = gnt.nodes.new("ShaderNodeTexCoord")
+    vo = gnt.nodes.new("ShaderNodeTexVoronoi")
+    vo.inputs["Scale"].default_value = 2.4
+    gnt.links.new(tc.outputs["Object"], vo.inputs["Vector"])
+    no = gnt.nodes.new("ShaderNodeTexNoise")
+    no.inputs["Scale"].default_value = 3.0
+    no.inputs["Detail"].default_value = 6
+    gnt.links.new(tc.outputs["Object"], no.inputs["Vector"])
+    ad = gnt.nodes.new("ShaderNodeMath")
+    ad.operation = "ADD"
+    gnt.links.new(vo.outputs["Distance"], ad.inputs[0])
+    gnt.links.new(no.outputs["Fac"], ad.inputs[1])
+    ramp = gnt.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].position = 0.62
+    ramp.color_ramp.elements[1].position = 0.78
+    gnt.links.new(ad.outputs["Value"], ramp.inputs["Fac"])
+    # leaves only over the top and the sides of the frame, the envelope itself mostly in light
+    grad = gnt.nodes.new("ShaderNodeTexGradient")
+    gmap = gnt.nodes.new("ShaderNodeMapping")
+    gmap.inputs["Rotation"].default_value = (0, 0, math.radians(120))
+    gmap.inputs["Scale"].default_value = (0.35, 0.35, 0.35)
+    gnt.links.new(tc.outputs["Object"], gmap.inputs["Vector"])
+    gnt.links.new(gmap.outputs["Vector"], grad.inputs["Vector"])
+    mx = gnt.nodes.new("ShaderNodeMath")
+    mx.operation = "MAXIMUM"
+    gnt.links.new(ramp.outputs["Color"], mx.inputs[0])
+    gnt.links.new(grad.outputs["Fac"], mx.inputs[1])
+    gnt.links.new(mx.outputs["Value"], mix.inputs["Fac"])
+    gnt.links.new(hold.outputs["BSDF"], mix.inputs[1])
+    gnt.links.new(tr.outputs["BSDF"], mix.inputs[2])
+    gnt.links.new(mix.outputs["Shader"], gout.inputs["Surface"])
+    gobo.data.materials.append(gm)
     ar = bpy.data.lights.new("fill", "AREA")
     ar.energy = 90
     ar.size = 3
@@ -344,48 +424,52 @@ def build():
     cd.sensor_height = 36
     cd.lens = 50
     cd.clip_start = 0.02
+    cd.dof.use_dof = True
     cam = link(bpy.data.objects.new("cam", cd))
     sc.camera = cam
-    return sc, hinge, card, thread, cam
+    return sc, hinge, card, cord, cam
 
 
 # camera: from a gentle three-quarter view of the whole envelope (room above it for the names) to straight over
 # the risen card, filling the frame with ivory paper
-T0 = Vector((0.0, 0.16, 0.0))
+T0 = Vector((0.0, -0.02, 0.0))
 T1 = Vector((0.0, CARD_RISE, ET + CT + 0.05))
-TILT0, TILT1 = math.radians(14), math.radians(0)
-D0, D1 = 3.25, 1.58
+TILT0, TILT1 = math.radians(52), math.radians(0)
+D0, D1 = 3.5, 1.58
 
 
-def pose(f, hinge, card, thread, cam):
-    t = ease_in((f - THREAD_A) / (THREAD_B - THREAD_A))
-    thread.location = (0, -0.95 * t, -0.004 * t)
-    thread.scale = (1 + 0.04 * t, 1, 1)
+def pose(f, hinge, card, cord, cam):
+    set_cord(cord, ROPE[min(f, len(ROPE) - 1)])
     c = ease_io((f - FLAP_A) / (FLAP_B - FLAP_A))
     hinge.rotation_euler = (-FLAP_REST * c, 0, 0)
     # the open flap settles at the level of the back panel, under the card that slides out over it
     hinge.location.z = Z_POCKET + 0.0026 + (ET - 0.0016 - Z_POCKET - 0.0026) * ease_io((f - FLAP_A - 12) / 18)
     k = ease_io((f - CARD_A) / (CARD_B - CARD_A))
     card.location = (0, CARD_RISE * k, 0.004 * k)
-    card.rotation_euler = (math.radians(-4) * math.sin(math.pi * k), 0, 0)
-    u = walk((f - MOVE_A) / (MOVE_B - MOVE_A), 0.45)
+    # the camera: a slow drift toward the envelope while the cord comes undone, then down over the card
+    u1 = walk((f - MOVE_A) / (64 - MOVE_A), 0.6) * 0.18
+    u2 = walk((f - 60) / (MOVE_B - 60), 0.3) * 0.82
+    u = u1 + u2
     tgt = T0.lerp(T1, u)
     tilt = TILT0 + (TILT1 - TILT0) * u
     d = D0 + (D1 - D0) * u
     cam.location = tgt + Vector((0, -math.sin(tilt) * d, math.cos(tilt) * d))
     cam.rotation_euler = (tilt, 0, 0)
+    cam.data.dof.focus_distance = d
+    cam.data.dof.aperture_fstop = 2.2 + 3.0 * u
 
 
-sc, hinge, card, thread, cam = build()
+ROPE = rope_sim.simulate(120)
+sc, hinge, card, cord, cam = build()
 frames = [int(x) for x in os.environ["FRAMES"].split(",")] if os.environ.get("FRAMES") else None
 if cover:
     sc.cycles.samples = int(os.environ.get("SAMPLES", 128))
-    pose(0, hinge, card, thread, cam)
+    pose(0, hinge, card, cord, cam)
     sc.render.filepath = os.path.join(out, "cover.png")
     bpy.ops.render.render(write_still=True)
 else:
     for f in frames or range(first, last + 1):
         sc.frame_set(f)
-        pose(f, hinge, card, thread, cam)
+        pose(f, hinge, card, cord, cam)
         sc.render.filepath = os.path.join(out, f"f{f:04d}.png")
         bpy.ops.render.render(write_still=True)

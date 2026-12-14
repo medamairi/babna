@@ -1,1 +1,1 @@
-{ "samples": 48, "cover_samples": 128, "scale": 1.0, "script": "envelope_film.py", "dest": "fildor", "rev": "v1-fildor-envelope" }
+{ "samples": 64, "cover_samples": 128, "scale": 1.0, "script": "envelope_film.py", "dest": "fildor", "rev": "v2-fildor-envelope-real-cord" }
