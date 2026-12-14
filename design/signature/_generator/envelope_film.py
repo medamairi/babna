@@ -33,8 +33,9 @@ CW, CH, CT = 0.8, 1.2, 0.006  # the card
 FLAP_H = 0.62                 # the pointed top flap
 Z_POCKET = ET + CT + 0.0006   # the front flaps lie on the card
 FLAP_A, FLAP_B = 60, 88       # the flap lifts once the cord is off
-CARD_A, CARD_B = 84, 116      # the card rises out of the envelope
-MOVE_A, MOVE_B = 12, 120      # the camera moves from the first frame of the opening
+CARD_A, CARD_B = 88, 156      # the card rises out of the envelope (Dec 14, Mohamed: slower, ~2x)
+MOVE_A, MOVE_B = 12, 168      # the camera moves from the first frame of the opening
+LAST = MOVE_B                 # last frame of the film (render request "last")
 CARD_RISE = 0.78
 FLAP_REST = math.pi
 
@@ -570,8 +571,9 @@ def pose(f, hinge, card, cord, cam):
     k = ease_io((f - CARD_A) / (CARD_B - CARD_A))
     card.location = (0, CARD_RISE * k, 0.004 * k)
     # the camera: a slow drift toward the envelope while the cord comes undone, then down over the card
-    u1 = walk((f - MOVE_A) / (64 - MOVE_A), 0.6) * 0.18
-    u2 = walk((f - 60) / (MOVE_B - 60), 0.3) * 0.82
+    # Dec 14 (slower card reveal): the camera stays wide while the card slides out, and only dives in at the end
+    u1 = walk((f - MOVE_A) / (132 - MOVE_A), 0.6) * 0.36
+    u2 = walk((f - 122) / (MOVE_B - 122), 0.3) * 0.64
     u = u1 + u2
     tgt = T0.lerp(T1, u)
     tilt = TILT0 + (TILT1 - TILT0) * u
@@ -582,7 +584,7 @@ def pose(f, hinge, card, cord, cam):
     cam.data.dof.aperture_fstop = 5.6
 
 
-ROPE = rope_sim.simulate(120)
+ROPE = rope_sim.simulate(LAST)
 sc, hinge, card, cord, cam = build()
 frames = [int(x) for x in os.environ["FRAMES"].split(",")] if os.environ.get("FRAMES") else None
 if cover:
