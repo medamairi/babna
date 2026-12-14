@@ -6,8 +6,6 @@ import s from "./signature.module.css";
 interface Props {
   /** Words printed on the gold foil, e.g. "Grattez pour découvrir la date". */
   label: string;
-  /** Scatter small cut stones over the foil (Sendouk). */
-  gems?: boolean;
   children: ReactNode;
 }
 
@@ -16,7 +14,7 @@ interface Props {
  * foil drawn on a canvas; the guest rubs it off with a finger. Once about half is gone the foil fades away. The
  * date is in the HTML from the start, so without JS (or with reduced motion) it is simply shown.
  */
-export function ScratchDate({ label, gems = false, children }: Props) {
+export function ScratchDate({ label, children }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [state, setState] = useState<"off" | "foil" | "clearing" | "done">("off");
@@ -62,25 +60,6 @@ export function ScratchDate({ label, gems = false, children }: Props) {
     for (let i = 0; i < (w * h) / 18; i++) {
       ctx.fillStyle = rnd() > 0.5 ? "rgba(255,255,255,.18)" : "rgba(90,60,20,.12)";
       ctx.fillRect(rnd() * w, rnd() * h, 1, 1);
-    }
-    if (gems) {
-      const stones = ["#ffffff", "#c2183b", "#1f4fb8", "#138a5b", "#f3c64c", "#dcebff"];
-      for (let i = 0; i < 26; i++) {
-        const x = 14 + rnd() * (w - 28);
-        const y = 10 + rnd() * (h - 20);
-        if (Math.abs(y - h / 2) < 12 && Math.abs(x - w / 2) < w * 0.32) continue; // keep the words clear
-        const r = 2.2 + rnd() * 2.6;
-        ctx.fillStyle = stones[i % stones.length];
-        ctx.beginPath();
-        ctx.moveTo(x, y - r);
-        ctx.lineTo(x + r, y - r * 0.2);
-        ctx.lineTo(x, y + r);
-        ctx.lineTo(x - r, y - r * 0.2);
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = "rgba(255,255,255,.75)";
-        ctx.fillRect(x - r * 0.45, y - r * 0.55, r * 0.4, r * 0.3);
-      }
     }
     ctx.strokeStyle = "rgba(255,255,255,.55)";
     ctx.lineWidth = 1;
@@ -132,7 +111,7 @@ export function ScratchDate({ label, gems = false, children }: Props) {
       cv.removeEventListener("pointermove", move);
       cv.removeEventListener("pointerup", up);
     };
-  }, [state, label, gems]);
+  }, [state, label]);
 
   useEffect(() => {
     if (state !== "clearing") return;

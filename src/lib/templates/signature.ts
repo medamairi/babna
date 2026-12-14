@@ -374,7 +374,9 @@ const jasmin: SignatureStyle = {
   swatches: ["#F4F2EA", "#DDE3D2", "#C9C3AE", "#EDE4D3"],
   heart: "#AFBE9F",
   gate: "door",
-  doorArt: "/signature/door/jasmin1",
+  // Dec 13: a real Sidi Bou Saïd door (photo, repainted ivory), Mohamed chose real photos over the 3D model
+  doorArt: "/signature/door/jasmin2",
+  doorBox: [14.08, 26.74, 71.79, 60.96],
   fonts: { arDisplay: "Reem Kufi", frDisplay: "Italianno", arWeight: 600, scaleAr: 0.8, scaleFr: 1.28 },
   variants: [
     {
@@ -940,7 +942,9 @@ const sidiBouSaid: SignatureStyle = {
   swatches: [],
   heart: "#D2508A",
   gate: "portal",
-  portal: "/signature/portal/sbs5",
+  // Dec 13: the door is a real photograph of a Sidi Bou Saïd door (Mohamed chose real photos)
+  portal: "/signature/portal/sbs6",
+  doorBox: [11.53, 33.63, 76.92, 52.84],
   portalLight: true,
   scene: "sbs-scene",
   strip: "sbs-strip",
@@ -1060,7 +1064,7 @@ const sahara: SignatureStyle = {
  * (SVG/CSS openings in src/components/invitation/signature/RitualGates.tsx), light ivory and gold.
  */
 
-/** SG18 Fil d'or: a gold line draws an arched medina door nail by nail; gold line art and harqus, few flowers. */
+/** SG18 Fil d'or: an ivory envelope tied with a gold thread opens (film); gold line art and harqus, few flowers. */
 const filDor: SignatureStyle = {
   emblem: "door",
   calFrame: { kind: "arch", flora: corners("jasmine", 100, JASMINE_SOFT) },
@@ -1076,8 +1080,13 @@ const filDor: SignatureStyle = {
   verse: "rum-21",
   swatches: [],
   heart: "#E2C48E",
-  gate: "trace",
-  doorArt: "/signature/door/fil1",
+  // Dec 13, Mohamed: "remove the door from Fil d'or, make it something like an envelope": a Blender film of an
+  // ivory envelope tied with a gold thread (envelope_film.py); the thread slips off, the flap lifts, the card rises
+  gate: "palace",
+  palace: "/signature/fildor",
+  bareDoor: true,
+  noHallHero: true,
+  tapHint: "envelope",
   arch: true,
   ornament: "harqus",
   fonts: { arDisplay: "Aref Ruqaa", frDisplay: "Parisienne", scaleFr: 0.95 },
@@ -1125,87 +1134,6 @@ const filDor: SignatureStyle = {
     closing: [
       { src: "olive", w: 160, left: -50, bottom: -40, rot: 14, sway: 10 },
       { src: "jasmine", w: 170, right: -60, bottom: -50, rot: -18, sway: 12, filter: JASMINE_SOFT },
-    ],
-  },
-};
-
-/**
- * SG19 Sendouk: the bride's walnut chest with gold bands, set with diamonds and rare stones, modelled in Blender;
- * a short film opens the (empty) lid. Brown walnut paper, ivory ink, gold foil, gem sprays instead of flowers.
- * Mohamed, Dec 10: "make it brown, even the theme", "diamonds and other rare jewellery", "the sendouk empty".
- * The opening bursts into cut gems instead of petals.
- */
-const sendouk: SignatureStyle = {
-  emblem: "gem",
-  calFrame: { kind: "cartouche", flora: corners("gems-scatter", 84) },
-  // Far7a-style themed confetti: cut diamonds and rare stones instead of petals.
-  petals: ["#FFFFFF", "#DCEBFF", "#C2183B", "#1F4FB8", "#138A5B", "#F3C64C"],
-  burst: "gems",
-  tone: "dark",
-  paper: "#3B2A20",
-  ink: "#F5EBDD",
-  inkSoft: "#D2C0AA",
-  gold: ["#9C7638", "#D8B46E", "#F6E2AE"],
-  ribbon: "#EFE2CF",
-  ribbonEdge: "#C9AE88",
-  seal: "gold",
-  sealInk: "#6A4B22",
-  verse: "rum-21",
-  swatches: [],
-  heart: "#D8B46E",
-  gate: "sendouk",
-  palace: "/signature/sendouk",
-  hallSoft: true,
-  fonts: { arDisplay: "Gulzar", frDisplay: "Great Vibes", arWeight: 400, tallAr: true, scaleAr: 0.84, scaleFr: 1.02 },
-  variants: [
-    {
-      name: "Chocolat",
-      colours: {
-        paper: "#2E2019",
-        ink: "#F3E8DA",
-        inkSoft: "#CDBBA6",
-        gold: ["#9A7438", "#D6B06A", "#F4DFA8"],
-        ribbon: "#EBDDC9",
-        ribbonEdge: "#C4A883",
-        seal: "gold",
-        sealInk: "#5E4220",
-        heart: "#D6B06A",
-      },
-    },
-    {
-      name: "Cannelle",
-      colours: {
-        paper: "#5A3A26",
-        ink: "#FAF0E2",
-        inkSoft: "#E0CCB4",
-        gold: ["#A27C3E", "#E0BE7A", "#F8E8BC"],
-        ribbon: "#F2E6D4",
-        ribbonEdge: "#CFB48E",
-        seal: "gold",
-        sealInk: "#6E4F25",
-        heart: "#E0BE7A",
-      },
-    },
-  ],
-  // Mohamed, Dec 10: "replace the flowers by diamonds and other rare diamonds": jewelled sprays rendered in Blender
-  // (design/signature/_generator/gem_flora.py) instead of the painted roses.
-  flora: {
-    coverLeft: [],
-    coverRight: [],
-    heroTop: [
-      { src: "gems-spray", w: 250, right: -60, top: -10, rot: 196, sway: 12 },
-      { src: "gems-scatter", w: 170, left: -50, top: 10, rot: 160, sway: 14 },
-    ],
-    heroBottom: [
-      { src: "gems-spray", w: 230, left: -60, bottom: -30, rot: 10, sway: 12 },
-      { src: "gems-scatter", w: 150, right: -50, bottom: -20, rot: -20, sway: 14 },
-    ],
-    calendar: [],
-    programme: [{ src: "gems-scatter", w: 130, left: -60, top: 20, rot: 40, sway: 12 }],
-    dress: [],
-    closing: [
-      { src: "gems-spray", w: 240, right: -70, bottom: -20, rot: -12, flip: true, sway: 12 },
-      { src: "gems-scatter", w: 160, left: -50, bottom: -10, rot: 12, sway: 14 },
     ],
   },
 };
@@ -1282,83 +1210,6 @@ const henne: SignatureStyle = {
       { src: "orange-blossom", w: 210, left: -50, bottom: -40, rot: 14, sway: 10 },
       { src: "rose-provence", w: 170, right: -50, bottom: -50, rot: -20, sway: 12 },
     ],
-  },
-};
-
-/**
- * SG21 Hikayetna (حكايتنا, "our story"): an old leather-bound book tooled in gold rests between candles; the cover
- * opens, three leaves turn and we fall into the first page. The invitation is that page: aged parchment, foxed and
- * darker at the edges, candles burning at the edges, no flowers. Mohamed, Dec 10: "a book opening, the book of
- * our stories, then an old paper of book with candles on the edges". Light and warm.
- */
-const hikayetna: SignatureStyle = {
-  emblem: "book",
-  foil: ["#5E4220", "#9A7442", "#D9BD86"],
-  calFrame: { kind: "cartouche" },
-  // Golden dust drifting in the lantern light once the book opens (no flowers, Mohamed Dec 10).
-  petals: ["#E6C98C", "#F6E2AE", "#C9A45C"],
-  burst: "dust",
-  paper: "#F5EAD2",
-  ink: "#2F2015",
-  inkSoft: "#5E4A36",
-  // darker gold so the names read on the tan parchment (Dec 12)
-  gold: ["#5C3F18", "#8A642A", "#C9A55E"],
-  ribbon: "#8E3A33",
-  ribbonEdge: "#6B2621",
-  seal: "gold",
-  sealInk: "#7E5A2A",
-  verse: "rum-21",
-  swatches: [],
-  heart: "#B07A52",
-  gate: "book",
-  // Dec 12, Mohamed's video: an ivory book with gilt corners and a painted sprig, on a linen cloth, opens on the
-  // table; a Blender film (book_film.py) played like the palace one. The page itself is the parchment, no hall.
-  palace: "/signature/book",
-  noHallHero: true,
-  aged: true,
-  // old candles on brass sticks at the page edges, in place of the lanterns (Mohamed, Dec 12)
-  candles: true,
-  fonts: { arDisplay: "Amiri", frDisplay: "Pinyon Script", scaleAr: 0.9 },
-  variants: [
-    {
-      name: "Rose ancien",
-      colours: {
-        paper: "#F1E2D6",
-        ink: "#47302F",
-        inkSoft: "#7A6260",
-        gold: ["#7E4E43", "#B98474", "#EBC6B6"],
-        ribbon: "#9B4A4C",
-        ribbonEdge: "#7A3537",
-        seal: "rosegold",
-        sealInk: "#7A473E",
-        heart: "#B98474",
-      },
-    },
-    {
-      name: "Sauge ancienne",
-      colours: {
-        paper: "#ECE7CE",
-        ink: "#34392B",
-        inkSoft: "#66695A",
-        gold: ["#6E5A35", "#A99064", "#E3D3AE"],
-        ribbon: "#5E6B4A",
-        ribbonEdge: "#465236",
-        seal: "sage",
-        sealInk: "#4C5A45",
-        heart: "#A99064",
-      },
-    },
-  ],
-  // Mohamed, Dec 10: no flowers anywhere on the book of our story
-  flora: {
-    coverLeft: [],
-    coverRight: [],
-    heroTop: [],
-    heroBottom: [],
-    calendar: [],
-    programme: [],
-    dress: [],
-    closing: [],
   },
 };
 
@@ -1911,37 +1762,6 @@ const BASE_TEMPLATES: TemplateDefinition[] = [
     signature: filDor,
   },
   {
-    code: "SG19",
-    slug: "sendouk",
-    name: "Sendouk",
-    theme: "mariage",
-    launch: true,
-    dark: true,
-    scene: "sendouk",
-    event: "wedding",
-    fonts: { latin: "Cormorant Garamond", arabic: "Amiri" },
-    eventTypes: ["wedding", "engagement"],
-    idea: "The bride's walnut chest modelled in 3D, set with diamonds and rare stones; brown walnut paper, ivory ink, gold and jewelled sprays.",
-    opening:
-      "A short 3D film: the walnut sendouk set with diamonds, rubies, emeralds and sapphires opens on its empty velvet inside, loose stones shining on the floor.",
-    fit: "Weddings and the jhez, traditional and luminous",
-    sort: 19,
-    hq: [0],
-    palettes: [
-      {
-        name: "Noyer & or",
-        light: "#3B2A20",
-        sky: "#4A3628",
-        mid: "#D8B46E",
-        deep: "#2A1C14",
-        accent: "#D8B46E",
-        ink: "#F5EBDD",
-      },
-    ],
-    layout: "signature",
-    signature: sendouk,
-  },
-  {
     code: "SG20",
     slug: "nuit-du-henne",
     name: "Nuit du henné",
@@ -1970,37 +1790,6 @@ const BASE_TEMPLATES: TemplateDefinition[] = [
     ],
     layout: "signature",
     signature: henne,
-  },
-  {
-    code: "SG21",
-    slug: "hikayetna",
-    name: "Hikayetna",
-    theme: "mariage",
-    launch: true,
-    dark: false,
-    scene: "hikayetna",
-    event: "wedding",
-    fonts: { latin: "Cormorant Garamond", arabic: "Amiri" },
-    eventTypes: ["wedding", "engagement"],
-    idea: "The book of our story (حكايتنا): an old parchment page, stained and burnt at the edges, with old candles burning at the edges.",
-    opening:
-      "A short 3D film: an ivory book tooled in gold with a painted jasmine sprig lies on a linen cloth; the cover opens, two leaves turn and we come down into the first page.",
-    fit: "Weddings and engagements told as a love story, warm and romantic",
-    sort: 21,
-    hq: [0],
-    palettes: [
-      {
-        name: "Parchemin & cuir",
-        light: "#F5EAD2",
-        sky: "#DCC79C",
-        mid: "#E6C98C",
-        deep: "#8E3A33",
-        accent: "#B8914F",
-        ink: "#3E2C1C",
-      },
-    ],
-    layout: "signature",
-    signature: hikayetna,
   },
 ];
 

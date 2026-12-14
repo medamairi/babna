@@ -1,7 +1,6 @@
 /**
- * Catalogue thumbnails of the ritual templates (Dec 10 2026): SG18 Fil d'or (the gold-line door), SG19 Sendouk
- * (first frame of the Blender film), SG20 Nuit du henné (no opening: the top of the page) and SG21 Hikayetna (the
- * closed book between candles), one per palette, centred in the 3:4 crop the catalogue shows. Needs the dev server: npx next dev -p 3000, then node scripts/thumbs/ritual.mjs
+ * Catalogue thumbnails of the ritual templates (Dec 10 2026): SG18 Fil d'or (the gold-line door) and SG20 Nuit du
+ * henné (no opening: the top of the page), one per palette (Sendouk and Hikayetna were removed on Dec 13), centred in the 3:4 crop the catalogue shows. Needs the dev server: npx next dev -p 3000, then node scripts/thumbs/ritual.mjs
  */
 import { mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -16,9 +15,7 @@ const CROP_CENTRE = 714; // middle of y 194..1234
 const ONLY = process.argv.slice(2);
 const TEMPLATES = [
   { code: "SG18", slug: "fil-dor", art: "[class*='stage'][data-kind='trace'] > div", palettes: 3 },
-  { code: "SG19", slug: "sendouk", art: null, palettes: 3 },
   { code: "SG20", slug: "nuit-du-henne", art: null, palettes: 3 },
-  { code: "SG21", slug: "hikayetna", art: "[class*='stage'][data-kind='book'] > div:first-child", palettes: 3 },
 ];
 
 const browser = await chromium.launch();

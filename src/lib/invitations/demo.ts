@@ -148,28 +148,6 @@ const henneDemo: InvitationContent = {
   ],
 };
 
-/** Hammam de la mariée (SG23): the bride's hammam, one afternoon of the wedding week, for the women of both families. */
-const hammamDemo: InvitationContent = {
-  ...signatureDemo,
-  message: {
-    fr: "ont le plaisir de vous inviter au hammam de leur fille",
-    ar: "يتشرّفون بدعوتكم لحمّام ابنتهم العروسة",
-  },
-  ceremonies: [
-    {
-      id: "hammam",
-      kind: "hammam",
-      title: { fr: "Hammam de la mariée", ar: "حمّام العروسة" },
-      startsAt: "2027-07-07T15:00:00+01:00",
-      timezone: "Africa/Tunis",
-      venueName: "Hammam Sidi Bou Saïd",
-      address: "Sidi Bou Saïd",
-      lat: 36.8703,
-      lng: 10.3474,
-    },
-  ],
-};
-
 /** L'écrin (SG22): the khotba, the families announce the engagement and the ring. */
 const khotbaDemo: InvitationContent = {
   ...signatureDemo,
@@ -316,15 +294,13 @@ export function getDemoInvitation(slug: string): PublishedInvitation | undefined
         ? birthdayDemo
         : template.event === "henna"
           ? henneDemo
-          : template.code === "SG23"
-            ? hammamDemo
-            : template.code === "SG22"
-              ? khotbaDemo
-              : template.layout === "signature"
-                ? signatureDemo
-                : weddingDemo;
+          : template.code === "SG22"
+            ? khotbaDemo
+            : template.layout === "signature"
+              ? signatureDemo
+              : weddingDemo;
   // The ritual templates (Dec 10 2026) also show the date to scratch and a "good to know" note.
-  const ritual = ["SG18", "SG19", "SG20", "SG21", "SG22", "SG23", "SG24"].includes(template.code);
+  const ritual = ["SG18", "SG20", "SG22"].includes(template.code);
   return {
     slug,
     templateCode: template.code,

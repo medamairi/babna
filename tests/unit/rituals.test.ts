@@ -6,12 +6,11 @@ import { MESSAGE_PRESETS, NOTICE_PRESETS } from "@/lib/presets";
 import { SIGNATURE_TEMPLATES } from "@/lib/templates";
 
 describe("Ritual templates and page extras (Dec 10 2026)", () => {
-  it("ships Fil d'or, the brown Sendouk film, Nuit du henné without opening and the book of our story", () => {
+  it("ships Fil d'or and Nuit du henné without opening; Sendouk and Hikayetna were removed (Dec 13)", () => {
     const gates = Object.fromEntries(SIGNATURE_TEMPLATES.map((t) => [t.code, t.signature?.gate]));
-    expect(gates).toMatchObject({ SG18: "trace", SG19: "sendouk", SG20: "none", SG21: "book" });
-    const sendouk = SIGNATURE_TEMPLATES.find((t) => t.code === "SG19")!;
-    expect(sendouk.signature?.tone).toBe("dark");
-    expect(sendouk.signature?.palace).toBe("/signature/sendouk");
+    expect(gates).toMatchObject({ SG18: "palace", SG20: "none" });
+    expect(gates).not.toHaveProperty("SG19");
+    expect(gates).not.toHaveProperty("SG21");
     const henna = getDemoInvitation("demo-nuit-du-henne")!.content;
     expect(henna.ceremonies.map((c) => c.kind)).toEqual(["henna"]);
   });

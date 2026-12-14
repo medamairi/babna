@@ -1084,6 +1084,96 @@ THEMES = {"sbs": (sbs_facade, sbs_leaf, True), "dje": (dje_facade, dje_leaf, Tru
           "gala": (lambda: None, gala_slab, True), "fil": (fil_facade, fil_leaf, True)}
 
 
+def realism():
+    """Dec 13 2026, Mohamed: "the doors are still not looking real". A pass over every material: grime and soot
+    gather in the crevices (ambient occlusion), large soft stains and uneven wear across each surface, and a
+    roughness that varies like real paint, stone and metal; daylight from a physical sky instead of a flat grey
+    world. Experimental, off by default (REAL=1): the first try read washed out and no more real."""
+    for m in bpy.data.materials:
+        if not m.use_nodes or "Principled BSDF" not in m.node_tree.nodes:
+            continue
+        nt = m.node_tree
+        b = nt.nodes["Principled BSDF"]
+        metal = b.inputs["Metallic"].default_value > 0.5 and not b.inputs["Metallic"].is_linked
+        base_in = b.inputs["Base Color"]
+        src = base_in.links[0].from_socket if base_in.is_linked else None
+        col = nt.nodes.new("ShaderNodeRGB")
+        col.outputs[0].default_value = base_in.default_value
+        ao = nt.nodes.new("ShaderNodeAmbientOcclusion")
+        ao.inputs["Distance"].default_value = 0.06
+        ao.samples = 8
+        occ = nt.nodes.new("ShaderNodeMapRange")
+        occ.inputs["From Min"].default_value = 0.0
+        occ.inputs["From Max"].default_value = 1.0
+        occ.inputs["To Min"].default_value = 0.55 if not metal else 0.7
+        occ.inputs["To Max"].default_value = 1.0
+        nt.links.new(ao.outputs["AO"], occ.inputs["Value"])
+        tc = nt.nodes.new("ShaderNodeTexCoord")
+        stain = nt.nodes.new("ShaderNodeTexNoise")
+        stain.inputs["Scale"].default_value = 1.6
+        stain.inputs["Detail"].default_value = 10
+        stain.inputs["Roughness"].default_value = 0.65
+        nt.links.new(tc.outputs["Object"], stain.inputs["Vector"])
+        sr = nt.nodes.new("ShaderNodeMapRange")
+        sr.inputs["From Min"].default_value = 0.3
+        sr.inputs["From Max"].default_value = 0.75
+        sr.inputs["To Min"].default_value = 0.88
+        sr.inputs["To Max"].default_value = 1.03
+        nt.links.new(stain.outputs["Fac"], sr.inputs["Value"])
+        k = nt.nodes.new("ShaderNodeMath")
+        k.operation = "MULTIPLY"
+        nt.links.new(occ.outputs["Result"], k.inputs[0])
+        nt.links.new(sr.outputs["Result"], k.inputs[1])
+        # grime is warm brown, not grey: mix toward it where k is low
+        mix = nt.nodes.new("ShaderNodeMix")
+        mix.data_type = "RGBA"
+        mix.blend_type = "MULTIPLY"
+        mix.inputs["Factor"].default_value = 1.0
+        nt.links.new(src if src else col.outputs[0], mix.inputs["A"])
+        tint = nt.nodes.new("ShaderNodeMix")
+        tint.data_type = "RGBA"
+        tint.inputs["A"].default_value = P.srgb("#6E5A44")
+        tint.inputs["B"].default_value = (1, 1, 1, 1)
+        nt.links.new(k.outputs["Value"], tint.inputs["Factor"])
+        nt.links.new(tint.outputs["Result"], mix.inputs["B"])
+        nt.links.new(mix.outputs["Result"], base_in)
+        # roughness wanders across the surface
+        if not b.inputs["Roughness"].is_linked:
+            r0 = b.inputs["Roughness"].default_value
+            rn = nt.nodes.new("ShaderNodeTexNoise")
+            rn.inputs["Scale"].default_value = 7
+            rn.inputs["Detail"].default_value = 8
+            nt.links.new(tc.outputs["Object"], rn.inputs["Vector"])
+            rr = nt.nodes.new("ShaderNodeMapRange")
+            rr.inputs["To Min"].default_value = max(0.05, r0 - 0.12)
+            rr.inputs["To Max"].default_value = min(1.0, r0 + 0.14)
+            nt.links.new(rn.outputs["Fac"], rr.inputs["Value"])
+            nt.links.new(rr.outputs["Result"], b.inputs["Roughness"])
+
+
+def sky_world(sc):
+    w = sc.world.node_tree
+    sky = w.nodes.new("ShaderNodeTexSky")
+    sky.sky_type = "MULTIPLE_SCATTERING"
+    sky.sun_disc = False
+    sky.sun_elevation = math.radians(35)
+    sky.sun_rotation = math.radians(130)
+    w.links.new(sky.outputs["Color"], w.nodes["Background"].inputs[0])
+    w.nodes["Background"].inputs[1].default_value = float(os.environ.get("SKY", "0.18"))
+
+
+def persp_camera(cam):
+    """A real lens a few metres back instead of an orthographic projection: the depth of the arch and the
+    mouldings reads as in a photograph, while the plane of the door keeps its place in the phone frame."""
+    d = 9.0
+    ortho = cam.data.ortho_scale
+    cam.data.type = "PERSP"
+    cam.data.sensor_fit = "VERTICAL"
+    cam.data.sensor_height = 36
+    cam.data.lens = 36 * d / ortho  # the vertical field covers what the orthographic frame covered at z = 0
+    cam.location = (0, 0, d)
+
+
 def render_part(name, build, warm):
     fil = theme == "fil"
     sc = P.reset(600 if fil else 390 * 2, 1120 if fil else 844 * 2, int(os.environ.get("SAMPLES", "96")), True)
@@ -1098,6 +1188,10 @@ def render_part(name, build, warm):
     if fil:
         cam.data.ortho_scale = 560 * P.PX
     gala_lights() if theme == "gala" else lights(warm)
+    if os.environ.get("REAL", "0") == "1":
+        realism()
+        sky_world(sc)
+        persp_camera(cam)
     P.render(sc, name)
 
 

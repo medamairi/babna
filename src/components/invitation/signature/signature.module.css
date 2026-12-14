@@ -2254,54 +2254,6 @@
   }
 }
 
-/* Cut gems: a brilliant seen from above (kite facets through a clip path), with a white glint that twinkles. */
-.petals[data-shape="gems"] span {
-  border-radius: 0;
-  clip-path: polygon(50% 0, 100% 38%, 50% 100%, 0 38%);
-  background-image:
-    linear-gradient(135deg, rgb(255 255 255 / 0.85) 0 18%, transparent 30%),
-    linear-gradient(90deg, rgb(0 0 0 / 0.18) 0 50%, rgb(255 255 255 / 0.12) 50%),
-    linear-gradient(180deg, transparent 0 38%, rgb(0 0 0 / 0.22) 38%) !important;
-  box-shadow: none;
-  filter: drop-shadow(0 0 3px rgb(255 255 255 / 0.7));
-  animation-name: petal, glint;
-  animation-timing-function: cubic-bezier(0.3, 0.1, 0.5, 1), ease-in-out;
-  animation-iteration-count: 1, 3;
-  animation-fill-mode: forwards, none;
-}
-@keyframes glint {
-  0%,
-  100% {
-    filter: drop-shadow(0 0 2px rgb(255 255 255 / 0.5)) brightness(1);
-  }
-  50% {
-    filter: drop-shadow(0 0 7px rgb(255 255 255 / 0.95)) brightness(1.35);
-  }
-}
-/* Golden dust in candle light: small glowing motes that float down slowly. */
-.petals[data-shape="dust"] span {
-  border-radius: 50%;
-  box-shadow: 0 0 6px 1px currentColor;
-  animation-name: mote;
-  animation-timing-function: ease-in-out;
-}
-@keyframes mote {
-  0% {
-    opacity: 0;
-    transform: translate(0, 18vh);
-  }
-  15% {
-    opacity: 0.9;
-  }
-  70% {
-    opacity: 0.7;
-  }
-  100% {
-    opacity: 0;
-    transform: translate(var(--dx), 86vh);
-  }
-}
-
 /* Names after the opening: the first name, then "&", then the second, each melting in from a soft blur
    (as on Far7a's invitation pages). Only with motion on; the h1 itself still fades in with data-rv. */
 :global([data-motion="on"]) .names > span {
@@ -3064,87 +3016,6 @@
   height: 15px;
 }
 
-/* ---------- old book page (Hikayetna). Dec 12 2026, Mohamed's reference: an old stained parchment, burnt and torn at
-   the edges, inside an illuminated border with corner medallions. All drawn by us (design/signature/_generator/
-   parchment.py and public/signature/aged/*.svg): the tile, the burnt torn rims (as images and as masks), the border. */
-.root[data-aged] {
-  background-color: #efe6d3;
-}
-.root[data-aged] .page {
-  --rim: 30px;
-  padding-inline: 20px;
-  background:
-    url(/signature/aged/edge-t.webp) left top / 512px var(--rim) repeat-x,
-    url(/signature/aged/edge-b.webp) left bottom / 512px var(--rim) repeat-x,
-    url(/signature/aged/edge-l.webp) left top / var(--rim) 512px repeat-y,
-    url(/signature/aged/edge-r.webp) right top / var(--rim) 512px repeat-y,
-    radial-gradient(ellipse 120% 60% at 50% 30%, rgb(255 246 220 / 0.22), transparent 70%),
-    url(/signature/aged/parchment.webp) 0 0 / 512px,
-    #d9c08e;
-  mask:
-    linear-gradient(#000 0 0) center / calc(100% - 2 * var(--rim)) calc(100% - 2 * var(--rim)) no-repeat,
-    url(/signature/aged/mask-t.png) left top / 512px var(--rim) repeat-x,
-    url(/signature/aged/mask-b.png) left bottom / 512px var(--rim) repeat-x,
-    url(/signature/aged/mask-l.png) left top / var(--rim) 512px repeat-y,
-    url(/signature/aged/mask-r.png) right top / var(--rim) 512px repeat-y;
-  filter: drop-shadow(0 6px 14px rgb(70 45 15 / 0.25));
-}
-.root[data-aged] .page::after {
-  /* gold-ringed lapis roundels at the four corners of the page */
-  content: "";
-  position: absolute;
-  inset: 24px 12px;
-  z-index: 3;
-  pointer-events: none;
-  background:
-    url(/signature/aged/corner.svg) left top / 50px no-repeat,
-    url(/signature/aged/corner.svg) right top / 50px no-repeat,
-    url(/signature/aged/corner.svg) left bottom / 50px no-repeat,
-    url(/signature/aged/corner.svg) right bottom / 50px no-repeat;
-  /* the red and gold bands between the roundels were removed (Mohamed, Dec 12) */
-  filter: drop-shadow(0 1px 0 rgb(60 35 10 / 0.3));
-}
-
-/* ---------- Sendouk (Dec 10 2026): the walnut chest film plays in the palace film player; the chest is the tap ---------- */
-.gate[data-film="sendouk"] {
-  --door-x: 8%;
-  --door-y: 40%;
-  --door-w: 84%;
-  --door-h: 32%;
-  background: #3b2a20;
-}
-.gate[data-film="sendouk"] .palPlaque {
-  color: #f5ebdd;
-  text-shadow: 0 1px 8px rgb(40 20 8 / 0.5);
-}
-.gate[data-film="sendouk"] .seal[data-bare]::after {
-  inset: auto 30% -18px;
-  height: 1px;
-  border: 0;
-  border-radius: 0;
-  background: linear-gradient(to right, transparent, var(--sg-gold-3), transparent);
-}
-
-/* ---------- Hikayetna (Dec 12 2026): the ivory book on the table is a Blender film; the whole book is the tap ---------- */
-.gate[data-film="book"] {
-  --door-x: 6%;
-  --door-y: 28%;
-  --door-w: 88%;
-  --door-h: 46%;
-  background: #6a4a30;
-}
-.gate[data-film="book"] .palPlaque {
-  color: #f6ecd8;
-  text-shadow: 0 1px 10px rgb(40 22 8 / 0.65);
-}
-.gate[data-film="book"] .seal[data-bare]::after {
-  inset: auto 30% -18px;
-  height: 1px;
-  border: 0;
-  border-radius: 0;
-  background: linear-gradient(to right, transparent, var(--sg-gold-3), transparent);
-}
-
 /* ---------- design pass (Dec 10 2026, tasteskill checks that fit an invitation): every tap target 44px, small
    gold labels readable on dark paper ---------- */
 .langSwitch::after {
@@ -3160,7 +3031,7 @@
   color: var(--sg-gold-2);
 }
 
-/* ---------- Far7a ideas, Dec 10 2026: theme emblem, and the opening's last scene carried into the hero ---------- */
+/* ---------- Far7a ideas, Dec 10 2026: theme emblem ---------- */
 .emblem {
   width: 46px;
   height: 46px;
@@ -3168,27 +3039,6 @@
   color: var(--sg-gold-2);
   filter: drop-shadow(0 1px 0 color-mix(in srgb, var(--sg-gold-3) 50%, transparent));
 }
-/* the film's last frame stays behind the hero, softly out of focus, melting into the paper (Far7a's frosted
-   card over the end of their video); a pool of paper light keeps the text readable */
-.heroHall[data-soft] {
-  height: 760px;
-  opacity: 0.6;
-  filter: blur(5px) saturate(0.9);
-  transform: scale(1.04);
-  background-position: 50% 62%;
-  mask-image: linear-gradient(to bottom, black 35%, transparent 100%);
-}
-.heroHall[data-soft]::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    ellipse 70% 42% at 50% 42%,
-    color-mix(in srgb, var(--sg-paper) 72%, transparent),
-    transparent 75%
-  );
-}
-
 /* ---------- reveal screen (Dec 11 2026, after Far7a): the theme's scene full bleed, an arched card on top with
    the icon, families, invitation line, the names large and the date; the verse follows in its own section ---------- */
 .hero[data-reveal] {

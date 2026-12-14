@@ -75,14 +75,10 @@ portal/sbs5/ (Sidi Bou Saïd studded door, Dec 12 2026): the door, sandstone arc
 ## door/jasmin1, door/gala1, door/fil1 (Dec 12 2026)
 Modelled and rendered by Babna in Blender (design/signature/_generator/themed_doors.py, themes ivo, gala, fil). No photographs.
 
-## aged/ (Hikayetna parchment, Dec 12 2026)
-Generated and drawn by Babna: parchment tile and burnt torn rims from numpy noise (design/signature/_generator/parchment.py), illuminated border and corner medallion SVGs drawn by hand. No stock image (Mohamed's reference was only a mood).
+## Real door photographs (Dec 13, Mohamed chose real photos over the 3D doors)
 
-## candles/ (Hikayetna page edges, Dec 12 2026)
-candle-a/b/c.webp: old drippy wax candles on brass candlesticks and a chamberstick, modelled and rendered by us in
-Blender (design/signature/_generator/candles.py). No third-party material. The flames and smoke are CSS.
+Cut out (door leaves separated so they swing), placed on the page, some repainted ivory. Derived stills keep the source licence.
 
-## book/ (Hikayetna opening film, Dec 12 2026)
-opening.mp4, cover.webp, hall.webp: the book on the table, modelled and rendered by us in Blender
-(design/signature/_generator/book_film.py). Cover art drawn by book_cover.py; the painted sprig on the cover is our
-cut-out of the jasmine plate in flora/jasmine.webp (public domain, see above). Page = our aged/parchment.webp.
+- portal/sbs6 (Sidi Bou Saïd): "Doors of Sidi Bou Said. Northern Tunisia, Mediterranean Sea, Northern Africa-15.jpg" by Mstyslav Chernov (mstyslav-chernov.com), CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Doors_of_Sidi_Bou_Said._Northern_Tunisia,_Mediterranean_Sea,_Northern_Africa-15.jpg (portal/sbs6/view.webp is the same street view as portal/sbs5: licence unknown, replace before launch)
+- door/jasmin2 (Jasmin, repainted ivory): "Doors of Sidi Bou Said. Northern Tunisia, Mediterranean Sea, Northern Africa-13.jpg" by Mstyslav Chernov, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Doors_of_Sidi_Bou_Said._Northern_Tunisia,_Mediterranean_Sea,_Northern_Africa-13.jpg
+- door/fil2 (Fil d'or, repainted ivory): "Door Sidi Bou Said.jpg" by Bernard Gagnon, CC BY-SA 3.0 / GFDL, https://commons.wikimedia.org/wiki/File:Door_Sidi_Bou_Said.jpg
