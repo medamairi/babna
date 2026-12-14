@@ -13,8 +13,8 @@ import numpy as np
 EW, EH = 0.9, 1.3
 R = 0.0042                 # cord radius
 ZB = 2.6 * R               # underside of the envelope (it rests on the cord's thickness at the band)
-ZT = 0.0196               # top of the front of the envelope (its folded flaps), see envelope_film.py
-BAND_Y = -0.27
+ZT = 0.0229               # top of the front of the envelope (its folded flaps), see envelope_film.py
+BAND_Y = 0.12              # across the tip of the flap: the cord is what keeps the envelope closed (Mohamed, Dec 14)
 SEG = 0.011
 FPS = 30
 SUB = 10

@@ -303,6 +303,126 @@ def cloth(mat):
     return ob
 
 
+# ------------------------------------------------------------------ the flat lay round the envelope
+def leaf_disc(name, r, mat, cup=0.35):
+    """A round eucalyptus leaf, a little cupped."""
+    me = bpy.data.meshes.new(name)
+    bm = bmesh.new()
+    centre = bm.verts.new((0, 0, r * cup * 0.08))
+    ring = []
+    for i in range(28):
+        a = 2 * math.pi * i / 28
+        x, y = r * math.cos(a), r * 0.92 * math.sin(a)
+        ring.append(bm.verts.new((x, y, r * cup * 0.08 + (x * x + y * y) / r * cup * 0.25)))
+    for i in range(28):
+        bm.faces.new((centre, ring[i], ring[(i + 1) % 28]))
+    bm.to_mesh(me)
+    bm.free()
+    ob = link(bpy.data.objects.new(name, me))
+    ob.data.materials.append(mat)
+    so = ob.modifiers.new("t", "SOLIDIFY")
+    so.thickness = 0.002
+    sub = ob.modifiers.new("s", "SUBSURF")
+    sub.levels = 1
+    sub.render_levels = 2
+    for p in ob.data.polygons:
+        p.use_smooth = True
+    return ob
+
+
+def sprig(origin, angle, length, n, rnd, leaf_m, stem_m):
+    """A eucalyptus sprig: a thin curved stem with round leaves in pairs, smaller toward the tip."""
+    ox, oy = origin
+    pts = []
+    for i in range(12):
+        t = i / 11
+        a = angle + 0.35 * t * t
+        pts.append((ox + math.cos(a) * length * t, oy + math.sin(a) * length * t, 0.004 + 0.002 * math.sin(t * 3)))
+    tube("stem", pts, 0.0035, stem_m)
+    for k in range(n):
+        t = 0.12 + 0.86 * k / (n - 1)
+        a = angle + 0.35 * t * t
+        bx, by = ox + math.cos(a) * length * t, oy + math.sin(a) * length * t
+        r = 0.075 * (1.05 - 0.55 * t) * (0.9 + 0.2 * rnd.random())
+        for side in (-1, 1):
+            d = r * 0.95
+            lf = leaf_disc("leaf", r, leaf_m)
+            lf.location = (bx + math.cos(a + side * 1.57) * d, by + math.sin(a + side * 1.57) * d, 0.006 + 0.004 * rnd.random())
+            lf.rotation_euler = (rnd.uniform(-0.25, 0.25), rnd.uniform(-0.25, 0.25), rnd.uniform(0, 6.28))
+
+
+def petal(name, mat, rnd):
+    me = bpy.data.meshes.new(name)
+    bm = bmesh.new()
+    rx, ry = 0.04 * rnd.uniform(0.8, 1.2), 0.03 * rnd.uniform(0.8, 1.2)
+    centre = bm.verts.new((0, 0, 0.004))
+    ring = []
+    for i in range(24):
+        a = 2 * math.pi * i / 24
+        x, y = rx * math.cos(a), ry * math.sin(a) * (1 + 0.25 * math.cos(a))
+        ring.append(bm.verts.new((x, y, 0.004 + (x / rx) ** 2 * 0.012 + abs(y / ry) * 0.004)))
+    for i in range(24):
+        bm.faces.new((centre, ring[i], ring[(i + 1) % 24]))
+    bm.to_mesh(me)
+    bm.free()
+    ob = link(bpy.data.objects.new(name, me))
+    ob.data.materials.append(mat)
+    sub = ob.modifiers.new("s", "SUBSURF")
+    sub.levels = 1
+    sub.render_levels = 2
+    for p in ob.data.polygons:
+        p.use_smooth = True
+    return ob
+
+
+def flat_lay():
+    """Eucalyptus, scattered rose petals and two gold rings on the linen, clear of the envelope and its card."""
+    import random
+
+    rnd = random.Random(7)
+    leaf_m, nt, b = principled("eucalyptus")
+    b.inputs["Base Color"].default_value = srgb("#8FA596")
+    b.inputs["Roughness"].default_value = 0.55
+    b.inputs["Sheen Weight"].default_value = 0.6
+    b.inputs["Sheen Tint"].default_value = (0.9, 0.95, 1.0, 1)
+    b.inputs["Subsurface Weight"].default_value = 0.1
+    stem_m = principled("stem")[0]
+    stem_m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = srgb("#7A6A55")
+    # kept clear of the envelope and of the card's way up (leaves must not pass through either)
+    sprig((0.86, 1.6), math.radians(236), 0.52, 7, rnd, leaf_m, stem_m)
+    sprig((1.02, 0.15), math.radians(172), 0.38, 5, rnd, leaf_m, stem_m)
+    sprig((-0.95, -1.15), math.radians(18), 0.66, 8, rnd, leaf_m, stem_m)
+    pm = []
+    for col in ("#F2DCD3", "#E9C7BC", "#F8EEE8"):
+        m, nt, b = principled("petal")
+        b.inputs["Base Color"].default_value = srgb(col)
+        b.inputs["Roughness"].default_value = 0.6
+        b.inputs["Sheen Weight"].default_value = 0.8
+        b.inputs["Subsurface Weight"].default_value = 0.25
+        b.inputs["Subsurface Radius"].default_value = (0.8, 0.4, 0.3)
+        b.inputs["Subsurface Scale"].default_value = 0.01
+        pm.append(m)
+    placed = 0
+    while placed < 30:
+        x, y = rnd.uniform(-0.75, 0.75), rnd.uniform(-1.6, 1.7)
+        if abs(x) < EW / 2 + 0.06 and abs(y) < EH / 2 + 0.06:
+            continue
+        if abs(x) < 0.5 and 0.6 < y < 1.5:   # where the card rises
+            continue
+        p = petal("petal", pm[placed % 3], rnd)
+        p.location = (x, y, 0.0)
+        p.rotation_euler = (rnd.uniform(-0.2, 0.2), rnd.uniform(-0.2, 0.2), rnd.uniform(0, 6.28))
+        placed += 1
+    au = gold()
+    for (x, y, rot) in ((-0.6, 0.95, 0.0), (-0.53, 0.99, 0.7)):
+        bpy.ops.mesh.primitive_torus_add(major_radius=0.07, minor_radius=0.011, major_segments=64, minor_segments=16,
+                                         location=(x, y, 0.012))
+        ring = bpy.context.object
+        ring.rotation_euler = (0.12, rot * 0.3, rot)
+        ring.data.materials.append(au)
+        bpy.ops.object.shade_smooth()
+
+
 # ------------------------------------------------------------------ scene
 def build():
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -363,6 +483,7 @@ def build():
         g = strip("flapgilt", a, b, 0.009, 0.0025, 0.0028, au)
         g.parent = hinge
     cord = build_cord(thread_mat(), ROPE[0])
+    flat_lay()
     # soft morning light from the upper left, and a broad fill so the paper stays light
     sun = bpy.data.lights.new("sun", "SUN")
     sun.energy = 5.0
@@ -432,10 +553,12 @@ def build():
 
 # camera: from a gentle three-quarter view of the whole envelope (room above it for the names) to straight over
 # the risen card, filling the frame with ivory paper
-T0 = Vector((0.0, -0.02, 0.0))
+T0 = Vector((0.0, 0.02, 0.0))
 T1 = Vector((0.0, CARD_RISE, ET + CT + 0.05))
-TILT0, TILT1 = math.radians(52), math.radians(0)
-D0, D1 = 3.5, 1.58
+# Dec 14, Mohamed: the envelope faces the screen (seen from above, not lying on a floor), smaller, with a styled
+# flat lay round it
+TILT0, TILT1 = math.radians(5), math.radians(0)
+D0, D1 = 4.6, 1.58
 
 
 def pose(f, hinge, card, cord, cam):
@@ -456,7 +579,7 @@ def pose(f, hinge, card, cord, cam):
     cam.location = tgt + Vector((0, -math.sin(tilt) * d, math.cos(tilt) * d))
     cam.rotation_euler = (tilt, 0, 0)
     cam.data.dof.focus_distance = d
-    cam.data.dof.aperture_fstop = 2.2 + 3.0 * u
+    cam.data.dof.aperture_fstop = 5.6
 
 
 ROPE = rope_sim.simulate(120)
