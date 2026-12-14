@@ -2,7 +2,7 @@
 # in parallel chunks, encodes it and commits it to the branch. Long renders run here (decided 2026-12-05).
 # Start it by changing design/signature/_generator/palais-film-request.json on a claude/* branch, or by hand.
 # The request may name another film: "script" (default palais_film.py) and "dest" folder under public/signature
-# (default palais), e.g. dar_film.py -> dar, and "last" (default 120, at most 168) for a longer film.
+# (default palais), e.g. dar_film.py -> dar, and "last" (default 120, at most 204) for a longer film.
 name: Render Palais film (Blender)
 
 on:
@@ -25,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        chunk: [cover, "12 21", "22 31", "32 41", "42 51", "52 61", "62 71", "72 81", "82 91", "92 101", "102 111", "112 120", "121 132", "133 144", "145 156", "157 168"]
+        chunk: [cover, "12 21", "22 31", "32 41", "42 51", "52 61", "62 71", "72 81", "82 91", "92 101", "102 111", "112 120", "121 132", "133 144", "145 156", "157 168", "169 180", "181 192", "193 204"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

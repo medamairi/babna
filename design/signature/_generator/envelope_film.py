@@ -32,9 +32,9 @@ ET = 0.011                    # the back panel (thick cotton board)
 CW, CH, CT = 0.8, 1.2, 0.006  # the card
 FLAP_H = 0.62                 # the pointed top flap
 Z_POCKET = ET + CT + 0.0006   # the front flaps lie on the card
-FLAP_A, FLAP_B = 60, 88       # the flap lifts once the cord is off
-CARD_A, CARD_B = 88, 156      # the card rises out of the envelope (Dec 14, Mohamed: slower, ~2x)
-MOVE_A, MOVE_B = 12, 168      # the camera moves from the first frame of the opening
+FLAP_A, FLAP_B = 62, 132      # the flap lifts once the cord is off (Dec 14 evening, Mohamed: slower, ~2.5x)
+CARD_A, CARD_B = 118, 186     # the card rises out of the envelope (Dec 14, Mohamed: slower, ~2x)
+MOVE_A, MOVE_B = 12, 198      # the camera moves from the first frame of the opening
 LAST = MOVE_B                 # last frame of the film (render request "last")
 CARD_RISE = 0.78
 FLAP_REST = math.pi
@@ -567,13 +567,13 @@ def pose(f, hinge, card, cord, cam):
     c = ease_io((f - FLAP_A) / (FLAP_B - FLAP_A))
     hinge.rotation_euler = (-FLAP_REST * c, 0, 0)
     # the open flap settles at the level of the back panel, under the card that slides out over it
-    hinge.location.z = Z_POCKET + 0.0026 + (ET - 0.0016 - Z_POCKET - 0.0026) * ease_io((f - FLAP_A - 12) / 18)
+    hinge.location.z = Z_POCKET + 0.0026 + (ET - 0.0016 - Z_POCKET - 0.0026) * ease_io((f - FLAP_A - 30) / 45)
     k = ease_io((f - CARD_A) / (CARD_B - CARD_A))
     card.location = (0, CARD_RISE * k, 0.004 * k)
     # the camera: a slow drift toward the envelope while the cord comes undone, then down over the card
     # Dec 14 (slower card reveal): the camera stays wide while the card slides out, and only dives in at the end
-    u1 = walk((f - MOVE_A) / (132 - MOVE_A), 0.6) * 0.36
-    u2 = walk((f - 122) / (MOVE_B - 122), 0.3) * 0.64
+    u1 = walk((f - MOVE_A) / (162 - MOVE_A), 0.6) * 0.36
+    u2 = walk((f - 152) / (MOVE_B - 152), 0.3) * 0.64
     u = u1 + u2
     tgt = T0.lerp(T1, u)
     tilt = TILT0 + (TILT1 - TILT0) * u
