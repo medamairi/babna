@@ -30,8 +30,8 @@ jobs:
         run: |
           req=design/signature/_generator/film-requests.json
           echo "films=$(jq -c '[.films[].dest]' $req)" >> "$GITHUB_OUTPUT"
-          # frames 12..120 in chunks of .chunk frames (default 10) per job, plus the cover
-          echo "jobs=$(jq -c '[.films[] as $f | ($f.chunk // 10) as $n | (["cover"] + [range(12; 121; $n) | "\(.) \([. + $n - 1, 120] | min)"])[] as $c | {dest: $f.dest, chunk: $c}]' $req)" >> "$GITHUB_OUTPUT"
+          # frames 12..last (.last, default 120) in chunks of .chunk frames (default 10) per job, plus the cover
+          echo "jobs=$(jq -c '[.films[] as $f | ($f.chunk // 10) as $n | ($f.last // 120) as $l | (["cover"] + [range(12; $l + 1; $n) | "\(.) \([. + $n - 1, $l] | min)"])[] as $c | {dest: $f.dest, chunk: $c}]' $req)" >> "$GITHUB_OUTPUT"
 
   render:
     needs: plan
@@ -99,7 +99,7 @@ jobs:
           mkdir -p $dst
           ffmpeg -loglevel error -y -framerate 30 -i f%04d.png -c:v libx264 -preset slow -crf 21 -pix_fmt yuv420p -movflags +faststart -an $dst/opening.mp4
           cwebp -quiet -q 84 cover.png -o $dst/cover.webp
-          cwebp -quiet -q 84 f0120.png -o $dst/hall.webp
+          cwebp -quiet -q 84 $(ls f*.png | sort | tail -1) -o $dst/hall.webp  # the last frame
           du -h $dst/* | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Commit to the branch
         run: |

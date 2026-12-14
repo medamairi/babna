@@ -1,6 +1,6 @@
 {
-  "rev": "v2-ecrin-two-rings",
+  "rev": "v3-ecrin-slow-light",
   "films": [
-    { "script": "ecrin_film.py", "dest": "ecrin", "samples": 48, "cover_samples": 128, "scale": 1.0, "chunk": 10 }
+    { "script": "ecrin_film.py", "dest": "ecrin", "samples": 48, "cover_samples": 128, "scale": 1.0, "chunk": 10, "last": 210 }
   ]
 }

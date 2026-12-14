@@ -22,7 +22,9 @@ os.makedirs(out, exist_ok=True)
 random.seed(22)
 
 FPS = 30
-HOLD, OPEN_A, OPEN_B, MOVE_A, MOVE_B = 12, 16, 70, 12, 120
+# Dec 14 v3 (Mohamed: "slow down the opening ... add a light coming from the ecrin"): 7 s instead of 4 s
+LAST = 210
+HOLD, OPEN_A, OPEN_B, MOVE_A, MOVE_B = 12, 26, 128, 12, LAST
 BW, BD, BH, LH = 0.80, 0.56, 0.28, 0.19  # box width, depth, body height, lid height (decimetres: an 8 cm double box)
 LID_OPEN = math.radians(-108)
 
@@ -158,6 +160,8 @@ def emission(name, color, strength):
 VELVET = velvet("velvet", "#D49A8D", "#FBE3DA", "#EEC6BC")  # blush velvet
 VELVET_IN = velvet("velvetIn", "#C88B7E", "#F6D7CC", "#DDAA9E")
 SATIN = principled("satin", "#F6EDE2", 0.28, sheen=0.7)  # cream satin cushion and lid lining
+SATIN.node_tree.nodes["Principled BSDF"].inputs["Emission Color"].default_value = srgb("#FFE3B0")
+SATIN_GLOW = SATIN.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"]  # the satin lights up as it opens
 GOLD = principled("gold", "#EBC47A", 0.1, metallic=1.0)  # polished yellow gold
 GOLD_SATIN = principled("goldSatin", "#E6BF7A", 0.38, metallic=1.0)  # his band's brushed centre
 GOLD_SOFT = principled("goldSoft", "#E2BD7A", 0.3, metallic=1.0)
@@ -359,17 +363,30 @@ def area(name, loc, size, energy, color, target):
     return o
 
 
-area("key", (-2.2, -2.4, 3.0), 3.0, 430, "#FFF6EC", (0, 0, 0.3))
-area("fill", (2.6, -2.0, 1.6), 3.0, 170, "#FFF9F4", (0, 0, 0.3))
-area("window", (0.6, 2.6, 2.8), 4.0, 240, "#FFF3E2", (0, 0, 0.4))
-area("wallWash", (0, 1.4, 0.4), 6.0, 480, "#FFF4E8", (0, 4.6, 2.2))
-area("top", (0, -0.6, 2.4), 1.6, 120, "#FFFFFF", (0, 0, BH))  # opens up the inside of the box
+ROOM = [area("key", (-2.2, -2.4, 3.0), 3.0, 430, "#FFF6EC", (0, 0, 0.3)),
+area("fill", (2.6, -2.0, 1.6), 3.0, 170, "#FFF9F4", (0, 0, 0.3)),
+area("window", (0.6, 2.6, 2.8), 4.0, 240, "#FFF3E2", (0, 0, 0.4)),
+area("wallWash", (0, 1.4, 0.4), 6.0, 480, "#FFF4E8", (0, 4.6, 2.2)),
+area("top", (0, -0.6, 2.4), 1.6, 120, "#FFFFFF", (0, 0, BH))]  # opens up the inside of the box
+ROOM_E = [o.data.energy for o in ROOM]
 for loc in ((-1.0, -1.8, 1.4), (1.2, -1.4, 1.9), (0.2, -0.9, 1.2), (-0.5, -1.2, 2.0)):  # tiny sources: the diamond's fire
     sp = bpy.data.lights.new("spark", "POINT")
     sp.energy = 20
     sp.shadow_soft_size = 0.01
     sp.color = srgb("#FFFFFF")[:3]
     link(bpy.data.objects.new("spark", sp)).location = loc
+# the light from inside the box: a warm source hidden between the pillows, under the rim, pouring up and out
+inner = bpy.data.lights.new("inner", "AREA")
+inner.shape = "RECTANGLE"
+inner.size, inner.size_y = BW - 0.16, 0.12
+inner.color = srgb("#FFCB80")[:3]
+io = link(bpy.data.objects.new("inner", inner))
+io.location = (0, 0, BH - 0.03)
+io.rotation_euler = (math.radians(180), 0, 0)  # area lights shine down -Z: turn it to shine up
+halo = bpy.data.lights.new("halo", "POINT")
+halo.color = srgb("#FFE2B4")[:3]
+halo.shadow_soft_size = 0.25
+link(bpy.data.objects.new("halo", halo)).location = (0, 0.02, BH + 0.2)
 glow = bpy.data.lights.new("glow", "POINT")
 glow.color = srgb("#FFE8C8")[:3]
 glow.shadow_soft_size = 0.15
@@ -391,11 +408,21 @@ def frame_state(f):
     """Lid angle, rings, glow and camera for frame f (0..11 = the closed box, the cover)."""
     t_open = ease_io((f - OPEN_A) / (OPEN_B - OPEN_A))
     hinge.rotation_euler = (LID_OPEN * t_open, 0, 0)
-    t_ring = ease_io((f - OPEN_A - 22) / 44)  # once the lid is up, the pair lifts a little out of the slit
+    # the light: swells as the lid parts, peaks as it stands open, then settles to a warm glow
+    up = ease((f - OPEN_A) / 60)
+    down = ease((f - OPEN_B + 10) / 60)
+    light = up * (1 - 0.55 * down)
+    inner.energy = 340 * light
+    halo.energy = 45 * light
+    SATIN_GLOW.default_value = 0.9 * light
+    for o, e in zip(ROOM, ROOM_E):  # the room dims a little so the box glows
+        o.data.energy = e * (1 - 0.45 * light)
+    world.node_tree.nodes["Background"].inputs[1].default_value = 0.55 * (1 - 0.45 * light)
+    t_ring = ease_io((f - OPEN_A - 40) / 70)  # once the lid is up, the pair lifts a little out of the slit
     for r, turn in ((hers, 10), (his, -10)):
         r.location.z = PZ - SINK - 0.05 * (1 - t_ring)
         r.rotation_euler = (0, 0, math.radians(turn * (0.6 + 0.4 * t_ring)))
-    glow.energy = 16 * ease((f - OPEN_A - 6) / 50)
+    glow.energy = 12 * ease((f - OPEN_A - 10) / 80)
     t_move = ease_io((f - MOVE_A) / (MOVE_B - MOVE_A))
     pos = CAM0.lerp(CAM1, t_move)
     aim = AIM0.lerp(AIM1, t_move)
@@ -404,12 +431,48 @@ def frame_state(f):
     cd.dof.focus_distance = (aim - pos).length
 
 
+# a soft bloom so the light from the box glows like a real lens sees it (numpy on the saved frame: the
+# Blender compositor needs a GPU context that the render machines don't have)
+import numpy as np
+
+
+def _box(a, r, axis):
+    c = np.cumsum(np.pad(a, [(r + 1, r) if i == axis else (0, 0) for i in range(a.ndim)], mode="edge"), axis=axis)
+    hi = np.take(c, range(2 * r + 1, c.shape[axis]), axis=axis)
+    lo = np.take(c, range(0, c.shape[axis] - 2 * r - 1), axis=axis)
+    return (hi - lo) / (2 * r + 1)
+
+
+def bloom(path, threshold=0.9, strength=0.9, radius=12):
+    img = bpy.data.images.load(path)
+    w, h = img.size
+    px = np.array(img.pixels[:], dtype=np.float32).reshape(h, w, 4)
+    rgb = px[..., :3]
+    lum = rgb @ np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
+    k = np.clip((lum - threshold) / (1 - threshold), 0, 1)[..., None] * rgb
+    d = 4
+    hh, ww = h // d * d, w // d * d
+    small = k[:hh, :ww].reshape(hh // d, d, ww // d, d, 3).mean(axis=(1, 3))
+    for _ in range(3):
+        small = _box(_box(small, radius, 0), radius, 1)
+    big = np.repeat(np.repeat(small, d, axis=0), d, axis=1)
+    big = _box(_box(big, 3, 0), 3, 1)
+    glow = np.zeros_like(rgb)
+    glow[:hh, :ww] = big * strength
+    px[..., :3] = 1 - (1 - rgb) * (1 - np.clip(glow, 0, 1))  # screen blend
+    img.pixels[:] = px.ravel()
+    img.save()
+    bpy.data.images.remove(img)
+
+
 if cover:
     frame_state(0)
     sc.render.filepath = os.path.join(out, "cover.png")
     bpy.ops.render.render(write_still=True)
+    bloom(sc.render.filepath)
 else:
     for f in range(first, last + 1):
         frame_state(f)
         sc.render.filepath = os.path.join(out, f"f{f:04d}.png")
         bpy.ops.render.render(write_still=True)
+        bloom(sc.render.filepath)

@@ -20,7 +20,6 @@ function corners(src: string, w = 130, filter?: string): FloraPiece[] {
 const ecrin: SignatureStyle = {
   emblem: "rings",
   calFrame: { kind: "cartouche", flora: corners("peony-white", 120) },
-  petals: ["#FFFFFF", "#F6E2AE", "#F2C9C0", "#E8EEF6"],
   paper: "#FBF4F1",
   ink: "#3E2B2B",
   inkSoft: "#7A6262",
@@ -100,7 +99,7 @@ export const FILM_TEMPLATES: TemplateDefinition[] = [
     eventTypes: ["wedding", "engagement"],
     idea: "Blush paper and rose gold for the promise: white roses and peonies at the edges.",
     opening:
-      "A short 3D film: a blush velvet ring box with a gold rim stands on ivory marble; the lid lifts on two rings in their satin cushion, her diamond solitaire and his plain gold band, as the camera comes close.",
+      "A short 3D film: a blush velvet ring box with a gold rim stands on ivory marble; the lid slowly lifts and a warm light pours out onto two rings in their satin cushion, her diamond solitaire and his gold band, as the camera comes close.",
     fit: "Engagements (khotba, fatha) and the ring, soft and luminous",
     sort: 22,
     hq: [0],
