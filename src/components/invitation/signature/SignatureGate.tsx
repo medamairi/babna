@@ -622,6 +622,12 @@ function PalaceFilm({
         el.style.top = `${at(2)}%`;
         el.style.width = `${at(3)}%`;
         el.style.height = `${at(4)}%`;
+        // hidden below the V of the envelope's front flaps while the card is still sliding out
+        if (a.length > 10) {
+          const pt = (x: number, y: number) =>
+            `${(((at(x) - at(1)) / at(3)) * 100).toFixed(2)}% ${(((at(y) - at(2)) / at(4)) * 100).toFixed(2)}%`;
+          el.style.clipPath = `polygon(-200% -500%, 300% -500%, 300% ${(((at(10) - at(2)) / at(4)) * 100).toFixed(2)}%, ${pt(9, 10)}, ${pt(7, 8)}, ${pt(5, 6)}, -200% ${(((at(6) - at(2)) / at(4)) * 100).toFixed(2)}%)`;
+        }
         el.style.opacity = String(Math.min(1, Math.max(0, (f - fadeIn[0]) / (fadeIn[1] - fadeIn[0]))));
       }
       raf = requestAnimationFrame(tick);

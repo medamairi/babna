@@ -3336,17 +3336,25 @@
   pointer-events: none;
   opacity: 0;
   mix-blend-mode: multiply;
+  justify-content: flex-start;
+  padding-top: 5cqw;
 }
 .root .gate .filmCard .velKicker {
-  font-size: 5.6cqw;
+  font-size: 3.8cqw;
   color: var(--sg-ink-soft);
 }
+/* landscape card (Dec 15 v7 envelope): sizes in % of its width, so everything smaller than on a portrait card */
 .root .gate .filmCard .velNames {
-  margin-top: 3cqw;
-  font-size: calc(17cqw * var(--sg-scale, 1));
+  /* one line on the wide card, so date and place stay above the envelope's mouth */
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.28em;
+  margin-top: 1.2cqw;
+  font-size: calc(10.5cqw * var(--sg-scale, 1));
 }
 .root[data-lang="fr"] .gate .filmCard .velNames {
-  font-size: calc(19cqw * var(--sg-scale, 1));
+  font-size: calc(11.5cqw * var(--sg-scale, 1));
 }
 .root .gate .filmCard .foil {
   /* printed on gold foil card: the names in deep brown ink, gold on gold would not read */
@@ -3358,17 +3366,17 @@
   color: var(--sg-gold-2);
 }
 .root .gate .filmCard .velDate {
-  margin-top: 4.6cqw;
-  padding-top: 3cqw;
-  font-size: 6cqw;
+  margin-top: 2.4cqw;
+  padding-top: 1.8cqw;
+  font-size: 4cqw;
   border-top-color: color-mix(in srgb, var(--sg-gold-2) 45%, transparent);
 }
 .root[data-lang="fr"] .gate .filmCard .velDate {
-  font-size: 5.2cqw;
+  font-size: 3.6cqw;
 }
 .root .gate .filmCard .velPlace {
-  margin-top: 1.6cqw;
-  font-size: 5.4cqw;
+  margin-top: 1cqw;
+  font-size: 3.6cqw;
   color: var(--sg-ink-soft);
 }
 .root[data-real] header[data-intro] {

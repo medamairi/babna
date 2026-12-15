@@ -173,7 +173,12 @@ export interface SignatureStyle {
    * printable box, tracked from the film, as [frame (30 fps), left, top, width, height] in percent of the frame;
    * the text fades in between fadeIn[0] and fadeIn[1].
    */
-  filmCard?: { track: [number, number, number, number, number][]; fadeIn: [number, number] };
+  /**
+   * Rows [frame, left, top, width, height, lx?, ly?, vx?, vy?, rx?, ry?] in % of the frame. l, v, r = the V of the
+   * envelope's front flaps: below it the overlay is hidden, so the text shows on the card as soon as it comes out
+   * (Dec 15, Mohamed: "the card needs to be filled when it goes out").
+   */
+  filmCard?: { track: number[][]; fadeIn: [number, number] };
   /**
    * Themed door for the portal gate (Dec 8 2026, after inviti.tn): folder of public/signature/portal/<theme>
    * holding facade.webp (wall, doorway transparent), door-l.webp, door-r.webp (the leaves, full frame) and
