@@ -3182,7 +3182,7 @@
    with deckled edges and a soft shadow (light from the top left), sharp photographic flowers over their edges. */
 /* Mohamed (Dec 13): the text of the drawn templates reads small next to the photographic ones, whose panels
    frame it tighter: body and secondary text is 20% larger there. Titles keep their sizes. */
-.root:not([data-real]) {
+.root:not([data-real="photo"]) {
   --sg-text: 1.2;
 }
 .root[data-real] {
@@ -3229,6 +3229,7 @@
   inset: 0;
   z-index: -1;
   background-color: #f5efe5;
+  background-blend-mode: normal;
   background-image:
     radial-gradient(120% 90% at 18% 0%, rgb(255 255 255 / 0.4), transparent 60%),
     linear-gradient(170deg, transparent 70%, rgb(120 90 70 / 0.05)),
@@ -3269,6 +3270,12 @@
   border-radius: 6px;
   background: rgb(58 34 28 / 0.32);
   filter: blur(9px);
+}
+/* drawn templates with the realism layer: the sheets are cut from the template's own paper colour (dark paper on
+   Émeraude and Bordeaux), the cotton texture multiplied over it */
+.root[data-real="drawn"] .page > :is(section:not([data-print]), header[data-intro], .answer, .closing)::before {
+  background-color: var(--sg-paper);
+  background-blend-mode: normal, normal, multiply;
 }
 .root[data-real] header[data-intro] {
   min-height: 0;

@@ -1816,7 +1816,21 @@ function withVariantPalettes(t: TemplateDefinition): TemplateDefinition {
   };
 }
 
-export const SIGNATURE_TEMPLATES: TemplateDefinition[] = [...BASE_TEMPLATES, ...REAL_TEMPLATES].map(withVariantPalettes);
+/**
+ * Realism layer on the drawn templates (Dec 15 2026, Mohamed: make the older templates look real, keep their themes):
+ * every section becomes a sheet of cotton paper in the template's own paper colour, with deckled edges and a contact
+ * shadow, the flowers cast shadows and the couple's photo sits in a print. Openings, scenes and palettes are unchanged.
+ * Not on the professional templates (conference, gala), which keep their clean look.
+ */
+const DRAWN_REAL = { paper: "/signature/real/velours/paper.webp", photo: "/signature/real/print-rings.webp" };
+const withRealism = (t: TemplateDefinition): TemplateDefinition =>
+  t.signature && !t.signature.real && t.event !== "conference" && t.event !== "gala"
+    ? { ...t, signature: { ...t.signature, real: DRAWN_REAL } }
+    : t;
+
+export const SIGNATURE_TEMPLATES: TemplateDefinition[] = [...BASE_TEMPLATES.map(withRealism), ...REAL_TEMPLATES].map(
+  withVariantPalettes,
+);
 
 /** Dec 7 2026, Mohamed: birthdays are hidden from the catalogue for now (they still render and stay editable). */
 export const HIDDEN_SIGNATURE_CODES: readonly string[] = ["SG6", "SG7"];
