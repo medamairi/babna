@@ -1,1 +1,1 @@
-{ "samples": 64, "cover_samples": 128, "scale": 1.0, "script": "envelope_film.py", "dest": "fildor", "last": 198, "rev": "v5-fildor-slower-flap" }
+{"samples": 64, "cover_samples": 128, "scale": 1.0, "script": "envelope_film.py", "dest": "fildor", "last": 198, "rev": "v6-fildor-white-envelope-gold-card"}

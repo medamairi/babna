@@ -3348,6 +3348,12 @@
 .root[data-lang="fr"] .gate .filmCard .velNames {
   font-size: calc(19cqw * var(--sg-scale, 1));
 }
+.root .gate .filmCard .foil {
+  /* printed on gold foil card: the names in deep brown ink, gold on gold would not read */
+  background: none;
+  color: #3a2812;
+  -webkit-text-fill-color: #3a2812;
+}
 .root .gate .filmCard .velAmp {
   color: var(--sg-gold-2);
 }

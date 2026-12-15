@@ -5,6 +5,10 @@ simulated like a real one (rope_sim.py): one tail is pulled, the loop is drawn t
 unwinds round the envelope and is drawn away. Then the flap lifts and the card rises toward the camera, which
 comes down over it until the ivory card fills the screen and the invitation page takes over. No wax seal.
 
+v6 (Dec 15 2026, Mohamed): a plain white envelope with gilt edges, the card in gold metallic paper (brushed foil,
+softboxes seen in the reflections), no flowers on the linen (two gold rings only). Camera and timings unchanged, so the card text track
+in signature.ts (filmCard) still fits.
+
 Run: python3 envelope_film.py <out_dir> <scale> <first> <last> [cover]
   Renders frames first..last (30 fps) as PNG; "cover" renders frame 0 alone. Rendered by the render-palais
   workflow (request "script": "envelope_film.py", "dest": "fildor").
@@ -100,6 +104,33 @@ def paper(name, col_a, col_b, fibre=1.0):
     bu.inputs["Strength"].default_value = 0.12 * fibre
     bu.inputs["Distance"].default_value = 0.0005
     nt.links.new(f.outputs["Fac"], bu.inputs["Height"])
+    nt.links.new(bu.outputs["Normal"], b.inputs["Normal"])
+    return m
+
+
+def foil(name, col_a, col_b, rough=0.3):
+    """Gold metallic paper (Dec 15 2026, Mohamed: envelope, card and paper in real gold metallic paper): a brushed
+    foil, metallic with a fine directional grain, soft enough to keep the paper's body."""
+    m, nt, b = principled(name)
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    mp = nt.nodes.new("ShaderNodeMapping")
+    mp.inputs["Scale"].default_value = (1.0, 40.0, 1.0)  # brushed across the sheet
+    nt.links.new(tc.outputs["Object"], mp.inputs["Vector"])
+    n = nt.nodes.new("ShaderNodeTexNoise")
+    n.inputs["Scale"].default_value = 30
+    n.inputs["Detail"].default_value = 8
+    nt.links.new(mp.outputs["Vector"], n.inputs["Vector"])
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].color = srgb(col_a)
+    ramp.color_ramp.elements[1].color = srgb(col_b)
+    nt.links.new(n.outputs["Fac"], ramp.inputs["Fac"])
+    nt.links.new(ramp.outputs["Color"], b.inputs["Base Color"])
+    b.inputs["Metallic"].default_value = 0.92
+    b.inputs["Roughness"].default_value = rough
+    bu = nt.nodes.new("ShaderNodeBump")
+    bu.inputs["Strength"].default_value = 0.05
+    bu.inputs["Distance"].default_value = 0.0004
+    nt.links.new(n.outputs["Fac"], bu.inputs["Height"])
     nt.links.new(bu.outputs["Normal"], b.inputs["Normal"])
     return m
 
@@ -376,11 +407,21 @@ def petal(name, mat, rnd):
     return ob
 
 
-def flat_lay():
-    """Eucalyptus, scattered rose petals and two gold rings on the linen, clear of the envelope and its card."""
+def flat_lay(flowers=False):
+    """Two gold rings on the linen (Dec 15, Mohamed: no flowers); with flowers, eucalyptus and rose petals too."""
     import random
 
     rnd = random.Random(7)
+    au = gold()
+    for (x, y, rot) in ((-0.6, 0.95, 0.0), (-0.53, 0.99, 0.7)):
+        bpy.ops.mesh.primitive_torus_add(major_radius=0.07, minor_radius=0.011, major_segments=64, minor_segments=16,
+                                         location=(x, y, 0.012))
+        ring = bpy.context.object
+        ring.rotation_euler = (0.12, rot * 0.3, rot)
+        ring.data.materials.append(au)
+        bpy.ops.object.shade_smooth()
+    if not flowers:
+        return
     leaf_m, nt, b = principled("eucalyptus")
     b.inputs["Base Color"].default_value = srgb("#8FA596")
     b.inputs["Roughness"].default_value = 0.55
@@ -414,14 +455,6 @@ def flat_lay():
         p.location = (x, y, 0.0)
         p.rotation_euler = (rnd.uniform(-0.2, 0.2), rnd.uniform(-0.2, 0.2), rnd.uniform(0, 6.28))
         placed += 1
-    au = gold()
-    for (x, y, rot) in ((-0.6, 0.95, 0.0), (-0.53, 0.99, 0.7)):
-        bpy.ops.mesh.primitive_torus_add(major_radius=0.07, minor_radius=0.011, major_segments=64, minor_segments=16,
-                                         location=(x, y, 0.012))
-        ring = bpy.context.object
-        ring.rotation_euler = (0.12, rot * 0.3, rot)
-        ring.data.materials.append(au)
-        bpy.ops.object.shade_smooth()
 
 
 # ------------------------------------------------------------------ scene
@@ -446,10 +479,17 @@ def build():
     w.node_tree.nodes["Background"].inputs[1].default_value = 0.35
     sc.world = w
 
-    env = paper("envelope", "#EEE4D0", "#F8F2E5", 2.4)
-    card_m = paper("card", "#F7F2E7", "#FBF7EE", 0.7)
-    lining = paper("lining", "#E9DDC4", "#F1E7D2")
+    # Dec 15: gold metallic paper throughout (Mohamed): champagne foil envelope, a paler foil card, deeper lining
+    # then (Mohamed): "make the envelope simple white maybe with gold edges": white cotton envelope, gilt edges
+    env = paper("envelope", "#F3F1EC", "#FBFAF7", 2.0)
+    card_m = foil("card", "#C79B45", "#E6C272", 0.24)
+    lining = paper("lining", "#EFECE6", "#F7F5F0")
     au = gold()
+    rule_m = principled("rule")[0]
+    rb = rule_m.node_tree.nodes["Principled BSDF"]
+    rb.inputs["Base Color"].default_value = srgb("#7A5A2B")
+    rb.inputs["Metallic"].default_value = 1.0
+    rb.inputs["Roughness"].default_value = 0.25
     cl = cloth(linen())
 
     hx, hy = EW / 2, EH / 2
@@ -462,7 +502,7 @@ def build():
     for inset, wd in ((0.045, 0.006), (0.06, 0.0025)):
         x0, y0, x1, y1 = -cx + inset, -cy + inset, cx - inset, cy - inset
         for a, b in (((x0, y0), (x1, y0)), ((x1, y0), (x1, y1)), ((x1, y1), (x0, y1)), ((x0, y1), (x0, y0))):
-            s = strip("rule", a, b, wd, ET + CT, ET + CT + 0.0004, au)
+            s = strip("rule", a, b, wd, ET + CT, ET + CT + 0.0004, rule_m)
             s.parent = card
     # the front of the envelope: two side flaps and the bottom flap folded over the card (the seams show)
     zp = Z_POCKET
@@ -483,6 +523,11 @@ def build():
                  ((hx - 0.006, -0.0035), (tip[0] + 0.03, tip[1] + 0.024))):
         g = strip("flapgilt", a, b, 0.009, 0.0025, 0.0028, au)
         g.parent = hinge
+    # gilt edges round the envelope's front (left, right and bottom; the top edge is the flap's hinge)
+    ez = zp + 0.0026
+    for a, b in (((-hx + 0.006, hy - 0.004), (-hx + 0.006, -hy + 0.006)), ((-hx + 0.006, -hy + 0.006), (hx - 0.006, -hy + 0.006)),
+                 ((hx - 0.006, -hy + 0.006), (hx - 0.006, hy - 0.004))):
+        strip("edgegilt", a, b, 0.009, ez, ez + 0.0003, au)
     cord = build_cord(thread_mat(), ROPE[0])
     flat_lay()
     # soft morning light from the upper left, and a broad fill so the paper stays light
@@ -535,6 +580,25 @@ def build():
     gnt.links.new(tr.outputs["BSDF"], mix.inputs[2])
     gnt.links.new(mix.outputs["Shader"], gout.inputs["Surface"])
     gobo.data.materials.append(gm)
+    # softboxes seen only in reflections, so the foil catches broad highlights like metal under studio light
+    for (loc, rot, sz, power) in (((-0.9, 1.4, 2.6), (math.radians(-30), math.radians(-18), 0), (2.2, 0.7), 5.0),
+                                  ((0.8, -0.6, 3.0), (math.radians(12), math.radians(16), 0), (2.6, 1.2), 2.2)):
+        bpy.ops.mesh.primitive_plane_add(size=1, location=loc)
+        sb = bpy.context.object
+        sb.scale = (sz[0], sz[1], 1)
+        sb.rotation_euler = rot
+        sb.visible_camera = False
+        sb.visible_diffuse = False
+        sb.visible_shadow = False
+        em = bpy.data.materials.new("softbox")
+        em.use_nodes = True
+        ent = em.node_tree
+        ent.nodes.remove(ent.nodes["Principled BSDF"])
+        e = ent.nodes.new("ShaderNodeEmission")
+        e.inputs["Color"].default_value = (1.0, 0.97, 0.9, 1)
+        e.inputs["Strength"].default_value = power
+        ent.links.new(e.outputs["Emission"], ent.nodes["Material Output"].inputs["Surface"])
+        sb.data.materials.append(em)
     ar = bpy.data.lights.new("fill", "AREA")
     ar.energy = 90
     ar.size = 3

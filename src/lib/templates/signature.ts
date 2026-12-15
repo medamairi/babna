@@ -1067,8 +1067,8 @@ const sahara: SignatureStyle = {
 /** SG18 Fil d'or: an ivory envelope tied with a gold thread opens (film); gold line art and harqus, few flowers. */
 const filDor: SignatureStyle = {
   emblem: "door",
-  calFrame: { kind: "arch", flora: corners("jasmine", 100, JASMINE_SOFT) },
-  petals: ["#FFFFFF", "#F6EEDC", "#EAD9B4"],
+  // Dec 15 (Mohamed): no flowers anywhere on Fil d'or, no falling petals
+  calFrame: { kind: "arch" },
   paper: "#FAF6EE",
   ink: "#2E2924",
   inkSoft: "#6C625A",
@@ -1153,20 +1153,14 @@ const filDor: SignatureStyle = {
     },
   ],
   flora: {
-    coverLeft: [{ src: "jasmine", w: 160, left: -70, top: -70, rot: 160, filter: JASMINE_SOFT }],
-    coverRight: [{ src: "olive", w: 150, right: -70, bottom: -50, rot: -16 }],
-    heroTop: [
-      { src: "jasmine", w: 190, right: -90, top: -120, rot: 205, sway: 11, filter: JASMINE_SOFT },
-      { src: "olive", w: 160, left: -80, top: -120, rot: 160, sway: 9 },
-    ],
-    heroBottom: [{ src: "jasmine", w: 150, left: -60, bottom: -70, rot: 26, sway: 11, filter: JASMINE_SOFT }],
+    coverLeft: [],
+    coverRight: [],
+    heroTop: [],
+    heroBottom: [],
     calendar: [],
-    programme: [{ src: "olive", w: 110, left: -55, top: 20, rot: 36, sway: 9 }],
+    programme: [],
     dress: [],
-    closing: [
-      { src: "olive", w: 160, left: -50, bottom: -40, rot: 14, sway: 10 },
-      { src: "jasmine", w: 170, right: -60, bottom: -50, rot: -18, sway: 12, filter: JASMINE_SOFT },
-    ],
+    closing: [],
   },
 };
 
