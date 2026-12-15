@@ -30,17 +30,17 @@ from mathutils import Vector  # noqa: E402
 
 os.makedirs(out, exist_ok=True)
 FPS = 30
-# envelope (portrait, opening along the top edge) and the card inside
-EW, EH = 0.9, 1.3
+# envelope (landscape since Dec 15, Mohamed: "too high, make something horizontal"), opening along the top edge
+EW, EH = 1.3, 0.88
 ET = 0.011                    # the back panel (thick cotton board)
-CW, CH, CT = 0.8, 1.2, 0.006  # the card
-FLAP_H = 0.62                 # the pointed top flap
+CW, CH, CT = 1.2, 0.8, 0.006  # the card (landscape too)
+FLAP_H = 0.54                 # the pointed top flap
 Z_POCKET = ET + CT + 0.0006   # the front flaps lie on the card
 FLAP_A, FLAP_B = 62, 132      # the flap lifts once the cord is off (Dec 14 evening, Mohamed: slower, ~2.5x)
 CARD_A, CARD_B = 118, 186     # the card rises out of the envelope (Dec 14, Mohamed: slower, ~2x)
 MOVE_A, MOVE_B = 12, 198      # the camera moves from the first frame of the opening
 LAST = MOVE_B                 # last frame of the film (render request "last")
-CARD_RISE = 0.78
+CARD_RISE = 0.62
 FLAP_REST = math.pi
 
 
@@ -413,7 +413,7 @@ def flat_lay(flowers=False):
 
     rnd = random.Random(7)
     au = gold()
-    for (x, y, rot) in ((-0.6, 0.95, 0.0), (-0.53, 0.99, 0.7)):
+    for (x, y, rot) in ((-0.5, -0.74, 0.0), (-0.43, -0.78, 0.7)):
         bpy.ops.mesh.primitive_torus_add(major_radius=0.07, minor_radius=0.011, major_segments=64, minor_segments=16,
                                          location=(x, y, 0.012))
         ring = bpy.context.object
@@ -623,7 +623,7 @@ T1 = Vector((0.0, CARD_RISE, ET + CT + 0.05))
 # Dec 14, Mohamed: the envelope faces the screen (seen from above, not lying on a floor), smaller, with a styled
 # flat lay round it
 TILT0, TILT1 = math.radians(5), math.radians(0)
-D0, D1 = 4.6, 1.58
+D0, D1 = 5.6, 4.0
 
 
 def pose(f, hinge, card, cord, cam):
@@ -633,7 +633,7 @@ def pose(f, hinge, card, cord, cam):
     # the open flap settles at the level of the back panel, under the card that slides out over it
     hinge.location.z = Z_POCKET + 0.0026 + (ET - 0.0016 - Z_POCKET - 0.0026) * ease_io((f - FLAP_A - 30) / 45)
     k = ease_io((f - CARD_A) / (CARD_B - CARD_A))
-    card.location = (0, CARD_RISE * k, 0.004 * k)
+    card.location = (0, CARD_RISE * k, 0.0)  # no lift: its gilt rules would show through the front flaps
     # the camera: a slow drift toward the envelope while the cord comes undone, then down over the card
     # Dec 14 (slower card reveal): the camera stays wide while the card slides out, and only dives in at the end
     u1 = walk((f - MOVE_A) / (162 - MOVE_A), 0.6) * 0.36

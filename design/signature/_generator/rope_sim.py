@@ -10,11 +10,11 @@ import math
 import numpy as np
 
 # envelope box and the cord (same units as envelope_film.py)
-EW, EH = 0.9, 1.3
+EW, EH = 1.3, 0.88  # landscape (Dec 15), same as envelope_film.py
 R = 0.0042                 # cord radius
 ZB = 2.6 * R               # underside of the envelope (it rests on the cord's thickness at the band)
 ZT = 0.0229               # top of the front of the envelope (its folded flaps), see envelope_film.py
-BAND_Y = 0.12              # across the tip of the flap: the cord is what keeps the envelope closed (Mohamed, Dec 14)
+BAND_Y = -0.02             # across the tip of the flap: the cord is what keeps the envelope closed (Mohamed, Dec 14); landscape Dec 15
 SEG = 0.011
 FPS = 30
 SUB = 10
