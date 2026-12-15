@@ -1819,13 +1819,14 @@ function withVariantPalettes(t: TemplateDefinition): TemplateDefinition {
 /**
  * Realism layer on the drawn templates (Dec 15 2026, Mohamed: make the older templates look real, keep their themes):
  * every section becomes a sheet of cotton paper in the template's own paper colour, with deckled edges and a contact
- * shadow, the flowers cast shadows and the couple's photo sits in a print. Openings, scenes and palettes are unchanged.
+ * shadow, the flowers cast shadows and the couple's photo sits in a print (not on Fil d'or: Mohamed removed the stock
+ * print there, Dec 15). Openings, scenes and palettes are unchanged.
  * Not on the professional templates (conference, gala), which keep their clean look.
  */
 const DRAWN_REAL = { paper: "/signature/real/velours/paper.webp", photo: "/signature/real/print-rings.webp" };
 const withRealism = (t: TemplateDefinition): TemplateDefinition =>
   t.signature && !t.signature.real && t.event !== "conference" && t.event !== "gala"
-    ? { ...t, signature: { ...t.signature, real: DRAWN_REAL } }
+    ? { ...t, signature: { ...t.signature, real: t.slug === "fil-dor" ? { paper: DRAWN_REAL.paper } : DRAWN_REAL } }
     : t;
 
 export const SIGNATURE_TEMPLATES: TemplateDefinition[] = [...BASE_TEMPLATES.map(withRealism), ...REAL_TEMPLATES].map(
