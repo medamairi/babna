@@ -89,3 +89,4 @@ Cut out (door leaves separated so they swing), placed on the page, some repainte
 - real/print-rings.webp (sample couple photo): "Bride holds wedding bands (Unsplash).jpg", Unsplash photo jNpttMRlb_Y, CC0 1.0, https://commons.wikimedia.org/wiki/File:Bride_holds_wedding_bands_(Unsplash).jpg
 - real/paper/deckle-*.png: made by Babna (noise), no source.
 - real/marbre/* (marble flat lay with the gilt-edged card), flora/ra-cluster (ranunculus cut out of the second marble photo): Canva AI photos generated for Babna, Dec 13 2026.
+- real/cote, real/porcelaine, real/boheme, real/jardin (flat lays with a blank deckled card) and flora/ci-*, po-*, bo-*, ja-hydra (cut out of those photos with rembg BiRefNet): Canva AI photos generated for Babna on Mohamed's Canva team account, Dec 14-15 2026; design/signature/_generator/real/flatlay_assets.py.

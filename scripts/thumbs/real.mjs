@@ -15,6 +15,10 @@ const TEMPLATES = [
   { code: "SG25", slug: "velours", palettes: 1 },
   { code: "SG26", slug: "cadre-de-musee", palettes: 1 },
   { code: "SG27", slug: "marbre-et-or", palettes: 1 },
+  { code: "SG28", slug: "cote-italienne", palettes: 1 },
+  { code: "SG29", slug: "porcelaine-bleue", palettes: 1 },
+  { code: "SG30", slug: "boheme", palettes: 1 },
+  { code: "SG31", slug: "jardin-sous-verre", palettes: 1 },
 ];
 
 const browser = await chromium.launch();

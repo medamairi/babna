@@ -48,6 +48,10 @@ const TEMPLATE_OPENING: Record<string, OpeningKey> = {
   SG25: "seal", // Velours: the gold wax seal of the velvet envelope cracks
   SG26: "seal", // Cadre de musée: the camera walks up to the gilt frame
   SG27: "seal", // Marbre et or: the vellum slides off the card (no wax seal)
+  SG28: "seal", // Côte italienne: the vellum slides off the card
+  SG29: "seal", // Porcelaine bleue: the vellum slides off the card
+  SG30: "seal", // Bohème: the vellum slides off the card
+  SG31: "seal", // Jardin sous verre: the vellum slides off the card
   W1: "envelope", // Champagne: gold wax seal
   W2: "door", // Arche ivoire: the Babna arch
   W3: "veil", // Lune dorée
