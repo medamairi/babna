@@ -1,1 +1,1 @@
-{ "samples": 48, "cover_samples": 128, "scale": 1.0, "script": "book_film.py", "dest": "book", "rev": "v1-hikayetna-book" }
+{ "samples": 64, "cover_samples": 128, "scale": 1.0, "script": "envelope_film.py", "dest": "fildor", "last": 198, "rev": "v5-fildor-slower-flap" }

@@ -228,7 +228,9 @@ export function SignatureView({
         sealSrc={`/signature/seal-${sg.seal}.webp`}
         sealLabel={t.openingLabels.seal}
         hint={
-          sg.gate === "badge"
+          sg.tapHint === "envelope"
+            ? L.touchEnvelope
+            : sg.gate === "badge"
             ? L.touchBadge
             : sg.gate === "frame"
               ? L.touchFrame
