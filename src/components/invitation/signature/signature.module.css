@@ -3284,13 +3284,86 @@
   background-blend-mode: normal, normal, multiply;
 }
 .root[data-real][data-metallic] .page > :is(section:not([data-print]), header[data-intro], .answer, .closing)::before {
-  /* gold paper (Fil d'or): the tile keeps its own colour, a soft foil sheen runs across the sheet from the top left */
+  /* gold foil paper (Fil d'or, Mohamed: "more metallic"): brushed gold tile, bright specular bands and dark falloff
+     like polished metal catching one light from the top left; the bands drift slowly so the foil glints on scroll */
   background-color: transparent;
-  background-blend-mode: normal;
+  background-blend-mode: overlay, normal, normal;
   background-image:
-    linear-gradient(115deg, rgb(255 255 255 / 0) 20%, rgb(255 250 230 / 0.45) 38%, rgb(255 255 255 / 0) 52%, rgb(120 90 30 / 0.1) 80%),
-    radial-gradient(120% 90% at 18% 0%, rgb(255 255 255 / 0.25), transparent 60%),
+    linear-gradient(
+      118deg,
+      rgb(120 80 15 / 0.45) 0%,
+      rgb(150 105 30 / 0.15) 12%,
+      rgb(255 250 228 / 0.95) 22%,
+      rgb(255 236 180 / 0.2) 30%,
+      rgb(130 88 20 / 0.4) 44%,
+      rgb(200 160 80 / 0.1) 56%,
+      rgb(255 248 220 / 0.8) 68%,
+      rgb(240 210 140 / 0.1) 78%,
+      rgb(110 72 15 / 0.45) 100%
+    ),
+    radial-gradient(120% 90% at 18% 0%, rgb(255 252 236 / 0.35), transparent 60%),
     var(--real-paper);
+  background-size:
+    220% 220%,
+    100% 100%,
+    380px 190px;
+  animation: foilGlint 9s ease-in-out infinite alternate;
+}
+@keyframes foilGlint {
+  from {
+    background-position: 0% 0%, 0 0, 0 0;
+  }
+  to {
+    background-position: 100% 100%, 0 0, 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .root[data-real][data-metallic] .page > :is(section:not([data-print]), header[data-intro], .answer, .closing)::before {
+    animation: none;
+  }
+}
+/* the film's card: the invitation printed on it while it slides out of the envelope (box tracked frame by frame) */
+.filmCard {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--sg-ink);
+  container-type: inline-size;
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: multiply;
+}
+.root .gate .filmCard .velKicker {
+  font-size: 5.6cqw;
+  color: var(--sg-ink-soft);
+}
+.root .gate .filmCard .velNames {
+  margin-top: 3cqw;
+  font-size: calc(17cqw * var(--sg-scale, 1));
+}
+.root[data-lang="fr"] .gate .filmCard .velNames {
+  font-size: calc(19cqw * var(--sg-scale, 1));
+}
+.root .gate .filmCard .velAmp {
+  color: var(--sg-gold-2);
+}
+.root .gate .filmCard .velDate {
+  margin-top: 4.6cqw;
+  padding-top: 3cqw;
+  font-size: 6cqw;
+  border-top-color: color-mix(in srgb, var(--sg-gold-2) 45%, transparent);
+}
+.root[data-lang="fr"] .gate .filmCard .velDate {
+  font-size: 5.2cqw;
+}
+.root .gate .filmCard .velPlace {
+  margin-top: 1.6cqw;
+  font-size: 5.4cqw;
+  color: var(--sg-ink-soft);
 }
 .root[data-real] header[data-intro] {
   min-height: 0;

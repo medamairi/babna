@@ -1084,6 +1084,38 @@ const filDor: SignatureStyle = {
   // ivory envelope tied with a gold thread (envelope_film.py); the thread slips off, the flap lifts, the card rises
   gate: "palace",
   palace: "/signature/fildor",
+  // the card in the envelope film carries the invitation (Mohamed, Dec 15: "the card going out is empty"); box inside
+  // its gold border tracked from opening.mp4 by design/signature/_generator/real/film_card_track.py
+  filmCard: {
+    fadeIn: [154, 166],
+    track: [
+      [150, 27.4, 31.55, 45.07, 33.14],
+      [152, 26.15, 28.76, 47.57, 34.98],
+      [154, 25.17, 26.27, 49.54, 36.43],
+      [156, 24.35, 24.03, 51.16, 37.62],
+      [158, 23.65, 22.04, 52.57, 38.66],
+      [160, 22.98, 20.28, 53.9, 39.64],
+      [162, 22.29, 18.71, 55.28, 40.65],
+      [164, 21.54, 17.33, 56.79, 41.76],
+      [166, 20.67, 16.11, 58.52, 43.03],
+      [168, 19.67, 15.05, 60.53, 44.5],
+      [170, 18.51, 14.12, 62.86, 46.23],
+      [172, 17.17, 13.31, 65.54, 48.19],
+      [174, 15.65, 12.61, 68.57, 50.42],
+      [176, 13.96, 12.01, 71.95, 52.91],
+      [178, 12.11, 11.48, 75.65, 55.62],
+      [180, 10.12, 11.03, 79.62, 58.55],
+      [182, 8.03, 10.64, 83.8, 61.62],
+      [184, 5.88, 10.3, 88.12, 64.79],
+      [186, 3.71, 10.01, 92.45, 67.98],
+      [188, 1.59, 9.77, 96.7, 71.1],
+      [190, -0.43, 9.56, 100.73, 74.07],
+      [192, -2.26, 9.39, 104.38, 76.75],
+      [194, -3.81, 9.24, 107.49, 79.04],
+      [196, -5.0, 9.13, 109.86, 80.78],
+      [198, -5.71, 9.04, 111.29, 81.84],
+    ],
+  },
   bareDoor: true,
   noHallHero: true,
   tapHint: "envelope",
@@ -1825,7 +1857,7 @@ function withVariantPalettes(t: TemplateDefinition): TemplateDefinition {
  */
 const DRAWN_REAL = { paper: "/signature/real/velours/paper.webp", photo: "/signature/real/print-rings.webp" };
 // Fil d'or: no stock photo print, sheets of champagne gold paper (Mohamed, Dec 15)
-const FIL_DOR_REAL = { paper: "/signature/real/paper/gold-champagne.webp", metallic: true };
+const FIL_DOR_REAL = { paper: "/signature/real/paper/gold-metal.webp", metallic: true };
 const withRealism = (t: TemplateDefinition): TemplateDefinition =>
   t.signature && !t.signature.real && t.event !== "conference" && t.event !== "gala"
     ? { ...t, signature: { ...t.signature, real: t.slug === "fil-dor" ? FIL_DOR_REAL : DRAWN_REAL } }

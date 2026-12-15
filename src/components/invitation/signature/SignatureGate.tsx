@@ -42,6 +42,8 @@ interface Props {
   objectPhoto?: string;
   /** Vellum gate: printable area of the card (SignatureStyle.real.area). */
   objectArea?: [number, number, number, number];
+  /** Palace film: the invitation printed on a card that moves in the film, and the card's tracked box. */
+  filmCard?: SignatureStyle["filmCard"];
   sealSrc: string;
   sealLabel: string;
   hint: string;
@@ -87,6 +89,7 @@ export function SignatureGate({
   objectPlaque,
   objectPhoto,
   objectArea,
+  filmCard,
   sealSrc,
   sealLabel,
   hint,
@@ -233,7 +236,15 @@ export function SignatureGate({
             ) : kind === "portal" && portal ? (
               <Portal folder={portal} light={portalLight} playing={state === "opening"} onEnd={finish} />
             ) : film && palace ? (
-              <PalaceFilm folder={palace} playing={state === "opening"} onEnd={finish} top={top} bare={bare} />
+              <PalaceFilm
+                folder={palace}
+                playing={state === "opening"}
+                onEnd={finish}
+                top={top}
+                bare={bare}
+                card={filmCard ? objectCard : undefined}
+                track={filmCard}
+              />
             ) : kind === "badge" ? (
               <div className={s.badgeBg} aria-hidden>
                 <span className={s.badgeGrid} />
@@ -577,14 +588,47 @@ function PalaceFilm({
   onEnd,
   top,
   bare = false,
+  card,
+  track,
 }: {
   folder: string;
   playing: boolean;
   onEnd: () => void;
   top: ReactNode;
   bare?: boolean;
+  card?: ReactNode;
+  track?: SignatureStyle["filmCard"];
 }) {
   const video = useRef<HTMLVideoElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+
+  // The printed card follows the card in the film: its box is read from the track at the film's current frame.
+  useEffect(() => {
+    if (!playing || !track || !card) return;
+    let raf = 0;
+    const { track: rows, fadeIn } = track;
+    const tick = () => {
+      const v = video.current;
+      const el = cardRef.current;
+      if (v && el) {
+        const f = v.currentTime * 30;
+        let i = rows.findIndex((r) => r[0] > f);
+        if (i === -1) i = rows.length - 1;
+        const a = rows[Math.max(0, i - 1)];
+        const b = rows[i];
+        const k = b[0] === a[0] ? 1 : Math.min(1, Math.max(0, (f - a[0]) / (b[0] - a[0])));
+        const at = (j: number) => a[j] + (b[j] - a[j]) * k;
+        el.style.left = `${at(1)}%`;
+        el.style.top = `${at(2)}%`;
+        el.style.width = `${at(3)}%`;
+        el.style.height = `${at(4)}%`;
+        el.style.opacity = String(Math.min(1, Math.max(0, (f - fadeIn[0]) / (fadeIn[1] - fadeIn[0]))));
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [playing, track, card]);
   const [src, setSrc] = useState<string>();
   const [rolling, setRolling] = useState(false);
   const [fallback, setFallback] = useState(false);
@@ -644,6 +688,11 @@ function PalaceFilm({
         onEnded={onEnd}
         aria-hidden
       />
+      {card && !fallback && (
+        <div ref={cardRef} className={s.filmCard} aria-hidden>
+          {card}
+        </div>
+      )}
       {!bare && <span className={s.palRibbon} />}
       <div className={s.palPlaque}>{top}</div>
     </div>

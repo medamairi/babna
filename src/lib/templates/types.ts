@@ -169,6 +169,12 @@ export interface SignatureStyle {
   /** Rendered entrance (public/signature/<folder>/hall, door-l, door-r, frame .webp) for the palace gate. */
   palace?: string;
   /**
+   * The invitation printed on a card that moves in the palace film (Fil d'or's envelope, Dec 15 2026): the card's
+   * printable box, tracked from the film, as [frame (30 fps), left, top, width, height] in percent of the frame;
+   * the text fades in between fadeIn[0] and fadeIn[1].
+   */
+  filmCard?: { track: [number, number, number, number, number][]; fadeIn: [number, number] };
+  /**
    * Themed door for the portal gate (Dec 8 2026, after inviti.tn): folder of public/signature/portal/<theme>
    * holding facade.webp (wall, doorway transparent), door-l.webp, door-r.webp (the leaves, full frame) and
    * view.webp (the place seen through the door, also the hero's background).
