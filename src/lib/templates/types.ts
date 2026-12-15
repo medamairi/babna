@@ -194,6 +194,8 @@ export interface SignatureStyle {
   real?: {
     /** Blurred photo behind the page; without it, a linen tone in the paper colour. */
     bg?: string;
+    /** Metallic sheets: the paper tile is used as it is (not tinted by the paper colour) under a soft foil sheen. */
+    metallic?: boolean;
     paper: string;
     /** Vellum gate: printable area of the card in the flat-lay photo, percent of it (left, top, width, height). */
     area?: [number, number, number, number];

@@ -176,6 +176,7 @@ export function SignatureView({
       data-upper={sg.fonts.upper ? "" : undefined}
       data-arch={sg.arch ? "" : undefined}
       data-real={real ? (obj ? "photo" : "drawn") : undefined}
+      data-metallic={real?.metallic ? "" : undefined}
       className={s.root}
       style={style}
     >

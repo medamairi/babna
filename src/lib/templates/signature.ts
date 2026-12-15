@@ -1824,9 +1824,11 @@ function withVariantPalettes(t: TemplateDefinition): TemplateDefinition {
  * Not on the professional templates (conference, gala), which keep their clean look.
  */
 const DRAWN_REAL = { paper: "/signature/real/velours/paper.webp", photo: "/signature/real/print-rings.webp" };
+// Fil d'or: no stock photo print, sheets of champagne gold paper (Mohamed, Dec 15)
+const FIL_DOR_REAL = { paper: "/signature/real/paper/gold-champagne.webp", metallic: true };
 const withRealism = (t: TemplateDefinition): TemplateDefinition =>
   t.signature && !t.signature.real && t.event !== "conference" && t.event !== "gala"
-    ? { ...t, signature: { ...t.signature, real: t.slug === "fil-dor" ? { paper: DRAWN_REAL.paper } : DRAWN_REAL } }
+    ? { ...t, signature: { ...t.signature, real: t.slug === "fil-dor" ? FIL_DOR_REAL : DRAWN_REAL } }
     : t;
 
 export const SIGNATURE_TEMPLATES: TemplateDefinition[] = [...BASE_TEMPLATES.map(withRealism), ...REAL_TEMPLATES].map(
