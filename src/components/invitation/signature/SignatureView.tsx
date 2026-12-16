@@ -241,7 +241,7 @@ export function SignatureView({
               ? L.touchFrame
               : sg.gate === "vellum"
                 ? L.touchCard
-              : sg.gate === "portal" || sg.gate === "trace" || (sg.gate === "palace" && sg.bareDoor)
+              : sg.gate === "portal" || sg.gate === "slide" || sg.gate === "trace" || (sg.gate === "palace" && sg.bareDoor)
                   ? L.touchDoor
                   : sg.gate === "door" || sg.gate === "palace"
                     ? L.touchBow

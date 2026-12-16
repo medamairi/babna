@@ -2395,6 +2395,21 @@
   }
 }
 /* the whole door is the button */
+/* Gala's deco doors open without a wax seal (Mohamed, Dec 16): the whole pair of doors is the tap target */
+.gate[data-kind="slide"] .seal {
+  inset: 0;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  z-index: 4;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  translate: none;
+  transform: none;
+}
 .gate[data-kind="portal"] .seal {
   left: var(--door-x);
   top: var(--door-y);
