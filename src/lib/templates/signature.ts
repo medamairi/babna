@@ -1719,9 +1719,43 @@ function withVariantPalettes(t: TemplateDefinition): TemplateDefinition {
  * Not on the professional templates (conference, gala), which keep their clean look.
  */
 const DRAWN_REAL = { paper: "/signature/real/velours/paper.webp", photo: "/signature/real/print-rings.webp" };
+/**
+ * Photo-real flowers (Dec 16 2026, Mohamed: "enhance the other templates with Canva"): Canva AI studio photos of the
+ * same flowers the watercolour plates showed, cut out (design/signature/_generator/real/photo_flora.py). Each
+ * watercolour plate listed here is swapped for its photo on every template with the realism layer; the plate's
+ * colour filter is dropped (it was tuned for watercolour).
+ */
+const PHOTO_FLORA: Record<string, string> = {
+  "rose-alba": "ph-rose-white",
+  "rose-alba-d": "ph-rose-white",
+  "rose-indica": "ph-rose-blush",
+  jasmine: "ph-jasmine",
+  "peony-white": "ph-peony-white",
+};
+const photoFlora = <T,>(v: T): T => {
+  if (Array.isArray(v)) return v.map(photoFlora) as T;
+  if (v && typeof v === "object") {
+    const o = v as Record<string, unknown>;
+    if (typeof o.src === "string" && PHOTO_FLORA[o.src]) {
+      const { filter: _filter, ...rest } = o;
+      void _filter;
+      return { ...rest, src: PHOTO_FLORA[o.src] } as T;
+    }
+    return Object.fromEntries(Object.entries(o).map(([k, x]) => [k, photoFlora(x)])) as T;
+  }
+  return v;
+};
 const withRealism = (t: TemplateDefinition): TemplateDefinition =>
   t.signature && !t.signature.real && t.event !== "conference" && t.event !== "gala"
-    ? { ...t, signature: { ...t.signature, real: DRAWN_REAL } }
+    ? {
+        ...t,
+        signature: {
+          ...t.signature,
+          real: DRAWN_REAL,
+          flora: photoFlora(t.signature.flora),
+          calFrame: photoFlora(t.signature.calFrame),
+        },
+      }
     : t;
 
 export const SIGNATURE_TEMPLATES: TemplateDefinition[] = [...BASE_TEMPLATES.map(withRealism), ...REAL_TEMPLATES].map(
