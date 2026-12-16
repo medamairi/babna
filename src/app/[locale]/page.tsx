@@ -6,7 +6,7 @@ import { formatTnd } from "@/lib/payments/order-state";
 import { PLANS } from "@/lib/payments/plans";
 import { fill } from "@/lib/site/url";
 import { getTemplate, illustrationUrl, isAvailable, LAUNCH_TEMPLATES } from "@/lib/templates";
-import { THEMES } from "@/lib/templates/themes";
+import { cardImage, COLLECTIONS, collectionOf, FEATURED_CODES } from "@/lib/templates/gallery";
 
 /* Simple line icons (one family, 24px grid, 2px stroke), decorative beside visible text. */
 const FEATURE_ICONS = [
@@ -37,14 +37,23 @@ function Scene({ code, className }: { code: string; className: string }) {
   );
 }
 
+const rank = (code: string) => {
+  const i = FEATURED_CODES.indexOf(code);
+  return i === -1 ? FEATURED_CODES.length : i;
+};
+
 export default async function Home({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const t = await getDictionary(locale);
   const h = t.home;
   const from = formatTnd(Math.min(...PLANS.map((p) => p.price)), locale);
-  const gallery = LAUNCH_TEMPLATES.filter(isAvailable);
-  const themeName = (key: string) => THEMES.find((th) => th.key === key)?.[locale] ?? "";
+  // Favourites first, then the rest of the collection, as on the catalogue page.
+  const gallery = LAUNCH_TEMPLATES.filter(isAvailable).sort(
+    (a, b) => rank(a.code) - rank(b.code),
+  );
+  const collectionName = (tpl: (typeof gallery)[number]) =>
+    COLLECTIONS.find((c) => c.key === collectionOf(tpl))?.[locale] ?? "";
 
   return (
     <>
@@ -157,13 +166,13 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
           {gallery.map((tpl) => (
             <li key={tpl.code} className="w-56 shrink-0 snap-start">
               <Link href={`/${locale}/creer?modele=${tpl.code}`} className="card-soft lift block p-2">
-                <div className="arch h-72" style={{ background: tpl.palettes[0].light }}>
-                  {/* eslint-disable-next-line @next/next/no-img-element -- animated SVG scene */}
-                  <img src={illustrationUrl(tpl, 0)} alt="" loading="lazy" className="h-full w-full object-cover" />
+                <div className="arch aspect-[3/4]" style={{ background: tpl.palettes[0].light }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- static 600x800 thumbnail */}
+                  <img src={cardImage(tpl, locale)} alt="" loading="lazy" className="h-full w-full object-cover" />
                 </div>
                 <p className="px-2 pt-3 pb-1">
                   <span className="block truncate font-semibold">{tpl.name}</span>
-                  <span className="block truncate text-xs text-nuit/55">{themeName(tpl.theme)}</span>
+                  <span className="block truncate text-xs text-nuit/55">{collectionName(tpl)}</span>
                 </p>
               </Link>
             </li>
