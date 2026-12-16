@@ -63,6 +63,24 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
   const [showPreview, setShowPreview] = useState(false);
   /** Bumped to replay the opening in the phone preview (0 = show the open invitation). */
   const [openingRun, setOpeningRun] = useState(0);
+  /**
+   * Full-screen preview that plays the opening first, exactly as a guest gets it (Mohamed, Dec 16: "Voir
+   * l'aperçu" showed only the open template). The openings are laid out for a whole screen (door, envelope,
+   * frame...), so they play here rather than inside the small phone frame. Bumped to replay; 0 = closed.
+   */
+  const [fullRun, setFullRun] = useState(0);
+  useEffect(() => {
+    if (!fullRun) return;
+    const html = document.documentElement;
+    const before = html.style.overflow;
+    html.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setFullRun(0);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      html.style.overflow = before;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [fullRun]);
   const [publishedKey, setPublishedKey] = useState(
     initialMode.kind === "cloud" ? (initialMode.publish?.publishedKey ?? null) : null,
   );
@@ -134,6 +152,16 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
   }
 
   const langs = c.languages;
+  const draftInvitation = {
+    slug: "preview",
+    templateCode: template.code,
+    paletteIndex: draft.paletteIndex,
+    plan: "prestige" as const,
+    status: "draft" as const,
+    version: 0,
+    content: c,
+  };
+  const previewLocale = langs.includes(locale) ? locale : langs[0];
   const preview = (
     <div className="mx-auto h-[720px] w-[360px] max-w-full overflow-y-auto rounded-[2.6rem] border-[10px] border-white shadow-[0_40px_80px_rgb(14_27_51/0.2)] ring-1 ring-nuit/5 [transform:translateZ(0)]">
       <InvitationView
@@ -219,7 +247,8 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
       )}
 
       <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_380px]">
-        <div className={showPreview ? "hidden lg:block" : ""}>
+        {/* min-w-0: the scrolling step bar must not widen the grid column past the phone screen */}
+        <div className={`min-w-0 ${showPreview ? "hidden lg:block" : ""}`}>
           <nav className="no-scrollbar glass flex gap-1 overflow-x-auto rounded-full p-1.5" aria-label={t.title}>
             {STEPS.map((s, i) => (
               <button
@@ -562,14 +591,72 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
           className={`lg:sticky lg:top-24 lg:self-start ${showPreview ? "" : "hidden lg:block"}`}
           aria-label={t.preview}
         >
-          <p className="mb-3 text-center text-sm font-medium text-nuit/70">{t.preview}</p>
+          <div className="mb-3 flex items-center justify-center gap-3">
+            <p className="text-sm font-medium text-nuit/70">{t.preview}</p>
+            <button
+              type="button"
+              onClick={() => setFullRun((n) => n + 1)}
+              className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-nuit shadow-sm ring-1 ring-nuit/10 hover:text-bleu"
+            >
+              {t.playOpening}
+            </button>
+          </div>
           {preview}
         </aside>
       </div>
 
+      {fullRun > 0 && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={t.preview}
+          className="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-white"
+        >
+          <InvitationView
+            key={fullRun}
+            preview
+            fullScreen
+            showOpening
+            invitation={draftInvitation}
+            template={template}
+            locale={previewLocale}
+            t={tInvitation}
+          />
+          {/* Two round buttons in the corner, clear of the opening's title and tap hint. */}
+          <div className="pointer-events-none fixed end-3 bottom-[max(1rem,env(safe-area-inset-bottom))] z-[60] flex flex-col gap-2">
+            <button
+              type="button"
+              onClick={() => setFullRun(0)}
+              aria-label={t.hidePreview}
+              title={t.hidePreview}
+              className="pointer-events-auto grid size-11 place-items-center rounded-full bg-nuit text-white shadow-lg"
+            >
+              <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              onClick={() => setFullRun((n) => n + 1)}
+              aria-label={t.replayOpening}
+              title={t.replayOpening}
+              className="pointer-events-auto grid size-11 place-items-center rounded-full bg-white/90 text-nuit shadow-lg ring-1 ring-nuit/10 backdrop-blur"
+            >
+              <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                <path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v5h5" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      )}
+
       <button
         type="button"
-        onClick={() => setShowPreview((v) => !v)}
+        onClick={() => {
+          // on a phone the preview opens full screen on the closed opening, as a guest sees it
+          if (showPreview) setShowPreview(false);
+          else setFullRun((n) => n + 1);
+        }}
         className="btn btn-primary fixed bottom-4 left-1/2 z-30 -translate-x-1/2 shadow-lg lg:hidden"
       >
         {showPreview ? t.hidePreview : t.showPreview}

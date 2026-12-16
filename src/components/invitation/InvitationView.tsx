@@ -23,6 +23,8 @@ interface Props {
   t: Dictionary["invitation"];
   /** Editor preview: no opening gate, no version polling. */
   preview?: boolean;
+  /** Editor full-screen preview: the opening fills the screen as on the real link, not the 700px phone frame. */
+  fullScreen?: boolean;
   /** Editor preview of the opening: show the gate inside the phone frame. */
   showOpening?: boolean;
   /** Force an opening (demo links with ?opening=). */
@@ -41,6 +43,7 @@ export function InvitationView({
   locale,
   t,
   preview = false,
+  fullScreen = false,
   showOpening = false,
   openingOverride,
   guestName,
@@ -66,6 +69,7 @@ export function InvitationView({
         locale={locale}
         t={t}
         preview={preview}
+        fullScreen={fullScreen}
         showOpening={showOpening}
         draftLabel={invitation.status === "draft" ? <DraftWatermark label={t.draft} /> : undefined}
       />
@@ -115,7 +119,7 @@ export function InvitationView({
     <div
       lang={locale}
       dir={dirFor(locale)}
-      style={{ ...style, "--inv-screen": preview ? "700px" : "100svh" } as CSSProperties}
+      style={{ ...style, "--inv-screen": preview && !fullScreen ? "700px" : "100svh" } as CSSProperties}
       className="min-h-dvh bg-[var(--inv-light)] text-[var(--inv-ink)] [font-family:var(--inv-body)]"
     >
       <StoryMotion className="relative">
@@ -148,7 +152,7 @@ export function InvitationView({
         {invitation.status === "draft" && <DraftWatermark label={t.draft} />}
         <OpeningGate
           bypass={preview && !showOpening}
-          contained={preview}
+          contained={preview && !fullScreen}
           opening={opening}
           monogram={monogram(c, locale)}
           date={firstDate}
