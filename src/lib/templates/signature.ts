@@ -943,7 +943,8 @@ const sidiBouSaid: SignatureStyle = {
   heart: "#D2508A",
   gate: "portal",
   // Dec 13: the door is a real photograph of a Sidi Bou Saïd door (Mohamed chose real photos)
-  portal: "/signature/portal/sbs6",
+  // Dec 16 (Mohamed: "add flowers on the door"): sbs7 = sbs6 + Canva photo bougainvillea and jasmine over the arch (front.webp)
+  portal: "/signature/portal/sbs7",
   doorBox: [11.53, 33.63, 76.92, 52.84],
   portalLight: true,
   scene: "sbs-scene",
@@ -993,7 +994,11 @@ const djerba: SignatureStyle = {
   verse: "rum-21",
   swatches: [],
   heart: "#EE9AAE",
-  gate: "none",
+  // Dec 16 (Mohamed: "Djerba and Sahara miss opening"): a Djerba menzel door (Canva AI photo) opens onto the lagoon
+  gate: "portal",
+  portal: "/signature/portal/dje1",
+  doorBox: [23.21, 34.18, 53.72, 46.21],
+  portalLight: true,
   scene: "dje-scene",
   strip: "dje-strip",
   stripSoft: true,
@@ -1039,7 +1044,11 @@ const sahara: SignatureStyle = {
   verse: "rum-21",
   swatches: [],
   heart: "#C95A9E",
-  gate: "none",
+  // Dec 16: a carved palm-wood ksar door (Canva AI photo) opens onto the oasis at sunset
+  gate: "portal",
+  portal: "/signature/portal/sah1",
+  doorBox: [25.26, 42.77, 49.62, 44.37],
+  portalLight: true,
   scene: "sah-scene",
   fonts: { arDisplay: "Aref Ruqaa", frDisplay: "Pinyon Script", scaleAr: 0.92, scaleFr: 1.0 },
   // Oasis groves on the edges, cropped by the screen (Mohamed's ChungDoi Qasr reference, Dec 9): date palms, a white
@@ -1785,6 +1794,15 @@ const photoFlora = <T,>(v: T): T => {
   }
   return v;
 };
+/** The photo cut-outs are denser than the watercolours: the programme's corner pieces step out so its title stays clear. */
+const clearTitles = (f: SignatureStyle["flora"]): SignatureStyle["flora"] => ({
+  ...f,
+  programme: f.programme.map((p) => ({
+    ...p,
+    ...(p.left !== undefined ? { left: p.left - 34 } : {}),
+    ...(p.right !== undefined ? { right: p.right - 34 } : {}),
+  })),
+});
 const withRealism = (t: TemplateDefinition): TemplateDefinition =>
   t.signature && !t.signature.real && t.event !== "conference" && t.event !== "gala"
     ? {
@@ -1792,7 +1810,7 @@ const withRealism = (t: TemplateDefinition): TemplateDefinition =>
         signature: {
           ...t.signature,
           real: DRAWN_REAL,
-          flora: photoFlora(t.signature.flora),
+          flora: clearTitles(photoFlora(t.signature.flora)),
           calFrame: photoFlora(t.signature.calFrame),
           scene: photoName(t.signature.scene),
           strip: photoName(t.signature.strip),

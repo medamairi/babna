@@ -80,6 +80,8 @@ Modelled and rendered by Babna in Blender (design/signature/_generator/themed_do
 Cut out (door leaves separated so they swing), placed on the page, some repainted ivory. Derived stills keep the source licence.
 
 - portal/sbs6 (Sidi Bou Saïd): "Doors of Sidi Bou Said. Northern Tunisia, Mediterranean Sea, Northern Africa-15.jpg" by Mstyslav Chernov (mstyslav-chernov.com), CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Doors_of_Sidi_Bou_Said._Northern_Tunisia,_Mediterranean_Sea,_Northern_Africa-15.jpg (portal/sbs6/view.webp is the same street view as portal/sbs5: licence unknown, replace before launch)
+- portal/sbs7 (Sidi Bou Saïd, Dec 16 2026): the same door photo as sbs6 (Chernov, CC BY-SA 3.0). front.webp = Canva AI photo bougainvillea and jasmine (flora/ph-bougain, ph-doorflowers) over the arch; view.webp = Canva AI photo of a Sidi Bou street (the same image as flora/ph-scene-sbs), which replaces the unknown-licence view.
+- portal/dje1 (Djerba) and portal/sah1 (Sahara), Dec 16 2026: door and view photos generated with Canva AI (Mohamed's Canva account, Canva's AI terms), cut into facade and leaves by design/signature/_generator/real/canva_portal.py.
 - door/jasmin2 (Jasmin, repainted ivory): "Doors of Sidi Bou Said. Northern Tunisia, Mediterranean Sea, Northern Africa-13.jpg" by Mstyslav Chernov, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Doors_of_Sidi_Bou_Said._Northern_Tunisia,_Mediterranean_Sea,_Northern_Africa-13.jpg
 - door/fil2 (Fil d'or, repainted ivory): "Door Sidi Bou Said.jpg" by Bernard Gagnon, CC BY-SA 3.0 / GFDL, https://commons.wikimedia.org/wiki/File:Door_Sidi_Bou_Said.jpg
 

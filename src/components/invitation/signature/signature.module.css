@@ -3846,3 +3846,28 @@
     animation-duration: 0.01s;
   }
 }
+
+/* ---------- readable text over the photo flowers (Dec 16 2026, Mohamed: "images overlap text, some texts are
+   hidden"). The photo cut-outs are denser than the old watercolours: text always sits above them with a soft paper
+   halo, the countdown clears the calendar's corner flowers, and the closing sheet keeps its flowers under the text. */
+.root[data-real] .page .flora {
+  z-index: 0;
+}
+.root[data-real] .page :is(h1, h2, h3, p, .count, .replay, .made) {
+  position: relative;
+  z-index: 2;
+}
+.root[data-real] .page :is(h1, h2, h3, p, .count):not(.foil, :has(.foil)) {
+  text-shadow:
+    0 0 6px var(--sg-paper),
+    0 0 14px var(--sg-paper);
+}
+.root[data-real] .page :is(h1, h2, h3, p).foil {
+  filter: drop-shadow(0 0 5px var(--sg-paper));
+}
+.root[data-real] .count {
+  margin-top: 96px;
+}
+.root[data-real="drawn"] .page > footer.closing.closing {
+  padding-bottom: 290px;
+}
