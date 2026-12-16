@@ -29,6 +29,8 @@ interface Props {
   locale: Locale;
   t: Dictionary["invitation"];
   preview?: boolean;
+  /** Editor full-screen preview: the gate fills the screen as on the real link. */
+  fullScreen?: boolean;
   showOpening?: boolean;
   draftLabel?: ReactNode;
   guestName?: string;
@@ -45,6 +47,7 @@ export function SignatureView({
   locale,
   t,
   preview = false,
+  fullScreen = false,
   showOpening = false,
   draftLabel,
   guestName,
@@ -186,7 +189,7 @@ export function SignatureView({
         kind={sg.gate ?? "gatefold"}
         petals={sg.petals}
         bypass={(preview && !showOpening) || sg.gate === "none"}
-        contained={preview}
+        contained={preview && !fullScreen}
         left={
           <>
             {sg.deco && sg.gate !== "slide" && <Deco side="start" />}
