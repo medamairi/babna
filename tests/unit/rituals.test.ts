@@ -8,7 +8,8 @@ import { SIGNATURE_TEMPLATES } from "@/lib/templates";
 describe("Ritual templates and page extras (Dec 10 2026)", () => {
   it("ships Fil d'or and Nuit du henné without opening; Sendouk and Hikayetna were removed (Dec 13)", () => {
     const gates = Object.fromEntries(SIGNATURE_TEMPLATES.map((t) => [t.code, t.signature?.gate]));
-    expect(gates).toMatchObject({ SG18: "palace", SG20: "none" });
+    expect(gates).toMatchObject({ SG20: "none" });
+    expect(gates).not.toHaveProperty("SG18"); // Fil d'or removed Dec 16 2026 (Mohamed)
     expect(gates).not.toHaveProperty("SG19");
     expect(gates).not.toHaveProperty("SG21");
     const henna = getDemoInvitation("demo-nuit-du-henne")!.content;

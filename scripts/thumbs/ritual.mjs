@@ -14,7 +14,6 @@ const H = 1688;
 const CROP_CENTRE = 714; // middle of y 194..1234
 const ONLY = process.argv.slice(2);
 const TEMPLATES = [
-  { code: "SG18", slug: "fil-dor", art: "[class*='stage'][data-kind='trace'] > div", palettes: 3 },
   { code: "SG20", slug: "nuit-du-henne", art: null, palettes: 3 },
 ];
 

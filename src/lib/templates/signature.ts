@@ -1064,123 +1064,6 @@ const sahara: SignatureStyle = {
  * (SVG/CSS openings in src/components/invitation/signature/RitualGates.tsx), light ivory and gold.
  */
 
-/** SG18 Fil d'or: an ivory envelope tied with a gold thread opens (film); gold line art and harqus, few flowers. */
-const filDor: SignatureStyle = {
-  emblem: "door",
-  // Dec 15 (Mohamed): no flowers anywhere on Fil d'or, no falling petals
-  calFrame: { kind: "arch" },
-  paper: "#FAF6EE",
-  ink: "#2E2924",
-  inkSoft: "#6C625A",
-  gold: ["#7A5A2B", "#B8914F", "#E6C98C"],
-  ribbon: "#EFE6D6",
-  ribbonEdge: "#CDB79A",
-  seal: "gold",
-  sealInk: "#7E5A2A",
-  verse: "rum-21",
-  swatches: [],
-  heart: "#E2C48E",
-  // Dec 13, Mohamed: "remove the door from Fil d'or, make it something like an envelope": a Blender film of an
-  // ivory envelope tied with a gold thread (envelope_film.py); the thread slips off, the flap lifts, the card rises
-  gate: "palace",
-  palace: "/signature/fildor",
-  // the card in the envelope film carries the invitation (Mohamed, Dec 15: "the card going out is empty", then "the
-  // card needs to be filled when it goes out"): the text box inside its gold border and the V of the envelope's front, projected
-  // from the Blender camera by design/signature/_generator/real/film_card_project.py (landscape envelope, v7)
-  filmCard: {
-    fadeIn: [118, 124],
-    track: [
-      [118, 20.4, 46.74, 59.2, 17.39, 12.17, 43.5, 50.0, 57.03, 87.83, 43.5],
-      [120, 20.36, 46.81, 59.28, 17.42, 12.11, 43.58, 50.0, 57.12, 87.89, 43.58],
-      [122, 20.32, 46.87, 59.37, 17.45, 12.05, 43.64, 50.0, 57.21, 87.95, 43.64],
-      [124, 20.27, 46.91, 59.45, 17.47, 12.0, 43.71, 50.0, 57.3, 88.0, 43.71],
-      [126, 20.24, 46.92, 59.53, 17.49, 11.95, 43.77, 50.0, 57.38, 88.05, 43.77],
-      [128, 20.2, 46.88, 59.6, 17.52, 11.9, 43.84, 50.0, 57.46, 88.1, 43.84],
-      [130, 20.16, 46.79, 59.67, 17.54, 11.85, 43.9, 50.0, 57.54, 88.15, 43.9],
-      [132, 20.13, 46.63, 59.74, 17.55, 11.8, 43.95, 50.0, 57.61, 88.2, 43.95],
-      [134, 20.1, 46.39, 59.8, 17.57, 11.76, 44.01, 50.0, 57.68, 88.24, 44.01],
-      [136, 20.07, 46.07, 59.85, 17.58, 11.72, 44.06, 50.0, 57.75, 88.28, 44.06],
-      [138, 20.05, 45.66, 59.9, 17.6, 11.68, 44.1, 50.0, 57.81, 88.32, 44.1],
-      [140, 20.03, 45.13, 59.94, 17.6, 11.64, 44.15, 50.0, 57.87, 88.36, 44.15],
-      [142, 20.01, 44.49, 59.97, 17.61, 11.61, 44.19, 50.0, 57.93, 88.39, 44.19],
-      [144, 20.0, 43.72, 60.0, 17.61, 11.57, 44.23, 50.0, 57.97, 88.43, 44.23],
-      [146, 19.99, 42.81, 60.02, 17.61, 11.55, 44.26, 50.0, 58.02, 88.45, 44.26],
-      [148, 19.98, 41.75, 60.03, 17.61, 11.52, 44.29, 50.0, 58.06, 88.48, 44.29],
-      [150, 19.98, 40.54, 60.04, 17.6, 11.5, 44.32, 50.0, 58.1, 88.5, 44.32],
-      [152, 19.98, 39.15, 60.03, 17.59, 11.48, 44.34, 50.0, 58.13, 88.52, 44.34],
-      [154, 19.89, 37.9, 60.23, 17.64, 11.33, 44.53, 50.0, 58.37, 88.67, 44.53],
-      [156, 19.74, 36.87, 60.52, 17.73, 11.11, 44.79, 50.0, 58.71, 88.89, 44.79],
-      [158, 19.54, 36.04, 60.91, 17.84, 10.84, 45.12, 50.0, 59.14, 89.16, 45.12],
-      [160, 19.3, 35.4, 61.39, 17.98, 10.52, 45.52, 50.0, 59.65, 89.48, 45.52],
-      [162, 19.03, 34.92, 61.94, 18.15, 10.15, 45.98, 50.0, 60.24, 89.85, 45.98],
-      [164, 18.72, 34.6, 62.57, 18.34, 9.73, 46.49, 50.0, 60.91, 90.27, 46.49],
-      [166, 18.37, 34.42, 63.26, 18.55, 9.27, 47.06, 50.0, 61.64, 90.73, 47.06],
-      [168, 17.99, 34.37, 64.02, 18.78, 8.77, 47.67, 50.0, 62.43, 91.23, 47.67],
-      [170, 17.59, 34.44, 64.83, 19.03, 8.24, 48.33, 50.0, 63.28, 91.76, 48.33],
-      [172, 17.16, 34.62, 65.68, 19.29, 7.69, 49.02, 50.0, 64.17, 92.31, 49.02],
-      [174, 16.72, 34.89, 66.56, 19.55, 7.11, 49.73, 50.0, 65.09, 92.89, 49.73],
-      [176, 16.27, 35.23, 67.47, 19.83, 6.52, 50.47, 50.0, 66.03, 93.48, 50.47],
-      [178, 15.81, 35.63, 68.38, 20.11, 5.93, 51.21, 50.0, 66.98, 94.07, 51.21],
-      [180, 15.36, 36.08, 69.28, 20.39, 5.34, 51.95, 50.0, 67.93, 94.66, 51.95],
-      [182, 14.91, 36.56, 70.17, 20.66, 4.76, 52.67, 50.0, 68.85, 95.24, 52.67],
-      [184, 14.49, 37.03, 71.02, 20.91, 4.21, 53.36, 50.0, 69.74, 95.79, 53.36],
-      [186, 14.09, 37.49, 71.82, 21.15, 3.69, 54.02, 50.0, 70.57, 96.31, 54.02],
-      [188, 13.73, 37.91, 72.55, 21.37, 3.22, 54.61, 50.0, 71.33, 96.78, 54.61],
-      [190, 13.41, 38.29, 73.19, 21.57, 2.81, 55.13, 50.0, 72.0, 97.19, 55.13],
-      [192, 13.14, 38.59, 73.71, 21.73, 2.46, 55.57, 50.0, 72.55, 97.54, 55.57],
-      [194, 12.94, 38.83, 74.11, 21.85, 2.2, 55.89, 50.0, 72.97, 97.8, 55.89],
-      [196, 12.82, 38.97, 74.37, 21.92, 2.04, 56.1, 50.0, 73.23, 97.96, 56.1],
-      [198, 12.77, 39.03, 74.45, 21.95, 1.98, 56.17, 50.0, 73.32, 98.02, 56.17],
-    ],
-  },
-  bareDoor: true,
-  noHallHero: true,
-  tapHint: "envelope",
-  arch: true,
-  ornament: "harqus",
-  fonts: { arDisplay: "Aref Ruqaa", frDisplay: "Parisienne", scaleFr: 0.95 },
-  variants: [
-    {
-      name: "Sauge & or",
-      colours: {
-        paper: "#F4F5EE",
-        ink: "#2E3B33",
-        inkSoft: "#637067",
-        gold: ["#6E5A35", "#A99064", "#E3D3AE"],
-        ribbon: "#E4E9DC",
-        ribbonEdge: "#B7C2AC",
-        seal: "sage",
-        sealInk: "#4C5A45",
-        heart: "#BFC9AE",
-      },
-    },
-    {
-      name: "Blanc & argent",
-      colours: {
-        paper: "#F7F7F5",
-        ink: "#2B2F33",
-        inkSoft: "#666C72",
-        gold: ["#5E6670", "#9AA3AD", "#DDE2E7"],
-        ribbon: "#ECEEF0",
-        ribbonEdge: "#BFC5CC",
-        seal: "pearl",
-        sealInk: "#5E6670",
-        heart: "#C9D0D7",
-      },
-    },
-  ],
-  flora: {
-    coverLeft: [],
-    coverRight: [],
-    heroTop: [],
-    heroBottom: [],
-    calendar: [],
-    programme: [],
-    dress: [],
-    closing: [],
-  },
-};
-
 /**
  * SG20 Nuit du henné: harqus bands in gold, orange blossom and jasmine on rosy ivory; opens directly, with no
  * opening (Mohamed, Dec 10: he did not like the henna tray opening, "remove it completely").
@@ -1774,37 +1657,6 @@ const BASE_TEMPLATES: TemplateDefinition[] = [
     signature: dar,
   },
   {
-    code: "SG18",
-    slug: "fil-dor",
-    name: "Fil d'or",
-    theme: "mariage",
-    launch: true,
-    dark: false,
-    scene: "fil-dor",
-    event: "wedding",
-    fonts: { latin: "Cormorant Garamond", arabic: "Amiri" },
-    eventTypes: ["wedding", "engagement"],
-    idea: "Ivory paper and nothing but gold line: a medina door, harqus bands and the calendar trace themselves as you scroll.",
-    opening:
-      "A gold line draws an arched medina door by itself, nail by nail; the wax seal appears, breaks, and the leaves swing open onto the light.",
-    fit: "Weddings and kteb with a refined, minimal look",
-    sort: 18,
-    hq: [0],
-    palettes: [
-      {
-        name: "Ivoire & or",
-        light: "#FAF6EE",
-        sky: "#EFE6D6",
-        mid: "#E6C98C",
-        deep: "#A8834A",
-        accent: "#B8914F",
-        ink: "#2E2924",
-      },
-    ],
-    layout: "signature",
-    signature: filDor,
-  },
-  {
     code: "SG20",
     slug: "nuit-du-henne",
     name: "Nuit du henné",
@@ -1867,11 +1719,9 @@ function withVariantPalettes(t: TemplateDefinition): TemplateDefinition {
  * Not on the professional templates (conference, gala), which keep their clean look.
  */
 const DRAWN_REAL = { paper: "/signature/real/velours/paper.webp", photo: "/signature/real/print-rings.webp" };
-// Fil d'or: no stock photo print, sheets of champagne gold paper (Mohamed, Dec 15)
-const FIL_DOR_REAL = { paper: "/signature/real/paper/gold-metal.webp", metallic: true };
 const withRealism = (t: TemplateDefinition): TemplateDefinition =>
   t.signature && !t.signature.real && t.event !== "conference" && t.event !== "gala"
-    ? { ...t, signature: { ...t.signature, real: t.slug === "fil-dor" ? FIL_DOR_REAL : DRAWN_REAL } }
+    ? { ...t, signature: { ...t.signature, real: DRAWN_REAL } }
     : t;
 
 export const SIGNATURE_TEMPLATES: TemplateDefinition[] = [...BASE_TEMPLATES.map(withRealism), ...REAL_TEMPLATES].map(

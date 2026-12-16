@@ -145,7 +145,7 @@ export function SignatureView({
         <p className={s.frmPlaquePlace}>{big!.venueName}</p>
       </>
     ) : undefined;
-  const objectCard = obj || sg.filmCard ? (
+  const objectCard = obj ? (
     <>
       <p className={s.velKicker}>{kicker}</p>
       <p className={s.velNames}>
@@ -176,7 +176,6 @@ export function SignatureView({
       data-upper={sg.fonts.upper ? "" : undefined}
       data-arch={sg.arch ? "" : undefined}
       data-real={real ? (obj ? "photo" : "drawn") : undefined}
-      data-metallic={real?.metallic ? "" : undefined}
       className={s.root}
       style={style}
     >
@@ -223,7 +222,6 @@ export function SignatureView({
         doorBox={sg.doorBox}
         objectArt={obj}
         objectCard={objectCard}
-        filmCard={sg.filmCard}
         objectPlaque={objectPlaque}
         objectPhoto={print}
         objectArea={real?.area}

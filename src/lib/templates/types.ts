@@ -169,17 +169,6 @@ export interface SignatureStyle {
   /** Rendered entrance (public/signature/<folder>/hall, door-l, door-r, frame .webp) for the palace gate. */
   palace?: string;
   /**
-   * The invitation printed on a card that moves in the palace film (Fil d'or's envelope, Dec 15 2026): the card's
-   * printable box, tracked from the film, as [frame (30 fps), left, top, width, height] in percent of the frame;
-   * the text fades in between fadeIn[0] and fadeIn[1].
-   */
-  /**
-   * Rows [frame, left, top, width, height, lx?, ly?, vx?, vy?, rx?, ry?] in % of the frame. l, v, r = the V of the
-   * envelope's front flaps: below it the overlay is hidden, so the text shows on the card as soon as it comes out
-   * (Dec 15, Mohamed: "the card needs to be filled when it goes out").
-   */
-  filmCard?: { track: number[][]; fadeIn: [number, number] };
-  /**
    * Themed door for the portal gate (Dec 8 2026, after inviti.tn): folder of public/signature/portal/<theme>
    * holding facade.webp (wall, doorway transparent), door-l.webp, door-r.webp (the leaves, full frame) and
    * view.webp (the place seen through the door, also the hero's background).
@@ -205,8 +194,6 @@ export interface SignatureStyle {
   real?: {
     /** Blurred photo behind the page; without it, a linen tone in the paper colour. */
     bg?: string;
-    /** Metallic sheets: the paper tile is used as it is (not tinted by the paper colour) under a soft foil sheen. */
-    metallic?: boolean;
     paper: string;
     /** Vellum gate: printable area of the card in the flat-lay photo, percent of it (left, top, width, height). */
     area?: [number, number, number, number];
