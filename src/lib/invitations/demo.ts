@@ -148,6 +148,28 @@ const henneDemo: InvitationContent = {
   ],
 };
 
+/** L'écrin (SG22): the khotba, the families announce the engagement and the ring. */
+const khotbaDemo: InvitationContent = {
+  ...signatureDemo,
+  message: {
+    fr: "ont la joie de vous inviter à la fête des fiançailles de leurs enfants",
+    ar: "يتشرّفون بدعوتكم لحفل خطوبة ابنيهما",
+  },
+  ceremonies: [
+    {
+      id: "engagement",
+      kind: "engagement",
+      title: { fr: "Fête des fiançailles", ar: "حفل الخطوبة" },
+      startsAt: "2027-04-17T19:30:00+01:00",
+      timezone: "Africa/Tunis",
+      venueName: "Dar Zarrouk",
+      address: "Sidi Bou Saïd",
+      lat: 36.8703,
+      lng: 10.3474,
+    },
+  ],
+};
+
 const birthdayDemo: InvitationContent = {
   eventType: "birthday",
   celebrant: { fr: "Lina", ar: "لينا" },
@@ -272,11 +294,13 @@ export function getDemoInvitation(slug: string): PublishedInvitation | undefined
         ? birthdayDemo
         : template.event === "henna"
           ? henneDemo
-          : template.layout === "signature"
-            ? signatureDemo
-            : weddingDemo;
+          : template.code === "SG22"
+            ? khotbaDemo
+            : template.layout === "signature"
+              ? signatureDemo
+              : weddingDemo;
   // The ritual templates (Dec 10 2026) also show the date to scratch and a "good to know" note.
-  const ritual = template.code === "SG20";
+  const ritual = ["SG20", "SG22"].includes(template.code);
   return {
     slug,
     templateCode: template.code,

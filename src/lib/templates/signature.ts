@@ -1,5 +1,6 @@
 import type { FloraPiece, SignatureStyle, TemplateDefinition } from "./types";
 import { REAL_TEMPLATES } from "./signature-real";
+import { FILM_TEMPLATES } from "./signature-films";
 
 /** Two flower plates at the bottom corners of the calendar frame, the right one mirrored (as ChungDoi's Qasr). */
 function corners(src: string, w = 130, filter?: string): FloraPiece[] {
@@ -1818,7 +1819,7 @@ const withRealism = (t: TemplateDefinition): TemplateDefinition =>
       }
     : t;
 
-export const SIGNATURE_TEMPLATES: TemplateDefinition[] = [...BASE_TEMPLATES.map(withRealism), ...REAL_TEMPLATES].map(
+export const SIGNATURE_TEMPLATES: TemplateDefinition[] = [...BASE_TEMPLATES.map(withRealism), ...FILM_TEMPLATES, ...REAL_TEMPLATES].map(
   withVariantPalettes,
 );
 

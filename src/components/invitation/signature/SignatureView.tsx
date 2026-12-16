@@ -232,7 +232,9 @@ export function SignatureView({
             ? L.touchEnvelope
             : sg.gate === "badge"
             ? L.touchBadge
-            : sg.gate === "frame"
+            : sg.gate === "film"
+              ? L.touchBox
+              : sg.gate === "frame"
               ? L.touchFrame
               : sg.gate === "vellum"
                 ? L.touchCard

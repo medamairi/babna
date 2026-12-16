@@ -61,6 +61,7 @@ const COLLECTION_OF: Record<string, CollectionKey> = {
   SG16: "tunisie",
   SG17: "tunisie",
   SG13: "palais",
+  SG22: "palais",
   SG20: "palais",
   SG1: "fleurs",
   SG2: "fleurs",
@@ -78,7 +79,7 @@ const COLLECTION_OF: Record<string, CollectionKey> = {
 export const FEATURED_CODES = ["SG25", "SG14", "SG13", "SG27", "SG28", "SG17", "SG26", "SG1"];
 
 /** Templates added recently, marked "Nouveau". */
-const NEW_CODES = new Set(["SG25", "SG26", "SG27", "SG28", "SG29", "SG30", "SG31"]);
+const NEW_CODES = new Set(["SG22", "SG25", "SG26", "SG27", "SG28", "SG29", "SG30", "SG31"]);
 
 export function collectionOf(t: TemplateDefinition): CollectionKey {
   return COLLECTION_OF[t.code] ?? (t.eventTypes.includes("conference") ? "pro" : "fleurs");
