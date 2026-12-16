@@ -126,6 +126,50 @@ const signatureDemo: InvitationContent = {
   },
 };
 
+/** Nuit du henné (SG20): one evening of the wedding week, the bride's henna, with the families. */
+const henneDemo: InvitationContent = {
+  ...signatureDemo,
+  message: {
+    fr: "ont le plaisir de vous inviter à la soirée du henné de leur fille",
+    ar: "يتشرّفون بدعوتكم لسهرة حنّة ابنتهم",
+  },
+  ceremonies: [
+    {
+      id: "henna",
+      kind: "henna",
+      title: { fr: "Soirée du henné", ar: "سهرة الحنّة" },
+      startsAt: "2027-07-08T20:00:00+01:00",
+      timezone: "Africa/Tunis",
+      venueName: "Dar Zarrouk",
+      address: "Sidi Bou Saïd",
+      lat: 36.8703,
+      lng: 10.3474,
+    },
+  ],
+};
+
+/** L'écrin (SG22): the khotba, the families announce the engagement and the ring. */
+const khotbaDemo: InvitationContent = {
+  ...signatureDemo,
+  message: {
+    fr: "ont la joie de vous inviter à la fête des fiançailles de leurs enfants",
+    ar: "يتشرّفون بدعوتكم لحفل خطوبة ابنيهما",
+  },
+  ceremonies: [
+    {
+      id: "engagement",
+      kind: "engagement",
+      title: { fr: "Fête des fiançailles", ar: "حفل الخطوبة" },
+      startsAt: "2027-04-17T19:30:00+01:00",
+      timezone: "Africa/Tunis",
+      venueName: "Dar Zarrouk",
+      address: "Sidi Bou Saïd",
+      lat: 36.8703,
+      lng: 10.3474,
+    },
+  ],
+};
+
 const birthdayDemo: InvitationContent = {
   eventType: "birthday",
   celebrant: { fr: "Lina", ar: "لينا" },
@@ -183,11 +227,19 @@ const conferenceDemo: InvitationContent = {
   agenda: [
     { id: "a1", time: "09:00", title: { fr: "Accueil et café", ar: "الاستقبال والقهوة" } },
     { id: "a2", time: "10:00", title: { fr: "Keynote d'ouverture", ar: "الكلمة الافتتاحية" }, speaker: "Amira Gharbi" },
-    { id: "a3", time: "11:30", title: { fr: "Table ronde : la fintech en Tunisie", ar: "مائدة مستديرة: التكنولوجيا المالية في تونس" } },
+    {
+      id: "a3",
+      time: "11:30",
+      title: { fr: "Table ronde : la fintech en Tunisie", ar: "مائدة مستديرة: التكنولوجيا المالية في تونس" },
+    },
     { id: "a4", time: "14:00", title: { fr: "Ateliers", ar: "ورشات العمل" } },
   ],
   speakers: [
-    { id: "s1", name: "Amira Gharbi", role: { fr: "Directrice générale, Médina Tech", ar: "المديرة العامة، ميدينا تك" } },
+    {
+      id: "s1",
+      name: "Amira Gharbi",
+      role: { fr: "Directrice générale, Médina Tech", ar: "المديرة العامة، ميدينا تك" },
+    },
     { id: "s2", name: "Karim Ben Salah", role: { fr: "Fondateur, PayLab", ar: "مؤسس، باي لاب" } },
   ],
   sections: {
@@ -233,6 +285,22 @@ export function getDemoInvitation(slug: string): PublishedInvitation | undefined
   // Corporate templates have no event type yet, so no demo content to show.
   if (!template || !isAvailable(template)) return undefined;
   const first = template.eventTypes[0];
+  const content =
+    first === "conference"
+      ? template.event === "gala"
+        ? galaDemo
+        : conferenceDemo
+      : first === "birthday"
+        ? birthdayDemo
+        : template.event === "henna"
+          ? henneDemo
+          : template.code === "SG22"
+            ? khotbaDemo
+            : template.layout === "signature"
+              ? signatureDemo
+              : weddingDemo;
+  // The ritual templates (Dec 10 2026) also show the date to scratch and a "good to know" note.
+  const ritual = ["SG20", "SG22"].includes(template.code);
   return {
     slug,
     templateCode: template.code,
@@ -240,16 +308,16 @@ export function getDemoInvitation(slug: string): PublishedInvitation | undefined
     plan: "prestige",
     status: "live",
     version: 1,
-    content:
-      first === "conference"
-        ? template.event === "gala"
-          ? galaDemo
-          : conferenceDemo
-        : first === "birthday"
-          ? birthdayDemo
-          : template.layout === "signature"
-            ? signatureDemo
-            : weddingDemo,
+    content: ritual
+      ? {
+          ...content,
+          notice: {
+            fr: "Pour que chacun profite pleinement de la soirée, nous vous remercions de venir sans enfants.",
+            ar: "باش الكل يتهنّى بالسهرة، نطلبو منكم ما تجيبوش الصغار. ربي يخلّيهوملكم.",
+          },
+          sections: { ...content.sections, scratchDate: true },
+        }
+      : content,
   };
 }
 

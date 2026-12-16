@@ -141,6 +141,25 @@
 .gate[data-state="opening"] .gateInner::before {
   opacity: 0;
 }
+/* the camera walks in while the card or door opens, like a guest stepping through (not the films nor the
+   Sidi Bou door, which move their own camera) */
+.gate[data-state="opening"]:not([data-kind="palace"], [data-kind="portal"], [data-kind="velvet"], [data-kind="frame"], [data-kind="vellum"]) .gateInner {
+  /* no delay and a curve that already moves on the first frame: the step forward starts with the opening */
+  animation: gateWalkIn 5s cubic-bezier(0.3, 0.3, 0.55, 1) both;
+}
+@keyframes gateWalkIn {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.38);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gate[data-state="opening"] .gateInner {
+    animation: none;
+  }
+}
 .flap {
   position: absolute;
   top: 0;
@@ -367,11 +386,11 @@
   transition: opacity 0.5s;
 }
 .kicker {
-  font-size: 17px;
+  font-size: calc(17px * var(--sg-text, 1));
   color: var(--sg-gold-1);
 }
 .root[data-lang="fr"] .kicker {
-  font-size: 12px;
+  font-size: calc(12px * var(--sg-text, 1));
   letter-spacing: 0.32em;
   text-transform: uppercase;
 }
@@ -387,7 +406,7 @@
 }
 .gateDate {
   margin-top: 2px;
-  font-size: 15px;
+  font-size: calc(15px * var(--sg-text, 1));
   color: var(--sg-ink-soft);
 }
 .gateHint {
@@ -397,7 +416,7 @@
   top: calc(56% + 96px);
   z-index: 4;
   text-align: center;
-  font-size: 14px;
+  font-size: calc(14px * var(--sg-text, 1));
   color: var(--sg-ink-soft);
   animation: breathe 2.4s ease-in-out infinite;
 }
@@ -415,7 +434,7 @@
   display: flex;
   justify-content: center;
   gap: 6px;
-  font-size: 13px;
+  font-size: calc(13px * var(--sg-text, 1));
 }
 .langs a {
   padding: 5px 14px;
@@ -444,7 +463,7 @@
   z-index: 6;
   margin: auto;
   width: fit-content;
-  font-size: 12px;
+  font-size: calc(12px * var(--sg-text, 1));
   text-decoration: underline;
   opacity: 0.6;
 }
@@ -470,12 +489,12 @@
   margin: 14px auto 0;
   max-width: 330px;
   font-family: var(--sg-quran);
-  font-size: 20.5px;
+  font-size: calc(20.5px * var(--sg-text, 1));
   line-height: 2.15;
 }
 .verseRef {
   margin-top: 6px;
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--sg-text, 1));
   color: var(--sg-ink-soft);
 }
 .orn {
@@ -492,17 +511,17 @@
   gap: 10px;
 }
 .families p {
-  font-size: 17px;
+  font-size: calc(17px * var(--sg-text, 1));
   line-height: 1.5;
 }
 .families small {
   display: block;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--sg-text, 1));
   color: var(--sg-ink-soft);
   margin-bottom: 2px;
 }
 .root[data-lang="fr"] .families p {
-  font-size: 19px;
+  font-size: calc(19px * var(--sg-text, 1));
 }
 .diamond {
   width: 6px;
@@ -511,18 +530,18 @@
   background: var(--sg-gold-2);
 }
 .familiesLine {
-  font-size: 17px;
+  font-size: calc(17px * var(--sg-text, 1));
 }
 .inviteLine {
   margin: 22px auto 0;
   max-width: 310px;
-  font-size: 16.5px;
+  font-size: calc(16.5px * var(--sg-text, 1));
   line-height: 1.9;
   color: var(--sg-ink-soft);
   text-wrap: balance;
 }
 .root[data-lang="fr"] .inviteLine {
-  font-size: 18px;
+  font-size: calc(18px * var(--sg-text, 1));
   font-style: italic;
 }
 .names {
@@ -563,12 +582,12 @@
 .dateline .side {
   border-block: 1px solid color-mix(in srgb, var(--sg-gold-2) 55%, transparent);
   padding: 7px 0;
-  font-size: 15px;
+  font-size: calc(15px * var(--sg-text, 1));
 }
 .root[data-lang="fr"] .dateline .side {
   text-transform: uppercase;
   letter-spacing: 0.25em;
-  font-size: 12px;
+  font-size: calc(12px * var(--sg-text, 1));
 }
 .day {
   padding: 0 16px;
@@ -580,25 +599,25 @@
 .year {
   margin-top: 6px;
   font-family: var(--sg-fr-text);
-  font-size: 18px;
+  font-size: calc(18px * var(--sg-text, 1));
   letter-spacing: 0.35em;
   color: var(--sg-ink-soft);
 }
 .place {
   margin-top: 14px;
-  font-size: 15px;
+  font-size: calc(15px * var(--sg-text, 1));
   color: var(--sg-ink-soft);
 }
 
 .eyebrow {
   margin-bottom: var(--sg-eyebrow-gap, 6px);
-  font-size: 13px;
+  font-size: calc(13px * var(--sg-text, 1));
   color: var(--sg-gold-1);
 }
 .root[data-lang="fr"] .eyebrow {
   text-transform: uppercase;
   letter-spacing: 0.3em;
-  font-size: 11px;
+  font-size: calc(11px * var(--sg-text, 1));
 }
 .title {
   position: relative;
@@ -623,12 +642,12 @@
 }
 .month {
   margin-top: 10px;
-  font-size: 20px;
+  font-size: calc(20px * var(--sg-text, 1));
 }
 .root[data-lang="fr"] .month {
   text-transform: uppercase;
   letter-spacing: 0.3em;
-  font-size: 17px;
+  font-size: calc(17px * var(--sg-text, 1));
 }
 .cal {
   display: grid;
@@ -637,11 +656,11 @@
   margin: 22px auto 0;
   max-width: 320px;
   font-family: var(--sg-fr-text);
-  font-size: 17px;
+  font-size: calc(17px * var(--sg-text, 1));
 }
 .cal b {
   font-weight: 500;
-  font-size: 12px;
+  font-size: calc(12px * var(--sg-text, 1));
   color: var(--sg-gold-1);
 }
 .cal span {
@@ -709,13 +728,13 @@
 .count small {
   display: block;
   margin-top: 6px;
-  font-size: 13px;
+  font-size: calc(13px * var(--sg-text, 1));
   color: var(--sg-ink-soft);
 }
 .root[data-lang="fr"] .count small {
   text-transform: uppercase;
   letter-spacing: 0.2em;
-  font-size: 10px;
+  font-size: calc(10px * var(--sg-text, 1));
 }
 
 .programme {
@@ -773,26 +792,26 @@
 }
 .time {
   font-family: var(--sg-fr-text);
-  font-size: 26px;
+  font-size: calc(26px * var(--sg-text, 1));
   font-weight: 500;
   line-height: 1;
 }
 .eventDay {
   margin-top: 2px;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--sg-text, 1));
   color: var(--sg-gold-1);
 }
 .eventName {
   margin-top: 4px;
-  font-size: 18px;
+  font-size: calc(18px * var(--sg-text, 1));
 }
 .root[data-lang="fr"] .eventName {
-  font-size: 19px;
+  font-size: calc(19px * var(--sg-text, 1));
   font-weight: 600;
 }
 .eventPlace {
   margin-top: 2px;
-  font-size: 13px;
+  font-size: calc(13px * var(--sg-text, 1));
   color: var(--sg-ink-soft);
 }
 .eventPlace a {
@@ -807,15 +826,15 @@
 }
 .venueName {
   margin-top: 8px;
-  font-size: 22px;
+  font-size: calc(22px * var(--sg-text, 1));
 }
 .root[data-lang="fr"] .venueName {
-  font-size: 24px;
+  font-size: calc(24px * var(--sg-text, 1));
   font-weight: 600;
 }
 .venueAddress {
   margin-top: 4px;
-  font-size: 14.5px;
+  font-size: calc(14.5px * var(--sg-text, 1));
   color: var(--sg-ink-soft);
 }
 .buttons {
@@ -831,7 +850,7 @@
   gap: 8px;
   padding: 11px 20px;
   border-radius: 999px;
-  font-size: 14px;
+  font-size: calc(14px * var(--sg-text, 1));
   color: var(--sg-ink);
   border: 1px solid color-mix(in srgb, var(--sg-gold-2) 60%, transparent);
   background: color-mix(in srgb, white 40%, transparent);
@@ -853,7 +872,7 @@
 .dress p {
   margin: 12px auto 0;
   max-width: 300px;
-  font-size: 15.5px;
+  font-size: calc(15.5px * var(--sg-text, 1));
   line-height: 1.8;
   color: var(--sg-ink-soft);
 }
@@ -899,14 +918,14 @@
 }
 .sig {
   margin-top: 10px;
-  font-size: 14px;
+  font-size: calc(14px * var(--sg-text, 1));
   color: var(--sg-ink-soft);
 }
 .made {
   display: inline-block;
   margin-top: 14px;
   font-family: var(--sg-fr-text);
-  font-size: 11px;
+  font-size: calc(11px * var(--sg-text, 1));
   letter-spacing: 0.25em;
   text-transform: uppercase;
   color: var(--sg-ink-soft);
@@ -1116,18 +1135,18 @@
   object-fit: contain;
 }
 .organizer p {
-  font-size: 16px;
+  font-size: calc(16px * var(--sg-text, 1));
   letter-spacing: 0.04em;
 }
 .organizer small {
   display: block;
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--sg-text, 1));
   color: var(--sg-ink-soft);
 }
 .root[data-lang="fr"] .organizer small {
   text-transform: uppercase;
   letter-spacing: 0.3em;
-  font-size: 10px;
+  font-size: calc(10px * var(--sg-text, 1));
 }
 .age {
   margin-top: 6px;
@@ -1143,7 +1162,7 @@
   font-weight: 500;
 }
 .age small {
-  font-size: 18px;
+  font-size: calc(18px * var(--sg-text, 1));
   color: var(--sg-ink-soft);
 }
 .agendaList {
@@ -1165,17 +1184,17 @@
 }
 .agendaList time {
   font-family: var(--sg-fr-text);
-  font-size: 19px;
+  font-size: calc(19px * var(--sg-text, 1));
   color: var(--sg-gold-1);
 }
 .agendaList p {
-  font-size: 17px;
+  font-size: calc(17px * var(--sg-text, 1));
   line-height: 1.45;
 }
 .agendaList small {
   display: block;
   margin-top: 2px;
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--sg-text, 1));
   color: var(--sg-ink-soft);
   font-style: italic;
 }
@@ -1205,16 +1224,16 @@
   outline: 1px solid color-mix(in srgb, var(--sg-gold-2) 40%, transparent);
   outline-offset: 3px;
   font-family: var(--sg-fr-text);
-  font-size: 20px;
+  font-size: calc(20px * var(--sg-text, 1));
   letter-spacing: 0.06em;
   color: var(--sg-gold-1);
 }
 .speakers strong {
   font-weight: 500;
-  font-size: 17px;
+  font-size: calc(17px * var(--sg-text, 1));
 }
 .speakers small {
-  font-size: 13px;
+  font-size: calc(13px * var(--sg-text, 1));
   line-height: 1.4;
   color: var(--sg-ink-soft);
 }
@@ -1400,6 +1419,65 @@
 .gate[data-kind="door"][data-state="opening"] .doorR {
   transform: rotateY(104deg);
 }
+/* the Blender door (SignatureStyle.doorArt, Dec 12): stills in a 390 x 844 stage, the leaves swing on their hinges */
+.gate[data-kind="door"][data-art] {
+  --door-x: 21.03%; /* 82 / 390 */
+  --door-y: 25.71%; /* 217 / 844 */
+  --door-w: 57.95%; /* 226 / 390 */
+  --door-h: 65.52%; /* 553 / 844 */
+  background: #efe7d8;
+}
+.gate[data-kind="door"][data-art] .gateInner::before {
+  display: none;
+}
+.doorArtStage {
+  perspective: 1500px;
+  perspective-origin: 50% 60%;
+}
+.doorGlow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 42% 34% at 50% 60%, #fffdf8, #fbf6ec 60%, #efe6d6);
+}
+.doorArtLeaf {
+  position: absolute;
+  inset: 0;
+  transition:
+    transform 2.89s cubic-bezier(0.6, 0.02, 0.2, 1) 0.94s,
+    filter 2.89s ease 0.94s;
+}
+.doorArtL {
+  transform-origin: var(--door-x) 50%;
+}
+.doorArtR {
+  transform-origin: calc(var(--door-x) + var(--door-w)) 50%;
+}
+.gate[data-kind="door"][data-art][data-state="opening"] .doorArtL {
+  transform: rotateY(-104deg);
+  filter: brightness(0.7);
+}
+.gate[data-kind="door"][data-art][data-state="opening"] .doorArtR {
+  transform: rotateY(104deg);
+  filter: brightness(0.7);
+}
+.doorArtLeaf .ribbon {
+  top: 55.9%;
+  height: 40px;
+  margin-top: -20px;
+  right: auto;
+  width: calc(var(--door-w) / 2 + 4px);
+}
+.doorArtL .ribbon {
+  left: var(--door-x);
+}
+.doorArtR .ribbon {
+  left: calc(var(--door-x) + var(--door-w) / 2 - 4px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .doorArtLeaf {
+    transition: none;
+  }
+}
 /* raised mouldings */
 .panelTop,
 .panelBottom {
@@ -1514,12 +1592,12 @@
 }
 .gateTo {
   margin-top: 14px;
-  font-size: 13px;
+  font-size: calc(13px * var(--sg-text, 1));
   color: var(--sg-ink-soft);
 }
 .root[data-lang="fr"] .gateTo {
   font-style: italic;
-  font-size: 15px;
+  font-size: calc(15px * var(--sg-text, 1));
 }
 
 /* ---------- dark paper (Dec 7 2026: Émeraude, Bordeaux, pro events) ---------- */
@@ -1754,7 +1832,7 @@
     0 0 0 5px color-mix(in srgb, var(--sg-paper) 92%, white),
     0 0 0 6px var(--sg-gold-1);
   font-family: var(--sg-fr-display);
-  font-size: 26px;
+  font-size: calc(26px * var(--sg-text, 1));
   letter-spacing: 0.06em;
   color: var(--sg-gold-3);
 }
@@ -1839,6 +1917,24 @@
 }
 .slabR .slabArt {
   transform: scaleX(-1);
+}
+/* the Blender slabs (SignatureStyle.doorArt): each still is the whole screen, the slab shows its own half */
+.slabImg {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: calc(100% / 0.505);
+  max-width: none;
+  object-fit: cover;
+}
+.slabL .slabImg {
+  left: 0;
+}
+.slabR .slabImg {
+  right: 0;
+}
+.gate[data-kind="slide"][data-art] .slab {
+  box-shadow: none;
 }
 .gate[data-kind="slide"][data-state="opening"] .slabL {
   transform: translateX(-102%);
@@ -1976,7 +2072,7 @@
   transition: opacity 0.4s;
 }
 .palPlaque .kicker {
-  font-size: 10px;
+  font-size: calc(10px * var(--sg-text, 1));
   margin: 0;
 }
 .palPlaque .gateNames {
@@ -2021,10 +2117,15 @@
   opacity: 0;
   transform: scaleX(1.08) translateY(24px);
 }
+/* the films end the opening themselves (onEnded): no generic fade at 4.4 s, which cut Fil d'or's 8 s envelope film
+   before the card came out (Mohamed, Dec 15) */
+.gate[data-kind="palace"][data-state="opening"] {
+  animation: none;
+}
+.gate[data-kind="palace"][data-state="opening"][data-fading],
 .gate[data-kind="palace"][data-fading] {
   animation: gateOut 0.6s ease forwards;
 }
-
 
 /* the hall stays behind the first section, fading into the paper */
 .heroHall {
@@ -2159,6 +2260,29 @@
   }
 }
 
+/* Names after the opening: the first name, then "&", then the second, each melting in from a soft blur
+   (as on Far7a's invitation pages). Only with motion on; the h1 itself still fades in with data-rv. */
+:global([data-motion="on"]) .names > span {
+  opacity: 0;
+  filter: blur(10px);
+  transform: translateY(0.18em);
+}
+:global([data-motion="on"]) .names[data-in] > span {
+  animation: nameIn 1.3s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+:global([data-motion="on"]) .names[data-in] > span:nth-child(2) {
+  animation-delay: 0.75s;
+}
+:global([data-motion="on"]) .names[data-in] > span:nth-child(3) {
+  animation-delay: 1.05s;
+}
+@keyframes nameIn {
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
 
 /* ---------------------------------------------------------------- portal: a themed door onto a real place */
 .gate[data-kind="portal"] {
@@ -2329,12 +2453,123 @@
 .gate[data-kind="portal"][data-fading] {
   animation: gateOut 0.9s ease forwards;
 }
+/* portal with light (Sidi Bou, Dec 12): the studded door opens, light floods through and covers everything,
+   then the street clears slowly out of the light while the camera keeps walking forward */
+.gate[data-kind="portal"][data-light] {
+  --door-x: 16.67%; /* 65 / 390 */
+  --door-y: 23.7%; /* 200 / 844 */
+  --door-w: 66.67%; /* 260 / 390 */
+  --door-h: 63.98%; /* 540 / 844 */
+  background: #f2f0eb;
+}
+.gate[data-kind="portal"][data-light] .seal {
+  border-radius: 999px 999px 0 0 / 50% 50% 0 0;
+}
+.gate[data-kind="portal"][data-light] .portalView {
+  transform: none;
+  transform-origin: 50% 62%;
+}
+.portalLight {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: 50% 57%;
+  background: radial-gradient(
+    circle at 50% 57%,
+    rgb(255 252 242 / 0.95) 0,
+    rgb(255 250 236 / 0.8) 24%,
+    rgb(255 246 224 / 0.42) 44%,
+    rgb(255 244 218 / 0) 66%
+  );
+}
+.gate[data-kind="portal"][data-light][data-state="opening"] .portalLeafL {
+  animation: portalSwingL 3.8s cubic-bezier(0.42, 0, 0.3, 1) 0.3s both;
+}
+.gate[data-kind="portal"][data-light][data-state="opening"] .portalLeafR {
+  animation: portalSwingR 3.8s cubic-bezier(0.42, 0, 0.3, 1) 0.3s both;
+}
+.gate[data-kind="portal"][data-light][data-state="opening"] .portalMove {
+  animation: portalLightMove 5.8s linear 0.3s both;
+}
+.gate[data-kind="portal"][data-light][data-state="opening"] .portalLight {
+  animation: portalLightFlood 5.4s ease-in-out 0.7s both;
+}
+.gate[data-kind="portal"][data-light][data-state="opening"] .portalView {
+  animation:
+    portalCam 8.4s cubic-bezier(0.25, 0, 0.45, 1) 0.3s both,
+    portalClear 3.2s cubic-bezier(0.3, 0, 0.3, 1) 3.1s both;
+}
+.gate[data-kind="portal"][data-light][data-state="opening"] .portalVeil {
+  animation: portalVeil 1.4s ease-in-out 6.6s both;
+}
+/* the camera walks up to the door while it opens, then on through the doorway */
+@keyframes portalLightMove {
+  /* moving from the very first frame of the swing, steadily, then on through the doorway */
+  0% {
+    transform: scale(1);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.3, 0.35, 0.6, 0.85);
+  }
+  45% {
+    transform: scale(1.38);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.35, 0.3, 0.7, 1);
+  }
+  80% {
+    transform: scale(2.2);
+    opacity: 1;
+  }
+  to {
+    transform: scale(2.8);
+    opacity: 0;
+  }
+}
+@keyframes portalLightFlood {
+  /* a warm light pours through the doorway and softly veils the place, never a hard white flash */
+  0% {
+    opacity: 0;
+    transform: scale(0.45);
+  }
+  30% {
+    opacity: 0.7;
+    transform: scale(1.1);
+  }
+  52% {
+    opacity: 0.85;
+    transform: scale(2.6);
+  }
+  to {
+    opacity: 0;
+    transform: scale(3);
+  }
+}
+@keyframes portalCam {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.2);
+  }
+}
+@keyframes portalClear {
+  from {
+    filter: brightness(1.4) saturate(0.6) blur(4px);
+  }
+  to {
+    filter: none;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .gate[data-kind="portal"][data-state="opening"] .portalLeafL,
   .gate[data-kind="portal"][data-state="opening"] .portalLeafR,
   .gate[data-kind="portal"][data-state="opening"] .portalMove,
   .gate[data-kind="portal"][data-state="opening"] .portalView,
-  .gate[data-kind="portal"][data-state="opening"] .portalVeil {
+  .gate[data-kind="portal"][data-state="opening"] .portalVeil,
+  .gate[data-kind="portal"][data-state="opening"] .portalLight {
+    animation: none;
+  }
+  .gate[data-kind="portal"][data-light][data-state="opening"] .portalStage * {
     animation: none;
   }
 }
@@ -2360,7 +2595,9 @@
       color-mix(in srgb, var(--sg-ribbon) 92%, white) 44px
     );
   box-shadow: inset 0 0 40px rgb(80 60 30 / 0.12);
-  transition: transform 3.4s cubic-bezier(0.45, 0, 0.2, 1) 0.6s, filter 3.4s 0.6s;
+  transition:
+    transform 3.4s cubic-bezier(0.45, 0, 0.2, 1) 0.6s,
+    filter 3.4s 0.6s;
   will-change: transform;
 }
 .drapeL {
@@ -2439,12 +2676,27 @@
   inset: 0;
   background-color: color-mix(in srgb, var(--sg-paper) 80%, white);
   background-image:
-    linear-gradient(100deg, transparent 20%, rgb(255 255 255 / 0.45) 35%, transparent 50%, rgb(255 255 255 / 0.3) 70%, transparent 85%),
+    linear-gradient(
+      100deg,
+      transparent 20%,
+      rgb(255 255 255 / 0.45) 35%,
+      transparent 50%,
+      rgb(255 255 255 / 0.3) 70%,
+      transparent 85%
+    ),
     radial-gradient(circle, color-mix(in srgb, var(--sg-gold-2) 45%, transparent) 0.9px, transparent 1.3px),
     radial-gradient(circle, color-mix(in srgb, var(--sg-gold-3) 50%, transparent) 0.7px, transparent 1.1px),
     url(/signature/grain.webp);
-  background-size: 100% 100%, 10px 10px, 10px 10px, 384px;
-  background-position: 0 0, 0 0, 5px 5px, 0 0;
+  background-size:
+    100% 100%,
+    10px 10px,
+    10px 10px,
+    384px;
+  background-position:
+    0 0,
+    0 0,
+    5px 5px,
+    0 0;
   background-blend-mode: normal, normal, normal, multiply;
   box-shadow: 0 10px 30px rgb(60 40 30 / 0.18);
   transform-origin: 50% 0;
@@ -2457,8 +2709,10 @@
   inset: auto 0 -1px;
   height: 46px;
   background:
-    radial-gradient(circle at 50% 0, transparent 9px, var(--sg-gold-2) 9.5px 10.5px, transparent 11px) 0 0 / 30px 30px repeat-x,
-    radial-gradient(circle at 50% 0, color-mix(in srgb, var(--sg-paper) 82%, white) 14px, transparent 14.5px) 0 0 / 30px 30px repeat-x;
+    radial-gradient(circle at 50% 0, transparent 9px, var(--sg-gold-2) 9.5px 10.5px, transparent 11px) 0 0 / 30px 30px
+      repeat-x,
+    radial-gradient(circle at 50% 0, color-mix(in srgb, var(--sg-paper) 82%, white) 14px, transparent 14.5px) 0 0 / 30px
+      30px repeat-x;
   transform: translateY(100%);
 }
 .gate[data-kind="veil"][data-state="opening"] .veil {
@@ -2596,7 +2850,7 @@
   margin-top: 12px;
   width: 100%;
   gap: 2px 0;
-  font-size: 15px;
+  font-size: calc(15px * var(--sg-text, 1));
 }
 .calInner .cal span {
   height: 30px;
@@ -2618,4 +2872,1002 @@
   border-radius: 0;
   background: none;
   box-shadow: none;
+}
+
+/* ---------- ritual openings (Dec 10 2026): gold-line door and the book of our story (rituals.module.css) ---------- */
+.gate[data-kind="trace"] .gateInner::before,
+.gate[data-kind="book"] .gateInner::before {
+  background-color: color-mix(in srgb, var(--sg-paper) 88%, var(--sg-gold-3));
+  background-image: url(/signature/grain.webp);
+  background-size: 384px;
+  background-blend-mode: multiply;
+  transition: opacity 1s 3.6s;
+}
+.gate[data-kind="trace"] .gateTop,
+.gate[data-kind="book"] .gateTop {
+  top: 7%;
+}
+.gate[data-kind="trace"] .gateHint,
+.gate[data-kind="book"] .gateHint {
+  top: auto;
+  bottom: calc(max(1.5rem, env(safe-area-inset-bottom)) + 48px);
+}
+.gate[data-kind="trace"] .gateHint {
+  opacity: 0;
+  animation:
+    fadeHint 0.8s ease 3s forwards,
+    breathe 2.4s ease-in-out 3.8s infinite;
+}
+@keyframes fadeHint {
+  to {
+    opacity: 1;
+  }
+}
+.gate[data-kind="trace"] .envHalfL .flora,
+.gate[data-kind="trace"] .envHalfR .flora,
+.gate[data-kind="book"] .envHalfL .flora,
+.gate[data-kind="book"] .envHalfR .flora {
+  z-index: 4;
+}
+.gate[data-kind="trace"][data-state="opening"] .envHalfL,
+.gate[data-kind="trace"][data-state="opening"] .envHalfR,
+.gate[data-kind="book"][data-state="opening"] .envHalfL,
+.gate[data-kind="book"][data-state="opening"] .envHalfR {
+  opacity: 0;
+  transition: opacity 1.2s 0.6s;
+}
+.gate[data-kind="trace"] .envHalfL,
+.gate[data-kind="trace"] .envHalfR,
+.gate[data-kind="book"] .envHalfL,
+.gate[data-kind="book"] .envHalfR {
+  pointer-events: none;
+}
+.gate[data-kind="trace"][data-state="opening"] .gateHint {
+  animation: none;
+  opacity: 0;
+}
+
+/* ---------- gold lines that draw themselves (Dec 10 2026, after Far7a's "trait d'or"): ornaments, harqus
+   bands and the calendar frame trace in when they scroll into view ---------- */
+.harqus {
+  width: min(300px, 80%);
+  height: 22px;
+}
+[data-motion="on"] .orn path,
+[data-motion="on"] .calLine,
+[data-motion="on"] .calLine2 {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 2.2s cubic-bezier(0.45, 0, 0.25, 1) 0.2s;
+}
+[data-motion="on"] .calLine2 {
+  transition-delay: 0.6s;
+}
+[data-motion="on"] .orn[data-in] path,
+[data-motion="on"] [data-in] .calLine,
+[data-motion="on"] [data-in] .calLine2 {
+  stroke-dashoffset: 0;
+}
+[data-motion="on"] .harqus .hdot {
+  opacity: 0;
+  transition: opacity 0.4s 1.4s;
+}
+[data-motion="on"] .harqus[data-in] .hdot {
+  opacity: 1;
+}
+
+/* ---------- date to scratch, calendar buttons, good to know, replay (Dec 10 2026) ---------- */
+.scratch {
+  position: relative;
+  margin: 26px auto 0;
+  max-width: 330px;
+  padding: 4px 0 10px;
+}
+.scratch .dateline {
+  margin-top: 0;
+}
+.scratchFoil {
+  position: absolute;
+  inset: -6px -8px;
+  width: calc(100% + 16px);
+  height: calc(100% + 12px);
+  border-radius: 14px;
+  touch-action: none;
+  cursor: grab;
+  box-shadow: 0 6px 16px -6px rgb(80 60 25 / 0.35);
+  transition: opacity 0.8s ease;
+}
+.scratch[data-state="clearing"] .scratchFoil {
+  opacity: 0;
+  pointer-events: none;
+}
+.calButtons {
+  margin-top: 26px;
+}
+.calButtons .btn {
+  min-height: 44px;
+  padding: 9px 16px;
+  font-size: calc(13px * var(--sg-text, 1));
+}
+.notice {
+  padding-top: 56px;
+  padding-bottom: 6px;
+}
+.noticeText {
+  position: relative;
+  margin: 10px auto 0;
+  max-width: 300px;
+  padding: 18px 22px;
+  font-size: calc(15.5px * var(--sg-text, 1));
+  line-height: 1.7;
+  white-space: pre-line;
+  border-block: 1px solid color-mix(in srgb, var(--sg-gold-2) 55%, transparent);
+}
+.replay {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 26px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--sg-gold-2) 50%, transparent);
+  background: transparent;
+  color: var(--sg-ink-soft);
+  font: inherit;
+  font-size: calc(13px * var(--sg-text, 1));
+  cursor: pointer;
+}
+.replay svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* ---------- design pass (Dec 10 2026, tasteskill checks that fit an invitation): every tap target 44px, small
+   gold labels readable on dark paper ---------- */
+.langSwitch::after {
+  content: "";
+  position: absolute;
+  inset: -8px -4px;
+}
+.root :global(.inv-eyebrow) {
+  color: var(--sg-gold-1);
+}
+.root[data-tone="dark"] .eyebrow,
+.root[data-tone="dark"] :global(.inv-eyebrow) {
+  color: var(--sg-gold-2);
+}
+
+/* ---------- Far7a ideas, Dec 10 2026: theme emblem ---------- */
+.emblem {
+  width: 46px;
+  height: 46px;
+  margin: 6px auto 18px;
+  color: var(--sg-gold-2);
+  filter: drop-shadow(0 1px 0 color-mix(in srgb, var(--sg-gold-3) 50%, transparent));
+}
+/* ---------- reveal screen (Dec 11 2026, after Far7a): the theme's scene full bleed, an arched card on top with
+   the icon, families, invitation line, the names large and the date; the verse follows in its own section ---------- */
+.hero[data-reveal] {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100svh;
+  padding: 84px 34px 70px;
+}
+/* the template's flowers frame the card: they sit over its corners */
+.hero[data-reveal] > .flora {
+  z-index: 3;
+}
+.revealBg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  pointer-events: none;
+  /* the scene melts into the paper at the bottom, so the next section follows without a cut */
+  mask-image: linear-gradient(to bottom, black 78%, transparent 100%);
+}
+.revealCard {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 318px);
+  margin: 0 auto;
+  padding: 46px 18px 28px;
+  border-radius: 176px 176px 16px 16px / 150px 150px 16px 16px;
+  background: color-mix(in srgb, var(--sg-paper) 90%, transparent);
+  backdrop-filter: blur(14px) saturate(1.1);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+  border: 1px solid color-mix(in srgb, var(--sg-gold-2) 70%, transparent);
+  box-shadow:
+    0 30px 60px -30px rgb(40 30 15 / 0.45),
+    inset 0 0 0 6px color-mix(in srgb, var(--sg-paper) 40%, transparent),
+    inset 0 0 0 7px color-mix(in srgb, var(--sg-gold-2) 45%, transparent);
+}
+.hero[data-reveal="dark"] .revealCard {
+  background: color-mix(in srgb, var(--sg-paper) 80%, transparent);
+  box-shadow:
+    0 30px 60px -24px rgb(0 0 0 / 0.7),
+    inset 0 0 0 6px color-mix(in srgb, var(--sg-paper) 30%, transparent),
+    inset 0 0 0 7px color-mix(in srgb, var(--sg-gold-2) 55%, transparent);
+}
+.revealCard .emblem {
+  margin: 0 auto 8px;
+}
+.revealCard .bism {
+  font-size: calc(22px * var(--sg-text, 1));
+}
+.revealCard .inviteLine {
+  font-size: calc(15px * var(--sg-text, 1));
+}
+.revealFamilies {
+  margin-top: 10px;
+  font-size: calc(13px * var(--sg-text, 1));
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--sg-ink-soft);
+}
+.root[data-lang="ar"] .revealFamilies {
+  font-size: calc(17px * var(--sg-text, 1));
+  letter-spacing: 0;
+}
+.revealCard .inviteLine {
+  margin-top: 6px;
+}
+.revealCard .names {
+  margin-top: 12px;
+}
+.revealCard .names .n {
+  font-size: calc(clamp(48px, 15vw, 64px) * var(--sg-scale, 1));
+}
+.revealCard .dateline {
+  margin-top: 14px;
+}
+.verseSection {
+  padding-top: 64px;
+  padding-bottom: 24px;
+}
+.revealCard .scratch {
+  margin-top: 16px;
+  max-width: 100%;
+}
+/* the card is itself the arch: no second arch around the names inside it */
+.root[data-arch] .revealCard .names {
+  max-width: none;
+  margin: 12px auto 0;
+  padding: 0;
+}
+.root[data-arch] .revealCard .names::before,
+.root[data-arch] .revealCard .names::after {
+  display: none;
+}
+/* over a photograph the card is more opaque, so the gold names keep their contrast */
+.revealBg ~ .revealCard {
+  background: var(--sg-paper) url(/signature/grain.webp) 0 0 / 320px;
+  background-blend-mode: multiply;
+}
+
+/* gold line scenes behind the reveal card (Fil d'or's doorway, Nuit du henné's lace) */
+.revealArt {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--sg-gold-2);
+  pointer-events: none;
+  z-index: 0;
+}
+.revealArt[data-kind="harqus"] {
+  color: color-mix(in srgb, var(--sg-foil-2, var(--sg-gold-2)) 85%, var(--sg-ink));
+  opacity: 0.75;
+}
+[data-motion="on"] .revealArt path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 2.4s cubic-bezier(0.45, 0, 0.25, 1) calc(var(--d, 0s) + 0.3s);
+}
+[data-motion="on"] .revealArt[data-in] path {
+  stroke-dashoffset: 0;
+}
+[data-motion="on"] .revealArt .revealDot {
+  opacity: 0;
+  transition: opacity 0.5s calc(var(--d, 0s) + 0.6s);
+}
+[data-motion="on"] .revealArt[data-in] .revealDot {
+  opacity: 1;
+}
+/* a watercolour scene shown at full strength behind the card (Djerba) */
+.heroScene[data-strong] {
+  inset: 0;
+  height: auto;
+  background-size: cover;
+  background-position: 50% 20%;
+  mask-image: linear-gradient(to bottom, black 70%, transparent 100%);
+}
+
+/* ---------- photographic templates (Dec 13 2026, realism brief) ---------- */
+/* Three depth layers, as a photographed piece of stationery: a blurred photo behind everything, cotton-paper panels
+   with deckled edges and a soft shadow (light from the top left), sharp photographic flowers over their edges. */
+/* Mohamed (Dec 13): the text of the drawn templates reads small next to the photographic ones, whose panels
+   frame it tighter: body and secondary text is 20% larger there. Titles keep their sizes. */
+.root:not([data-real="photo"]) {
+  --sg-text: 1.2;
+}
+.root[data-real] {
+  background: color-mix(in srgb, var(--sg-paper) 84%, var(--sg-ink));
+}
+.realBg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  /* without a photo (realism preview of the drawn templates): a linen table in the paper's own colour, lit from the top left */
+  background-image:
+    radial-gradient(130% 70% at 15% 0%, color-mix(in srgb, var(--sg-paper) 70%, white), transparent 70%),
+    linear-gradient(170deg, color-mix(in srgb, var(--sg-paper) 88%, var(--sg-ink)), color-mix(in srgb, var(--sg-paper) 80%, var(--sg-ink)));
+  background-size: cover;
+  background-position: center;
+  pointer-events: none;
+}
+.realBg::after {
+  /* faint grain so the blur still reads as a photo */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url(/signature/grain.webp);
+  background-size: 384px;
+  mix-blend-mode: multiply;
+  opacity: 0.5;
+}
+.root[data-real] .page {
+  z-index: 1;
+  padding-bottom: 40px;
+}
+.root[data-real] .page > :is(section:not([data-print]), header[data-intro], .answer, .closing) {
+  isolation: isolate;
+  margin: 30px 14px 0;
+  padding: 52px 26px 46px;
+  rotate: -0.5deg;
+}
+.root[data-real] .page > :is(section:not([data-print]), header[data-intro], .answer, .closing):nth-child(even) {
+  rotate: 0.45deg;
+}
+.root[data-real] .page > :is(section:not([data-print]), header[data-intro], .answer, .closing)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: #f5efe5;
+  background-blend-mode: normal;
+  background-image:
+    radial-gradient(120% 90% at 18% 0%, rgb(255 255 255 / 0.4), transparent 60%),
+    linear-gradient(170deg, transparent 70%, rgb(120 90 70 / 0.05)),
+    var(--real-paper);
+  background-size:
+    100% 100%,
+    100% 100%,
+    380px 190px;
+  -webkit-mask-image:
+    url(/signature/real/paper/deckle-top.png), url(/signature/real/paper/deckle-bottom.png),
+    url(/signature/real/paper/deckle-left.png), url(/signature/real/paper/deckle-right.png), linear-gradient(#000, #000);
+  mask-image:
+    url(/signature/real/paper/deckle-top.png), url(/signature/real/paper/deckle-bottom.png),
+    url(/signature/real/paper/deckle-left.png), url(/signature/real/paper/deckle-right.png), linear-gradient(#000, #000);
+  -webkit-mask-size:
+    100% 12px,
+    100% 12px,
+    12px 100%,
+    12px 100%,
+    calc(100% - 22px) calc(100% - 22px);
+  mask-size:
+    100% 12px,
+    100% 12px,
+    12px 100%,
+    12px 100%,
+    calc(100% - 22px) calc(100% - 22px);
+  -webkit-mask-position: top, bottom, left, right, center;
+  mask-position: top, bottom, left, right, center;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+.root[data-real] .page > :is(section:not([data-print]), header[data-intro], .answer, .closing)::after {
+  /* contact shadow: the card lies on the cloth, light from the top left */
+  content: "";
+  position: absolute;
+  inset: 16px 9px -6px 15px;
+  z-index: -2;
+  border-radius: 6px;
+  background: rgb(58 34 28 / 0.32);
+  filter: blur(9px);
+}
+/* drawn templates with the realism layer: the sheets are cut from the template's own paper colour (dark paper on
+   Émeraude and Bordeaux), the cotton texture multiplied over it */
+.root[data-real="drawn"] .page > :is(section:not([data-print]), header[data-intro], .answer, .closing)::before {
+  background-color: var(--sg-paper);
+  background-blend-mode: normal, normal, multiply;
+}
+.root[data-real] header[data-intro] {
+  min-height: 0;
+  padding-top: 56px;
+  padding-bottom: 50px;
+}
+.root[data-real] .closing {
+  margin-bottom: 30px;
+  padding-bottom: 120px;
+}
+.root[data-real] .flora img {
+  filter: drop-shadow(4px 7px 7px rgb(50 22 20 / 0.32));
+}
+
+/* first screen: the open object, the names printed on its card */
+.objectHero {
+  position: relative;
+  height: 100svh;
+  min-height: 560px;
+  padding: 0;
+  overflow: hidden;
+}
+.velGate {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+}
+.velStage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+  background: #e7dfd2;
+}
+.velBox {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  height: max(100cqh, calc(100cqw * 2720 / 1536));
+  aspect-ratio: 1536 / 2720;
+  translate: -50% -50%;
+  container-type: inline-size;
+}
+.velClosed,
+.velOpen {
+  position: absolute;
+  inset: 0;
+}
+.velClosed > img:first-child,
+.velOpen > img:first-child {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.velSealL,
+.velSealR {
+  position: absolute;
+  left: 42.97%;
+  top: 47.06%;
+  width: 16.41%;
+  filter: drop-shadow(0.3cqw 0.6cqw 0.6cqw rgb(30 5 10 / 0.45));
+}
+.velCard {
+  position: absolute;
+  left: 19.01%;
+  top: 29.41%;
+  width: 61.46%;
+  height: 43.38%;
+  filter: drop-shadow(0 -0.3cqw 0.9cqw rgb(40 8 14 / 0.4));
+}
+.velCard > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.velPocket {
+  position: absolute;
+  left: 9.766%;
+  top: 36.76%;
+  width: 80.08%;
+  height: 41.91%;
+  filter: drop-shadow(0 -0.4cqw 1.1cqw rgb(30 4 10 / 0.5));
+}
+/* what is printed on the card, in the band above the velvet pocket once the card has risen */
+.velPrint {
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  top: 9%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  color: #4a1622;
+}
+.velKicker {
+  font-size: 2.9cqw;
+  letter-spacing: 0.08em;
+  color: #7a4a3a;
+}
+.root[data-lang="fr"] .velKicker {
+  font-family: var(--sg-fr-text);
+  font-style: italic;
+}
+.velNames {
+  margin-top: 1.6cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: var(--sg-ar-display);
+  font-weight: var(--sg-ar-weight, 700);
+  font-size: calc(9cqw * var(--sg-scale, 1));
+  line-height: 1.25;
+}
+.root[data-lang="fr"] .velNames {
+  font-family: var(--sg-fr-display);
+  font-weight: 400;
+  font-size: calc(10.5cqw * var(--sg-scale, 1));
+  line-height: 1.05;
+}
+.velNames .foil {
+  padding: 0 0.12em 0.12em;
+}
+.velAmp {
+  font-size: 0.5em;
+  color: #8a5a3c;
+}
+.velDate {
+  margin-top: 2.4cqw;
+  padding-top: 2cqw;
+  border-top: 1px solid rgb(122 74 58 / 0.35);
+  font-size: 3.2cqw;
+  letter-spacing: 0.04em;
+}
+.root[data-lang="fr"] .velDate {
+  font-family: var(--sg-fr-text);
+  text-transform: uppercase;
+  font-size: 2.7cqw;
+  letter-spacing: 0.18em;
+}
+.velPlace {
+  margin-top: 0.8cqw;
+  font-size: 2.9cqw;
+  color: #7a4a3a;
+}
+
+/* closed: the open layers wait under the closed photo */
+.velStage[data-phase="closed"] .velOpen {
+  opacity: 0;
+}
+.velStage[data-phase="open"] .velOpen {
+  transform: scale(1.05);
+  transform-origin: 50% 42%;
+}
+.velStage[data-phase="open"] .velCard {
+  translate: 0 -23.7%;
+}
+/* opening, ~8 s: the camera pushes in on the seal from the first frame, the seal cracks, the envelope dissolves
+   to its open state and the card rises out of the pocket */
+.velStage[data-phase="opening"] .velClosed {
+  transform-origin: 51.2% 51.7%;
+  animation: velPush 3.7s cubic-bezier(0.45, 0, 0.6, 1) forwards;
+}
+.velStage[data-phase="opening"] .velSealL {
+  animation: velSealL 3.4s cubic-bezier(0.3, 0, 0.5, 1) forwards;
+}
+.velStage[data-phase="opening"] .velSealR {
+  animation: velSealR 3.4s cubic-bezier(0.3, 0, 0.5, 1) forwards;
+}
+.velStage[data-phase="opening"] .velOpen {
+  transform-origin: 50% 42%;
+  animation: velOpen 8.2s cubic-bezier(0.4, 0, 0.3, 1) forwards;
+}
+.velStage[data-phase="opening"] .velCard {
+  animation: velRise 8.2s cubic-bezier(0.45, 0, 0.25, 1) forwards;
+}
+@keyframes velPush {
+  0% {
+    transform: scale(1);
+  }
+  72% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.34);
+    opacity: 0;
+  }
+}
+@keyframes velSealL {
+  0%,
+  14% {
+    transform: none;
+  }
+  18% {
+    transform: translate(-1.5%, 0) rotate(-2deg);
+  }
+  62% {
+    transform: translate(-46%, 22%) rotate(-26deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-70%, 52%) rotate(-38deg);
+    opacity: 0;
+  }
+}
+@keyframes velSealR {
+  0%,
+  14% {
+    transform: none;
+  }
+  18% {
+    transform: translate(1.5%, 0) rotate(2deg);
+  }
+  62% {
+    transform: translate(44%, 26%) rotate(24deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(68%, 56%) rotate(34deg);
+    opacity: 0;
+  }
+}
+@keyframes velOpen {
+  0%,
+  30% {
+    opacity: 0;
+    transform: scale(1);
+  }
+  46% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+@keyframes velRise {
+  0%,
+  44% {
+    translate: 0 0;
+  }
+  92%,
+  100% {
+    translate: 0 -23.7%;
+  }
+}
+
+/* the couple's print: a real photo print with a cream border, tilted, its shadow on the cloth */
+.printSection {
+  padding: 46px 0 20px;
+}
+.print {
+  position: relative;
+  z-index: 0;
+  width: 74%;
+  margin: 0 auto;
+  padding: 12px 12px 44px;
+  background: #f7f2e9 var(--real-paper);
+  background-size: 380px 190px;
+  rotate: -3deg;
+  box-shadow:
+    0 1px 1px rgb(0 0 0 / 0.08),
+    6px 12px 22px rgb(50 26 20 / 0.32),
+    2px 3px 6px rgb(50 26 20 / 0.18);
+}
+.print img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  filter: contrast(1.02) saturate(0.95) sepia(0.06);
+}
+
+/* the velvet opening moves its own camera and ends on the page's first screen: no walk-in, no early fade */
+.gate:is([data-kind="velvet"], [data-kind="frame"], [data-kind="vellum"])[data-state="opening"] {
+  animation: none;
+}
+
+/* ---- Cadre de musée: gilt frame on a gallery wall (FrameScene) ---- */
+.frmStage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+  background: #dcdcda;
+}
+.frmBox {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  height: max(100cqh, calc(100cqw * 2900 / 1536));
+  aspect-ratio: 1536 / 2900;
+  translate: -50% -50%;
+  container-type: inline-size;
+  transform-origin: 50% 49.2%;
+}
+.frmFrame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+/* the mat behind the frame's window: ivory cotton board, lit from the top left, the frame's lip casting a shadow */
+.frmWindow {
+  position: absolute;
+  left: 22.1%;
+  top: 29.1%;
+  width: 55.4%;
+  height: 40.3%;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 28% 18%, rgb(255 253 248 / 0.9), transparent 70%),
+    var(--real-paper, none) center / 60cqw auto,
+    #efe9dd;
+  box-shadow:
+    inset 1.6cqw 1.9cqw 2.2cqw rgb(70 48 16 / 0.38),
+    inset -0.6cqw -0.6cqw 1.2cqw rgb(70 48 16 / 0.18);
+}
+.frmCard {
+  position: absolute;
+  inset: 12% 10%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--sg-ink);
+}
+.frmCard .velKicker {
+  color: var(--sg-ink-soft);
+}
+.frmCard .velAmp {
+  color: var(--sg-gold-2);
+}
+.frmCard .velNames {
+  font-size: calc(8cqw * var(--sg-scale, 1));
+}
+.root[data-lang="fr"] .frmCard .velNames {
+  font-size: calc(9.4cqw * var(--sg-scale, 1));
+}
+/* the couple's print, behind a bevelled window cut in the mat */
+.frmPhoto {
+  position: absolute;
+  inset: 9.5% 10%;
+  background: #efe9dd;
+  box-shadow:
+    0 0 0 0.35cqw #f8f4ec,
+    0 0 0 0.5cqw rgb(150 130 100 / 0.35),
+    inset 0.5cqw 0.6cqw 1cqw rgb(40 30 10 / 0.3);
+}
+.frmPhoto > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: sepia(0.18) contrast(0.96) brightness(1.02);
+  mix-blend-mode: multiply;
+}
+/* brass museum plaque, screwed to the wall under the frame */
+.frmPlaque {
+  position: absolute;
+  left: 25%;
+  width: 50%;
+  top: 78.4%;
+  padding: 2cqw 3.4cqw 1.9cqw;
+  border-radius: 0.4cqw;
+  text-align: center;
+  color: #3a2a12;
+  background:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.06) 0 1px, rgb(0 0 0 / 0.04) 1px 3px),
+    linear-gradient(160deg, #e9d29a 0%, #c9a55d 35%, #b38c45 55%, #d9bd7c 75%, #a8803c 100%);
+  box-shadow:
+    inset 0 0.25cqw 0.3cqw rgb(255 247 220 / 0.7),
+    inset 0 -0.3cqw 0.4cqw rgb(80 55 15 / 0.45),
+    0.5cqw 0.8cqw 1cqw rgb(40 30 10 / 0.35),
+    0.15cqw 0.2cqw 0.2cqw rgb(40 30 10 / 0.3);
+}
+.frmPlaque::before,
+.frmPlaque::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 1cqw;
+  height: 1cqw;
+  translate: 0 -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f5e3b0, #8a6a2e 70%);
+  box-shadow: 0 0.1cqw 0.15cqw rgb(40 30 10 / 0.5);
+}
+.frmPlaque::before {
+  left: 1.2cqw;
+}
+.frmPlaque::after {
+  right: 1.2cqw;
+}
+.frmPlaqueDate,
+.frmPlaquePlace {
+  text-shadow: 0 0.12cqw 0 rgb(255 240 200 / 0.55);
+}
+.frmPlaqueDate {
+  font-size: 3.4cqw;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+.root[data-lang="fr"] .frmPlaqueDate {
+  font-family: var(--sg-fr-text);
+  text-transform: uppercase;
+  font-size: 2.7cqw;
+  letter-spacing: 0.16em;
+}
+.frmPlaquePlace {
+  margin-top: 0.6cqw;
+  font-size: 3cqw;
+  opacity: 0.85;
+}
+.frmStage[data-phase="closed"] .frmPlaque {
+  opacity: 0;
+}
+.frmStage[data-phase="opening"] .frmBox {
+  animation: frmWalk 7.4s cubic-bezier(0.45, 0.05, 0.35, 1) both;
+}
+.frmStage[data-phase="opening"] .frmPhoto {
+  animation: frmFade 7.4s ease both;
+}
+.frmStage[data-phase="opening"] .frmPlaque {
+  animation: frmPlaque 7.4s ease both;
+}
+@keyframes frmWalk {
+  0% {
+    scale: 1;
+  }
+  42%,
+  60% {
+    scale: 1.62;
+  }
+  100% {
+    scale: 1;
+  }
+}
+@keyframes frmFade {
+  0%,
+  40% {
+    opacity: 1;
+    filter: blur(0);
+  }
+  60%,
+  100% {
+    opacity: 0;
+    filter: blur(0.6cqw);
+  }
+}
+@keyframes frmPlaque {
+  0%,
+  72% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .frmStage[data-phase="opening"] :is(.frmBox, .frmPhoto, .frmPlaque) {
+    animation-duration: 0.01s;
+  }
+}
+/* the hint sits on the wall under the frame, where the plaque will be */
+.gate[data-kind="frame"] .gateHint {
+  top: auto;
+  bottom: max(96px, calc(50% - 50cqh + 15%));
+}
+/* the kicker crosses the peony at the top of the velvet photo: a halo of paper keeps it legible */
+.gate[data-kind="velvet"] .kicker {
+  text-shadow:
+    0 0 10px #f4eee3,
+    0 0 4px #f4eee3;
+}
+
+/* ---- flat-lay card under vellum (VellumScene: Marbre et feuille d'or) ---- */
+.vlmBox {
+  transform-origin: 50% 48%;
+}
+.vlmScene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.vlmPrint {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--sg-ink);
+  /* ink pressed into cotton: a touch of multiply so the paper grain shows through */
+  mix-blend-mode: multiply;
+}
+.vlmPrint .velKicker {
+  color: var(--sg-ink-soft);
+}
+.vlmPrint .velAmp {
+  color: var(--sg-gold-2);
+}
+.vlmPrint .velDate {
+  border-top-color: color-mix(in srgb, var(--sg-gold-2) 45%, transparent);
+}
+.vlmPrint .velPlace {
+  color: var(--sg-ink-soft);
+}
+/* vellum: translucent drafting paper over the card, a little larger and askew, sealed in the middle */
+.vlmSheet {
+  position: absolute;
+  margin: -4% -5%;
+  padding: 4% 5%;
+  box-sizing: content-box;
+  rotate: -1.6deg;
+  background:
+    radial-gradient(120% 80% at 25% 10%, rgb(255 255 255 / 0.55), transparent 60%),
+    rgb(246 245 241 / 0.66);
+  backdrop-filter: blur(1.6px) saturate(0.85);
+  box-shadow:
+    0.6cqw 0.9cqw 1.6cqw rgb(60 55 45 / 0.16),
+    inset 0 0 0 1px rgb(255 255 255 / 0.5);
+}
+.velStage[data-phase="opening"] .vlmBox {
+  animation: vlmCam 7.6s cubic-bezier(0.45, 0.05, 0.35, 1) both;
+}
+.velStage[data-phase="opening"] .vlmSheet {
+  animation: vlmSheet 7.6s cubic-bezier(0.5, 0, 0.3, 1) both;
+}
+@keyframes vlmCam {
+  0% {
+    scale: 1;
+  }
+  30%,
+  44% {
+    scale: 1.22;
+  }
+  100% {
+    scale: 1;
+  }
+}
+@keyframes vlmSheet {
+  0%,
+  30% {
+    translate: 0 0;
+    rotate: -1.6deg;
+    opacity: 1;
+  }
+  72%,
+  100% {
+    translate: 6% -135%;
+    rotate: -7deg;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .velStage[data-phase="opening"] :is(.vlmBox, .vlmSheet) {
+    animation-duration: 0.01s;
+  }
+}
+
+/* ---------- readable text over the photo flowers (Dec 16 2026, Mohamed: "images overlap text, some texts are
+   hidden"). The photo cut-outs are denser than the old watercolours: text always sits above them with a soft paper
+   halo, the countdown clears the calendar's corner flowers, and the closing sheet keeps its flowers under the text. */
+.root[data-real] .page .flora {
+  z-index: 0;
+}
+.root[data-real] .page :is(h1, h2, h3, p, .count, .replay, .made) {
+  position: relative;
+  z-index: 2;
+}
+.root[data-real] .page :is(h1, h2, h3, p, .count):not(.foil, :has(.foil)) {
+  text-shadow:
+    0 0 6px var(--sg-paper),
+    0 0 14px var(--sg-paper);
+}
+.root[data-real] .page :is(h1, h2, h3, p).foil {
+  filter: drop-shadow(0 0 5px var(--sg-paper));
+}
+.root[data-real] .count {
+  margin-top: 96px;
+}
+.root[data-real="drawn"] .page > footer.closing.closing {
+  padding-bottom: 290px;
 }

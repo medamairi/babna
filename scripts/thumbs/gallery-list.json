@@ -1,0 +1,122 @@
+[
+  {
+    "code": "SG1",
+    "slug": "roses-blanches",
+    "palettes": 3
+  },
+  {
+    "code": "SG2",
+    "slug": "magnolia",
+    "palettes": 3
+  },
+  {
+    "code": "SG3",
+    "slug": "fleur-doranger",
+    "palettes": 3
+  },
+  {
+    "code": "SG4",
+    "slug": "pivoine",
+    "palettes": 3
+  },
+  {
+    "code": "SG5",
+    "slug": "jasmin",
+    "palettes": 3
+  },
+  {
+    "code": "SG8",
+    "slug": "horizon",
+    "palettes": 1
+  },
+  {
+    "code": "SG9",
+    "slug": "gala",
+    "palettes": 1
+  },
+  {
+    "code": "SG10",
+    "slug": "emeraude",
+    "palettes": 3
+  },
+  {
+    "code": "SG11",
+    "slug": "bordeaux",
+    "palettes": 1
+  },
+  {
+    "code": "SG12",
+    "slug": "rose-rouge",
+    "palettes": 1
+  },
+  {
+    "code": "SG13",
+    "slug": "palais",
+    "palettes": 3
+  },
+  {
+    "code": "SG14",
+    "slug": "sidi-bou",
+    "palettes": 1
+  },
+  {
+    "code": "SG15",
+    "slug": "djerba-ile",
+    "palettes": 1
+  },
+  {
+    "code": "SG16",
+    "slug": "sahara-oasis",
+    "palettes": 1
+  },
+  {
+    "code": "SG17",
+    "slug": "dar-medina",
+    "palettes": 1
+  },
+  {
+    "code": "SG20",
+    "slug": "nuit-du-henne",
+    "palettes": 3
+  },
+  {
+    "code": "SG22",
+    "slug": "ecrin",
+    "palettes": 3
+  },
+  {
+    "code": "SG25",
+    "slug": "velours",
+    "palettes": 1
+  },
+  {
+    "code": "SG26",
+    "slug": "cadre-de-musee",
+    "palettes": 1
+  },
+  {
+    "code": "SG27",
+    "slug": "marbre-et-or",
+    "palettes": 1
+  },
+  {
+    "code": "SG28",
+    "slug": "cote-italienne",
+    "palettes": 1
+  },
+  {
+    "code": "SG29",
+    "slug": "porcelaine-bleue",
+    "palettes": 1
+  },
+  {
+    "code": "SG30",
+    "slug": "boheme",
+    "palettes": 1
+  },
+  {
+    "code": "SG31",
+    "slug": "jardin-sous-verre",
+    "palettes": 1
+  }
+]

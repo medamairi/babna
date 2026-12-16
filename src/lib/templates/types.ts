@@ -56,7 +56,7 @@ export interface SignatureVariant {
  * template", after ChungDoi's Qasr gold cartouche with flowers in its corners). `flora` sits on the frame itself.
  */
 export interface CalendarFrame {
-  kind: "cartouche" | "arch" | "round" | "deco";
+  kind: "cartouche" | "arch" | "round" | "deco" | "harqus";
   flora?: FloraPiece[];
 }
 
@@ -65,6 +65,36 @@ export interface SignatureStyle {
   bareDoor?: boolean;
   /** Palace templates whose film ends on plain light: no faded hall behind the hero. */
   noHallHero?: boolean;
+  /** What the tap hint names when it is not the gate's usual object (Fil d'or's film opens an envelope). */
+  tapHint?: "envelope";
+  /** Reveal screen (Dec 11 2026, after Far7a's pages): the first screen after the opening is the theme's scene
+   *  full bleed with an arched card holding the icon, the invitation line, the names large and the date; the
+   *  verse follows below. `bg` is an image path (none: the template's own flowers frame the card), `pos` its
+   *  background-position, `tone` the card (light ivory or dark). */
+  reveal?: {
+    bg?: string;
+    pos?: string;
+    card?: "light" | "dark";
+    /** A scene drawn in gold line behind the card (RevealArt). */
+    art?: "door" | "harqus";
+    /** Strength of the template's watercolour scene behind the card (default: its faint page opacity). */
+    sceneOpacity?: number;
+  };
+  /** Small gold line icon above the invitation text that names the theme. */
+  emblem?:
+    | "rose"
+    | "rings"
+    | "blossom"
+    | "heart"
+    | "star8"
+    | "crown"
+    | "key"
+    | "cage"
+    | "fish"
+    | "moon"
+    | "door";
+  /** Metal of the scratch-to-reveal foil (dark, mid, light), when it should not be the template's gold. */
+  foil?: [string, string, string];
   /** Frame around the month grid; none = the plain grid. */
   calFrame?: CalendarFrame;
   paper: string;
@@ -120,7 +150,23 @@ export interface SignatureStyle {
   /** Gold arch drawn around the names, as on a framed stationery card. */
   arch?: boolean;
   /** Opening: gatefold card with ribbon (default) or an envelope whose flap is sealed. */
-  gate?: "gatefold" | "envelope" | "door" | "badge" | "slide" | "palace" | "portal" | "curtain" | "veil" | "bloom" | "none";
+  gate?:
+    | "gatefold"
+    | "envelope"
+    | "door"
+    | "badge"
+    | "slide"
+    | "palace"
+    | "portal"
+    | "curtain"
+    | "veil"
+    | "bloom"
+    | "trace"
+    | "velvet"
+    | "frame"
+    | "vellum"
+    | "film"
+    | "none";
   /** Rendered entrance (public/signature/<folder>/hall, door-l, door-r, frame .webp) for the palace gate. */
   palace?: string;
   /**
@@ -129,6 +175,35 @@ export interface SignatureStyle {
    * view.webp (the place seen through the door, also the hero's background).
    */
   portal?: string;
+  /** Portal opening where light floods through the doorway, then the place clears while the camera moves on (Sidi Bou, Dec 12). The folder also holds front.webp (flowers over the leaves). */
+  portalLight?: boolean;
+  /** gate "door": the door modelled in Blender instead of CSS, a folder of full-frame stills (facade, door-l,
+   * door-r; the doorway at the place given by the gate's --door-* variables). The satin ribbon and bow stay CSS. */
+  doorArt?: string;
+  /**
+   * Where the doorway sits in the 390 x 844 stage of a photographed door (doorArt or portal stills), in percent:
+   * [left, top, width, height]. The leaves hinge on its sides. Left out: the modelled door's own box.
+   */
+  doorBox?: [number, number, number, number];
+  /**
+   * Photographic templates (Dec 13 2026, realism brief after Inviteness and ChungDoi): the page is built in three
+   * depth layers like a photographed piece of stationery. `bg` is a blurred photo behind everything, `paper` the
+   * texture of the content panels (thick cotton paper with deckled edges and a soft shadow), `object` the folder
+   * of the photographed object the invitation comes out of (public/signature/real/<name>: closed, seal-l, seal-r,
+   * open, card, pocket), whose open state with the names on the card is also the first screen.
+   */
+  real?: {
+    /** Blurred photo behind the page; without it, a linen tone in the paper colour. */
+    bg?: string;
+    paper: string;
+    /** Vellum gate: printable area of the card in the flat-lay photo, percent of it (left, top, width, height). */
+    area?: [number, number, number, number];
+    object?: string;
+    /** Sample print of the couple shown in the demo (the host's first gallery photo replaces it). */
+    photo?: string;
+  };
+  /** Section ornaments: the default gold flourish, or a band of harqus (henna line patterns) that draws itself. */
+  ornament?: "flourish" | "harqus";
   /** Art-deco gold corners (pro events). */
   deco?: boolean;
   /** Gold foil confetti on the cover and the hero (birthdays). */
@@ -144,6 +219,8 @@ export interface SignatureStyle {
     programme: FloraPiece[];
     dress: FloraPiece[];
     closing: FloraPiece[];
+    /** Around the couple's print (photographic templates). */
+    print?: FloraPiece[];
   };
 }
 

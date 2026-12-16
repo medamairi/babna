@@ -4,7 +4,8 @@ import { FavouriteButton } from "@/components/site/FavouriteButton";
 import { listFavourites } from "@/lib/actions/favourites";
 import { isLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
-import { getTemplate, illustrationUrl } from "@/lib/templates";
+import { getTemplate } from "@/lib/templates";
+import { cardImage } from "@/lib/templates/gallery";
 
 export default async function Favourites({ params }: PageProps<"/[locale]/compte/favoris">) {
   const { locale } = await params;
@@ -15,7 +16,7 @@ export default async function Favourites({ params }: PageProps<"/[locale]/compte
   return (
     <ul className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3">
       {templates.map((tpl) => {
-        const art = illustrationUrl(tpl, 0);
+        const art = cardImage(tpl, locale);
         const p = tpl.palettes[0];
         return (
           <li key={tpl.code} className="card-soft lift p-2">
@@ -23,7 +24,7 @@ export default async function Favourites({ params }: PageProps<"/[locale]/compte
               aria-hidden
               className="arch aspect-[3/4]"
               style={{
-                background: art ? `url(${art}) center 30% / cover` : `linear-gradient(160deg, ${p.sky}, ${p.deep})`,
+                background: art ? `url(${art}) center / cover` : `linear-gradient(160deg, ${p.sky}, ${p.deep})`,
               }}
             />
             <div className="flex items-center justify-between gap-2 px-2 pt-3">

@@ -31,6 +31,8 @@ interface Props {
   guestName?: string;
   /** Signature templates: force the cover style (demo links with ?gate=). */
   gateOverride?: NonNullable<SignatureStyle["gate"]>;
+  /** Demo only (?real=1): preview the photographic realism layer on a drawn template. */
+  realPreview?: boolean;
 }
 
 export function InvitationView({
@@ -43,6 +45,7 @@ export function InvitationView({
   openingOverride,
   guestName,
   gateOverride,
+  realPreview,
 }: Props) {
   if (template.layout === "signature" && template.signature) {
     return (
@@ -50,7 +53,14 @@ export function InvitationView({
         invitation={invitation}
         template={{
           ...template,
-          signature: gateOverride ? { ...template.signature, gate: gateOverride } : template.signature,
+          signature: {
+            ...template.signature,
+            ...(gateOverride && { gate: gateOverride }),
+            ...(realPreview &&
+              !template.signature.real && {
+                real: { paper: "/signature/real/velours/paper.webp", photo: "/signature/real/print-rings.webp" },
+              }),
+          },
         }}
         guestName={guestName}
         locale={locale}

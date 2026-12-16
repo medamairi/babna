@@ -2,6 +2,11 @@
 
 import type { SignatureStyle } from "@/lib/templates";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { REPLAY_EVENT } from "./ReplayOpening";
+import { RitualStage } from "./RitualGates";
+import { VelvetScene } from "./VelvetScene";
+import { FrameScene } from "./FrameScene";
+import { VellumScene } from "./VellumScene";
 import s from "./signature.module.css";
 
 interface Props {
@@ -23,6 +28,20 @@ interface Props {
   bareDoor?: boolean;
   /** Folder of a themed door (facade, two leaves, the view behind). */
   portal?: string;
+  /** Light floods through the opened door, then the place clears slowly (see SignatureStyle.portalLight). */
+  portalLight?: boolean;
+  /** A Blender-modelled door for the gate "door" (see SignatureStyle.doorArt). */
+  doorArt?: string;
+  /** The doorway of a photographed door, [left, top, width, height] in percent (SignatureStyle.doorBox). */
+  doorBox?: [number, number, number, number];
+  /** Photographed object of the velvet gate (SignatureStyle.real.object) and what its card shows. */
+  objectArt?: string;
+  objectCard?: ReactNode;
+  /** Frame gate: brass plaque under the frame, and the photo shown in it before the opening. */
+  objectPlaque?: ReactNode;
+  objectPhoto?: string;
+  /** Vellum gate: printable area of the card (SignatureStyle.real.area). */
+  objectArea?: [number, number, number, number];
   sealSrc: string;
   sealLabel: string;
   hint: string;
@@ -48,6 +67,9 @@ type State = "closed" | "opening" | "open";
  * the two panels swing open and the invitation, already underneath, shows through. The envelope variant lifts
  * a pointed flap and slides the envelope down, so the invitation reads as the card pulled out of it. CSS only.
  */
+/** Speed of the drawn openings: 0.65 stretches the ~5.5 s cards to the ~8.5 s of the Sidi Bou door. */
+const OPENING_RATE = 0.65;
+
 export function SignatureGate({
   kind = "gatefold",
   left,
@@ -57,6 +79,14 @@ export function SignatureGate({
   palace,
   bareDoor = false,
   portal,
+  portalLight = false,
+  doorArt,
+  doorBox,
+  objectArt,
+  objectCard,
+  objectPlaque,
+  objectPhoto,
+  objectArea,
   sealSrc,
   sealLabel,
   hint,
@@ -71,12 +101,27 @@ export function SignatureGate({
   children,
 }: Props) {
   const [state, setState] = useState<State>(bypass ? "open" : "closed");
+  // The film templates (L'écrin) open on a Blender film, played like the palace one.
+  const film = kind === "palace" || kind === "film";
+  const ritual = kind === "trace";
+  const bare = bareDoor || kind === "film";
   const audio = useRef<HTMLAudioElement>(null);
   const [fading, setFading] = useState(false);
   const finish = useCallback(() => {
     setFading(true);
     window.setTimeout(() => setState("open"), 650);
   }, []);
+
+  // "Revoir l'ouverture" at the bottom of the page closes the card again.
+  useEffect(() => {
+    if (bypass) return;
+    const replay = () => {
+      setFading(false);
+      setState("closed");
+    };
+    window.addEventListener(REPLAY_EVENT, replay);
+    return () => window.removeEventListener(REPLAY_EVENT, replay);
+  }, [bypass]);
 
   // The page stays still under the closed card.
   useEffect(() => {
@@ -93,9 +138,29 @@ export function SignatureGate({
     if (state !== "opening") return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     // the palace film ends the opening itself; the timer is only its safety net
-    const id = window.setTimeout(() => setState("open"), reduced ? 50 : kind === "palace" || kind === "portal" ? 12000 : 5600);
+    const id = window.setTimeout(
+      () => setState("open"),
+      reduced ? 50 : film || kind === "portal" || kind === "velvet" || kind === "frame" || kind === "vellum" ? 15000 : Math.ceil(5600 / OPENING_RATE),
+    );
     return () => window.clearTimeout(id);
-  }, [state, kind]);
+  }, [state, kind, film]);
+
+  // Every drawn opening plays at the unhurried pace of the Sidi Bou door (Mohamed, Dec 12): all the CSS animations and
+  // transitions of the card are slowed together, so their timings stay in step. Films and the Sidi Bou door keep their own.
+  const gateRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (state !== "opening" || film || kind === "portal" || kind === "velvet" || kind === "frame" || kind === "vellum") return;
+    const slow = () =>
+      gateRef.current?.getAnimations({ subtree: true }).forEach((a) => {
+        if (a.playbackRate === 1) a.playbackRate = OPENING_RATE;
+      });
+    const raf = requestAnimationFrame(slow);
+    const ids = [60, 250, 800, 2000].map((t) => window.setTimeout(slow, t));
+    return () => {
+      cancelAnimationFrame(raf);
+      ids.forEach((i) => window.clearTimeout(i));
+    };
+  }, [state, kind, film]);
 
   const open = useCallback(() => {
     if (audio.current) {
@@ -112,22 +177,69 @@ export function SignatureGate({
       {petals && petals.length > 0 && state !== "closed" && !contained && !bypass && <Petals colors={petals} />}
       {state !== "open" && (
         <div
+          ref={gateRef}
           className={s.gate}
-          data-kind={kind}
+          data-kind={film ? "palace" : kind}
+          data-film={kind}
           data-state={state}
           data-fading={fading ? "" : undefined}
+          data-light={kind === "portal" && portalLight ? "" : undefined}
+          data-art={(kind === "door" || kind === "slide") && doorArt ? "" : undefined}
           data-contained={contained ? "" : undefined}
+          style={
+            doorBox
+              ? ({
+                  "--door-x": `${doorBox[0]}%`,
+                  "--door-y": `${doorBox[1]}%`,
+                  "--door-w": `${doorBox[2]}%`,
+                  "--door-h": `${doorBox[3]}%`,
+                } as CSSProperties)
+              : undefined
+          }
         >
           <div className={s.gateInner}>
-            {kind === "portal" && portal ? (
-              <Portal folder={portal} playing={state === "opening"} onEnd={finish} />
-            ) : kind === "palace" && palace ? (
+            {ritual ? (
+              <>
+                <RitualStage
+                  kind="trace"
+                  state={state}
+                  onOpen={open}
+                  label={sealLabel}
+                  art={doorArt}
+                />
+                <div className={s.envHalfL}>{left}</div>
+                <div className={s.envHalfR}>{right}</div>
+              </>
+            ) : kind === "vellum" && objectArt && objectArea ? (
+              <Vellum
+                folder={objectArt}
+                playing={state === "opening"}
+                onEnd={finish}
+                onTap={open}
+                card={objectCard}
+                area={objectArea}
+              />
+            ) : kind === "frame" && objectArt ? (
+              <Frame
+                folder={objectArt}
+                playing={state === "opening"}
+                onEnd={finish}
+                onTap={open}
+                card={objectCard}
+                plaque={objectPlaque}
+                photo={objectPhoto}
+              />
+            ) : kind === "velvet" && objectArt ? (
+              <Velvet folder={objectArt} playing={state === "opening"} onEnd={finish} onTap={open} card={objectCard} />
+            ) : kind === "portal" && portal ? (
+              <Portal folder={portal} light={portalLight} playing={state === "opening"} onEnd={finish} />
+            ) : film && palace ? (
               <PalaceFilm
                 folder={palace}
                 playing={state === "opening"}
                 onEnd={finish}
                 top={top}
-                bare={bareDoor}
+                bare={bare}
               />
             ) : kind === "badge" ? (
               <div className={s.badgeBg} aria-hidden>
@@ -138,12 +250,44 @@ export function SignatureGate({
               <>
                 {(["L", "R"] as const).map((side) => (
                   <div key={side} className={`${s.slab} ${side === "L" ? s.slabL : s.slabR}`}>
-                    <svg className={s.slabArt} viewBox="0 0 200 844" preserveAspectRatio="xMidYMid slice" aria-hidden>
-                      <DecoPanel />
-                    </svg>
+                    {doorArt ? (
+                      // eslint-disable-next-line @next/next/no-img-element -- pre-rendered slab, above the fold
+                      <img
+                        className={s.slabImg}
+                        src={`${doorArt}/door-${side === "L" ? "l" : "r"}.webp`}
+                        alt=""
+                        fetchPriority="high"
+                      />
+                    ) : (
+                      <svg className={s.slabArt} viewBox="0 0 200 844" preserveAspectRatio="xMidYMid slice" aria-hidden>
+                        <DecoPanel />
+                      </svg>
+                    )}
                     {side === "L" ? left : right}
                   </div>
                 ))}
+              </>
+            ) : kind === "door" && doorArt ? (
+              <>
+                {/* eslint-disable @next/next/no-img-element -- pre-rendered stills of the door, above the fold */}
+                <div className={`${s.portalStage} ${s.doorArtStage}`} aria-hidden>
+                  <span className={s.doorGlow} />
+                  <img className={s.portalFacade} src={`${doorArt}/facade.webp`} alt="" fetchPriority="high" />
+                  {(["L", "R"] as const).map((side) => (
+                    <div key={side} className={`${s.doorArtLeaf} ${side === "L" ? s.doorArtL : s.doorArtR}`}>
+                      <img
+                        className={s.portalLeaf}
+                        src={`${doorArt}/door-${side === "L" ? "l" : "r"}.webp`}
+                        alt=""
+                        fetchPriority="high"
+                      />
+                      <span className={s.ribbon} />
+                    </div>
+                  ))}
+                </div>
+                {/* eslint-enable @next/next/no-img-element */}
+                <div className={s.envHalfL}>{left}</div>
+                <div className={s.envHalfR}>{right}</div>
               </>
             ) : kind === "door" ? (
               <>
@@ -230,21 +374,21 @@ export function SignatureGate({
                   <span className={s.badgeCode} aria-hidden />
                 </span>
               </button>
-            ) : kind === "palace" ? null : kind === "portal" ? (
+            ) : film ? null : kind === "portal" ? (
               <div className={`${s.gateTop} ${s.portalTop}`}>{top}</div>
             ) : (
               <div className={s.gateTop}>{top}</div>
             )}
-            {kind !== "badge" && (
+            {kind !== "badge" && !ritual && (
               <button
                 type="button"
                 className={s.seal}
-                data-bare={kind === "palace" && bareDoor ? "" : undefined}
+                data-bare={film && bare ? "" : undefined}
                 onClick={open}
                 aria-label={sealLabel}
                 disabled={state !== "closed"}
               >
-                {kind === "portal" || (kind === "palace" && bareDoor) ? null : kind === "door" || kind === "palace" ? (
+                {kind === "portal" || kind === "velvet" || kind === "frame" || kind === "vellum" || (film && bare) ? null : kind === "door" || film ? (
                   <Bow />
                 ) : (
                   (["a", "b"] as const).map((h) => (
@@ -284,6 +428,96 @@ export function SignatureGate({
         </div>
       )}
     </>
+  );
+}
+
+/**
+ * Velvet envelope opening (see VelvetScene): the seal cracks, the envelope opens, the card rises with the names.
+ * About eight seconds of CSS on photographed layers; the whole photo is the tap target.
+ */
+function Velvet({
+  folder,
+  playing,
+  onEnd,
+  onTap,
+  card,
+}: {
+  folder: string;
+  playing: boolean;
+  onEnd: () => void;
+  onTap: () => void;
+  card: ReactNode;
+}) {
+  useEffect(() => {
+    if (!playing) return;
+    const id = window.setTimeout(onEnd, 8300);
+    return () => window.clearTimeout(id);
+  }, [playing, onEnd]);
+  return (
+    <div className={s.velGate} onClick={playing ? undefined : onTap}>
+      <VelvetScene folder={folder} phase={playing ? "opening" : "closed"} card={card} />
+    </div>
+  );
+}
+
+/**
+ * Gilt frame opening (see FrameScene): the camera walks up to the frame, the photo becomes the printed card,
+ * the camera steps back and the brass plaque appears. About seven and a half seconds of CSS.
+ */
+function Frame({
+  folder,
+  playing,
+  onEnd,
+  onTap,
+  card,
+  plaque,
+  photo,
+}: {
+  folder: string;
+  playing: boolean;
+  onEnd: () => void;
+  onTap: () => void;
+  card: ReactNode;
+  plaque?: ReactNode;
+  photo?: string;
+}) {
+  useEffect(() => {
+    if (!playing) return;
+    const id = window.setTimeout(onEnd, 7600);
+    return () => window.clearTimeout(id);
+  }, [playing, onEnd]);
+  return (
+    <div className={s.velGate} onClick={playing ? undefined : onTap}>
+      <FrameScene folder={folder} phase={playing ? "opening" : "closed"} card={card} plaque={plaque} photo={photo} />
+    </div>
+  );
+}
+
+/** Vellum opening (see VellumScene): the vellum slides off the card. About seven and a half seconds. */
+function Vellum({
+  folder,
+  playing,
+  onEnd,
+  onTap,
+  card,
+  area,
+}: {
+  folder: string;
+  playing: boolean;
+  onEnd: () => void;
+  onTap: () => void;
+  card: ReactNode;
+  area: [number, number, number, number];
+}) {
+  useEffect(() => {
+    if (!playing) return;
+    const id = window.setTimeout(onEnd, 7800);
+    return () => window.clearTimeout(id);
+  }, [playing, onEnd]);
+  return (
+    <div className={s.velGate} onClick={playing ? undefined : onTap}>
+      <VellumScene folder={folder} phase={playing ? "opening" : "closed"} card={card} area={area} />
+    </div>
   );
 }
 
@@ -368,6 +602,7 @@ function PalaceFilm({
   bare?: boolean;
 }) {
   const video = useRef<HTMLVideoElement>(null);
+
   const [src, setSrc] = useState<string>();
   const [rolling, setRolling] = useState(false);
   const [fallback, setFallback] = useState(false);
@@ -438,13 +673,23 @@ function PalaceFilm({
  * On the tap the leaves swing in slowly, the camera moves through the doorway and the view settles; about five
  * seconds, all CSS on four still images (no video, nothing heavy before the tap).
  */
-function Portal({ folder, playing, onEnd }: { folder: string; playing: boolean; onEnd: () => void }) {
+function Portal({
+  folder,
+  light,
+  playing,
+  onEnd,
+}: {
+  folder: string;
+  light: boolean;
+  playing: boolean;
+  onEnd: () => void;
+}) {
   useEffect(() => {
     if (!playing) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const id = window.setTimeout(onEnd, reduced ? 50 : 5500);
+    const id = window.setTimeout(onEnd, reduced ? 50 : light ? 8000 : 5500);
     return () => window.clearTimeout(id);
-  }, [playing, onEnd]);
+  }, [playing, onEnd, light]);
   /* eslint-disable @next/next/no-img-element -- pre-rendered stills of the door, above the fold */
   return (
     <div className={s.portalStage} aria-hidden>
@@ -453,7 +698,9 @@ function Portal({ folder, playing, onEnd }: { folder: string; playing: boolean; 
         <img className={s.portalFacade} src={`${folder}/facade.webp`} alt="" fetchPriority="high" />
         <img className={`${s.portalLeaf} ${s.portalLeafL}`} src={`${folder}/door-l.webp`} alt="" fetchPriority="high" />
         <img className={`${s.portalLeaf} ${s.portalLeafR}`} src={`${folder}/door-r.webp`} alt="" fetchPriority="high" />
+        {light && <img className={s.portalFacade} src={`${folder}/front.webp`} alt="" fetchPriority="high" />}
       </div>
+      {light && <div className={s.portalLight} />}
       <div className={s.portalVeil} />
     </div>
   );
@@ -496,6 +743,7 @@ function Petals({ colors }: { colors: string[] }) {
               width: p.size,
               height: p.size * 0.72,
               background: p.color,
+              color: p.color,
               animationDelay: `${p.delay}s`,
               animationDuration: `${p.dur}s`,
               "--dx": `${p.dx}px`,

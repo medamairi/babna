@@ -51,11 +51,7 @@
     "titleStart": "Ouvrez la porte à vos ",
     "titleAccent": "invités",
     "titleEnd": ", d'un seul lien.",
-    "trust": [
-      "Brouillon gratuit",
-      "Français et arabe",
-      "Carte imprimable offerte"
-    ],
+    "trust": ["Brouillon gratuit", "Français et arabe", "Carte imprimable offerte"],
     "chipMabrouk": "Mabrouk !",
     "chipMabroukSub": "12 vœux reçus",
     "chipCountdown": "J - 24",
@@ -93,15 +89,26 @@
   },
   "catalogue": {
     "title": "Nos modèles",
-    "lead": "Des modèles clairs et doux pour les yeux, peu nombreux mais soignés comme un faire-part de papeterie. Les modèles marqués « Lancement » sont disponibles en premier.",
-    "launch": "Lancement",
+    "lead": "Choisissez l'ouverture que vos invités vont découvrir : une porte de Sidi Bou Saïd, une enveloppe de velours, un cadre doré… Passez la souris sur une carte pour voir l'invitation ouverte, ou touchez-la pour vivre la démo.",
     "try": "Voir la démo",
     "palettes": "palettes",
     "create": "Créer avec ce modèle",
     "favourite": "Ajouter aux favoris",
     "unfavourite": "Retirer des favoris",
     "soon": "Bientôt",
-    "soonHint": "Bientôt : invitations de conférence et de gala"
+    "allStyles": "Tous les styles",
+    "kicker": "{n} modèles · un seul prix",
+    "all": "Tous",
+    "occasionMariage": "Mariage & fiançailles",
+    "occasionPro": "Conférences & gala",
+    "occasionFetes": "Fêtes & anniversaires",
+    "featured": "Nos coups de cœur",
+    "featuredLead": "Notre sélection : les modèles les plus réalistes, à essayer en premier.",
+    "isNew": "Nouveau",
+    "palette": "Palette",
+    "count": "{n} modèles",
+    "empty": "Aucun modèle pour ce choix pour l'instant.",
+    "hoverHint": "Voir l'invitation ouverte"
   },
   "invitation": {
     "open": "Ouvrir l'invitation",
@@ -182,6 +189,18 @@
       "touchSeal": "Touchez le sceau pour ouvrir",
       "touchBadge": "Touchez le badge pour entrer",
       "touchDoor": "Touchez la porte pour ouvrir",
+      "touchFrame": "Touchez le tableau pour ouvrir",
+      "touchCard": "Touchez la carte pour ouvrir",
+      "touchEnvelope": "Touchez l'enveloppe pour ouvrir",
+      "scratch": "Grattez pour découvrir la date",
+      "replay": "Revoir l'ouverture",
+      "calendarGoogle": "Google Agenda",
+      "calendarApple": "iPhone / Outlook",
+      "noticeEyebrow": "Bon à savoir",
+      "kickerHenna": "Soirée du henné",
+      "kickerHammam": "Hammam de la mariée",
+      "kickerOutia": "Outiya",
+      "touchBox": "Touchez l'écrin pour l'ouvrir",
       "touchBow": "Touchez le nœud pour ouvrir",
       "family": "Famille",
       "saveDate": "Réservez la date",
@@ -207,8 +226,7 @@
       "registerEyebrow": "Inscription",
       "registerTitle": "Réservez votre place",
       "register": "S'inscrire",
-      "closingConference": "Au plaisir de vous accueillir",
-      "invited": "Vous êtes invités"
+      "closingConference": "Au plaisir de vous accueillir"
     }
   },
   "auth": {
@@ -298,6 +316,12 @@
     "age": "Âge",
     "families": "Familles (facultatif)",
     "message": "Message d'invitation",
+    "notice": "Bon à savoir (facultatif)",
+    "presets": {
+      "title": "Suggestions :",
+      "message": { "classic": "Classique", "warm": "Chaleureux", "henna": "Henné", "hammam": "Hammam" },
+      "notice": { "noKids": "Sans enfants", "arrival": "Heure d'arrivée", "parking": "Parking", "gift": "Cadeau" }
+    },
     "inFrench": "en français",
     "inArabic": "en arabe",
     "addCeremony": "Ajouter une cérémonie",
@@ -336,7 +360,8 @@
       "gifts": "Cadeaux",
       "contact": "Contact",
       "rsvp": "Réponse (RSVP)",
-      "mabrouk": "Mabrouk sur WhatsApp"
+      "mabrouk": "Mabrouk sur WhatsApp",
+      "scratchDate": "Date à gratter"
     },
     "preview": "Aperçu",
     "showPreview": "Voir l'aperçu",

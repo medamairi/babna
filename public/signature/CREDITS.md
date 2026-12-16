@@ -63,3 +63,34 @@ Djerba and Sahara watercolours (flora/dje-*.webp, flora/sah-*.webp), painted the
 Quran text: Uthmani script from the Noble Qur'an Encyclopedia (quranenc.com), via npm quran-json 3.1.2.
 
 - pal-column (Palais Corinthian column) and sah-grove-l / sah-grove-r (Sahara oasis groves with a domed kiosk): modelled and rendered by Babna in Blender (design/signature/_generator/palais_column.py, sahara_grove.py), painted with figure_wc.py. Own work, no third-party source.
+
+portal/sbs5/ (Sidi Bou Saïd studded door, Dec 12 2026): the door, sandstone arch and wall are Babna's own Blender render (design/signature/_generator/themed_doors.py, theme sbs2); the leaves and stems around it are modelled too (sbs_flowers3d.py). The jasmine and bougainvillea blooms are cut out of these photographs from Wikimedia Commons (cut out, recoloured and arranged by sbs_flowers_photo.py; each adaptation is shared under the same licence as its source):
+| portal/sbs5/front.webp (bougainvillea) | commons.wikimedia.org/wiki/File:Bougainvillea_in_Khezershahr.png | خودم, CC0 1.0 |
+| portal/sbs5/front.webp (bougainvillea) | commons.wikimedia.org/wiki/File:(Bougainvillea_glabra)_at_Bakkannapalem.JPG | Adityamadhav83, CC BY-SA (version on the file page) |
+| portal/sbs5/front.webp (bougainvillea) | commons.wikimedia.org/wiki/File:PinkFlowerz.png | Amna Tauqeer, CC BY-SA (version on the file page) |
+| portal/sbs5/front.webp (jasmine) | commons.wikimedia.org/wiki/File:Jasminum_azoricum_kz1.jpg | Krzysztof Ziarnek, Kenraiz, CC BY-SA (version on the file page) |
+| portal/sbs5/front.webp (jasmine) | commons.wikimedia.org/wiki/File:Trachelospermum_jasminoides_flowers.jpg | Broc, CC BY-SA (version on the file page) |
+| portal/sbs5/view.webp | Supplied by the client for review; source and licence UNKNOWN (looks AI-generated). Must be replaced by a free-licence or Babna-made image before launch. | ? |
+
+## door/jasmin1, door/gala1, door/fil1 (Dec 12 2026)
+Modelled and rendered by Babna in Blender (design/signature/_generator/themed_doors.py, themes ivo, gala, fil). No photographs.
+
+## Real door photographs (Dec 13, Mohamed chose real photos over the 3D doors)
+
+Cut out (door leaves separated so they swing), placed on the page, some repainted ivory. Derived stills keep the source licence.
+
+- portal/sbs6 (Sidi Bou Saïd): "Doors of Sidi Bou Said. Northern Tunisia, Mediterranean Sea, Northern Africa-15.jpg" by Mstyslav Chernov (mstyslav-chernov.com), CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Doors_of_Sidi_Bou_Said._Northern_Tunisia,_Mediterranean_Sea,_Northern_Africa-15.jpg (portal/sbs6/view.webp is the same street view as portal/sbs5: licence unknown, replace before launch)
+- portal/sbs7 (Sidi Bou Saïd, Dec 16 2026): the same door photo as sbs6 (Chernov, CC BY-SA 3.0). front.webp = Canva AI photo bougainvillea and jasmine (flora/ph-bougain, ph-doorflowers) over the arch; view.webp = Canva AI photo of a Sidi Bou street (the same image as flora/ph-scene-sbs), which replaces the unknown-licence view.
+- portal/dje1 (Djerba), portal/sah1 (Sahara), portal/pal1 (Palais) and portal/dar1 (Dar), Dec 16 2026: door and view photos generated with Canva AI (Mohamed's Canva account, Canva's AI terms), cut into facade and leaves by design/signature/_generator/real/canva_portal.py.
+- door/jasmin2 (Jasmin, repainted ivory): "Doors of Sidi Bou Said. Northern Tunisia, Mediterranean Sea, Northern Africa-13.jpg" by Mstyslav Chernov, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Doors_of_Sidi_Bou_Said._Northern_Tunisia,_Mediterranean_Sea,_Northern_Africa-13.jpg
+- door/fil2 (Fil d'or, repainted ivory): "Door Sidi Bou Said.jpg" by Bernard Gagnon, CC BY-SA 3.0 / GFDL, https://commons.wikimedia.org/wiki/File:Door_Sidi_Bou_Said.jpg
+
+## Photographic templates (Dec 13 2026, realism brief)
+
+- real/velours/* (velvet envelope, closed and open), real/musee/frame.webp (gilt frame on a wall), flora/pe-bouquet, pe-blush, pe-wine (peonies): photographs generated for Babna with Canva's AI image generator (Magic Media), approved by Mohamed on Dec 13 2026; cut into layers by design/signature/_generator/real/*.py. Canva's terms let the account holder use AI output commercially.
+- real/print-rings.webp (sample couple photo): "Bride holds wedding bands (Unsplash).jpg", Unsplash photo jNpttMRlb_Y, CC0 1.0, https://commons.wikimedia.org/wiki/File:Bride_holds_wedding_bands_(Unsplash).jpg
+- real/paper/deckle-*.png: made by Babna (noise), no source.
+- real/marbre/* (marble flat lay with the gilt-edged card), flora/ra-cluster (ranunculus cut out of the second marble photo): Canva AI photos generated for Babna, Dec 13 2026.
+- real/cote, real/porcelaine, real/boheme, real/jardin (flat lays with a blank deckled card) and flora/ci-*, po-*, bo-*, ja-hydra (cut out of those photos with rembg BiRefNet): Canva AI photos generated for Babna on Mohamed's Canva team account, Dec 14-15 2026; design/signature/_generator/real/flatlay_assets.py.
+- flora/ph-*.webp (16 flowers: roses, jasmine, peonies, magnolia, lily, orange, olive; Dec 16 2026): generated with Canva AI (Mohamed's Canva account, Canva's AI terms), cut out with rembg BiRefNet (MIT) by design/signature/_generator/real/photo_flora.py.
+- flora/ph-scene-*, ph-strip-*, ph-palm, ph-grove, ph-flamingos, ph-boat, ph-bougain, ph-doorflowers (Djerba, Sahara, Sidi Bou scenes and props; Dec 16 2026): generated with Canva AI (Mohamed's Canva account, Canva's AI terms); props cut out with rembg BiRefNet (MIT) by design/signature/_generator/real/photo_flora.py, scenes feathered to soft edges.

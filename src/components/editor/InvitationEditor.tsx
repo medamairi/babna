@@ -13,8 +13,10 @@ import {
   type EventTypeKey,
   type InvitationContent,
   type VerseChoice,
+  SECTION_KEYS,
 } from "@/lib/content/schemas";
 import type { Locale } from "@/lib/i18n/config";
+import { MESSAGE_PRESETS, NOTICE_PRESETS, type Preset } from "@/lib/presets";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { listIssues, maxCeremonies, switchEventType } from "@/lib/invitations/editor-logic";
 import {
@@ -61,7 +63,9 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
   const [showPreview, setShowPreview] = useState(false);
   /** Bumped to replay the opening in the phone preview (0 = show the open invitation). */
   const [openingRun, setOpeningRun] = useState(0);
-  const [publishedKey, setPublishedKey] = useState(initialMode.kind === "cloud" ? (initialMode.publish?.publishedKey ?? null) : null);
+  const [publishedKey, setPublishedKey] = useState(
+    initialMode.kind === "cloud" ? (initialMode.publish?.publishedKey ?? null) : null,
+  );
   const [publishUi, setPublishUi] = useState<PublishUi>("idle");
   const first = useRef(true);
 
@@ -110,7 +114,10 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
 
   const live = mode.kind === "cloud" && mode.publish?.status === "live" ? mode.publish : null;
   const currentKey = useMemo(
-    () => (live ? publishKey({ templateCode: draft.templateCode, paletteIndex: draft.paletteIndex, content: draft.content }) : ""),
+    () =>
+      live
+        ? publishKey({ templateCode: draft.templateCode, paletteIndex: draft.paletteIndex, content: draft.content })
+        : "",
     [live, draft.templateCode, draft.paletteIndex, draft.content],
   );
   const unpublished = Boolean(live) && currentKey !== publishedKey;
@@ -174,7 +181,11 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
                 disabled={!unpublished || publishUi === "publishing"}
                 className="rounded-full bg-bleu px-4 py-2 text-white disabled:bg-nuit/20 disabled:text-nuit/60"
               >
-                {publishUi === "publishing" ? t.publish.publishing : unpublished ? t.publish.button : t.publish.upToDate}
+                {publishUi === "publishing"
+                  ? t.publish.publishing
+                  : unpublished
+                    ? t.publish.button
+                    : t.publish.upToDate}
               </button>
             </>
           )}
@@ -361,6 +372,42 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
                   multiline
                   onChange={(v) => update((o) => ({ ...o, message: v }))}
                 />
+                <Presets
+                  label={t.presets.title}
+                  names={t.presets.message}
+                  presets={MESSAGE_PRESETS[c.eventType] ?? []}
+                  onPick={(p) => update((o) => ({ ...o, message: { fr: p.fr, ar: p.ar } }))}
+                />
+                {c.eventType !== "conference" && (
+                  <>
+                    <BiText
+                      label={t.notice}
+                      value={c.notice ?? {}}
+                      langs={langs}
+                      t={t}
+                      multiline
+                      onChange={(v) => update((o) => ({ ...o, notice: v.fr || v.ar ? v : undefined }))}
+                    />
+                    <Presets
+                      label={t.presets.title}
+                      names={t.presets.notice}
+                      presets={NOTICE_PRESETS}
+                      onPick={(p) =>
+                        update((o) => ({
+                          ...o,
+                          // a second pick adds a line instead of replacing the first
+                          notice:
+                            o.notice?.fr || o.notice?.ar
+                              ? {
+                                  fr: [o.notice.fr, p.fr].filter(Boolean).join("\n"),
+                                  ar: [o.notice.ar, p.ar].filter(Boolean).join("\n"),
+                                }
+                              : { fr: p.fr, ar: p.ar },
+                        }))
+                      }
+                    />
+                  </>
+                )}
               </>
             )}
 
@@ -447,20 +494,20 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
                   </div>
                 </fieldset>
                 {template.layout !== "signature" && (
-                <OpeningPicker
-                  value={resolveOpening(template, c.opening)}
-                  recommended={defaultOpening(template)}
-                  t={t.opening}
-                  onChange={(key) => {
-                    // Picking the template's own opening stores nothing, so it follows the template.
-                    update((o) => ({ ...o, opening: key === defaultOpening(template) ? undefined : key }));
-                    setOpeningRun((n) => n + 1);
-                  }}
-                  onPlay={() => {
-                    setOpeningRun((n) => n + 1);
-                    setShowPreview(true);
-                  }}
-                />
+                  <OpeningPicker
+                    value={resolveOpening(template, c.opening)}
+                    recommended={defaultOpening(template)}
+                    t={t.opening}
+                    onChange={(key) => {
+                      // Picking the template's own opening stores nothing, so it follows the template.
+                      update((o) => ({ ...o, opening: key === defaultOpening(template) ? undefined : key }));
+                      setOpeningRun((n) => n + 1);
+                    }}
+                    onPlay={() => {
+                      setOpeningRun((n) => n + 1);
+                      setShowPreview(true);
+                    }}
+                  />
                 )}
               </>
             )}
@@ -482,11 +529,11 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
                 <fieldset>
                   <legend className="text-sm font-medium">{t.sections}</legend>
                   <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                    {(Object.keys(c.sections) as (keyof InvitationContent["sections"])[]).map((key) => (
+                    {SECTION_KEYS.map((key) => (
                       <label key={key} className="flex items-center gap-2 text-sm">
                         <input
                           type="checkbox"
-                          checked={c.sections[key]}
+                          checked={Boolean(c.sections[key])}
                           onChange={(e) =>
                             update((o) => ({ ...o, sections: { ...o.sections, [key]: e.target.checked } }))
                           }
@@ -539,6 +586,36 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
       {label}
       {children}
     </label>
+  );
+}
+
+/** Ready-made lines (French + Tunisian Arabic) the host taps to fill a field. */
+function Presets({
+  label,
+  names,
+  presets,
+  onPick,
+}: {
+  label: string;
+  names: Record<string, string>;
+  presets: Preset[];
+  onPick: (p: Preset) => void;
+}) {
+  if (!presets.length) return null;
+  return (
+    <div className="-mt-2 flex flex-wrap items-center gap-2 text-xs">
+      <span className="text-nuit/60">{label}</span>
+      {presets.map((p) => (
+        <button
+          key={p.key}
+          type="button"
+          className="min-h-9 rounded-full border border-bleu/40 px-3 py-1.5 text-bleu hover:bg-ecume"
+          onClick={() => onPick(p)}
+        >
+          {names[p.key] ?? p.key}
+        </button>
+      ))}
+    </div>
   );
 }
 

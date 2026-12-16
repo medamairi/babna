@@ -4,7 +4,8 @@ import { LocalDraftNotice } from "@/components/account/LocalDraftNotice";
 import { listMyInvitations } from "@/lib/actions/invitations";
 import { formatDate, isLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
-import { getTemplate, illustrationUrl } from "@/lib/templates";
+import { getTemplate } from "@/lib/templates";
+import { cardImage } from "@/lib/templates/gallery";
 
 export default async function MyInvitations({ params }: PageProps<"/[locale]/compte">) {
   const { locale } = await params;
@@ -34,7 +35,7 @@ export default async function MyInvitations({ params }: PageProps<"/[locale]/com
         <ul className="mt-6 grid gap-4 sm:grid-cols-2">
           {items.map((inv) => {
             const tpl = getTemplate(inv.templateCode);
-            const art = tpl && illustrationUrl(tpl, 0);
+            const art = tpl && cardImage(tpl, locale);
             return (
               <li key={inv.id} className="card-soft flex gap-4 p-4">
                 <div

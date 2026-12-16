@@ -107,7 +107,7 @@ body {
  * (data-motion="on"); without JS or with reduced motion all is visible.
  * ------------------------------------------------------------------ */
 .inv-eyebrow {
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--sg-text, 1));
   letter-spacing: 0.38em;
   text-transform: uppercase;
   font-weight: 500;
@@ -116,7 +116,7 @@ body {
 :lang(ar) .inv-eyebrow,
 [lang="ar"] .inv-eyebrow {
   letter-spacing: 0;
-  font-size: 0.9rem;
+  font-size: calc(0.9rem * var(--sg-text, 1));
 }
 .inv-h2 {
   font-family: var(--inv-heading);
@@ -139,7 +139,7 @@ body {
   gap: 0.5rem;
   border-radius: 999px;
   padding: 0.8rem 1.4rem;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--sg-text, 1));
   font-weight: 500;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -150,7 +150,7 @@ body {
 }
 [lang="ar"] .inv-pill {
   letter-spacing: 0;
-  font-size: 0.95rem;
+  font-size: calc(0.95rem * var(--sg-text, 1));
 }
 .inv-pill-solid {
   background: var(--inv-ink);

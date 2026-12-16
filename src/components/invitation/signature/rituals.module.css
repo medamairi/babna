@@ -1,0 +1,205 @@
+/* Ritual openings (RitualGates.tsx): gold-line door (trace). */
+
+.stage {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  overflow: hidden;
+}
+.tap {
+  position: absolute;
+  z-index: 5;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.tap:focus-visible {
+  outline: 2px solid var(--sg-gold-2);
+  outline-offset: 6px;
+  border-radius: 50%;
+}
+.tap::after {
+  content: "";
+  position: absolute;
+  inset: -12px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--sg-gold-2) 55%, transparent);
+  animation: ripple 2.4s ease-out infinite;
+  pointer-events: none;
+}
+.stage[data-state="opening"] .tap::after {
+  display: none;
+}
+@keyframes ripple {
+  from {
+    transform: scale(0.9);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+}
+.tap svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* ================================================================ trace: the gold line draws the door */
+.door {
+  position: absolute;
+  left: 50%;
+  top: 22cqh;
+  width: min(70cqw, 58cqh * 300 / 560, 330px);
+  aspect-ratio: 300 / 560;
+  translate: -50% 0;
+  perspective: 1100px;
+  transform-origin: 50% 46%;
+  transition:
+    transform 2.4s cubic-bezier(0.6, 0, 0.3, 1) 2.3s,
+    opacity 1s 3.4s;
+}
+.door > svg,
+.leaf,
+.leaf svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.doorway {
+  opacity: 0;
+  animation: fadeIn 1.4s ease 2.6s forwards;
+}
+.leaf {
+  transition: transform 2.7s cubic-bezier(0.55, 0.02, 0.2, 1) 0.75s;
+  backface-visibility: hidden;
+}
+.leafL {
+  transform-origin: 11.33% 50%;
+}
+.leafR {
+  transform-origin: 88.67% 50%;
+}
+.leafFill {
+  fill: color-mix(in srgb, var(--sg-paper) 45%, white);
+  opacity: 0;
+  animation: fadeIn 1.4s ease 2.6s forwards;
+}
+.line {
+  fill: none;
+  stroke: var(--sg-gold-2);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 1.7s cubic-bezier(0.45, 0, 0.3, 1) var(--d, 0s) forwards;
+}
+.lineBold {
+  stroke-width: 2.2;
+}
+.frame .line {
+  animation-duration: 2.1s;
+}
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.nail {
+  fill: var(--sg-gold-2);
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) var(--d, 0s) forwards;
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.knocker {
+  fill: none;
+  stroke: var(--sg-gold-1);
+  stroke-width: 1.6;
+  opacity: 0;
+  animation: fadeIn 0.8s ease var(--d, 0s) forwards;
+}
+/* when the drawing is done the gold catches the light once */
+.frame,
+.leaf svg {
+  animation: gild 1.6s ease 3.1s both;
+}
+@keyframes gild {
+  50% {
+    filter: drop-shadow(0 0 3px color-mix(in srgb, var(--sg-gold-3) 90%, transparent));
+  }
+}
+@keyframes fadeIn {
+  to {
+    opacity: 1;
+  }
+}
+/* the modelled door (doorArt): once the gold line has drawn it, the real door takes its place (Dec 12) */
+.real {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  opacity: 0;
+  animation: fadeIn 1.6s ease 2.3s forwards;
+}
+.door[data-art] .frame,
+.door[data-art] .leaf svg {
+  animation:
+    gild 1.6s ease 2.4s both,
+    lineOut 1.3s ease 3.1s forwards;
+}
+@keyframes lineOut {
+  to {
+    opacity: 0;
+  }
+}
+.door .tap {
+  /* the whole door is the tap (Mohamed, Dec 13: no wax seal on Fil d'or) */
+  inset: 0;
+  border-radius: 46% 46% 0 0 / 26% 26% 0 0;
+}
+.door .tap::after {
+  display: none;
+}
+.stage[data-state="opening"] .leafL {
+  transform: rotateY(-102deg);
+}
+.stage[data-state="opening"] .leafR {
+  transform: rotateY(102deg);
+}
+.stage[data-kind="trace"][data-state="opening"] .door {
+  transform: scale(1.9) translateY(4%);
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line,
+  .nail,
+  .knocker,
+  .doorway,
+  .leafFill,
+  .real {
+    animation: none;
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+}
