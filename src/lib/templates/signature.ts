@@ -812,10 +812,13 @@ const palais: SignatureStyle = {
   sealInk: "#5E5440",
   verse: "rum-21",
   swatches: [],
-  gate: "palace",
-  palace: "/signature/palais",
-  // the door without its ribbon (Mohamed, Dec 9: "remove the tape from the door")
-  bareDoor: true,
+  // Dec 16 (Mohamed: "Dar and Palais need more enhancement"): a photographed palace entrance (Canva AI), ivory and
+  // gold doors between Corinthian columns, opening onto the hall with its staircase. The Blender film stays in
+  // public/signature/palais (gate "palace") if he prefers it.
+  gate: "portal",
+  portal: "/signature/portal/pal1",
+  doorBox: [23.97, 17.48, 51.92, 61.02],
+  portalLight: true,
   // Dec 9, Mohamed: "add other colour palettes, gold and doré"
   variants: [
     {
@@ -890,10 +893,12 @@ const dar: SignatureStyle = {
   sealInk: "#5A5547",
   verse: "rum-21",
   swatches: [],
-  gate: "palace",
-  palace: "/signature/dar",
-  // Dec 9, Mohamed: arched door without the ribbon; the patio stays as the page background
-  bareDoor: true,
+  // Dec 16: a photographed medina door (Canva AI), sage-green studded leaves in a carved limestone horseshoe arch,
+  // opening onto the patio and its marble fountain. The Blender film stays in public/signature/dar.
+  gate: "portal",
+  portal: "/signature/portal/dar1",
+  doorBox: [16.28, 20.44, 67.56, 58.29],
+  portalLight: true,
   fonts: { arDisplay: "Aref Ruqaa", frDisplay: "Pinyon Script" },
   flora: {
     coverLeft: [],
