@@ -978,7 +978,7 @@ const djerba: SignatureStyle = {
     kind: "arch",
     flora: [
       { src: "dje-palm", w: 100, left: -74, bottom: -24, rot: 0 },
-      { src: "dje-flamingos", w: 130, right: -56, bottom: -30, rot: 0 },
+      { src: "dje-flamingos", w: 96, right: -72, bottom: -44, rot: 0 },
     ],
   },
   petals: ["#F2A7B8", "#F7C6D0", "#FFFFFF"],
@@ -1757,7 +1757,21 @@ const PHOTO_FLORA: Record<string, string> = {
   "rose-malmaison-d": "ph-rose-blush",
   "rose-pomponiana": "ph-rose-wild-pink",
   "rose-stelligera": "ph-rose-wild-pink",
+  // themed props and scenes (Djerba, Sahara, Sidi Bou), same theme as photos
+  "dje-palm": "ph-palm",
+  "dje-flamingos": "ph-flamingos",
+  "dje-boat": "ph-boat",
+  "sah-grove-l": "ph-grove",
+  "sah-grove-r": "ph-grove",
+  "sbs-bougain": "ph-bougain",
+  "sbs-doorflowers": "ph-doorflowers",
+  "dje-scene": "ph-scene-djerba",
+  "sah-scene": "ph-scene-sahara",
+  "sbs-scene": "ph-scene-sbs",
+  "dje-strip": "ph-strip-djerba",
+  "sbs-strip": "ph-strip-sbs",
 };
+const photoName = (n?: string) => (n && PHOTO_FLORA[n]) || n;
 const photoFlora = <T,>(v: T): T => {
   if (Array.isArray(v)) return v.map(photoFlora) as T;
   if (v && typeof v === "object") {
@@ -1780,6 +1794,8 @@ const withRealism = (t: TemplateDefinition): TemplateDefinition =>
           real: DRAWN_REAL,
           flora: photoFlora(t.signature.flora),
           calFrame: photoFlora(t.signature.calFrame),
+          scene: photoName(t.signature.scene),
+          strip: photoName(t.signature.strip),
         },
       }
     : t;
