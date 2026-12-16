@@ -3285,42 +3285,26 @@
 }
 .root[data-real][data-metallic] .page > :is(section:not([data-print]), header[data-intro], .answer, .closing)::before {
   /* gold foil paper (Fil d'or, Mohamed: "more metallic"): brushed gold tile, bright specular bands and dark falloff
-     like polished metal catching one light from the top left; the bands drift slowly so the foil glints on scroll */
+     like polished metal catching one light from the top left. Static and drawn at the sheet's own size, no blend
+     mode: the moving 220% overlay bands of Dec 15 made iPhone Safari run out of memory on these tall sheets
+     (Dec 16, "A problem repeatedly occurred"). */
   background-color: transparent;
-  background-blend-mode: overlay, normal, normal;
+  background-blend-mode: normal;
   background-image:
     linear-gradient(
       118deg,
-      rgb(120 80 15 / 0.45) 0%,
-      rgb(150 105 30 / 0.15) 12%,
-      rgb(255 250 228 / 0.95) 22%,
-      rgb(255 236 180 / 0.2) 30%,
-      rgb(130 88 20 / 0.4) 44%,
-      rgb(200 160 80 / 0.1) 56%,
-      rgb(255 248 220 / 0.8) 68%,
-      rgb(240 210 140 / 0.1) 78%,
-      rgb(110 72 15 / 0.45) 100%
+      rgb(120 80 15 / 0.3) 0%,
+      rgb(255 250 228 / 0.45) 14%,
+      rgb(255 236 180 / 0) 28%,
+      rgb(130 88 20 / 0.22) 46%,
+      rgb(255 248 220 / 0.38) 66%,
+      rgb(240 210 140 / 0) 80%,
+      rgb(110 72 15 / 0.3) 100%
     ),
-    radial-gradient(120% 90% at 18% 0%, rgb(255 252 236 / 0.35), transparent 60%),
     var(--real-paper);
   background-size:
-    220% 220%,
     100% 100%,
     380px 190px;
-  animation: foilGlint 9s ease-in-out infinite alternate;
-}
-@keyframes foilGlint {
-  from {
-    background-position: 0% 0%, 0 0, 0 0;
-  }
-  to {
-    background-position: 100% 100%, 0 0, 0 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .root[data-real][data-metallic] .page > :is(section:not([data-print]), header[data-intro], .answer, .closing)::before {
-    animation: none;
-  }
 }
 /* the film's card: the invitation printed on it while it slides out of the envelope (box tracked frame by frame) */
 .filmCard {
@@ -3335,7 +3319,6 @@
   container-type: inline-size;
   pointer-events: none;
   opacity: 0;
-  mix-blend-mode: multiply;
   justify-content: flex-start;
   padding-top: 5cqw;
 }
