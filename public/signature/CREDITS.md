@@ -90,4 +90,4 @@ Cut out (door leaves separated so they swing), placed on the page, some repainte
 - real/paper/deckle-*.png: made by Babna (noise), no source.
 - real/marbre/* (marble flat lay with the gilt-edged card), flora/ra-cluster (ranunculus cut out of the second marble photo): Canva AI photos generated for Babna, Dec 13 2026.
 - real/cote, real/porcelaine, real/boheme, real/jardin (flat lays with a blank deckled card) and flora/ci-*, po-*, bo-*, ja-hydra (cut out of those photos with rembg BiRefNet): Canva AI photos generated for Babna on Mohamed's Canva team account, Dec 14-15 2026; design/signature/_generator/real/flatlay_assets.py.
-- flora/ph-rose-white, ph-jasmine, ph-rose-blush, ph-peony-white (Dec 16 2026): generated with Canva AI (Mohamed's Canva account, Canva's AI terms), cut out with rembg BiRefNet (MIT) by design/signature/_generator/real/photo_flora.py.
+- flora/ph-*.webp (16 flowers: roses, jasmine, peonies, magnolia, lily, orange, olive; Dec 16 2026): generated with Canva AI (Mohamed's Canva account, Canva's AI terms), cut out with rembg BiRefNet (MIT) by design/signature/_generator/real/photo_flora.py.
