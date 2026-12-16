@@ -548,6 +548,69 @@ const horizon: SignatureStyle = {
   swatches: [],
   heart: "#D3B26C",
   gate: "badge",
+  // Dec 16 2026, Mohamed: "for the events we need more colour palettes, the client decides dark or light"
+  variants: [
+    {
+      name: "Ivoire & or",
+      colours: {
+        tone: "light",
+        paper: "#F7F3EA",
+        ink: "#18263A",
+        inkSoft: "#5A6577",
+        gold: ["#8A6A30", "#B8924A", "#E2C98F"],
+        ribbon: "#E9E4D8",
+        ribbonEdge: "#C2B08A",
+        seal: "gold",
+        sealInk: "#6E5124",
+        heart: "#B8924A",
+      },
+    },
+    {
+      name: "Blanc & bleu nuit",
+      colours: {
+        tone: "light",
+        paper: "#FFFFFF",
+        ink: "#0F1C2E",
+        inkSoft: "#4F5D72",
+        gold: ["#1E3350", "#33507A", "#8FA6C6"],
+        ribbon: "#EEF1F5",
+        ribbonEdge: "#A9B5C6",
+        seal: "blue",
+        sealInk: "#0F1C2E",
+        heart: "#33507A",
+      },
+    },
+    {
+      name: "Sable & or",
+      colours: {
+        tone: "light",
+        paper: "#EFE6D6",
+        ink: "#2B2418",
+        inkSoft: "#6B5F4C",
+        gold: ["#86642B", "#B48D45", "#DCC28A"],
+        ribbon: "#F6F0E4",
+        ribbonEdge: "#C9B48A",
+        seal: "gold",
+        sealInk: "#6E5124",
+        heart: "#B48D45",
+      },
+    },
+    {
+      name: "Pétrole & or",
+      colours: {
+        tone: "dark",
+        paper: "#11303A",
+        ink: "#EEF3F2",
+        inkSoft: "#A6BDBF",
+        gold: ["#9A7B42", "#D3B26C", "#F1DEA9"],
+        ribbon: "#E9E4D8",
+        ribbonEdge: "#C2B08A",
+        seal: "gold",
+        sealInk: "#6E5124",
+        heart: "#D3B26C",
+      },
+    },
+  ],
   fonts: {
     arDisplay: "Alexandria",
     frDisplay: "Instrument Serif",
@@ -588,6 +651,72 @@ const gala: SignatureStyle = {
   deco: true,
   gate: "slide",
   doorArt: "/signature/door/gala1",
+  // Dec 16 2026, Mohamed: event clients choose dark or light; light palettes open on ivory deco doors (door/gala2)
+  variants: [
+    {
+      name: "Ivoire & or",
+      colours: {
+        tone: "light",
+        doorArt: "/signature/door/gala2",
+        paper: "#F6F1E7",
+        ink: "#1F1D1A",
+        inkSoft: "#5E5850",
+        gold: ["#86642B", "#B48D45", "#DCC28A"],
+        ribbon: "#EDE5D5",
+        ribbonEdge: "#CDB88E",
+        seal: "gold",
+        sealInk: "#6E5124",
+        heart: "#B48D45",
+      },
+    },
+    {
+      name: "Champagne",
+      colours: {
+        tone: "light",
+        doorArt: "/signature/door/gala2",
+        paper: "#EFE4D0",
+        ink: "#2A2219",
+        inkSoft: "#6A5D4B",
+        gold: ["#80602A", "#AE8843", "#D8BE85"],
+        ribbon: "#F4ECDD",
+        ribbonEdge: "#CDB88E",
+        seal: "gold",
+        sealInk: "#6E5124",
+        heart: "#AE8843",
+      },
+    },
+    {
+      name: "Blanc & or",
+      colours: {
+        tone: "light",
+        doorArt: "/signature/door/gala2",
+        paper: "#FFFFFF",
+        ink: "#1A1A1A",
+        inkSoft: "#5C5C5C",
+        gold: ["#8E6B32", "#BE9850", "#E6CF96"],
+        ribbon: "#F5F1E8",
+        ribbonEdge: "#CDB88E",
+        seal: "gold",
+        sealInk: "#6E5124",
+        heart: "#BE9850",
+      },
+    },
+    {
+      name: "Bordeaux & or",
+      colours: {
+        tone: "dark",
+        paper: "#2A1218",
+        ink: "#F4ECE6",
+        inkSoft: "#C4AFA8",
+        gold: ["#8E6B32", "#CFA960", "#F2DDA4"],
+        ribbon: "#EDE5D5",
+        ribbonEdge: "#CDB88E",
+        seal: "gold",
+        sealInk: "#6E5124",
+        heart: "#CFA960",
+      },
+    },
+  ],
   fonts: {
     arDisplay: "Reem Kufi",
     frDisplay: "Bodoni Moda",
@@ -1787,7 +1916,7 @@ const PHOTO_FLORA: Record<string, string> = {
   "sbs-strip": "ph-strip-sbs",
 };
 const photoName = (n?: string) => (n && PHOTO_FLORA[n]) || n;
-const photoFlora = <T,>(v: T): T => {
+const photoFlora = <T>(v: T): T => {
   if (Array.isArray(v)) return v.map(photoFlora) as T;
   if (v && typeof v === "object") {
     const o = v as Record<string, unknown>;
@@ -1824,9 +1953,11 @@ const withRealism = (t: TemplateDefinition): TemplateDefinition =>
       }
     : t;
 
-export const SIGNATURE_TEMPLATES: TemplateDefinition[] = [...BASE_TEMPLATES.map(withRealism), ...FILM_TEMPLATES, ...REAL_TEMPLATES].map(
-  withVariantPalettes,
-);
+export const SIGNATURE_TEMPLATES: TemplateDefinition[] = [
+  ...BASE_TEMPLATES.map(withRealism),
+  ...FILM_TEMPLATES,
+  ...REAL_TEMPLATES,
+].map(withVariantPalettes);
 
 /** Dec 7 2026, Mohamed: birthdays are hidden from the catalogue for now (they still render and stay editable). */
 export const HIDDEN_SIGNATURE_CODES: readonly string[] = ["SG6", "SG7"];
