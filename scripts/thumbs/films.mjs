@@ -6,7 +6,7 @@ import { mkdirSync } from "node:fs";
 import sharp from "sharp";
 
 const FILMS = [
-  { code: "SG22", folder: "ecrin", palettes: 3 },
+  { code: "SG22", folder: "ecrin2", palettes: 3 },
 ];
 
 for (const f of FILMS) {

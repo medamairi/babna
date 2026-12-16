@@ -32,7 +32,7 @@ const ecrin: SignatureStyle = {
   swatches: [],
   heart: "#D9A79C",
   gate: "film",
-  palace: "/signature/ecrin",
+  palace: "/signature/ecrin2",
   fonts: { arDisplay: "Aref Ruqaa", frDisplay: "Pinyon Script" },
   variants: [
     {
@@ -99,7 +99,7 @@ export const FILM_TEMPLATES: TemplateDefinition[] = [
     eventTypes: ["wedding", "engagement"],
     idea: "Blush paper and rose gold for the promise: white roses and peonies at the edges.",
     opening:
-      "A short 3D film: a blush velvet ring box with a gold rim stands on ivory marble; the lid slowly lifts and a warm light pours out onto two rings in their satin cushion, her diamond solitaire and his gold band, as the camera comes close.",
+      "A photographic film (Canva photos): a blush velvet ring box with a gold rim on white marble under warm bokeh lights; a golden light glows from its seam, the box opens inside the light onto two rings, her diamond solitaire and his gold band, as the camera comes close.",
     fit: "Engagements (khotba, fatha) and the ring, soft and luminous",
     sort: 22,
     hq: [0],
