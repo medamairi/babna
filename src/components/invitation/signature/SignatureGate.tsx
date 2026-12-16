@@ -388,7 +388,7 @@ export function SignatureGate({
                 aria-label={sealLabel}
                 disabled={state !== "closed"}
               >
-                {kind === "portal" || kind === "velvet" || kind === "frame" || kind === "vellum" || (film && bare) ? null : kind === "door" || film ? (
+                {kind === "portal" || kind === "slide" || kind === "velvet" || kind === "frame" || kind === "vellum" || (film && bare) ? null : kind === "door" || film ? (
                   <Bow />
                 ) : (
                   (["a", "b"] as const).map((h) => (
