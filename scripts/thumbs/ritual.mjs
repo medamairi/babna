@@ -15,6 +15,9 @@ const CROP_CENTRE = 714; // middle of y 194..1234
 const ONLY = process.argv.slice(2);
 const TEMPLATES = [
   { code: "SG20", slug: "nuit-du-henne", art: null, palettes: 3 },
+  // Dec 16: the event templates' closed openings, one per palette (dark and light palettes)
+  { code: "SG8", slug: "horizon", art: null, palettes: 5 },
+  { code: "SG9", slug: "gala", art: null, palettes: 5 },
 ];
 
 const browser = await chromium.launch();

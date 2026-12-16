@@ -49,6 +49,10 @@ export interface SignatureVariant {
   sealInk: string;
   heart?: string;
   petals?: string[];
+  /** Dec 16 2026 (Mohamed: event clients choose dark or light): a light palette on a dark template, or the reverse. */
+  tone?: "light" | "dark";
+  /** Opening art matching this palette (Gala's ivory deco doors on its light palettes). */
+  doorArt?: string;
 }
 
 /**
