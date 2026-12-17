@@ -107,10 +107,17 @@ export function SignatureGate({
   const bare = bareDoor || kind === "film";
   const audio = useRef<HTMLAudioElement>(null);
   const [fading, setFading] = useState(false);
+  // The photo openings (velvet, frame, vellum) end on the page's first screen: nothing left to fade, open at once.
+  // The films and the Sidi Bou door fade out, and the gate's animationend opens the page as soon as the fade ends;
+  // the timer is only a safety net in case no animation runs.
   const finish = useCallback(() => {
+    if (kind === "velvet" || kind === "frame" || kind === "vellum") {
+      setState("open");
+      return;
+    }
     setFading(true);
-    window.setTimeout(() => setState("open"), 650);
-  }, []);
+    window.setTimeout(() => setState("open"), 1000);
+  }, [kind]);
 
   // "Revoir l'ouverture" at the bottom of the page closes the card again.
   useEffect(() => {
@@ -466,7 +473,7 @@ function Velvet({
 }) {
   useEffect(() => {
     if (!playing) return;
-    const id = window.setTimeout(onEnd, 8300);
+    const id = window.setTimeout(onEnd, 8200);
     return () => window.clearTimeout(id);
   }, [playing, onEnd]);
   return (
@@ -499,7 +506,7 @@ function Frame({
 }) {
   useEffect(() => {
     if (!playing) return;
-    const id = window.setTimeout(onEnd, 7600);
+    const id = window.setTimeout(onEnd, 7400);
     return () => window.clearTimeout(id);
   }, [playing, onEnd]);
   return (
@@ -527,7 +534,7 @@ function Vellum({
 }) {
   useEffect(() => {
     if (!playing) return;
-    const id = window.setTimeout(onEnd, 7800);
+    const id = window.setTimeout(onEnd, 7600);
     return () => window.clearTimeout(id);
   }, [playing, onEnd]);
   return (

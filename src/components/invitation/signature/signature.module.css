@@ -481,6 +481,10 @@
 }
 .bism {
   display: inline-block;
+  max-width: 100%;
+  /* the gold foil is clipped to the text box (background-clip: text): Quranic glyphs overhang their advance,
+     so the box gets room on both sides or the first and last letters lose their edge (visitor test, Dec 17) */
+  padding-inline: 0.35em;
   font-family: var(--sg-quran);
   font-size: 34px;
   line-height: 1.5;
