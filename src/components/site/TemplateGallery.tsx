@@ -111,14 +111,7 @@ export function TemplateGallery({
                 </button>
               </li>
             ))}
-            <li>
-              <span className="flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-sm text-nuit/45">
-                {labels.occasionFetes}
-                <span className="rounded-full bg-soleil/70 px-2 py-0.5 text-[0.7rem] font-semibold text-nuit">
-                  {labels.soon}
-                </span>
-              </span>
-            </li>
+            {/* "Fêtes & anniversaires · Bientôt" is hidden until birthday templates exist (visitor test, Dec 17) */}
           </ul>
           <ul className="no-scrollbar flex gap-1 overflow-x-auto border-t border-nuit/10 pt-1">
             <li>
