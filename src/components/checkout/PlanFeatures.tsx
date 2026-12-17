@@ -19,8 +19,9 @@ export function PlanFeatures({
     f.song,
     f.edits,
     plan.opening3d ? f.opening3d : f.opening2d,
+    // every plan publishes in French and Arabic (the editor and the server do not limit languages by plan)
+    f.languages,
     plan.gallery && f.gallery,
-    plan.gallery && f.languages,
     plan.customSlug && f.customSlug,
     plan.removeFooter && f.removeFooter,
     f.card,

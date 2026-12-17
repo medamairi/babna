@@ -121,7 +121,8 @@ export function SignatureView({
   const dressCodes = c.sections.dressCode
     ? ceremonies.map((cer) => pickText(cer.dressCode, locale)).filter(Boolean)
     : [];
-  const rsvpOn = c.eventType !== "conference" && c.sections.rsvp;
+  // Conferences answer through the organiser's registration link when there is one, otherwise with the RSVP form.
+  const rsvpOn = c.sections.rsvp && !(c.eventType === "conference" && c.registrationUrl);
   const whatsappHref =
     rsvpOn && c.hostWhatsapp ? mabroukLink(c.hostWhatsapp, t.confirmText.replace("{title}", title)) : undefined;
   const mono = monogramOf([nameA, nameB].filter(Boolean)).replace(" & ", locale === "ar" ? " " : "&");
@@ -168,6 +169,24 @@ export function SignatureView({
       )}
     </>
   ) : undefined;
+
+  // The visible tap hint doubles as the accessible name of the tap target: a door or a badge has no seal to touch.
+  const gateHint =
+      sg.tapHint === "envelope"
+        ? L.touchEnvelope
+        : sg.gate === "badge"
+        ? L.touchBadge
+        : sg.gate === "film"
+          ? L.touchBox
+          : sg.gate === "frame"
+          ? L.touchFrame
+          : sg.gate === "vellum"
+            ? L.touchCard
+          : sg.gate === "portal" || sg.gate === "slide" || sg.gate === "trace" || (sg.gate === "palace" && sg.bareDoor)
+              ? L.touchDoor
+              : sg.gate === "door" || sg.gate === "palace"
+                ? L.touchBow
+                : L.touchSeal;
 
   return (
     <div
@@ -229,24 +248,8 @@ export function SignatureView({
         objectPhoto={print}
         objectArea={real?.area}
         sealSrc={`/signature/seal-${sg.seal}.webp`}
-        sealLabel={t.openingLabels.seal}
-        hint={
-          sg.tapHint === "envelope"
-            ? L.touchEnvelope
-            : sg.gate === "badge"
-            ? L.touchBadge
-            : sg.gate === "film"
-              ? L.touchBox
-              : sg.gate === "frame"
-              ? L.touchFrame
-              : sg.gate === "vellum"
-                ? L.touchCard
-              : sg.gate === "portal" || sg.gate === "slide" || sg.gate === "trace" || (sg.gate === "palace" && sg.bareDoor)
-                  ? L.touchDoor
-                  : sg.gate === "door" || sg.gate === "palace"
-                    ? L.touchBow
-                    : L.touchSeal
-        }
+        sealLabel={gateHint}
+        hint={gateHint}
         skipLabel={t.skip}
         languages={languages}
         languageLabel={t.openingLabels.language}
@@ -740,7 +743,7 @@ export function SignatureView({
               />
             </div>
           )}
-          {c.sections.mabrouk && c.hostWhatsapp && (
+          {c.sections.mabrouk && c.eventType !== "conference" && c.hostWhatsapp && (
             <MabroukBox
               hostPhone={c.hostWhatsapp}
               eyebrow={t.mabroukEyebrow}

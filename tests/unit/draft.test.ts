@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { invitationContent } from "@/lib/content/schemas";
-import { isoToLocalInput, localInputToIso, newContent, newDraft } from "@/lib/invitations/draft";
+import { isDefaultStart, isoToLocalInput, localInputToIso, newCeremony, newContent, newDraft } from "@/lib/invitations/draft";
 
 describe("editor drafts", () => {
   it("converts datetime-local values in the ceremony's time zone", () => {
@@ -30,5 +30,12 @@ describe("editor drafts", () => {
     c.partnerB = { ar: "يوسف" };
     c.ceremonies[0].venueName = "Salle Les Jasmins";
     expect(invitationContent.safeParse(c).success).toBe(true);
+  });
+});
+
+describe("isDefaultStart", () => {
+  it("flags the placeholder date of a new ceremony and not a date the host picked", () => {
+    expect(isDefaultStart(newCeremony("party").startsAt, "Africa/Tunis")).toBe(true);
+    expect(isDefaultStart("2027-07-10T21:00:00+01:00", "Africa/Tunis")).toBe(false);
   });
 });
