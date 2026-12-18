@@ -7,7 +7,7 @@ import type { Locale } from "@/lib/i18n/config";
 import { illustrationUrl } from "./index";
 import type { TemplateDefinition } from "./types";
 
-export type CollectionKey = "photo" | "portes" | "tunisie" | "fleurs" | "palais" | "pro";
+export type CollectionKey = "photo" | "portes" | "tunisie" | "fleurs" | "palais" | "fetes" | "pro";
 
 /** Collections in page order: the photographic flat-lays first (closest to real stationery), professional last. */
 export const COLLECTIONS: { key: CollectionKey; fr: string; ar: string; frLead: string; arLead: string }[] = [
@@ -47,6 +47,13 @@ export const COLLECTIONS: { key: CollectionKey; fr: string; ar: string; frLead: 
     arLead: "ورد وياسمين وزهر: بطاقة مختومة بالشمع تُفتح بهدوء.",
   },
   {
+    key: "fetes",
+    fr: "Anniversaires & fêtes",
+    ar: "أعياد ميلاد وحفلات",
+    frLead: "Des ballons, des bougies à souffler : pour les anniversaires des petits et des grands.",
+    arLead: "بالونات وشموع تُطفأ: لأعياد ميلاد الصغار والكبار.",
+  },
+  {
     key: "pro",
     fr: "Conférences & gala",
     ar: "مؤتمرات وحفلات رسمية",
@@ -83,8 +90,8 @@ const COLLECTION_OF: Record<string, CollectionKey> = {
   SG32: "portes",
   SG33: "portes",
   SG34: "portes",
-  SG35: "portes",
-  SG36: "portes",
+  SG35: "fetes",
+  SG36: "fetes",
   SG37: "portes",
 };
 
@@ -95,7 +102,21 @@ export const FEATURED_CODES = ["SG25", "SG32", "SG14", "SG13", "SG27", "SG28", "
 const NEW_CODES = new Set(["SG22", "SG25", "SG26", "SG27", "SG28", "SG29", "SG30", "SG31", "SG32", "SG33", "SG34", "SG35", "SG36", "SG37"]);
 
 export function collectionOf(t: TemplateDefinition): CollectionKey {
-  return COLLECTION_OF[t.code] ?? (t.eventTypes.includes("conference") ? "pro" : "fleurs");
+  if (COLLECTION_OF[t.code]) return COLLECTION_OF[t.code];
+  if (t.eventTypes.includes("conference")) return "pro";
+  return occasionOf(t) === "fetes" ? "fetes" : "fleurs";
+}
+
+export type Occasion = "mariage" | "fetes" | "pro";
+
+/** Event types shown under "Fêtes & anniversaires" (Dec 18 2026, Mohamed: birthdays get their own section). */
+const FETE_EVENTS = new Set(["birthday", "party", "baby"]);
+
+/** The occasion filter a template sits under in the catalogue. */
+export function occasionOf(t: TemplateDefinition): Occasion {
+  if (t.eventTypes.includes("conference")) return "pro";
+  if (t.eventTypes.length && t.eventTypes.every((e) => FETE_EVENTS.has(e))) return "fetes";
+  return "mariage";
 }
 
 export function isNew(t: TemplateDefinition): boolean {
