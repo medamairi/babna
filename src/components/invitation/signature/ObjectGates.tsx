@@ -69,23 +69,22 @@ export function Candles({
  * Bouteille à la mer. Dec 18 2026, Mohamed: the bottle must arrive "cinematically rolling". A Canva AI film (roll.mp4,
  * 8 s, silent) shows a wave throwing the bottle on the sand where it rolls over and over and settles; its last frame
  * is the still (view-end.webp, the outer cork cut to cork-end.webp, same canvas). On the tap the camera moves to the
- * neck, the cork pops, the parchment rises out of the bottle, unrolls with the invitation line on it, and the whole
- * scene fades straight onto the invitation.
+ * neck, the cork pops and the scene fades straight onto the invitation (Mohamed, Dec 18: no parchment screen).
  */
 export function Bottle({
   folder,
   playing,
   onEnd,
-  card,
 }: {
   folder: string;
   playing: boolean;
   onEnd: () => void;
+  /** The gate's kicker, no longer shown (Dec 18: no parchment screen). */
   card?: ReactNode;
 }) {
   const [arrived, setArrived] = useState(false);
   const landed = arrived || playing;
-  useEnd(playing, onEnd, 5600);
+  useEnd(playing, onEnd, 2900);
   /* eslint-disable @next/next/no-img-element -- the film's poster and last frame, above the fold */
   return (
     <div
@@ -120,10 +119,6 @@ export function Bottle({
           </video>
         )}
         <span className={d.spray} />
-      </div>
-      <div className={d.scroll}>
-        <img src={`${folder}/scroll.webp`} alt="" />
-        {card && <div className={d.scrollCard}>{card}</div>}
       </div>
     </div>
   );
