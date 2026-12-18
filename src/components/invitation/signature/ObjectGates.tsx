@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import d from "./doors.module.css";
 
 /**
@@ -66,9 +66,11 @@ export function Candles({
 }
 
 /**
- * Bouteille à la mer: a bottle lying on wet sand, the foam washing in and out. On the tap the camera moves to the
- * neck, the cork pops, the parchment rises out of the bottle, turns to face the guest and unrolls with the
- * invitation line on it, then fades straight onto the invitation (Dec 18: it first rolls in on a wave).
+ * Bouteille à la mer. Dec 18 2026, Mohamed: the bottle must arrive "cinematically rolling". A Canva AI film (roll.mp4,
+ * 8 s, silent) shows a wave throwing the bottle on the sand where it rolls over and over and settles; its last frame
+ * is the still (view-end.webp, the outer cork cut to cork-end.webp, same canvas). On the tap the camera moves to the
+ * neck, the cork pops, the parchment rises out of the bottle, unrolls with the invitation line on it, and the whole
+ * scene fades straight onto the invitation.
  */
 export function Bottle({
   folder,
@@ -81,24 +83,48 @@ export function Bottle({
   onEnd: () => void;
   card?: ReactNode;
 }) {
-  useEnd(playing, onEnd, 6900);
-  /* eslint-disable @next/next/no-img-element -- photographed stills of the beach and the bottle, above the fold */
+  const [arrived, setArrived] = useState(false);
+  const landed = arrived || playing;
+  useEnd(playing, onEnd, 5600);
+  /* eslint-disable @next/next/no-img-element -- the film's poster and last frame, above the fold */
   return (
-    <div className={d.stage} data-object="bottle" data-playing={playing ? "" : undefined} aria-hidden>
+    <div
+      className={d.stage}
+      data-object="bottle"
+      data-playing={playing ? "" : undefined}
+      data-landed={landed ? "" : undefined}
+      aria-hidden
+    >
       <div className={d.cam}>
-        <img className={d.photo} src={`${folder}/view.webp`} alt="" fetchPriority="high" />
-        <span className={d.foam} />
-        <div className={d.bottle}>
-          <img src={`${folder}/bottle.webp`} alt="" fetchPriority="high" />
-          <img className={d.cork} src={`${folder}/cork.webp`} alt="" fetchPriority="high" />
-          <span className={d.spray} />
-        </div>
+        <img className={`${d.photo} ${d.bottleStill}`} src={`${folder}/view-end.webp`} alt="" />
+        <img className={`${d.photo} ${d.bottleStill} ${d.cork}`} src={`${folder}/cork-end.webp`} alt="" />
+        {!landed && (
+          <video
+            className={`${d.photo} ${d.bottleFilm}`}
+            poster={`${folder}/roll-poster.webp`}
+            autoPlay
+            muted
+            playsInline
+            preload="auto"
+            onLoadedMetadata={(e) => {
+              if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                e.currentTarget.pause();
+                setArrived(true);
+              }
+            }}
+            onEnded={() => setArrived(true)}
+            onError={() => setArrived(true)}
+          >
+            <source src={`${folder}/roll.mp4`} type="video/mp4" />
+            <source src={`${folder}/roll.webm`} type="video/webm" />
+          </video>
+        )}
+        <span className={d.spray} />
       </div>
       <div className={d.scroll}>
         <img src={`${folder}/scroll.webp`} alt="" />
         {card && <div className={d.scrollCard}>{card}</div>}
       </div>
-      <span className={d.veil} />
     </div>
   );
   /* eslint-enable @next/next/no-img-element */
