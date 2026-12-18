@@ -20,6 +20,7 @@ import { MESSAGE_PRESETS, NOTICE_PRESETS, type Preset } from "@/lib/presets";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { listIssues, maxCeremonies, switchEventType } from "@/lib/invitations/editor-logic";
 import {
+  isDefaultStart,
   isoToLocalInput,
   LOCAL_DRAFT_KEY,
   localInputToIso,
@@ -37,6 +38,9 @@ type PublishUi = "idle" | "publishing" | "published" | "error" | "incomplete" | 
 type SaveState = "idle" | "saving" | "savedLocal" | "savedCloud" | "error";
 type Step = "details" | "ceremonies" | "design" | "options";
 type I18n = { fr?: string; ar?: string };
+
+/** Sections that only make sense for a family celebration: hidden from the options of a conference. */
+const WEDDING_ONLY_SECTIONS = new Set<string>(["gifts", "mabrouk"]);
 
 interface Props {
   locale: Locale;
@@ -185,7 +189,8 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
   );
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8">
+    // pb-28 below lg: the floating "Voir l'aperçu" button must never sit on the last field
+    <div className="mx-auto max-w-6xl px-4 pt-8 pb-28 lg:pb-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">{t.title}</h1>
         <div className="flex items-center gap-3 text-sm">
@@ -293,10 +298,8 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
                       update((old) => ({ ...old, languages: e.target.value.split(",") as ("fr" | "ar")[] }))
                     }
                   >
-                    <option value="fr,ar">{t.both}</option>
-                    <option value="ar,fr">
-                      {t.arOnly} + {t.frOnly}
-                    </option>
+                    <option value="fr,ar">{t.bothFrFirst}</option>
+                    <option value="ar,fr">{t.bothArFirst}</option>
                     <option value="fr">{t.frOnly}</option>
                     <option value="ar">{t.arOnly}</option>
                   </select>
@@ -335,14 +338,14 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
                 ) : (
                   <>
                     <BiText
-                      label={t.partnerA}
+                      label={c.eventType === "engagement" ? t.partnerAEngagement : t.partnerA}
                       value={c.partnerA}
                       langs={langs}
                       t={t}
                       onChange={(v) => update((o) => ({ ...o, partnerA: v }) as InvitationContent)}
                     />
                     <BiText
-                      label={t.partnerB}
+                      label={c.eventType === "engagement" ? t.partnerBEngagement : t.partnerB}
                       value={c.partnerB}
                       langs={langs}
                       t={t}
@@ -499,7 +502,7 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
                   >
                     {TEMPLATES.filter((tp) => tp.eventTypes.includes(c.eventType)).map((tp) => (
                       <option key={tp.code} value={tp.code}>
-                        {tp.code} · {tp.name}
+                        {tp.name}
                       </option>
                     ))}
                   </select>
@@ -543,7 +546,7 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
 
             {step === "options" && (
               <>
-                <Field label={t.hostWhatsapp}>
+                <Field label={c.eventType === "conference" ? t.hostWhatsappConference : t.hostWhatsapp}>
                   <input
                     type="tel"
                     dir="ltr"
@@ -558,7 +561,7 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
                 <fieldset>
                   <legend className="text-sm font-medium">{t.sections}</legend>
                   <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                    {SECTION_KEYS.map((key) => (
+                    {SECTION_KEYS.filter((key) => c.eventType !== "conference" || !WEDDING_ONLY_SECTIONS.has(key)).map((key) => (
                       <label key={key} className="flex items-center gap-2 text-sm">
                         <input
                           type="checkbox"
@@ -629,7 +632,7 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
               onClick={() => setFullRun(0)}
               aria-label={t.hidePreview}
               title={t.hidePreview}
-              className="pointer-events-auto grid size-11 place-items-center rounded-full bg-nuit text-white shadow-lg"
+              className="pointer-events-auto grid size-11 place-items-center rounded-full bg-nuit text-white shadow-lg ring-2 ring-white/85"
             >
               <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
                 <path d="M6 6l12 12M18 6L6 18" />
@@ -814,6 +817,9 @@ function CeremonyFields({
             e.target.value && onChange({ ...ceremony, startsAt: localInputToIso(e.target.value, ceremony.timezone) })
           }
         />
+        {isDefaultStart(ceremony.startsAt, ceremony.timezone) && (
+          <span className="mt-1 block text-xs font-normal text-amber-800">{t.defaultDateHint}</span>
+        )}
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label={t.venue}>

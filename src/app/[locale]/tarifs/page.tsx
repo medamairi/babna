@@ -51,7 +51,8 @@ export default async function PricingPage({ params }: PageProps<"/[locale]/tarif
         <div className="mt-8 grid items-stretch gap-5 md:grid-cols-3">
           {PLANS.map((p) => {
             const offer = p.key === LAUNCH_OFFER.plan;
-            const popular = p.key === "premium";
+            // While the launch offer runs, Prestige costs the same as Premium: highlight the offer, not "most chosen".
+            const popular = LAUNCH_OFFER.limit > 0 ? offer : p.key === "premium";
             return (
               <section
                 key={p.key}
@@ -59,7 +60,7 @@ export default async function PricingPage({ params }: PageProps<"/[locale]/tarif
               >
                 {popular && (
                   <span className="absolute -top-3 start-7 rounded-full bg-lagune px-3 py-1 text-xs font-semibold text-white">
-                    {tp.popular}
+                    {offer ? tp.offerBadge : tp.popular}
                   </span>
                 )}
                 <h2 className="font-display text-2xl font-semibold">{tp.plans[p.key]}</h2>

@@ -56,7 +56,13 @@ export async function submitRsvp(
     .eq("version", inv.published_version)
     .maybeSingle();
   const content = version?.content as InvitationContent | undefined;
-  if (!content || content.eventType === "conference" || content.sections?.rsvp === false) return fail("not_found");
+  // A conference with a registration link sends guests to the organiser's site instead of the form.
+  if (
+    !content ||
+    (content.eventType === "conference" && content.registrationUrl) ||
+    content.sections?.rsvp === false
+  )
+    return fail("not_found");
 
   const ip = clientIp(await headers());
   if (!(await turnstileOk(opts.turnstile, ip))) return fail("verification");
