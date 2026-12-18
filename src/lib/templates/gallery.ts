@@ -7,7 +7,7 @@ import type { Locale } from "@/lib/i18n/config";
 import { illustrationUrl } from "./index";
 import type { TemplateDefinition } from "./types";
 
-export type CollectionKey = "photo" | "tunisie" | "fleurs" | "palais" | "pro";
+export type CollectionKey = "photo" | "portes" | "tunisie" | "fleurs" | "palais" | "pro";
 
 /** Collections in page order: the photographic flat-lays first (closest to real stationery), professional last. */
 export const COLLECTIONS: { key: CollectionKey; fr: string; ar: string; frLead: string; arLead: string }[] = [
@@ -17,6 +17,13 @@ export const COLLECTIONS: { key: CollectionKey; fr: string; ar: string; frLead: 
     ar: "بطاقات بالصور الحقيقية",
     frLead: "De vraies photos : velours, marbre, porcelaine, fleurs fraîches. Comme un faire-part posé sur la table.",
     arLead: "صور حقيقية: مخمل ورخام وخزف وورود طبيعية، كأنّ بطاقة الدعوة موضوعة أمامك على الطاولة.",
+  },
+  {
+    key: "portes",
+    fr: "Portes & surprises",
+    ar: "أبواب ومفاجآت",
+    frLead: "Une porte de roses, un portail fleuri, des bougies à souffler, une bouteille à la mer : l'ouverture devient un moment.",
+    arLead: "باب من الورود، بوابة حديقة، شموع تُطفأ، قارورة على الشاطئ: لحظة الفتح تصبح ذكرى.",
   },
   {
     key: "tunisie",
@@ -73,13 +80,19 @@ const COLLECTION_OF: Record<string, CollectionKey> = {
   SG12: "fleurs",
   SG8: "pro",
   SG9: "pro",
+  SG32: "portes",
+  SG33: "portes",
+  SG34: "portes",
+  SG35: "portes",
+  SG36: "portes",
+  SG37: "portes",
 };
 
 /** "Nos coups de cœur": the strongest templates, shown first. Order matters. */
-export const FEATURED_CODES = ["SG25", "SG14", "SG13", "SG27", "SG28", "SG17", "SG26", "SG1"];
+export const FEATURED_CODES = ["SG25", "SG32", "SG14", "SG13", "SG27", "SG28", "SG17", "SG26", "SG1"];
 
 /** Templates added recently, marked "Nouveau". */
-const NEW_CODES = new Set(["SG22", "SG25", "SG26", "SG27", "SG28", "SG29", "SG30", "SG31"]);
+const NEW_CODES = new Set(["SG22", "SG25", "SG26", "SG27", "SG28", "SG29", "SG30", "SG31", "SG32", "SG33", "SG34", "SG35", "SG36", "SG37"]);
 
 export function collectionOf(t: TemplateDefinition): CollectionKey {
   return COLLECTION_OF[t.code] ?? (t.eventTypes.includes("conference") ? "pro" : "fleurs");
@@ -104,6 +117,8 @@ const OPENING_LABEL: Record<string, { fr: string; ar: string }> = {
   velvet: { fr: "Enveloppe de velours", ar: "ظرف مخملي" },
   frame: { fr: "Cadre doré", ar: "إطار ذهبي" },
   vellum: { fr: "Papier calque", ar: "ورق شفاف" },
+  candles: { fr: "Bougies à souffler", ar: "شموع تُطفأ" },
+  bottle: { fr: "Bouteille à la mer", ar: "قارورة على الشاطئ" },
 };
 
 export function openingLabel(t: TemplateDefinition, locale: Locale): string | undefined {

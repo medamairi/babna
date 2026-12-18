@@ -1,6 +1,7 @@
 import type { FloraPiece, SignatureStyle, TemplateDefinition } from "./types";
 import { REAL_TEMPLATES } from "./signature-real";
 import { FILM_TEMPLATES } from "./signature-films";
+import { DOOR_TEMPLATES } from "./signature-doors";
 
 /** Two flower plates at the bottom corners of the calendar frame, the right one mirrored (as ChungDoi's Qasr). */
 function corners(src: string, w = 130, filter?: string): FloraPiece[] {
@@ -1938,6 +1939,52 @@ const clearTitles = (f: SignatureStyle["flora"]): SignatureStyle["flora"] => ({
     ...(p.right !== undefined ? { right: p.right - 34 } : {}),
   })),
 });
+/**
+ * Dec 18 2026, Mohamed: "you are using the same flowers on all templates, diversify". Each template now keeps a
+ * flower set of its own (Canva AI photos, photo_flora.py): photo name -> the template's own flower.
+ */
+const OWN_FLORA: Record<string, Record<string, string>> = {
+  SG1: { "ph-jasmine": "ph-rose-white", "ph-rose-pink": "ph-rose-blush", "ph-rose-moss": "ph-rose-white" },
+  SG2: { "ph-peony-white": "ph-magnolia", "ph-rose-wild-white": "ph-lily", "ph-jasmine": "ph-lily" },
+  SG3: { "ph-jasmine": "ph-olive" },
+  SG5: { "ph-rose-moss": "ph-gardenia", "ph-olive": "ph-jasmine", "ph-rose-wild-white": "ph-gardenia" },
+  SG10: {
+    "ph-rose-wild-white": "ph-anemone",
+    "ph-rose-white": "ph-eucalyptus",
+    "ph-magnolia": "ph-anemone",
+    "ph-rose-moss": "ph-eucalyptus",
+  },
+  SG11: {
+    "ph-lily": "ph-dahlia",
+    "ph-rose-white": "ph-dahlia",
+    "ph-rose-blush": "ph-rose-moss",
+    "ph-rose-wild-white": "ph-rose-moss",
+  },
+  SG13: { "ph-rose-white": "ph-calla", "ph-magnolia": "ph-orchid", "ph-rose-moss": "ph-orchid" },
+  SG17: { "ph-rose-moss": "ph-pomegranate", "ph-rose-white": "ph-rose-wild-white", "ph-magnolia": "ph-pomegranate" },
+  SG20: { "ph-orange": "ph-carnation", "ph-jasmine": "ph-myrtle", "ph-olive": "ph-myrtle", "ph-rose-red": "ph-carnation" },
+};
+/** Dec 18 2026, Mohamed: a vine of the template's own flowers runs through the programme of the flower and garden templates. */
+const VINE: Record<string, string[]> = {
+  SG1: ["ph-rose-white", "ph-rose-blush"],
+  SG2: ["ph-magnolia", "ph-lily"],
+  SG3: ["ph-orange", "ph-olive"],
+  SG4: ["ph-peony-tree", "ph-rose-lilac"],
+  SG5: ["ph-jasmine", "ph-gardenia"],
+  SG10: ["ph-anemone", "ph-eucalyptus"],
+  SG11: ["ph-dahlia", "ph-rose-moss"],
+  SG12: ["ph-rose-red", "ph-rose-pompon"],
+};
+const ownFlora = <T>(v: T, own?: Record<string, string>): T => {
+  if (!own) return v;
+  if (Array.isArray(v)) return v.map((x) => ownFlora(x, own)) as T;
+  if (v && typeof v === "object") {
+    const o = v as Record<string, unknown>;
+    if (typeof o.src === "string" && own[o.src]) return { ...o, src: own[o.src] } as T;
+    return Object.fromEntries(Object.entries(o).map(([k, x]) => [k, ownFlora(x, own)])) as T;
+  }
+  return v;
+};
 const withRealism = (t: TemplateDefinition): TemplateDefinition =>
   t.signature && !t.signature.real && t.event !== "conference" && t.event !== "gala"
     ? {
@@ -1945,8 +1992,9 @@ const withRealism = (t: TemplateDefinition): TemplateDefinition =>
         signature: {
           ...t.signature,
           real: DRAWN_REAL,
-          flora: clearTitles(photoFlora(t.signature.flora)),
-          calFrame: photoFlora(t.signature.calFrame),
+          flora: clearTitles(ownFlora(photoFlora(t.signature.flora), OWN_FLORA[t.code])),
+          calFrame: ownFlora(photoFlora(t.signature.calFrame), OWN_FLORA[t.code]),
+          ...(VINE[t.code] ? { vine: VINE[t.code] } : {}),
           scene: photoName(t.signature.scene),
           strip: photoName(t.signature.strip),
         },
@@ -1957,6 +2005,7 @@ export const SIGNATURE_TEMPLATES: TemplateDefinition[] = [
   ...BASE_TEMPLATES.map(withRealism),
   ...FILM_TEMPLATES,
   ...REAL_TEMPLATES,
+  ...DOOR_TEMPLATES,
 ].map(withVariantPalettes);
 
 /** Dec 7 2026, Mohamed: birthdays are hidden from the catalogue for now (they still render and stay editable). */

@@ -118,5 +118,35 @@
     "code": "SG31",
     "slug": "jardin-sous-verre",
     "palettes": 1
+  },
+  {
+    "code": "SG32",
+    "slug": "porte-des-roses",
+    "palettes": 3
+  },
+  {
+    "code": "SG33",
+    "slug": "moucharabieh",
+    "palettes": 3
+  },
+  {
+    "code": "SG34",
+    "slug": "portail-du-jardin",
+    "palettes": 3
+  },
+  {
+    "code": "SG35",
+    "slug": "porte-aux-ballons",
+    "palettes": 3
+  },
+  {
+    "code": "SG36",
+    "slug": "souffle-les-bougies",
+    "palettes": 3
+  },
+  {
+    "code": "SG37",
+    "slug": "bouteille-a-la-mer",
+    "palettes": 3
   }
 ]

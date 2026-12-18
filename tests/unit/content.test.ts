@@ -56,8 +56,10 @@ describe("catalogue and i18n", () => {
         TEMPLATES.some((t) => t.eventTypes.includes(type)),
         type,
       ).toBe(true);
-    // Birthdays are hidden from the catalogue for now, but their Signature templates still render.
-    expect(TEMPLATES.some((t) => t.eventTypes.includes("birthday"))).toBe(false);
+    // Birthdays: the first ones (Jardin, Agrumes) stay hidden, but Mohamed approved La porte aux ballons and
+    // Souffle les bougies on Dec 18 2026, so the catalogue offers birthdays again.
+    expect(TEMPLATES.some((t) => t.code === "SG6" || t.code === "SG7")).toBe(false);
+    expect(TEMPLATES.some((t) => t.eventTypes.includes("birthday"))).toBe(true);
     expect(ALL_TEMPLATES.some((t) => t.layout === "signature" && t.eventTypes.includes("birthday"))).toBe(true);
     expect(library.every((t) => t.palettes.length === 3 && !t.dark)).toBe(true);
     expect(TEMPLATES.every((t) => t.signature && t.dark === (t.signature.tone === "dark"))).toBe(true);

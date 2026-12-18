@@ -7,6 +7,8 @@ import { RitualStage } from "./RitualGates";
 import { VelvetScene } from "./VelvetScene";
 import { FrameScene } from "./FrameScene";
 import { VellumScene } from "./VellumScene";
+import { Bottle, Candles, PortalBalloons } from "./ObjectGates";
+import { Ambient } from "./Ambient";
 import s from "./signature.module.css";
 
 interface Props {
@@ -30,6 +32,10 @@ interface Props {
   portal?: string;
   /** Light floods through the opened door, then the place clears slowly (see SignatureStyle.portalLight). */
   portalLight?: boolean;
+  /** Something alive in front of the portal door (SignatureStyle.portalExtra). */
+  portalExtra?: SignatureStyle["portalExtra"];
+  /** Candles gate: the flames, percent of the stage (SignatureStyle.flames). */
+  flames?: [number, number][];
   /** A Blender-modelled door for the gate "door" (see SignatureStyle.doorArt). */
   doorArt?: string;
   /** The doorway of a photographed door, [left, top, width, height] in percent (SignatureStyle.doorBox). */
@@ -80,6 +86,8 @@ export function SignatureGate({
   bareDoor = false,
   portal,
   portalLight = false,
+  portalExtra,
+  flames,
   doorArt,
   doorBox,
   objectArt,
@@ -105,6 +113,10 @@ export function SignatureGate({
   const film = kind === "palace" || kind === "film";
   const ritual = kind === "trace";
   const bare = bareDoor || kind === "film";
+  // Dec 18 2026: openings on a photographed object (the cake, the bottle) share the portal door's frame and tap target
+  const objectGate = kind === "candles" || kind === "bottle";
+  const selfTimed =
+    film || objectGate || kind === "portal" || kind === "velvet" || kind === "frame" || kind === "vellum";
   const audio = useRef<HTMLAudioElement>(null);
   const [fading, setFading] = useState(false);
   // The photo openings (velvet, frame, vellum) end on the page's first screen: nothing left to fade, open at once.
@@ -147,26 +159,17 @@ export function SignatureGate({
     // the palace film ends the opening itself; the timer is only its safety net
     const id = window.setTimeout(
       () => setState("open"),
-      reduced ? 50 : film || kind === "portal" || kind === "velvet" || kind === "frame" || kind === "vellum" ? 15000 : Math.ceil(5600 / OPENING_RATE),
+      reduced ? 50 : selfTimed ? 15000 : Math.ceil(5600 / OPENING_RATE),
     );
     return () => window.clearTimeout(id);
-  }, [state, kind, film]);
+  }, [state, selfTimed]);
 
   // Every drawn opening plays at the unhurried pace of the Sidi Bou door (Mohamed, Dec 12): all the CSS animations and
   // transitions of the card are slowed together, so their timings stay in step. Films and the Sidi Bou door keep their own.
   const gateRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     // The conference badge keeps its own brisker pace: guests of a pro event came for the programme (visitor test, Dec 17).
-    if (
-      state !== "opening" ||
-      film ||
-      kind === "portal" ||
-      kind === "velvet" ||
-      kind === "frame" ||
-      kind === "vellum" ||
-      kind === "badge"
-    )
-      return;
+    if (state !== "opening" || selfTimed || kind === "badge") return;
     const slow = () =>
       gateRef.current?.getAnimations({ subtree: true }).forEach((a) => {
         if (a.playbackRate === 1) a.playbackRate = OPENING_RATE;
@@ -177,7 +180,7 @@ export function SignatureGate({
       cancelAnimationFrame(raf);
       ids.forEach((i) => window.clearTimeout(i));
     };
-  }, [state, kind, film]);
+  }, [state, selfTimed, kind]);
 
   const open = useCallback(() => {
     if (audio.current) {
@@ -196,7 +199,7 @@ export function SignatureGate({
         <div
           ref={gateRef}
           className={s.gate}
-          data-kind={film ? "palace" : kind}
+          data-kind={film ? "palace" : objectGate ? "portal" : kind}
           data-film={kind}
           data-state={state}
           data-fading={fading ? "" : undefined}
@@ -223,13 +226,7 @@ export function SignatureGate({
           <div className={s.gateInner}>
             {ritual ? (
               <>
-                <RitualStage
-                  kind="trace"
-                  state={state}
-                  onOpen={open}
-                  label={sealLabel}
-                  art={doorArt}
-                />
+                <RitualStage kind="trace" state={state} onOpen={open} label={sealLabel} art={doorArt} />
                 <div className={s.envHalfL}>{left}</div>
                 <div className={s.envHalfR}>{right}</div>
               </>
@@ -254,16 +251,20 @@ export function SignatureGate({
               />
             ) : kind === "velvet" && objectArt ? (
               <Velvet folder={objectArt} playing={state === "opening"} onEnd={finish} onTap={open} card={objectCard} />
+            ) : kind === "candles" && portal ? (
+              <Candles folder={portal} flames={flames ?? []} playing={state === "opening"} onEnd={finish} />
+            ) : kind === "bottle" && portal ? (
+              <Bottle folder={portal} playing={state === "opening"} onEnd={finish} card={top} />
             ) : kind === "portal" && portal ? (
-              <Portal folder={portal} light={portalLight} playing={state === "opening"} onEnd={finish} />
-            ) : film && palace ? (
-              <PalaceFilm
-                folder={palace}
+              <Portal
+                folder={portal}
+                light={portalLight}
+                extra={portalExtra}
                 playing={state === "opening"}
                 onEnd={finish}
-                top={top}
-                bare={bare}
               />
+            ) : film && palace ? (
+              <PalaceFilm folder={palace} playing={state === "opening"} onEnd={finish} top={top} bare={bare} />
             ) : kind === "badge" ? (
               <div className={s.badgeBg} aria-hidden>
                 <span className={s.badgeGrid} />
@@ -397,7 +398,7 @@ export function SignatureGate({
                   <span className={s.badgeCode} aria-hidden />
                 </span>
               </button>
-            ) : film ? null : kind === "portal" ? (
+            ) : film ? null : kind === "portal" || objectGate ? (
               <div className={`${s.gateTop} ${s.portalTop}`}>{top}</div>
             ) : (
               <div className={s.gateTop}>{top}</div>
@@ -411,7 +412,13 @@ export function SignatureGate({
                 aria-label={sealLabel}
                 disabled={state !== "closed"}
               >
-                {kind === "portal" || kind === "slide" || kind === "velvet" || kind === "frame" || kind === "vellum" || (film && bare) ? null : kind === "door" || film ? (
+                {kind === "portal" ||
+                objectGate ||
+                kind === "slide" ||
+                kind === "velvet" ||
+                kind === "frame" ||
+                kind === "vellum" ||
+                (film && bare) ? null : kind === "door" || film ? (
                   <Bow />
                 ) : (
                   (["a", "b"] as const).map((h) => (
@@ -699,11 +706,13 @@ function PalaceFilm({
 function Portal({
   folder,
   light,
+  extra,
   playing,
   onEnd,
 }: {
   folder: string;
   light: boolean;
+  extra?: SignatureStyle["portalExtra"];
   playing: boolean;
   onEnd: () => void;
 }) {
@@ -722,7 +731,9 @@ function Portal({
         <img className={`${s.portalLeaf} ${s.portalLeafL}`} src={`${folder}/door-l.webp`} alt="" fetchPriority="high" />
         <img className={`${s.portalLeaf} ${s.portalLeafR}`} src={`${folder}/door-r.webp`} alt="" fetchPriority="high" />
         {light && <img className={s.portalFacade} src={`${folder}/front.webp`} alt="" fetchPriority="high" />}
+        {extra === "balloons" && <PortalBalloons folder={folder} playing={playing} />}
       </div>
+      {(extra === "petals" || extra === "fireflies") && <Ambient kind={extra} contained />}
       {light && <div className={s.portalLight} />}
       <div className={s.portalVeil} />
     </div>
