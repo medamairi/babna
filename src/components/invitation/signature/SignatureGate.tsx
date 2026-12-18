@@ -26,7 +26,7 @@ interface Props {
   monogram: string;
   /** Folder of the rendered palace entrance (hall, door leaves, frame). */
   palace?: string;
-  /** Palace door without the satin ribbon and bow (Palais, Dec 9): the whole door is the tap target. */
+  /** Door without the satin ribbon and bow (Palais Dec 9, Jasmin Dec 18): the whole door is the tap target. */
   bareDoor?: boolean;
   /** Folder of a themed door (facade, two leaves, the view behind). */
   portal?: string;
@@ -305,7 +305,7 @@ export function SignatureGate({
                         alt=""
                         fetchPriority="high"
                       />
-                      <span className={s.ribbon} />
+                      {!bare && <span className={s.ribbon} />}
                     </div>
                   ))}
                 </div>
@@ -407,7 +407,7 @@ export function SignatureGate({
               <button
                 type="button"
                 className={s.seal}
-                data-bare={film && bare ? "" : undefined}
+                data-bare={(film || kind === "door") && bare ? "" : undefined}
                 onClick={open}
                 aria-label={sealLabel}
                 disabled={state !== "closed"}
@@ -418,7 +418,7 @@ export function SignatureGate({
                 kind === "velvet" ||
                 kind === "frame" ||
                 kind === "vellum" ||
-                (film && bare) ? null : kind === "door" || film ? (
+                ((film || kind === "door") && bare) ? null : kind === "door" || film ? (
                   <Bow />
                 ) : (
                   (["a", "b"] as const).map((h) => (

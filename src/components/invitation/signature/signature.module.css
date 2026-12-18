@@ -2881,8 +2881,9 @@
   margin: -19px 0 0 -19px;
 }
 
-/* Palais without the ribbon (Dec 9): the whole door is the tap target. */
-.gate[data-kind="palace"] .seal[data-bare] {
+/* Palais (Dec 9) and Jasmin (Dec 18) without the ribbon: the whole door is the tap target. */
+.gate[data-kind="palace"] .seal[data-bare],
+.gate[data-kind="door"] .seal[data-bare] {
   top: var(--door-y);
   left: var(--door-x);
   width: var(--door-w);
@@ -2891,6 +2892,22 @@
   border-radius: 0;
   background: none;
   box-shadow: none;
+}
+
+.gate[data-kind="door"] .seal[data-bare]::after {
+  display: none;
+}
+/* with no bow to sit under, the hint goes on a pill just above the door (the languages sit below it) */
+.gate[data-kind="door"][data-art]:has(.seal[data-bare]) .gateHint {
+  top: calc(var(--door-y) - 46px);
+  width: fit-content;
+  height: fit-content;
+  margin-inline: auto;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: rgb(255 251 244 / 0.86);
+  box-shadow: 0 2px 10px rgb(70 50 30 / 0.12);
+  color: #5a4d41;
 }
 
 /* ---------- ritual openings (Dec 10 2026): gold-line door and the book of our story (rituals.module.css) ---------- */
