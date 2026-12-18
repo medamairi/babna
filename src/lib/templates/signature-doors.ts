@@ -36,10 +36,10 @@ const IVORY_GOLD = {
   heart: "#D8B98A",
 };
 
-/** SG32 Porte des roses: blush ivory and gold, white roses and peonies. */
+/** SG32 Porte des roses: blush ivory and gold, peach garden roses and sweet peas. */
 const roses: SignatureStyle = {
   emblem: "rose",
-  calFrame: { kind: "arch", flora: corners("ph-rose-white", 120) },
+  calFrame: { kind: "arch", flora: corners("ph-rose-peach", 120) },
   paper: "#FBF6F2",
   ink: "#3A2F2C",
   inkSoft: "#75655F",
@@ -82,28 +82,28 @@ const roses: SignatureStyle = {
     coverLeft: [],
     coverRight: [],
     heroTop: [
-      { src: "ph-peony-white", w: 190, right: -70, top: -40, rot: 200, sway: 10 },
-      { src: "ph-rose-blush", w: 150, left: -60, top: -30, rot: 160, sway: 12 },
+      { src: "ph-sweetpea", w: 190, right: -70, top: -40, rot: 200, sway: 10 },
+      { src: "ph-rose-peach", w: 150, left: -60, top: -30, rot: 160, sway: 12 },
     ],
     heroBottom: [
-      { src: "ph-rose-white", w: 200, left: -80, bottom: -70, rot: 22, sway: 11 },
-      { src: "ph-peony-white", w: 180, right: -76, bottom: -66, rot: -24, sway: 10, flip: true },
+      { src: "ph-rose-peach", w: 200, left: -80, bottom: -70, rot: 22, sway: 11 },
+      { src: "ph-sweetpea", w: 180, right: -76, bottom: -66, rot: -24, sway: 10, flip: true },
     ],
     calendar: [],
-    programme: [{ src: "ph-rose-blush", w: 120, right: -70, top: 10, rot: -36, sway: 9, flip: true }],
+    programme: [{ src: "ph-rose-peach", w: 120, right: -70, top: 10, rot: -36, sway: 9, flip: true }],
     dress: [],
     closing: [
-      { src: "ph-peony-white", w: 200, left: -60, bottom: -40, rot: 14, sway: 10 },
-      { src: "ph-rose-blush", w: 170, right: -60, bottom: -40, rot: -18, sway: 12, flip: true },
+      { src: "ph-sweetpea", w: 200, left: -60, bottom: -40, rot: 14, sway: 10 },
+      { src: "ph-rose-peach", w: 170, right: -60, bottom: -40, rot: -18, sway: 12, flip: true },
     ],
-    print: [{ src: "ph-rose-white", w: 120, right: -40, bottom: -40, rot: -20, sway: 10 }],
+    print: [{ src: "ph-rose-peach", w: 120, right: -40, bottom: -40, rot: -20, sway: 10 }],
   },
 };
 
-/** SG33 Moucharabieh: honey ivory, cedar and gold, orange blossom and jasmine; the henna evening and the khotba. */
+/** SG33 Moucharabieh: honey ivory, cedar and gold, coral ranunculus and lisianthus; the henna evening and the khotba. */
 const mouch: SignatureStyle = {
   emblem: "star8",
-  calFrame: { kind: "arch", flora: corners("ph-orange", 120) },
+  calFrame: { kind: "arch", flora: corners("ph-ranunculus", 120) },
   paper: "#FAF3E8",
   ink: "#3B2A1E",
   inkSoft: "#7A6350",
@@ -143,27 +143,27 @@ const mouch: SignatureStyle = {
     coverLeft: [],
     coverRight: [],
     heroTop: [
-      { src: "ph-orange", w: 170, right: -60, top: -40, rot: 200, sway: 10 },
-      { src: "ph-jasmine", w: 140, left: -50, top: -30, rot: 160, sway: 12 },
+      { src: "ph-ranunculus", w: 170, right: -60, top: -40, rot: 200, sway: 10 },
+      { src: "ph-lisianthus", w: 140, left: -50, top: -30, rot: 160, sway: 12 },
     ],
     heroBottom: [
-      { src: "ph-jasmine", w: 170, left: -70, bottom: -70, rot: 22, sway: 11 },
-      { src: "ph-orange", w: 180, right: -76, bottom: -66, rot: -24, sway: 10, flip: true },
+      { src: "ph-lisianthus", w: 170, left: -70, bottom: -70, rot: 22, sway: 11 },
+      { src: "ph-ranunculus", w: 180, right: -76, bottom: -66, rot: -24, sway: 10, flip: true },
     ],
     calendar: [],
-    programme: [{ src: "ph-orange", w: 120, left: -70, top: 10, rot: 36, sway: 9 }],
-    dress: [{ src: "ph-jasmine", w: 110, right: -70, top: -30, rot: -40, sway: 10 }],
+    programme: [{ src: "ph-ranunculus", w: 120, left: -70, top: 10, rot: 36, sway: 9 }],
+    dress: [{ src: "ph-lisianthus", w: 110, right: -70, top: -30, rot: -40, sway: 10 }],
     closing: [
-      { src: "ph-orange", w: 190, left: -60, bottom: -40, rot: 14, sway: 10 },
-      { src: "ph-jasmine", w: 170, right: -60, bottom: -40, rot: -18, sway: 12, flip: true },
+      { src: "ph-ranunculus", w: 190, left: -60, bottom: -40, rot: 14, sway: 10 },
+      { src: "ph-lisianthus", w: 170, right: -60, bottom: -40, rot: -18, sway: 12, flip: true },
     ],
   },
 };
 
-/** SG34 Portail du jardin: sage ivory and pale gold, jasmine and bougainvillea; the khotba in a garden at dusk. */
+/** SG34 Portail du jardin: sage ivory and pale gold, wisteria and cosmos; the khotba in a garden at dusk. */
 const jardinPortail: SignatureStyle = {
   emblem: "key",
-  calFrame: { kind: "arch", flora: corners("ph-jasmine", 110) },
+  calFrame: { kind: "arch", flora: corners("ph-cosmos", 110) },
   paper: "#F6F6F0",
   ink: "#2F3A30",
   inkSoft: "#687266",
@@ -204,19 +204,19 @@ const jardinPortail: SignatureStyle = {
     coverLeft: [],
     coverRight: [],
     heroTop: [
-      { src: "ph-bougain", w: 200, right: -80, top: -50, rot: 190, sway: 10 },
-      { src: "ph-jasmine", w: 150, left: -60, top: -30, rot: 160, sway: 12 },
+      { src: "ph-wisteria", w: 200, right: -80, top: -50, rot: 190, sway: 10 },
+      { src: "ph-cosmos", w: 150, left: -60, top: -30, rot: 160, sway: 12 },
     ],
     heroBottom: [
-      { src: "ph-jasmine", w: 180, left: -70, bottom: -70, rot: 22, sway: 11 },
-      { src: "ph-rose-wild-white", w: 170, right: -70, bottom: -60, rot: -24, sway: 10, flip: true },
+      { src: "ph-cosmos", w: 180, left: -70, bottom: -70, rot: 22, sway: 11 },
+      { src: "ph-cosmos", w: 170, right: -70, bottom: -60, rot: -24, sway: 10, flip: true },
     ],
     calendar: [],
-    programme: [{ src: "ph-bougain", w: 130, right: -80, top: 0, rot: -30, sway: 9, flip: true }],
+    programme: [{ src: "ph-wisteria", w: 130, right: -80, top: 0, rot: -30, sway: 9, flip: true }],
     dress: [],
     closing: [
-      { src: "ph-bougain", w: 200, left: -70, bottom: -40, rot: 14, sway: 10 },
-      { src: "ph-jasmine", w: 170, right: -60, bottom: -40, rot: -18, sway: 12, flip: true },
+      { src: "ph-wisteria", w: 200, left: -70, bottom: -40, rot: 14, sway: 10 },
+      { src: "ph-cosmos", w: 170, right: -60, bottom: -40, rot: -18, sway: 12, flip: true },
     ],
   },
 };
@@ -295,10 +295,10 @@ const ballons: SignatureStyle = {
   },
 };
 
-/** SG36 Souffle les bougies: cream, blush and gold, garden roses; birthdays of every age. */
+/** SG36 Souffle les bougies: cream, blush and gold, gerberas and daisies; birthdays of every age. */
 const bougies: SignatureStyle = {
   emblem: "heart",
-  calFrame: { kind: "cartouche", flora: corners("ph-rose-blush", 110) },
+  calFrame: { kind: "cartouche", flora: corners("ph-gerbera", 110) },
   paper: "#FBF6F0",
   ink: "#3B3330",
   inkSoft: "#75685F",
@@ -347,19 +347,19 @@ const bougies: SignatureStyle = {
     coverLeft: [],
     coverRight: [],
     heroTop: [
-      { src: "ph-rose-blush", w: 170, right: -60, top: -40, rot: 200, sway: 10 },
-      { src: "ph-rose-pompon", w: 140, left: -50, top: -30, rot: 160, sway: 12 },
+      { src: "ph-gerbera", w: 170, right: -60, top: -40, rot: 200, sway: 10 },
+      { src: "ph-daisy", w: 140, left: -50, top: -30, rot: 160, sway: 12 },
     ],
     heroBottom: [
-      { src: "ph-rose-pink", w: 180, left: -70, bottom: -70, rot: 22, sway: 11 },
-      { src: "ph-rose-blush", w: 170, right: -70, bottom: -60, rot: -24, sway: 10, flip: true },
+      { src: "ph-gerbera", w: 180, left: -70, bottom: -70, rot: 22, sway: 11 },
+      { src: "ph-gerbera", w: 170, right: -70, bottom: -60, rot: -24, sway: 10, flip: true },
     ],
     calendar: [],
-    programme: [{ src: "ph-rose-pompon", w: 120, left: -70, top: 10, rot: 36, sway: 9 }],
+    programme: [{ src: "ph-daisy", w: 120, left: -70, top: 10, rot: 36, sway: 9 }],
     dress: [],
     closing: [
-      { src: "ph-rose-blush", w: 190, left: -60, bottom: -40, rot: 14, sway: 10 },
-      { src: "ph-rose-pink", w: 170, right: -60, bottom: -40, rot: -18, sway: 12, flip: true },
+      { src: "ph-gerbera", w: 190, left: -60, bottom: -40, rot: 14, sway: 10 },
+      { src: "ph-gerbera", w: 170, right: -60, bottom: -40, rot: -18, sway: 12, flip: true },
     ],
   },
 };
