@@ -107,10 +107,17 @@ export function SignatureGate({
   const bare = bareDoor || kind === "film";
   const audio = useRef<HTMLAudioElement>(null);
   const [fading, setFading] = useState(false);
+  // The photo openings (velvet, frame, vellum) end on the page's first screen: nothing left to fade, open at once.
+  // The films and the Sidi Bou door fade out, and the gate's animationend opens the page as soon as the fade ends;
+  // the timer is only a safety net in case no animation runs.
   const finish = useCallback(() => {
+    if (kind === "velvet" || kind === "frame" || kind === "vellum") {
+      setState("open");
+      return;
+    }
     setFading(true);
-    window.setTimeout(() => setState("open"), 650);
-  }, []);
+    window.setTimeout(() => setState("open"), 1000);
+  }, [kind]);
 
   // "Revoir l'ouverture" at the bottom of the page closes the card again.
   useEffect(() => {
@@ -149,7 +156,17 @@ export function SignatureGate({
   // transitions of the card are slowed together, so their timings stay in step. Films and the Sidi Bou door keep their own.
   const gateRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (state !== "opening" || film || kind === "portal" || kind === "velvet" || kind === "frame" || kind === "vellum") return;
+    // The conference badge keeps its own brisker pace: guests of a pro event came for the programme (visitor test, Dec 17).
+    if (
+      state !== "opening" ||
+      film ||
+      kind === "portal" ||
+      kind === "velvet" ||
+      kind === "frame" ||
+      kind === "vellum" ||
+      kind === "badge"
+    )
+      return;
     const slow = () =>
       gateRef.current?.getAnimations({ subtree: true }).forEach((a) => {
         if (a.playbackRate === 1) a.playbackRate = OPENING_RATE;
@@ -186,6 +203,12 @@ export function SignatureGate({
           data-light={kind === "portal" && portalLight ? "" : undefined}
           data-art={(kind === "door" || kind === "slide") && doorArt ? "" : undefined}
           data-contained={contained ? "" : undefined}
+          // The page unlocks as soon as the card's own fade-out ends, instead of waiting for the safety timer
+          // (which left the page frozen for up to 4 s after the drawn openings, visitor test Dec 17).
+          onAnimationEnd={(e) => {
+            // the gate itself only ever runs gateOut (module CSS may rename it, so the name is not checked)
+            if (e.target === e.currentTarget) setState("open");
+          }}
           style={
             doorBox
               ? ({
@@ -450,7 +473,7 @@ function Velvet({
 }) {
   useEffect(() => {
     if (!playing) return;
-    const id = window.setTimeout(onEnd, 8300);
+    const id = window.setTimeout(onEnd, 8200);
     return () => window.clearTimeout(id);
   }, [playing, onEnd]);
   return (
@@ -483,7 +506,7 @@ function Frame({
 }) {
   useEffect(() => {
     if (!playing) return;
-    const id = window.setTimeout(onEnd, 7600);
+    const id = window.setTimeout(onEnd, 7400);
     return () => window.clearTimeout(id);
   }, [playing, onEnd]);
   return (
@@ -511,7 +534,7 @@ function Vellum({
 }) {
   useEffect(() => {
     if (!playing) return;
-    const id = window.setTimeout(onEnd, 7800);
+    const id = window.setTimeout(onEnd, 7600);
     return () => window.clearTimeout(id);
   }, [playing, onEnd]);
   return (

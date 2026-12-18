@@ -47,6 +47,14 @@ function defaultStart(time = "20:00"): string {
   return localInputToIso(`${d.toISOString().slice(0, 10)}T${time}`, "Africa/Tunis");
 }
 
+/**
+ * True while a ceremony still has the placeholder date newCeremony() gives it (the 1st of a month at 20:00 or 09:00),
+ * so the editor can ask the host to pick the real one (visitor test, Dec 17: "1 March 2027" looked chosen).
+ */
+export function isDefaultStart(iso: string, timeZone: string): boolean {
+  return /-01T(20|09):00$/.test(isoToLocalInput(iso, timeZone));
+}
+
 /** A fresh, empty invitation for an event type. */
 export function newContent(eventType: EventTypeKey): InvitationContent {
   const common = { languages: ["fr", "ar"] as ("fr" | "ar")[], gallery: [], sections: { ...DEFAULT_SECTIONS } };

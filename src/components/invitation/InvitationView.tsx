@@ -104,7 +104,8 @@ export function InvitationView({
   const title = invitationTitle(c, locale);
   const isConference = c.eventType === "conference";
   // Online RSVP (F-GST-01); WhatsApp to the host stays as a second way to answer.
-  const rsvpOn = !isConference && c.sections.rsvp;
+  // Conferences without a registration link answer with the same form (visitor test, Dec 17).
+  const rsvpOn = c.sections.rsvp && !(isConference && c.registrationUrl);
   const confirmHref = rsvpOn ? "#rsvp" : undefined;
   const whatsappHref =
     rsvpOn && c.hostWhatsapp ? mabroukLink(c.hostWhatsapp, t.confirmText.replace("{title}", title)) : undefined;

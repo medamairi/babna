@@ -85,7 +85,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
                   →
                 </span>
               </Link>
-              <Link href="/demo-lagune" className="btn btn-quiet">
+              <Link href="/demo-sidi-bou" className="btn btn-quiet">
                 {h.demo}
               </Link>
             </div>
