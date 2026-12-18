@@ -18,6 +18,7 @@ import { Emblem } from "./Emblem";
 import { RevealArt } from "./RevealArt";
 import { SignatureCountdown } from "./SignatureCountdown";
 import { SignatureGate } from "./SignatureGate";
+import { Ambient } from "./Ambient";
 import { VelvetScene } from "./VelvetScene";
 import { FrameScene } from "./FrameScene";
 import { VellumScene } from "./VellumScene";
@@ -221,6 +222,8 @@ export function SignatureView({
         bareDoor={sg.bareDoor}
         portal={sg.portal}
         portalLight={sg.portalLight}
+        portalExtra={sg.portalExtra}
+        flames={sg.flames}
         doorArt={sg.doorArt}
         doorBox={sg.doorBox}
         objectArt={obj}
@@ -233,6 +236,10 @@ export function SignatureView({
         hint={
           sg.tapHint === "envelope"
             ? L.touchEnvelope
+            : sg.gate === "candles"
+            ? L.touchCandles
+            : sg.gate === "bottle"
+            ? L.touchBottle
             : sg.gate === "badge"
             ? L.touchBadge
             : sg.gate === "film"
@@ -253,6 +260,9 @@ export function SignatureView({
         songUrl={c.song?.kind === "upload" ? c.song.url : undefined}
         songStart={c.song?.startAt ?? 0}
       >
+        {sg.ambient && !preview && (
+          <Ambient kind={sg.ambient} colors={sg.petals} folder={sg.portal} />
+        )}
         <StoryMotion className={s.page}>
           {/* 0. Photographic object: the open envelope, the names printed on its card */}
           {obj && (

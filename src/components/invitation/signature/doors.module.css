@@ -1,0 +1,625 @@
+/* Dec 18 2026: the six templates after invitation-digitale.tn (signature-doors.ts). Openings on photographed objects
+   (Candles, Bottle), the balloons of the portal door, and the ambient animation that stays over the invitation.
+   Transform, opacity and filter only; nothing animates background-position (WebKit memory on tall pages). */
+
+/* ---------------------------------------------------------------- the stage, same frame as the portal door */
+.stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, calc(100dvh * 390 / 844));
+  aspect-ratio: 390 / 844;
+  transform: translate(-50%, -50%);
+  overflow: hidden;
+  background: #f3f1ec;
+}
+.cam {
+  position: absolute;
+  inset: 0;
+}
+.photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.veil {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--sg-paper, #faf6ef) 70%, transparent) 0%,
+    var(--sg-paper, #faf6ef) 72%
+  );
+}
+
+/* ---------------------------------------------------------------- Souffle les bougies */
+.stage[data-object="candles"] .cam {
+  transform-origin: 47% 22%;
+}
+.stage[data-object="candles"][data-playing] .cam {
+  animation: cakeCam 8.2s cubic-bezier(0.3, 0.15, 0.45, 1) both;
+}
+@keyframes cakeCam {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.5);
+  }
+}
+.out {
+  opacity: 0;
+}
+.stage[data-playing] .out {
+  animation: fadeIn 0.7s ease-out 1s both;
+}
+@keyframes fadeIn {
+  to {
+    opacity: 1;
+  }
+}
+/* a warm halo on each flame: the photo's flames seem to breathe */
+.flame {
+  position: absolute;
+  width: 9%;
+  aspect-ratio: 1 / 1.6;
+  translate: -50% -58%;
+  border-radius: 50%;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background: radial-gradient(
+    ellipse at 50% 60%,
+    rgb(255 236 190 / 0.85) 0,
+    rgb(255 196 110 / 0.45) 30%,
+    rgb(255 170 80 / 0) 70%
+  );
+  animation: flicker 1.1s ease-in-out calc(var(--i, 0) * -0.37s) infinite alternate;
+}
+@keyframes flicker {
+  0% {
+    transform: scale(1, 1) skewX(0deg);
+    opacity: 0.85;
+  }
+  35% {
+    transform: scale(0.92, 1.08) skewX(2deg);
+    opacity: 1;
+  }
+  70% {
+    transform: scale(1.05, 0.95) skewX(-2deg);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(0.97, 1.04) skewX(1deg);
+    opacity: 0.95;
+  }
+}
+.stage[data-playing] .flame {
+  animation:
+    flicker 0.18s ease-in-out infinite alternate,
+    blowOut 0.5s cubic-bezier(0.5, 0, 0.9, 0.5) calc(0.75s + var(--i, 0) * 0.04s) both;
+}
+@keyframes blowOut {
+  40% {
+    opacity: 1;
+    translate: -30% -62%;
+  }
+  to {
+    opacity: 0;
+    translate: -10% -70%;
+    scale: 0.2 0.5;
+  }
+}
+/* smoke curling up from each wick once the flames are out */
+.smoke {
+  position: absolute;
+  width: 3.4%;
+  height: 22%;
+  translate: -50% -100%;
+  border-radius: 50% 50% 40% 40%;
+  opacity: 0;
+  pointer-events: none;
+  filter: blur(5px);
+  transform-origin: 50% 100%;
+  background: linear-gradient(to top, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.25) 45%, rgb(255 255 255 / 0));
+}
+.stage[data-playing] .smoke {
+  animation: smoke 3s cubic-bezier(0.25, 0.4, 0.4, 1) calc(1.15s + var(--i) * 0.12s) both;
+}
+@keyframes smoke {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scaleY(0.3) skewX(0deg);
+  }
+  25% {
+    opacity: 0.85;
+  }
+  60% {
+    transform: translateY(-30%) scaleY(1) skewX(14deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-70%) scaleY(1.3) skewX(-10deg) scaleX(2.2);
+  }
+}
+/* the breath: a soft cool haze sweeping across the candles */
+.breath {
+  position: absolute;
+  left: -40%;
+  top: 2%;
+  width: 70%;
+  height: 22%;
+  opacity: 0;
+  pointer-events: none;
+  border-radius: 50%;
+  filter: blur(18px);
+  background: radial-gradient(ellipse, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0) 70%);
+}
+.stage[data-playing] .breath {
+  animation: breath 1.3s cubic-bezier(0.3, 0, 0.4, 1) 0.2s both;
+}
+@keyframes breath {
+  20% {
+    opacity: 0.9;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(170%);
+  }
+}
+/* the lights come up warm and carry the guest into the page */
+.warm {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 30%, rgb(255 236 200 / 0.9), rgb(255 226 180 / 0.35) 45%, rgb(255 220 170 / 0) 75%);
+}
+.stage[data-object="candles"][data-playing] .warm {
+  animation: warm 4.2s ease-in-out 3s both;
+}
+@keyframes warm {
+  50% {
+    opacity: 0.9;
+  }
+  to {
+    opacity: 0.6;
+    transform: scale(1.6);
+  }
+}
+.stage[data-playing] .veil {
+  animation: fadeIn 1.4s ease-in-out 6.6s both;
+}
+
+/* ---------------------------------------------------------------- Bouteille à la mer */
+.stage[data-object="bottle"] .cam {
+  transform-origin: 88% 68%;
+  animation: shore 9s ease-in-out infinite alternate;
+}
+@keyframes shore {
+  to {
+    transform: scale(1.03);
+  }
+}
+.stage[data-object="bottle"][data-playing] .cam {
+  animation: bottleCam 4.4s cubic-bezier(0.35, 0.1, 0.4, 1) both;
+}
+@keyframes bottleCam {
+  from {
+    transform: scale(1);
+    filter: none;
+  }
+  55% {
+    transform: scale(1.45);
+    filter: none;
+  }
+  to {
+    transform: scale(1.6);
+    filter: blur(5px) brightness(1.08);
+  }
+}
+/* the foam washes over the sand and draws back */
+.foam {
+  position: absolute;
+  left: -20%;
+  right: -20%;
+  top: 46%;
+  height: 34%;
+  pointer-events: none;
+  border-radius: 50% 50% 0 0 / 30% 30% 0 0;
+  filter: blur(6px);
+  opacity: 0.0;
+  background: radial-gradient(ellipse at 50% 0%, rgb(255 255 255 / 0.75), rgb(255 255 255 / 0.25) 40%, rgb(255 255 255 / 0) 70%);
+  transform-origin: 0% 0%;
+  animation: foam 6s ease-in-out infinite;
+}
+@keyframes foam {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translate(-18%, -14%) rotate(-8deg);
+  }
+  45% {
+    opacity: 0.7;
+    transform: translate(0, 6%) rotate(-3deg);
+  }
+  70% {
+    opacity: 0.35;
+    transform: translate(-6%, 0) rotate(-5deg);
+  }
+}
+.bottle {
+  position: absolute;
+  left: 2%;
+  top: 56%;
+  width: 96%;
+  transform-origin: 40% 80%;
+  animation: rock 6s ease-in-out infinite;
+  filter: drop-shadow(0 10px 10px rgb(60 70 70 / 0.22));
+}
+.bottle img {
+  display: block;
+  width: 100%;
+}
+.bottle .cork {
+  position: absolute;
+  inset: 0;
+}
+@keyframes rock {
+  0%,
+  100% {
+    transform: rotate(0deg) translateY(0);
+  }
+  45% {
+    transform: rotate(-1.6deg) translateY(-1.5%);
+  }
+}
+.stage[data-playing] .bottle {
+  animation: none;
+}
+.stage[data-playing] .cork {
+  transform-origin: 92% 63%;
+  animation: cork 1.1s cubic-bezier(0.2, 0.6, 0.4, 1) 1.1s both;
+}
+@keyframes cork {
+  15% {
+    transform: translate(3%, -4%) rotate(-12deg);
+  }
+  to {
+    transform: translate(14%, -150%) rotate(260deg);
+    opacity: 0;
+  }
+}
+.spray {
+  position: absolute;
+  left: 86%;
+  top: 40%;
+  width: 18%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  opacity: 0;
+  background: radial-gradient(circle, rgb(255 255 255 / 0.95) 0 6%, rgb(255 255 255 / 0) 7%) 0 0 / 22% 22%;
+  filter: blur(0.5px);
+}
+.stage[data-playing] .spray {
+  animation: spray 0.9s ease-out 1.25s both;
+}
+@keyframes spray {
+  30% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(10%, -60%) scale(1.8);
+  }
+}
+/* the parchment rises out of the neck, turns to face the guest, then unrolls */
+.scroll {
+  position: absolute;
+  left: 90%;
+  top: 68%;
+  width: 82%;
+  aspect-ratio: 720 / 1387;
+  translate: -50% -50%;
+  opacity: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 18px 28px rgb(40 50 50 / 0.28));
+}
+.scroll img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.stage[data-playing] .scroll {
+  animation: scrollRise 2.2s cubic-bezier(0.35, 0.05, 0.25, 1) 1.7s both;
+}
+.stage[data-playing] .scroll img,
+.stage[data-playing] .scrollCard {
+  animation: unroll 1.9s cubic-bezier(0.45, 0, 0.2, 1) 3.5s both;
+}
+@keyframes scrollRise {
+  from {
+    opacity: 0;
+    left: 90%;
+    top: 68%;
+    transform: rotate(-78deg) scale(0.08);
+  }
+  15% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    left: 50%;
+    top: 47%;
+    transform: rotate(0deg) scale(1);
+  }
+}
+@keyframes unroll {
+  from {
+    clip-path: inset(43% 0 43% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+.scrollCard {
+  position: absolute;
+  inset: 22% 14%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--sg-ink, #2c2a26);
+}
+.stage[data-object="bottle"][data-playing] .veil {
+  animation: fadeIn 1.3s ease-in-out 7s both;
+}
+
+/* ---------------------------------------------------------------- balloons tied to the portal door */
+.balloonsWrap {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.balloons {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: 82% 52%;
+  filter: drop-shadow(0 12px 10px rgb(60 60 80 / 0.2));
+  animation: bob 3.4s ease-in-out infinite alternate;
+}
+@keyframes bob {
+  to {
+    transform: translateY(-1.2%) rotate(-1.5deg);
+  }
+}
+.balloonsWrap[data-playing] .balloons {
+  animation: floatAway 4.2s cubic-bezier(0.45, 0, 0.6, 1) 0.6s both;
+}
+@keyframes floatAway {
+  0% {
+    transform: translateY(0) rotate(0deg);
+  }
+  25% {
+    transform: translateY(-6%) rotate(-3deg);
+  }
+  to {
+    transform: translate(-8%, -95%) rotate(6deg);
+    opacity: 0.85;
+  }
+}
+
+/* ---------------------------------------------------------------- ambient over the invitation */
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  overflow: hidden;
+}
+.ambient[data-contained] {
+  position: absolute;
+  z-index: 3;
+}
+.ambient span {
+  position: absolute;
+  display: block;
+  will-change: transform, opacity;
+}
+/* petals: drift down slowly, now and then */
+.ambient[data-kind="petals"] span {
+  top: -30px;
+  border-radius: 80% 4% 80% 4%;
+  opacity: 0;
+  box-shadow:
+    inset -2px -2px 4px rgb(0 0 0 / 0.08),
+    0 1px 3px rgb(60 40 20 / 0.15);
+  animation-name: ambPetal;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+@keyframes ambPetal {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  8% {
+    opacity: 0.8;
+  }
+  50% {
+    transform: translate(calc(var(--dx) * -0.4), 55vh) rotate(calc(var(--spin) * 0.5));
+  }
+  85% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), 110vh) rotate(var(--spin));
+  }
+}
+.ambient[data-contained][data-kind="petals"] span {
+  animation-duration: 7s !important;
+}
+/* fireflies: warm points that wander and blink */
+.ambient[data-kind="fireflies"] span {
+  border-radius: 50%;
+  background: #fff6c8;
+  box-shadow:
+    0 0 6px 2px rgb(255 236 150 / 0.9),
+    0 0 18px 6px rgb(255 220 120 / 0.45);
+  opacity: 0;
+  animation-name: firefly;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+.ambient:not([data-contained])[data-kind="fireflies"] span {
+  box-shadow:
+    0 0 5px 2px rgb(214 186 90 / 0.7),
+    0 0 14px 5px rgb(214 186 90 / 0.3);
+  background: #f2dc8a;
+}
+@keyframes firefly {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  30% {
+    opacity: 0.95;
+  }
+  60% {
+    opacity: 0.2;
+  }
+  80% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0.1;
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+/* balloons: rise from the bottom and leave by the top */
+.ambient[data-kind="balloons"] span {
+  bottom: -90px;
+  border-radius: 50% 50% 48% 48% / 56% 56% 44% 44%;
+  opacity: 0;
+  background-image: radial-gradient(circle at 32% 28%, rgb(255 255 255 / 0.75) 0 8%, rgb(255 255 255 / 0) 30%);
+  box-shadow: inset -6px -8px 14px rgb(0 0 0 / 0.08);
+  animation-name: ambBalloon;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+.ambient[data-kind="balloons"] span::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 1px;
+  height: 46px;
+  background: rgb(120 110 130 / 0.45);
+}
+@keyframes ambBalloon {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(-4deg);
+  }
+  10% {
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate(calc(var(--dx) * 0.5), -60vh) rotate(4deg);
+  }
+  90% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), -125vh) rotate(-3deg);
+  }
+}
+/* sun glints: little four-point stars that twinkle in place */
+.ambient[data-kind="glints"] span {
+  background: currentColor;
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  color: #fffdf4 !important;
+  filter: drop-shadow(0 0 4px rgb(140 210 210 / 0.9));
+  opacity: 0;
+  scale: 3;
+  animation-name: glint;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+@keyframes glint {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.3) rotate(0deg);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1) rotate(45deg);
+  }
+}
+/* bokeh: big soft warm lights drifting up */
+.ambient[data-kind="bokeh"] span {
+  border-radius: 50%;
+  opacity: 0;
+  background: radial-gradient(circle, rgb(240 200 130 / 0.38), rgb(240 200 130 / 0.12) 60%, rgb(240 200 130 / 0) 72%);
+  animation-name: bokeh;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+@keyframes bokeh {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  40% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), -40vh);
+  }
+}
+/* the lattice light of the moucharabieh crossing the page */
+.lattice {
+  position: absolute;
+  left: -20%;
+  top: -10%;
+  width: 140%;
+  height: 120%;
+  object-fit: cover;
+  opacity: 0.11;
+  mix-blend-mode: multiply;
+  animation: lattice 38s ease-in-out infinite alternate;
+}
+@keyframes lattice {
+  from {
+    transform: translate(-6%, -3%) rotate(-2deg);
+  }
+  to {
+    transform: translate(6%, 3%) rotate(2deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage *,
+  .balloons,
+  .ambient {
+    animation: none !important;
+  }
+}
+/* the invitation line written on the parchment, large enough to read before the page appears */
+.scrollCard > * {
+  font-size: 1.35rem !important;
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+}

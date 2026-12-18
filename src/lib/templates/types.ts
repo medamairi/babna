@@ -170,6 +170,8 @@ export interface SignatureStyle {
     | "frame"
     | "vellum"
     | "film"
+    | "candles"
+    | "bottle"
     | "none";
   /** Rendered entrance (public/signature/<folder>/hall, door-l, door-r, frame .webp) for the palace gate. */
   palace?: string;
@@ -179,6 +181,18 @@ export interface SignatureStyle {
    * view.webp (the place seen through the door, also the hero's background).
    */
   portal?: string;
+  /**
+   * Something alive in front of the portal door (Dec 18 2026, the invitation-digitale.tn picks): balloons tied to the
+   * handle that float away when it opens (folder/balloons.webp), petals drifting down, fireflies over a garden gate.
+   */
+  portalExtra?: "balloons" | "petals" | "fireflies";
+  /** Candles gate: where the flames are, [x, y] percent of the 390 x 844 stage (folder/lit.webp, out.webp). */
+  flames?: [number, number][];
+  /**
+   * A gentle animation that stays over the whole invitation after the opening (Dec 18 2026): petals falling now and
+   * then, the light of a moucharabieh drifting across the page, fireflies, balloons rising, sun glints, warm bokeh.
+   */
+  ambient?: "petals" | "lattice" | "fireflies" | "balloons" | "glints" | "bokeh";
   /** Portal opening where light floods through the doorway, then the place clears while the camera moves on (Sidi Bou, Dec 12). The folder also holds front.webp (flowers over the leaves). */
   portalLight?: boolean;
   /** gate "door": the door modelled in Blender instead of CSS, a folder of full-frame stills (facade, door-l,

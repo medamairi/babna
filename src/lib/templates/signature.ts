@@ -1,6 +1,7 @@
 import type { FloraPiece, SignatureStyle, TemplateDefinition } from "./types";
 import { REAL_TEMPLATES } from "./signature-real";
 import { FILM_TEMPLATES } from "./signature-films";
+import { DOOR_TEMPLATES } from "./signature-doors";
 
 /** Two flower plates at the bottom corners of the calendar frame, the right one mirrored (as ChungDoi's Qasr). */
 function corners(src: string, w = 130, filter?: string): FloraPiece[] {
@@ -1957,6 +1958,7 @@ export const SIGNATURE_TEMPLATES: TemplateDefinition[] = [
   ...BASE_TEMPLATES.map(withRealism),
   ...FILM_TEMPLATES,
   ...REAL_TEMPLATES,
+  ...DOOR_TEMPLATES,
 ].map(withVariantPalettes);
 
 /** Dec 7 2026, Mohamed: birthdays are hidden from the catalogue for now (they still render and stay editable). */
