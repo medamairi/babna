@@ -38,6 +38,7 @@ const IVORY_GOLD = {
 
 /** SG32 Porte des roses: blush ivory and gold, peach garden roses and sweet peas. */
 const roses: SignatureStyle = {
+  vine: ["ph-rose-peach", "ph-sweetpea"],
   emblem: "rose",
   calFrame: { kind: "arch", flora: corners("ph-rose-peach", 120) },
   paper: "#FBF6F2",
@@ -102,6 +103,7 @@ const roses: SignatureStyle = {
 
 /** SG33 Moucharabieh: honey ivory, cedar and gold, coral ranunculus and lisianthus; the henna evening and the khotba. */
 const mouch: SignatureStyle = {
+  vine: ["ph-ranunculus", "ph-lisianthus"],
   emblem: "star8",
   calFrame: { kind: "arch", flora: corners("ph-ranunculus", 120) },
   paper: "#FAF3E8",
@@ -162,6 +164,7 @@ const mouch: SignatureStyle = {
 
 /** SG34 Portail du jardin: sage ivory and pale gold, wisteria and cosmos; the khotba in a garden at dusk. */
 const jardinPortail: SignatureStyle = {
+  vine: ["ph-cosmos", "ph-wisteria"],
   emblem: "key",
   calFrame: { kind: "arch", flora: corners("ph-cosmos", 110) },
   paper: "#F6F6F0",
@@ -297,6 +300,7 @@ const ballons: SignatureStyle = {
 
 /** SG36 Souffle les bougies: cream, blush and gold, gerberas and daisies; birthdays of every age. */
 const bougies: SignatureStyle = {
+  vine: ["ph-gerbera", "ph-daisy"],
   emblem: "heart",
   calFrame: { kind: "cartouche", flora: corners("ph-gerbera", 110) },
   paper: "#FBF6F0",

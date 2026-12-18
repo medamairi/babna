@@ -193,6 +193,12 @@ export interface SignatureStyle {
    * then, the light of a moucharabieh drifting across the page, fireflies, balloons rising, sun glints, warm bokeh.
    */
   ambient?: "petals" | "lattice" | "fireflies" | "balloons" | "glints" | "bokeh";
+  /**
+   * Dec 18 2026, Mohamed: on the flower and garden templates the programme is a photographed vine running from the
+   * first event to the last, with the template's own flowers (flora names) blooming at each event instead of the
+   * gold line and icon circles.
+   */
+  vine?: string[];
   /** Portal opening where light floods through the doorway, then the place clears while the camera moves on (Sidi Bou, Dec 12). The folder also holds front.webp (flowers over the leaves). */
   portalLight?: boolean;
   /** gate "door": the door modelled in Blender instead of CSS, a folder of full-frame stills (facade, door-l,

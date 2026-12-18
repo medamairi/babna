@@ -1964,6 +1964,17 @@ const OWN_FLORA: Record<string, Record<string, string>> = {
   SG17: { "ph-rose-moss": "ph-pomegranate", "ph-rose-white": "ph-rose-wild-white", "ph-magnolia": "ph-pomegranate" },
   SG20: { "ph-orange": "ph-carnation", "ph-jasmine": "ph-myrtle", "ph-olive": "ph-myrtle", "ph-rose-red": "ph-carnation" },
 };
+/** Dec 18 2026, Mohamed: a vine of the template's own flowers runs through the programme of the flower and garden templates. */
+const VINE: Record<string, string[]> = {
+  SG1: ["ph-rose-white", "ph-rose-blush"],
+  SG2: ["ph-magnolia", "ph-lily"],
+  SG3: ["ph-orange", "ph-olive"],
+  SG4: ["ph-peony-tree", "ph-rose-lilac"],
+  SG5: ["ph-jasmine", "ph-gardenia"],
+  SG10: ["ph-anemone", "ph-eucalyptus"],
+  SG11: ["ph-dahlia", "ph-rose-moss"],
+  SG12: ["ph-rose-red", "ph-rose-pompon"],
+};
 const ownFlora = <T>(v: T, own?: Record<string, string>): T => {
   if (!own) return v;
   if (Array.isArray(v)) return v.map((x) => ownFlora(x, own)) as T;
@@ -1983,6 +1994,7 @@ const withRealism = (t: TemplateDefinition): TemplateDefinition =>
           real: DRAWN_REAL,
           flora: clearTitles(ownFlora(photoFlora(t.signature.flora), OWN_FLORA[t.code])),
           calFrame: ownFlora(photoFlora(t.signature.calFrame), OWN_FLORA[t.code]),
+          ...(VINE[t.code] ? { vine: VINE[t.code] } : {}),
           scene: photoName(t.signature.scene),
           strip: photoName(t.signature.strip),
         },

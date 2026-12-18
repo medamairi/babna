@@ -247,6 +247,7 @@ const boheme: SignatureStyle = {
 };
 
 const jardin: SignatureStyle = {
+  vine: ["ja-hydra"],
   emblem: "rose",
   calFrame: {
     kind: "cartouche",

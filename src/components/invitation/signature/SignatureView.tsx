@@ -23,6 +23,7 @@ import { VelvetScene } from "./VelvetScene";
 import { FrameScene } from "./FrameScene";
 import { VellumScene } from "./VellumScene";
 import s from "./signature.module.css";
+import d from "./doors.module.css";
 
 interface Props {
   invitation: PublishedInvitation;
@@ -183,7 +184,9 @@ export function SignatureView({
       className={s.root}
       style={style}
     >
-      {real && <div className={s.realBg} style={real.bg ? { backgroundImage: `url(${real.bg})` } : undefined} aria-hidden />}
+      {real && (
+        <div className={s.realBg} style={real.bg ? { backgroundImage: `url(${real.bg})` } : undefined} aria-hidden />
+      )}
       {!preview && <VersionWatcher slug={invitation.slug} version={invitation.version} label={t.updated} />}
       {draftLabel}
       <SignatureGate
@@ -237,22 +240,25 @@ export function SignatureView({
           sg.tapHint === "envelope"
             ? L.touchEnvelope
             : sg.gate === "candles"
-            ? L.touchCandles
-            : sg.gate === "bottle"
-            ? L.touchBottle
-            : sg.gate === "badge"
-            ? L.touchBadge
-            : sg.gate === "film"
-              ? L.touchBox
-              : sg.gate === "frame"
-              ? L.touchFrame
-              : sg.gate === "vellum"
-                ? L.touchCard
-              : sg.gate === "portal" || sg.gate === "slide" || sg.gate === "trace" || (sg.gate === "palace" && sg.bareDoor)
-                  ? L.touchDoor
-                  : sg.gate === "door" || sg.gate === "palace"
-                    ? L.touchBow
-                    : L.touchSeal
+              ? L.touchCandles
+              : sg.gate === "bottle"
+                ? L.touchBottle
+                : sg.gate === "badge"
+                  ? L.touchBadge
+                  : sg.gate === "film"
+                    ? L.touchBox
+                    : sg.gate === "frame"
+                      ? L.touchFrame
+                      : sg.gate === "vellum"
+                        ? L.touchCard
+                        : sg.gate === "portal" ||
+                            sg.gate === "slide" ||
+                            sg.gate === "trace" ||
+                            (sg.gate === "palace" && sg.bareDoor)
+                          ? L.touchDoor
+                          : sg.gate === "door" || sg.gate === "palace"
+                            ? L.touchBow
+                            : L.touchSeal
         }
         skipLabel={t.skip}
         languages={languages}
@@ -260,9 +266,7 @@ export function SignatureView({
         songUrl={c.song?.kind === "upload" ? c.song.url : undefined}
         songStart={c.song?.startAt ?? 0}
       >
-        {sg.ambient && !preview && (
-          <Ambient kind={sg.ambient} colors={sg.petals} folder={sg.portal} />
-        )}
+        {sg.ambient && !preview && <Ambient kind={sg.ambient} colors={sg.petals} folder={sg.portal} />}
         <StoryMotion className={s.page}>
           {/* 0. Photographic object: the open envelope, the names printed on its card */}
           {obj && (
@@ -270,12 +274,7 @@ export function SignatureView({
               {framed ? (
                 <FrameScene folder={obj} phase="open" card={objectCard} plaque={objectPlaque} />
               ) : sg.gate === "vellum" && real?.area ? (
-                <VellumScene
-                  folder={obj}
-                  phase="open"
-                  card={objectCard}
-                  area={real.area}
-                />
+                <VellumScene folder={obj} phase="open" card={objectCard} area={real.area} />
               ) : (
                 <VelvetScene folder={obj} phase="open" card={objectCard} />
               )}
@@ -406,11 +405,7 @@ export function SignatureView({
           ) : (
             <header className={`${s.section} ${s.hero}`} data-intro={obj ? "" : undefined}>
               {sg.palace && !sg.noHallHero && (
-                <div
-                  className={s.heroHall}
-                  style={{ backgroundImage: `url(${sg.palace}/hall.webp)` }}
-                  aria-hidden
-                />
+                <div className={s.heroHall} style={{ backgroundImage: `url(${sg.palace}/hall.webp)` }} aria-hidden />
               )}
               {sg.portal && (
                 <div
@@ -611,17 +606,21 @@ export function SignatureView({
               <Flora pieces={sg.flora.programme} />
               <p className={s.eyebrow}>{L.programmeEyebrow}</p>
               <h2 className={s.title}>{L.programme}</h2>
-              <ol className={s.timeline}>
-                {ceremonies.map((cer, i) => (
-                  <ProgrammeItem
-                    key={cer.id}
-                    ceremony={cer}
-                    locale={locale}
-                    showDay={new Set(ceremonies.map((x) => x.startsAt.slice(0, 10))).size > 1}
-                    icon={ICONS[iconFor(cer, i)]}
-                  />
-                ))}
-              </ol>
+              <div className={d.vineWrap}>
+                {sg.vine && <VineLine flower={sg.vine[0]} />}
+                <ol className={`${s.timeline} ${sg.vine ? d.vineTimeline : ""}`}>
+                  {ceremonies.map((cer, i) => (
+                    <ProgrammeItem
+                      key={cer.id}
+                      ceremony={cer}
+                      locale={locale}
+                      showDay={new Set(ceremonies.map((x) => x.startsAt.slice(0, 10))).size > 1}
+                      icon={sg.vine ? <VineBloom src={sg.vine[i % sg.vine.length]} i={i} /> : ICONS[iconFor(cer, i)]}
+                      bare={!!sg.vine}
+                    />
+                  ))}
+                </ol>
+              </div>
             </section>
           )}
 
@@ -1159,16 +1158,43 @@ function MonthGrid({ ceremony, locale, ring = false }: { ceremony: Ceremony; loc
   );
 }
 
+/* eslint-disable @next/next/no-img-element -- photo cut-outs (Canva), sized by CSS like the other flora */
+/** The vine of the programme: it grows down from the first event to the last when the section comes in. */
+function VineLine({ flower }: { flower: string }) {
+  return (
+    <div className={d.vine} aria-hidden data-rv>
+      <img className={d.vineStem} src="/signature/flora/ph-vine.webp" alt="" loading="lazy" />
+      <img className={d.vineBud} src={`/signature/flora/${flower}.webp`} alt="" loading="lazy" />
+    </div>
+  );
+}
+/** A flower of the template blooming on the vine, in place of the icon circle. */
+function VineBloom({ src, i }: { src: string; i: number }) {
+  return (
+    <img
+      className={d.vineBloom}
+      src={`/signature/flora/${src}.webp`}
+      alt=""
+      loading="lazy"
+      style={{ "--i": i } as CSSProperties}
+      data-flip={i % 2 ? "" : undefined}
+    />
+  );
+}
+/* eslint-enable @next/next/no-img-element */
+
 function ProgrammeItem({
   ceremony: c,
   locale,
   showDay,
   icon,
+  bare,
 }: {
   ceremony: Ceremony;
   locale: Locale;
   showDay: boolean;
   icon: ReactNode;
+  bare?: boolean;
 }) {
   const start = new Date(c.startsAt);
   const time = formatDate(start, locale, {
@@ -1179,7 +1205,7 @@ function ProgrammeItem({
   });
   return (
     <li className={s.event}>
-      <span className={s.icon} aria-hidden>
+      <span className={bare ? `${s.icon} ${d.vineIcon}` : s.icon} aria-hidden>
         {icon}
       </span>
       <div className={s.eventText}>

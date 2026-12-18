@@ -68,7 +68,7 @@ export function Candles({
 /**
  * Bouteille à la mer: a bottle lying on wet sand, the foam washing in and out. On the tap the camera moves to the
  * neck, the cork pops, the parchment rises out of the bottle, turns to face the guest and unrolls with the
- * invitation line on it, then melts into the paper of the page.
+ * invitation line on it, then fades straight onto the invitation (Dec 18: it first rolls in on a wave).
  */
 export function Bottle({
   folder,
@@ -81,7 +81,7 @@ export function Bottle({
   onEnd: () => void;
   card?: ReactNode;
 }) {
-  useEnd(playing, onEnd, 8600);
+  useEnd(playing, onEnd, 6900);
   /* eslint-disable @next/next/no-img-element -- photographed stills of the beach and the bottle, above the fold */
   return (
     <div className={d.stage} data-object="bottle" data-playing={playing ? "" : undefined} aria-hidden>

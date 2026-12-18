@@ -257,8 +257,56 @@
   top: 56%;
   width: 96%;
   transform-origin: 40% 80%;
-  animation: rock 6s ease-in-out infinite;
+  /* Dec 18 2026, Mohamed: the bottle first rolls in on a wave, then waits for the tap */
+  animation:
+    rollIn 3.6s cubic-bezier(0.25, 0.7, 0.3, 1) both,
+    rock 6s ease-in-out 3.6s infinite;
   filter: drop-shadow(0 10px 10px rgb(60 70 70 / 0.22));
+}
+@keyframes rollIn {
+  from {
+    opacity: 0;
+    transform: translate(-105%, -46%) rotate(-16deg) scale(0.8);
+  }
+  12% {
+    opacity: 1;
+  }
+  30% {
+    transform: translate(-58%, -24%) rotate(8deg) scale(0.88);
+  }
+  50% {
+    transform: translate(-16%, -8%) rotate(-7deg) scale(0.95);
+  }
+  65% {
+    transform: translate(3%, 2%) rotate(-5deg) scale(1);
+  }
+  82% {
+    transform: translate(-1%, 0) rotate(2deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* the wave that brings the bottle in */
+.stage[data-object="bottle"]:not([data-playing]) .foam {
+  animation:
+    surge 3.6s ease-out both,
+    foam 6s ease-in-out 3.6s infinite;
+}
+@keyframes surge {
+  from {
+    opacity: 0.9;
+    transform: translate(-30%, -30%) rotate(-10deg);
+  }
+  55% {
+    opacity: 0.8;
+    transform: translate(2%, 8%) rotate(-3deg);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-18%, -14%) rotate(-8deg);
+  }
 }
 .bottle img {
   display: block;
@@ -376,8 +424,18 @@
   text-align: center;
   color: var(--sg-ink, #2c2a26);
 }
-.stage[data-object="bottle"][data-playing] .veil {
-  animation: fadeIn 1.3s ease-in-out 7s both;
+/* Dec 18 2026, Mohamed: the scroll opens straight onto the invitation, no blank paper in between */
+.stage[data-object="bottle"] .veil {
+  display: none;
+}
+.stage[data-object="bottle"][data-playing] {
+  animation: stageOut 1.3s ease-in-out 5.6s both;
+}
+@keyframes stageOut {
+  to {
+    opacity: 0;
+    scale: 1.04;
+  }
 }
 
 /* ---------------------------------------------------------------- balloons tied to the portal door */
@@ -610,7 +668,83 @@
     transform: translate(6%, 3%) rotate(2deg);
   }
 }
+/* ---------------------------------------------------------------- programme vine (flower and garden templates) */
+.vineTimeline::before {
+  display: none;
+}
+.vineWrap {
+  position: relative;
+}
+.vine {
+  position: absolute;
+  top: 16px;
+  bottom: -8px;
+  left: 50%;
+  width: 34px;
+  translate: -50% 0;
+  pointer-events: none;
+}
+.vineStem {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+  filter: saturate(0.85) drop-shadow(0 2px 2px rgb(40 60 30 / 0.15));
+}
+.vineBud {
+  position: absolute;
+  bottom: -26px;
+  left: 50%;
+  width: 54px;
+  translate: -50% 0;
+  rotate: 168deg;
+}
+:global([data-motion="on"]) .vine .vineStem {
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 2.4s cubic-bezier(0.4, 0, 0.2, 1) 0.2s;
+}
+:global([data-motion="on"]) .vine[data-in] .vineStem {
+  clip-path: inset(0 0 0 0);
+}
+:global([data-motion="on"]) .vine .vineBud {
+  opacity: 0;
+  transition: opacity 0.8s ease 2.3s;
+}
+:global([data-motion="on"]) .vine[data-in] .vineBud {
+  opacity: 1;
+}
+/* the icon circle becomes a bare flower on the vine */
+.vineIcon {
+  width: 74px;
+  height: 74px;
+  border: 0;
+  background: none;
+  border-radius: 0;
+  overflow: visible;
+}
+.vineBloom {
+  width: 74px;
+  height: 74px;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 4px rgb(60 50 40 / 0.18));
+  transform-origin: 50% 60%;
+  animation: bloomSway 5s ease-in-out calc(var(--i) * -1.3s) infinite alternate;
+}
+.vineBloom[data-flip] {
+  scale: -1 1;
+}
+@keyframes bloomSway {
+  from {
+    rotate: -4deg;
+  }
+  to {
+    rotate: 4deg;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .vineBloom,
   .stage *,
   .balloons,
   .ambient {
