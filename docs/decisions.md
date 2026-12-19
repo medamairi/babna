@@ -75,3 +75,11 @@ Mohamed asked for "very HQ" images and 3D, then approved the cinematic entrance 
 - `scripts/photos/fetch.mjs` finds candidates (`mode: "candidates"`, into the git-ignored `design/photo-candidates/`) and imports the picks (`mode: "final"`) from `scripts/photos/request.json`. It writes `public/templates-hq/credits.json`.
 - CC BY and CC BY-SA need attribution: `/[locale]/credits` lists author, licence and source for every photo and is linked from the site footer. The graded images of CC BY-SA photos stay under CC BY-SA.
 - No religious buildings and no recognisable people in the picks.
+
+## Phone memory budget for invitation pages (2026-12-19)
+
+- Souffle les bougies crashed Safari on an iPhone ("A problem repeatedly occurred"): the tab ran out of memory. Every Signature page kept its whole invitation (about 6000 px of sections, flowers, sparkles and endless animations) composited under the closed opening card, so the cover alone needed about 300-400 MB of layers at 3x.
+- While a full-screen opening card is closed, the page under it is `visibility: hidden` and its animations are paused (`.under[data-asleep]` in `SignatureGate`). It shows again the moment the opening starts.
+- On the live page `StoryMotion idle` marks sections more than a screen away `data-idle`: their decoration (`aria-hidden` and `alt=""` images) is hidden and their animations paused. Text stays, for screen readers; print shows everything.
+- Gold confetti: one dot in four twinkles (each twinkling dot is its own layer).
+- `node scripts/perf/iphone-memory.mjs [base-url] demo-<slug> ...` estimates the layers' memory on an emulated iPhone 13. Run it on new templates; keep the cover under about 180 MB on that scale. On Dec 19 the 29 measured demos went from 9.0 GB to 3.5 GB in total on the cover (-61%) and -36% after scrolling.

@@ -270,7 +270,7 @@ export function SignatureView({
         songStart={c.song?.startAt ?? 0}
       >
         {sg.ambient && !preview && <Ambient kind={sg.ambient} colors={sg.petals} folder={sg.portal} />}
-        <StoryMotion className={s.page}>
+        <StoryMotion className={s.page} idle={!preview}>
           {/* 0. Photographic object: the open envelope, the names printed on its card */}
           {obj && (
             <header className={`${s.section} ${s.objectHero}`}>
