@@ -175,7 +175,9 @@ export function cardPictures(t: TemplateDefinition, paletteIndex: number, locale
   const cover = thumbUrl(t, paletteIndex, "cover");
   const inside = thumbUrl(t, paletteIndex, "inside", locale);
   const gate = t.signature?.gate;
-  return gate === "vellum" || gate === "none" ? { front: inside, back: cover } : { front: cover, back: inside };
+  // Brocart d'or: Mohamed (Dec 19) chose the arch over the lake as its card, the envelope comes on hover
+  const insideFirst = gate === "vellum" || gate === "none" || gate === "brocade";
+  return insideFirst ? { front: inside, back: cover } : { front: cover, back: inside };
 }
 
 /** Card picture for any template: the gallery cover when it has one (Signature), else its old illustration. */
