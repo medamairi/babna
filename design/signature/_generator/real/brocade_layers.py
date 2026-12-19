@@ -35,6 +35,9 @@ def patched(dx: int, dy: int) -> Image.Image:
     return Image.composite(shifted, env, disc)
 
 
+# the box each flap is cut to, in pixels of the 1080x1920 frame (left, top, right, bottom)
+CROP = {"l": (0, 0, 544, 1920), "r": (536, 0, 1080, 1920), "t": (0, 0, 1080, 960), "b": (0, 928, 1080, 1920)}
+
 # where each flap borrows its fabric from to cover the seal: from further out on the same flap
 SHIFT = {"t": (0, 2 * r + 40), "b": (0, -2 * r - 40), "l": (r + 70, 0), "r": (-r - 70, 0)}
 
@@ -50,8 +53,9 @@ for k, p in polys.items():
     m = m.filter(ImageFilter.GaussianBlur(0.8))
     layer = patched(*SHIFT[k])
     layer.putalpha(m)
-    # full frame, so every flap lines up with the closed still without positions (transparent areas cost little)
-    layer.save(f"{out}/flap-{k}.webp", quality=84, method=6)
+    # cropped to the same box on every palette (CROP, also in BrocadeGate's CSS): a full-frame layer per flap was
+    # too much memory for iPhone Safari (crash, Dec 19)
+    layer.crop(CROP[k]).save(f"{out}/flap-{k}.webp", quality=84, method=6)
     print(k, m.getbbox())
 
 # the closed envelope as one still (first paint before the flaps load), and the scene

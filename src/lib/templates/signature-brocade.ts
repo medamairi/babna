@@ -12,9 +12,10 @@ import type { FloraPiece, SignatureStyle, TemplateDefinition } from "./types";
 
 const REAL_PAPER = "/signature/real/velours/paper.webp";
 
-const corners = (src: string, w = 120): FloraPiece[] => [
-  { src, w, left: -58, bottom: -62, rot: 24, sway: 11 },
-  { src, w: w - 10, right: -54, bottom: -58, rot: -24, sway: 12, flip: true },
+// on the shoulders of the arch, where the frame is empty: at the bottom corners they hid the last weeks (Dec 19)
+const corners = (src: string, w = 100): FloraPiece[] => [
+  { src, w, left: -66, top: -46, rot: 150, sway: 11 },
+  { src, w: w - 8, right: -62, top: -42, rot: 210, sway: 12, flip: true },
 ];
 
 const brocart: SignatureStyle = {
@@ -77,8 +78,9 @@ const brocart: SignatureStyle = {
     coverLeft: [],
     coverRight: [],
     heroTop: [
-      { src: "ph-freesia", w: 150, right: -70, top: -40, rot: 196, sway: 10 },
-      { src: "ph-camellia", w: 124, left: -62, top: -36, rot: 156, sway: 12 },
+      // small and high: bigger, they reached the first words of the verse (Dec 19)
+      { src: "ph-freesia", w: 116, right: -64, top: -58, rot: 196, sway: 10 },
+      { src: "ph-camellia", w: 100, left: -58, top: -52, rot: 156, sway: 12 },
     ],
     // the scene above already carries the names: the families line at the bottom of this sheet stays clear
     heroBottom: [],

@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, type ReactNode } from "react";
+
+const FLAPS = ["l", "r", "b", "t"] as const;
 import s from "./signature.module.css";
 
 /**
@@ -9,6 +11,9 @@ import s from "./signature.module.css";
  * edges of the screen in 3D while the camera moves in, a gold light blooms from inside and settles into the scene the
  * page opens on: an arch over a misty lake with two swans, the names written in its sky. About eight seconds of CSS on
  * still photos (Canva AI, cut by design/signature/_generator/real/brocade_layers.py); nothing heavy before the tap.
+ * iPhone Safari ran out of memory on the first version (Dec 19): before the tap the envelope is now a single still, and
+ * the four cropped flaps are only decoded in the background and put on screen on the tap. Slowed to about ten seconds
+ * the same evening at Mohamed's request.
  */
 export function Brocade({
   folder,
@@ -26,9 +31,20 @@ export function Brocade({
   card: ReactNode;
 }) {
   useEffect(() => {
+    // ready in the cache before the tap, so the flaps replace the still without a blank frame
+    const id = window.setTimeout(() => {
+      for (const k of FLAPS) {
+        const img = new Image();
+        img.src = `${folder}/flap-${k}.webp`;
+        img.decode().catch(() => {});
+      }
+    }, 600);
+    return () => window.clearTimeout(id);
+  }, [folder]);
+  useEffect(() => {
     if (!playing) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const id = window.setTimeout(onEnd, reduced ? 50 : 8200);
+    const id = window.setTimeout(onEnd, reduced ? 50 : 10200);
     return () => window.clearTimeout(id);
   }, [playing, onEnd]);
   /* eslint-disable @next/next/no-img-element -- photographed stills of the envelope, above the fold */
@@ -38,18 +54,12 @@ export function Brocade({
       {playing && <BrocadeScene folder={folder} card={card} landing />}
       <span className={s.brcGlow} />
       <div className={s.brcEnv}>
-        {/* the four flaps together are the closed envelope (closed.webp stays for thumbnails and the editor) */}
-        {(["l", "r", "b", "t"] as const).map((k) => (
-          <img
-            key={k}
-            className={s.brcFlap}
-            data-flap={k}
-            src={`${folder}/flap-${k}.webp`}
-            alt=""
-            fetchPriority="high"
-          />
-        ))}
-        <span className={s.brcSheen} />
+        <img className={s.brcClosed} src={`${folder}/closed.webp`} alt="" fetchPriority="high" />
+        {/* the four flaps together are the closed envelope; on screen only while it opens */}
+        {playing &&
+          FLAPS.map((k) => (
+            <img key={k} className={s.brcFlap} data-flap={k} src={`${folder}/flap-${k}.webp`} alt="" />
+          ))}
         <span className={s.brcSeal}>
           {(["a", "b"] as const).map((h) => (
             <span key={h} className={s.brcHalf} data-half={h}>

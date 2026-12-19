@@ -1,7 +1,7 @@
 /**
  * Estimates how much compositing memory each invitation template needs on an iPhone (Dec 19 2026, after the
  * "A problem repeatedly occurred" crash on Souffle les bougies). Chromium emulates an iPhone 13 (3x screen), loads
- * each demo, and adds up the composited layers (width x height x 9 x 4 bytes) on the cover, after the opening and
+ * each demo, and adds up the composited layers (width x height x 9 x 4 bytes) on the cover, in the middle of the opening, after it and
  * after scrolling to the bottom; it also counts the endless animations. Safari is not available here, so the numbers
  * are an estimate to compare templates and versions, not Safari's own figure.
  *
@@ -62,7 +62,10 @@ async function tapGate(page) {
       await page.goto(`${BASE}/${slug}`, { waitUntil: "networkidle", timeout: 60000 });
       await measure("cover");
       await tapGate(page);
-      await page.waitForTimeout(11000);
+      // mid-opening is often the peak (flaps, light and scene all on screen)
+      await page.waitForTimeout(2500);
+      await measure("opening");
+      await page.waitForTimeout(9000);
       await measure("opened");
       const h = await page.evaluate(() => document.documentElement.scrollHeight);
       for (let y = 0; y < h; y += 700) {

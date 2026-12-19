@@ -3943,7 +3943,10 @@
 
 /* ---------- Brocart d'or (SG38, Dec 19 2026, after Webgency): a full-screen brocade envelope whose four flaps fold
    out in 3D, a gold light, then an arch over a misty lake with the names in its sky (BrocadeGate.tsx). Transform and
-   opacity only on the big layers (WebKit memory). The stage has the photos' 9:16 frame, cover-fitted. ---------- */
+   opacity only on the big layers (WebKit memory). The stage has the photos' 9:16 frame, cover-fitted.
+   iPhone Safari crash (Dec 19): before the tap the envelope is one still, with nothing endless; the flaps are cropped
+   half-frames that exist only while opening, in a flat (not preserve-3d) parent with a perspective; no endless mist,
+   no light bigger than the screen, no mask on the hero. Slowed down the same evening (~10 s). ---------- */
 .gate[data-kind="brocade"][data-state="opening"] {
   animation: none;
 }
@@ -3991,53 +3994,82 @@
   aspect-ratio: 9 / 16;
   transform: translate(-50%, -50%);
   overflow: hidden;
-  perspective: 1300px;
   background: var(--sg-paper);
 }
 .brcEnv {
   position: absolute;
   inset: 0;
-  transform-style: preserve-3d;
+  /* the flaps' 3D is flattened into this layer: no preserve-3d (one backing store per flap on WebKit) */
+  perspective: 1300px;
+}
+.brcClosed {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* the still gives way to the flaps (the same pixels) just before they move */
+.brcStage[data-playing] .brcClosed {
+  animation: brcGone 0.01s linear 0.9s both;
+}
+@keyframes brcGone {
+  to {
+    visibility: hidden;
+  }
 }
 .brcStage[data-playing] .brcEnv {
   /* the camera moves in from the first frame */
-  animation: brcPush 4.6s cubic-bezier(0.3, 0.3, 0.55, 1) both;
+  animation: brcPush 6.6s cubic-bezier(0.3, 0.3, 0.55, 1) both;
 }
 @keyframes brcPush {
   to {
     transform: scale(1.16);
   }
 }
+/* each flap is cut to its half of the 1080x1920 frame (CROP in brocade_layers.py) */
 .brcFlap {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
   backface-visibility: hidden;
 }
 .brcFlap[data-flap="l"] {
+  left: 0;
+  top: 0;
+  width: 50.37%;
+  height: 100%;
   transform-origin: 0 50%;
 }
 .brcFlap[data-flap="r"] {
+  left: 49.63%;
+  top: 0;
+  width: 50.37%;
+  height: 100%;
   transform-origin: 100% 50%;
 }
 .brcFlap[data-flap="t"] {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 50%;
   transform-origin: 50% 0;
 }
 .brcFlap[data-flap="b"] {
+  left: 0;
+  top: 48.333%;
+  width: 100%;
+  height: 51.667%;
   transform-origin: 50% 100%;
 }
 .brcStage[data-playing] .brcFlap[data-flap="l"] {
-  animation: brcFlapL 2.5s cubic-bezier(0.55, 0.05, 0.35, 1) 0.55s both;
+  animation: brcFlapL 3.4s cubic-bezier(0.5, 0.05, 0.35, 1) 1s both;
 }
 .brcStage[data-playing] .brcFlap[data-flap="r"] {
-  animation: brcFlapR 2.5s cubic-bezier(0.55, 0.05, 0.35, 1) 0.55s both;
+  animation: brcFlapR 3.4s cubic-bezier(0.5, 0.05, 0.35, 1) 1s both;
 }
 .brcStage[data-playing] .brcFlap[data-flap="t"] {
-  animation: brcFlapT 2.6s cubic-bezier(0.55, 0.05, 0.35, 1) 0.95s both;
+  animation: brcFlapT 3.6s cubic-bezier(0.5, 0.05, 0.35, 1) 1.6s both;
 }
 .brcStage[data-playing] .brcFlap[data-flap="b"] {
-  animation: brcFlapB 2.6s cubic-bezier(0.55, 0.05, 0.35, 1) 0.95s both;
+  animation: brcFlapB 3.6s cubic-bezier(0.5, 0.05, 0.35, 1) 1.6s both;
 }
 @keyframes brcFlapL {
   85% {
@@ -4075,28 +4107,6 @@
     opacity: 0;
   }
 }
-/* a slow light across the silk while it waits */
-.brcSheen {
-  /* a narrow band (a wide one is a big layer on iPhone) */
-  position: absolute;
-  top: -5%;
-  bottom: -5%;
-  left: 0;
-  width: 34%;
-  background: linear-gradient(105deg, transparent 10%, rgb(255 250 235 / 0.2) 50%, transparent 90%);
-  transform: translateX(-110%);
-  animation: brcSheen 6.5s ease-in-out 1s infinite;
-  pointer-events: none;
-}
-@keyframes brcSheen {
-  60%,
-  to {
-    transform: translateX(310%);
-  }
-}
-.brcStage[data-playing] .brcSheen {
-  display: none;
-}
 /* the couple's wax seal, where the photo's seal was (painted out by the generator) */
 .brcSeal {
   position: absolute;
@@ -4112,7 +4122,7 @@
   inset: 4%;
   border-radius: 50%;
   border: 1px solid rgb(255 244 214 / 0.85);
-  animation: pulse 2.4s ease-out infinite;
+  animation: pulse 2.4s ease-out 6;
 }
 .brcStage[data-playing] .brcSeal::after {
   display: none;
@@ -4138,10 +4148,10 @@
   clip-path: polygon(52% 0, 100% 0, 100% 100%, 47% 100%, 54% 55%, 46% 30%);
 }
 .brcStage[data-playing] .brcHalf[data-half="a"] {
-  animation: brcCrackA 1.5s cubic-bezier(0.5, 0, 0.3, 1) both;
+  animation: brcCrackA 1.8s cubic-bezier(0.5, 0, 0.3, 1) both;
 }
 .brcStage[data-playing] .brcHalf[data-half="b"] {
-  animation: brcCrackB 1.5s cubic-bezier(0.5, 0, 0.3, 1) both;
+  animation: brcCrackB 1.8s cubic-bezier(0.5, 0, 0.3, 1) both;
 }
 @keyframes brcCrackA {
   15% {
@@ -4165,31 +4175,32 @@
 }
 /* gold light from inside the envelope */
 .brcGlow {
+  /* the size of the stage, grown by a transform: a light bigger than the screen was a 25 MB layer */
   position: absolute;
-  inset: -30%;
+  inset: 0;
   display: none;
   opacity: 0;
   pointer-events: none;
   background: radial-gradient(
     circle at 50% 49%,
     rgb(255 248 228) 0,
-    rgb(255 226 160 / 0.9) 14%,
-    rgb(255 205 130 / 0.4) 32%,
-    rgb(255 205 130 / 0) 56%
+    rgb(255 226 160 / 0.9) 22%,
+    rgb(255 205 130 / 0.4) 48%,
+    rgb(255 205 130 / 0) 80%
   );
 }
 .brcStage[data-playing] .brcGlow {
   display: block;
-  animation: brcGlow 4.6s ease-in-out 0.9s both;
+  animation: brcGlow 5.8s ease-in-out 1.4s both;
 }
 @keyframes brcGlow {
   45% {
     opacity: 0.95;
-    transform: scale(1.15);
+    transform: scale(1.3);
   }
   to {
     opacity: 0;
-    transform: scale(1.9);
+    transform: scale(2.2);
   }
 }
 /* ---- the scene (inside the opening and as the page's first screen) ---- */
@@ -4205,7 +4216,7 @@
   background-position: 50% 50%;
 }
 .brcScene[data-landing] .brcView {
-  animation: brcSettle 7.4s cubic-bezier(0.2, 0.6, 0.2, 1) both;
+  animation: brcSettle 9.6s cubic-bezier(0.2, 0.6, 0.2, 1) both;
 }
 @keyframes brcSettle {
   from {
@@ -4221,8 +4232,11 @@
   background:
     radial-gradient(40% 50% at 30% 50%, rgb(255 255 255 / 0.4), transparent 70%),
     radial-gradient(35% 45% at 72% 55%, rgb(255 255 255 / 0.32), transparent 70%);
-  animation: brcMist 16s ease-in-out infinite alternate;
   pointer-events: none;
+}
+/* one slow drift while the scene lands; still on the page (endless animations are what kill iPhone tabs) */
+.brcScene[data-landing] .brcMist {
+  animation: brcMist 10s ease-in-out both;
 }
 .root[data-tone="dark"] .brcHaze {
   opacity: 0.72;
@@ -4320,19 +4334,19 @@
   color: var(--sg-ink-soft);
 }
 .brcScene[data-landing] .brcCard > * {
-  animation: brcText 1.3s ease-out both;
+  animation: brcText 1.5s ease-out both;
 }
 .brcScene[data-landing] .brcCard > :nth-child(1) {
-  animation-delay: 4.4s;
-}
-.brcScene[data-landing] .brcCard > :nth-child(2) {
-  animation-delay: 4.9s;
-}
-.brcScene[data-landing] .brcCard > :nth-child(3) {
   animation-delay: 5.6s;
 }
+.brcScene[data-landing] .brcCard > :nth-child(2) {
+  animation-delay: 6.2s;
+}
+.brcScene[data-landing] .brcCard > :nth-child(3) {
+  animation-delay: 7s;
+}
 .brcScene[data-landing] .brcCard > :nth-child(4) {
-  animation-delay: 6s;
+  animation-delay: 7.5s;
 }
 @keyframes brcText {
   from {
@@ -4347,8 +4361,17 @@
   min-height: 600px;
   max-height: 940px;
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(to bottom, black 86%, transparent);
-  mask-image: linear-gradient(to bottom, black 86%, transparent);
+}
+/* melts into the paper with a plain gradient on top (a mask is one more full-screen layer on iPhone) */
+.brcHero::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 15%;
+  background: linear-gradient(to bottom, transparent, var(--sg-paper));
+  pointer-events: none;
 }
 .brcCue {
   position: absolute;
@@ -4359,7 +4382,7 @@
   height: 46px;
   background: linear-gradient(to bottom, transparent, rgb(255 255 255 / 0.9));
   transform-origin: 50% 0;
-  animation: brcCue 2.4s ease-in-out infinite;
+  animation: brcCue 2.4s ease-in-out 1.2s 8;
 }
 @keyframes brcCue {
   0% {
@@ -4374,7 +4397,6 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .brcSheen,
   .brcMist,
   .brcCue {
     animation: none;
