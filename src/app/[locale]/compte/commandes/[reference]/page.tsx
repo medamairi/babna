@@ -2,13 +2,14 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { CopyButton } from "@/components/checkout/CopyButton";
 import { PrintButton } from "@/components/checkout/PrintButton";
-import { ProofForm } from "@/components/checkout/ProofForm";
+import { OrderChat } from "@/components/checkout/OrderChat";
 import { StatusPill } from "@/components/checkout/StatusPill";
-import { getMyOrder, paymentMethods } from "@/lib/actions/orders";
+import { getMyOrder, getMyOrderChat, paymentMethods } from "@/lib/actions/orders";
 import { formatDate, isLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { formatTnd } from "@/lib/payments/order-state";
 import { VAT_RATE } from "@/lib/payments/plans";
+import { babnaContact } from "@/lib/site/contact";
 import { fill, invitationUrl } from "@/lib/site/url";
 
 export default async function OrderPage({ params }: PageProps<"/[locale]/compte/commandes/[reference]">) {
@@ -19,8 +20,8 @@ export default async function OrderPage({ params }: PageProps<"/[locale]/compte/
     if (res.error === "unauthenticated") redirect(`/${locale}/connexion?next=/${locale}/compte/commandes/${reference}`);
     notFound();
   }
-  const [t, methods] = await Promise.all([getDictionary(locale), paymentMethods()]);
   const o = res.data;
+  const [t, methods, chat] = await Promise.all([getDictionary(locale), paymentMethods(), getMyOrderChat(o.id)]);
   const to = t.orders;
   const amount = formatTnd(o.amount, locale);
   const canPay = o.status === "pending" || o.status === "rejected";
@@ -47,7 +48,7 @@ export default async function OrderPage({ params }: PageProps<"/[locale]/compte/
       )}
 
       {canPay && (
-        <section className="grid gap-8 lg:grid-cols-2">
+        <section>
           <div className="rounded-2xl bg-white p-6">
             <h3 className="font-display text-xl font-semibold">{fill(to.payTitle, { amount, ref: o.reference })}</h3>
             <p className="mt-2 text-sm text-nuit/70">{fill(to.payIntro, { ref: o.reference })}</p>
@@ -79,12 +80,6 @@ export default async function OrderPage({ params }: PageProps<"/[locale]/compte/
                 </li>
               </ul>
             )}
-          </div>
-          <div className="rounded-2xl bg-white p-6">
-            <h3 className="font-display text-xl font-semibold">{to.proofTitle}</h3>
-            <div className="mt-4">
-              <ProofForm reference={o.reference} methods={methods.map((m) => m.method)} t={to} />
-            </div>
           </div>
         </section>
       )}
@@ -132,6 +127,18 @@ export default async function OrderPage({ params }: PageProps<"/[locale]/compte/
           </section>
         </>
       )}
+
+      <OrderChat
+        reference={o.reference}
+        amount={amount}
+        liveUrl={o.status === "paid" ? invitationUrl(o.invitation.slug) : null}
+        messages={chat.ok ? chat.data : []}
+        canPay={canPay}
+        methods={methods.map((m) => m.method)}
+        contact={babnaContact()}
+        locale={locale}
+        t={to}
+      />
     </div>
   );
 }

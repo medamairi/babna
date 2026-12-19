@@ -24,6 +24,7 @@ export default async function MyOrders({ params }: PageProps<"/[locale]/compte/c
           <span className="text-sm text-nuit/60">{formatDate(new Date(o.createdAt), locale, { dateStyle: "medium" })}</span>
           <span className="font-medium">{formatTnd(o.amount, locale)}</span>
           <StatusPill status={o.status} label={t.orders.status[o.status]} />
+          {o.unread && <span className="rounded-full bg-bleu px-3 py-1 text-xs font-medium text-white">{t.orders.chat.unread}</span>}
           <Link href={`/${locale}/compte/commandes/${o.reference}`} className="text-sm font-medium text-bleu">
             {t.orders.open}
           </Link>

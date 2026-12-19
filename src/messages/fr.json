@@ -579,7 +579,7 @@
       "upgrade": "Changement de formule"
     },
     "payTitle": "Payez {amount} avec la référence {ref}",
-    "payIntro": "Choisissez un moyen de paiement, indiquez la référence {ref} dans le motif, puis envoyez-nous la preuve ci-dessous.",
+    "payIntro": "Choisissez un moyen de paiement, indiquez la référence {ref} dans le motif, puis envoyez-nous la preuve dans la discussion ci-dessous.",
     "methods": {
       "flouci": "Flouci",
       "d17": "D17 (La Poste)",
@@ -601,9 +601,9 @@
     "file": "Capture d'écran ou reçu (JPG, PNG, PDF, 5 Mo max)",
     "send": "Envoyer la preuve",
     "sent": "Merci ! Nous vérifions votre paiement, en général en moins de 2 heures.",
-    "waiting": "Nous vérifions votre paiement. Vous recevrez un e-mail dès que votre lien est en ligne.",
+    "waiting": "Nous vérifions votre paiement. Notre réponse arrivera dans la discussion ci-dessous.",
     "rejected": "Votre paiement n'a pas pu être vérifié :",
-    "tryAgain": "Envoyez une nouvelle preuve ci-dessous.",
+    "tryAgain": "Envoyez une nouvelle preuve dans la discussion ci-dessous.",
     "paid": "Paiement confirmé. Votre invitation est en ligne !",
     "receipt": "Reçu",
     "printReceipt": "Imprimer le reçu",
@@ -616,7 +616,9 @@
       "invalid_status": "Cette commande n'attend plus de paiement.",
       "server": "Une erreur est survenue. Réessayez.",
       "invalid": "Vérifiez le formulaire.",
-      "not_configured": "L'envoi de preuves n'est pas encore activé."
+      "not_configured": "L'envoi de preuves n'est pas encore activé.",
+      "empty_message": "Écrivez un message ou joignez votre preuve de paiement.",
+      "not_found": "Commande introuvable."
     },
     "receiptTitle": "Reçu de paiement",
     "receiptSeller": "Babna · babna.tn",
@@ -624,7 +626,35 @@
     "plan": "Formule",
     "listPrice": "Prix",
     "total": "Total TTC",
-    "vat": "dont TVA (19 %)"
+    "vat": "dont TVA (19 %)",
+    "chat": {
+      "title": "Discussion avec Babna",
+      "intro": "Envoyez ici votre preuve de paiement ou vos questions. Nous vous répondons au plus vite.",
+      "delays": "Flouci et D17 : confirmation en quelques heures. Virement bancaire : dès qu'il arrive sur notre compte, ce qui peut prendre 1 à 2 jours ouvrables entre banques.",
+      "you": "Vous",
+      "babna": "Babna",
+      "customer": "Client",
+      "placeholder": "Écrivez votre message…",
+      "attach": "Joindre ma preuve de paiement",
+      "attachHint": "Capture d'écran ou reçu (JPG, PNG, WebP, PDF, 5 Mo max)",
+      "removeFile": "Retirer",
+      "paidWith": "Payé avec",
+      "txRef": "Numéro de transaction (facultatif)",
+      "send": "Envoyer",
+      "proof": "Preuve de paiement",
+      "openFile": "Ouvrir le fichier",
+      "unread": "Nouveau message",
+      "seeInvitation": "Ouvrir l'invitation",
+      "events": {
+        "created": "Commande {ref} créée : {amount} à payer.",
+        "paid": "Paiement confirmé. L'invitation est en ligne.",
+        "rejected": "Paiement refusé.",
+        "cancelled": "Commande annulée."
+      },
+      "contactTitle": "Vous préférez nous écrire ailleurs ?",
+      "whatsapp": "WhatsApp",
+      "messenger": "Messenger"
+    }
   },
   "admin": {
     "title": "Administration",
@@ -654,9 +684,22 @@
       "invalid": "Ajoutez une note pour expliquer le refus.",
       "invalid_status": "Cette commande a déjà été traitée.",
       "forbidden": "Réservé aux administrateurs.",
-      "server": "Une erreur est survenue."
+      "server": "Une erreur est survenue.",
+      "empty_message": "Écrivez un message."
     },
-    "minutes": "{n} min"
+    "minutes": "{n} min",
+    "chat": {
+      "title": "Discussion",
+      "reply": "Répondre au client…",
+      "send": "Envoyer",
+      "awaitingReply": "À répondre",
+      "waPaid": "Envoyer le lien sur WhatsApp",
+      "waRejected": "Prévenir sur WhatsApp",
+      "waOther": "WhatsApp",
+      "waPaidText": "Mabrouk ! Votre paiement {ref} est confirmé et votre invitation est en ligne : {link}",
+      "waRejectedText": "Bonjour, nous n'avons pas pu valider le paiement de votre commande Babna {ref} : {reason} Vous pouvez envoyer une nouvelle preuve dans la discussion de votre commande, sur votre compte Babna.",
+      "waOtherText": "Bonjour, au sujet de votre commande Babna {ref} : "
+    }
   },
   "rsvps": {
     "title": "Réponses des invités",
