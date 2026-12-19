@@ -22,6 +22,7 @@ import { Ambient } from "./Ambient";
 import { VelvetScene } from "./VelvetScene";
 import { FrameScene } from "./FrameScene";
 import { VellumScene } from "./VellumScene";
+import { BrocadeScene } from "./BrocadeGate";
 import s from "./signature.module.css";
 import d from "./doors.module.css";
 
@@ -172,6 +173,31 @@ export function SignatureView({
     </>
   ) : undefined;
 
+  // Brocart d'or (Dec 19 2026): the envelope opens onto a scene whose sky carries the names and the date; it is
+  // also the first screen of the page, so the regular hero below keeps only the verse, families and message.
+  const brocade = sg.gate === "brocade" ? sg.brocade : undefined;
+  const brocadeCard = brocade ? (
+    <>
+      <p className={s.brcKicker}>{kicker}</p>
+      <p className={s.brcNames}>
+        <span className={s.foil}>{nameA}</span>
+        {nameB && (
+          <>
+            <span className={s.brcAmp}>{locale === "ar" ? "و" : "&"}</span>
+            <span className={s.foil}>{nameB}</span>
+          </>
+        )}
+      </p>
+      {dp && (
+        <>
+          <p className={s.brcDate}>{`${dp.weekday} ${dp.day} ${dp.month} ${dp.year}`}</p>
+          <p className={s.brcPlace}>{big!.venueName}</p>
+        </>
+      )}
+    </>
+  ) : undefined;
+  const intro = !!obj || !!brocade;
+
   // The visible tap hint doubles as the accessible name of the tap target: a door or a badge has no seal to touch.
   const gateHint =
     sg.tapHint === "envelope"
@@ -260,6 +286,8 @@ export function SignatureView({
         objectPlaque={objectPlaque}
         objectPhoto={print}
         objectArea={real?.area}
+        brocade={brocade}
+        brocadeCard={brocadeCard}
         sealSrc={`/signature/seal-${sg.seal}.webp`}
         sealLabel={gateHint}
         hint={gateHint}
@@ -281,6 +309,22 @@ export function SignatureView({
               ) : (
                 <VelvetScene folder={obj} phase="open" card={objectCard} />
               )}
+              {other && !preview && (
+                <a
+                  href={`?lang=${other}`}
+                  hrefLang={other}
+                  className={`${s.btn} ${s.langSwitch} absolute end-4 top-4 z-10 !px-3 !py-1.5 !text-xs`}
+                >
+                  {other === "ar" ? "العربية" : "Français"}
+                </a>
+              )}
+            </header>
+          )}
+          {/* 0b. Brocart d'or: the scene the envelope opened onto, names in its sky */}
+          {brocade && (
+            <header className={s.brcHero}>
+              <BrocadeScene folder={brocade} card={brocadeCard} />
+              <span className={s.brcCue} aria-hidden />
               {other && !preview && (
                 <a
                   href={`?lang=${other}`}
@@ -406,7 +450,7 @@ export function SignatureView({
               )}
             </>
           ) : (
-            <header className={`${s.section} ${s.hero}`} data-intro={obj ? "" : undefined}>
+            <header className={`${s.section} ${s.hero}`} data-intro={intro ? "" : undefined}>
               {sg.palace && !sg.noHallHero && (
                 <div className={s.heroHall} style={{ backgroundImage: `url(${sg.palace}/hall.webp)` }} aria-hidden />
               )}
@@ -427,7 +471,7 @@ export function SignatureView({
               <Flora pieces={sg.flora.heroTop} eager />
               {sg.deco && <Deco side="both" />}
               {sg.confetti && <Confetti seed={7} />}
-              {other && !preview && !obj && (
+              {other && !preview && !intro && (
                 <a
                   href={`?lang=${other}`}
                   hrefLang={other}
@@ -502,7 +546,7 @@ export function SignatureView({
                   {message}
                 </p>
               )}
-              {obj ? (
+              {intro ? (
                 <h1 className="sr-only">{[nameA, nameB].filter(Boolean).join(locale === "ar" ? " و " : " & ")}</h1>
               ) : (
                 <h1 data-rv className={s.names}>
@@ -521,7 +565,7 @@ export function SignatureView({
                   <small>{locale === "ar" && age >= 3 && age <= 10 ? L.yearsFew : L.years}</small>
                 </p>
               )}
-              {dp && !obj && (
+              {dp && !intro && (
                 <>
                   {c.sections.scratchDate && !preview ? (
                     <div data-rv>

@@ -53,6 +53,8 @@ export interface SignatureVariant {
   tone?: "light" | "dark";
   /** Opening art matching this palette (Gala's ivory deco doors on its light palettes). */
   doorArt?: string;
+  /** Brocade envelope and scene matching this palette (Brocart d'or: ivory, sage, bordeaux). */
+  brocade?: string;
 }
 
 /**
@@ -172,6 +174,7 @@ export interface SignatureStyle {
     | "film"
     | "candles"
     | "bottle"
+    | "brocade"
     | "none";
   /** Rendered entrance (public/signature/<folder>/hall, door-l, door-r, frame .webp) for the palace gate. */
   palace?: string;
@@ -186,6 +189,12 @@ export interface SignatureStyle {
    * handle that float away when it opens (folder/balloons.webp), petals drifting down, fireflies over a garden gate.
    */
   portalExtra?: "balloons" | "petals" | "fireflies";
+  /**
+   * Brocade gate (Brocart d'or, Dec 19 2026): folder of public/signature/brocade/<name> holding the closed envelope
+   * (closed.webp), its four flaps cut along the seams (flap-t, -b, -l, -r, full frame) and the scene it opens onto
+   * (view.webp), which is also the first screen of the page with the names in its sky.
+   */
+  brocade?: string;
   /** Candles gate: where the flames are, [x, y] percent of the 390 x 844 stage (folder/lit.webp, out.webp). */
   flames?: [number, number][];
   /**

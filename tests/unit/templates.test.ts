@@ -26,12 +26,14 @@ describe("light template library v4", () => {
   // Dec 7 2026, Mohamed: deep emerald and burgundy weddings (after ChungDoi) and darker professional events
   // are wanted. Every other template stays light, and ink stays readable on every paper.
   it("is light unless it is a dark Signature paper, with readable ink everywhere", () => {
+    // Dec 16 2026, Mohamed: event clients choose a light or a dark palette; a variant can carry its own tone.
     for (const t of TEMPLATES)
-      for (const p of t.palettes) {
+      t.palettes.forEach((p, i) => {
+        const tone = (i > 0 && t.signature?.variants?.[i - 1]?.colours.tone) || t.signature?.tone;
         if (t.signature?.tone === "dark") expect(t.dark, t.code).toBe(true);
-        else expect(lum(p.light), `${t.code} ${p.name} background`).toBeGreaterThan(0.75);
+        else if (tone !== "dark") expect(lum(p.light), `${t.code} ${p.name} background`).toBeGreaterThan(0.75);
         expect(contrast(p.ink, p.light), `${t.code} ${p.name} ink`).toBeGreaterThan(7);
-      }
+      });
   });
 
   it("weddings never use a dark blue or purple background; dark ones are emerald or burgundy", () => {
