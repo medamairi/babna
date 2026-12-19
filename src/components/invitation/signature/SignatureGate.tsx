@@ -193,7 +193,12 @@ export function SignatureGate({
   return (
     <>
       {songUrl && <audio ref={audio} src={songUrl} preload="none" loop />}
-      {children}
+      {/* iPhone crashes (Dec 19 2026, "A problem repeatedly occurred"): while the full-screen card is closed the page
+          under it is not painted and its animations wait, so Safari does not hold the whole invitation's layers in
+          memory on top of the opening's. It shows again the moment the opening starts. */}
+      <div className={s.under} data-asleep={state === "closed" && !contained && !bypass ? "" : undefined}>
+        {children}
+      </div>
       {petals && petals.length > 0 && state !== "closed" && !contained && !bypass && <Petals colors={petals} />}
       {state !== "open" && (
         <div

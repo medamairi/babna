@@ -112,6 +112,36 @@
   }
 }
 
+/* ---------- memory on phones (Dec 19 2026, iPhone "A problem repeatedly occurred") ----------
+   The page under a closed opening card is neither painted nor animated, and the sections far from the screen
+   (StoryMotion marks them data-idle) stop their endless decorations. Safari then keeps a few layers instead of
+   every flower, sparkle and section of a 6000 px page. */
+.under {
+  display: contents;
+}
+.under[data-asleep] {
+  visibility: hidden;
+}
+.under[data-asleep] *,
+.under[data-asleep] *::before,
+.under[data-asleep] *::after,
+.page > [data-idle] *,
+.page > [data-idle] *::before,
+.page > [data-idle] *::after {
+  animation-play-state: paused !important;
+}
+/* only decoration (flowers, sparkles, ornaments) is hidden far from the screen: the text stays for screen readers */
+.page > [data-idle] [aria-hidden="true"],
+.page > [data-idle] img[alt=""] {
+  visibility: hidden;
+}
+@media print {
+  .page > [data-idle] [aria-hidden="true"],
+  .page > [data-idle] img[alt=""] {
+    visibility: visible;
+  }
+}
+
 /* ---------- opening: gatefold card ---------- */
 .gate {
   position: fixed;
@@ -1319,6 +1349,9 @@
   transform: rotate(var(--r));
   border-radius: 50%;
   opacity: 0.85;
+}
+/* one dot in four twinkles: each animated dot is a layer of its own on a phone */
+.confetti i:nth-child(4n + 1) {
   animation: twinkle 3.6s ease-in-out infinite;
 }
 .confetti i[data-shape="r"] {

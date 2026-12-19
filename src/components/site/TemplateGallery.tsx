@@ -4,14 +4,14 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { FavouriteButton } from "@/components/site/FavouriteButton";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
-import type { CollectionKey } from "@/lib/templates/gallery";
+import type { CollectionKey, Occasion as CardOccasion } from "@/lib/templates/gallery";
 
 export interface GalleryCard {
   code: string;
   slug: string;
   name: string;
   collection: CollectionKey;
-  occasion: "mariage" | "pro";
+  occasion: CardOccasion;
   isNew: boolean;
   opening?: string;
   palettes: { name: string; light: string; accent: string; front: string; back: string }[];
@@ -39,7 +39,7 @@ export interface GalleryLabels {
   hoverHint: string;
 }
 
-type Occasion = "all" | "mariage" | "pro";
+type Occasion = "all" | CardOccasion;
 
 /**
  * The catalogue (Dec 16 2026): occasion and collection filters, a favourites row, then one section per collection.
@@ -91,6 +91,7 @@ export function TemplateGallery({
               [
                 ["all", labels.all],
                 ["mariage", labels.occasionMariage],
+                ["fetes", labels.occasionFetes],
                 ["pro", labels.occasionPro],
               ] as const
             ).map(([key, label]) => (
@@ -111,7 +112,6 @@ export function TemplateGallery({
                 </button>
               </li>
             ))}
-            {/* "Fêtes & anniversaires · Bientôt" is hidden until birthday templates exist (visitor test, Dec 17) */}
           </ul>
           <ul className="no-scrollbar flex gap-1 overflow-x-auto border-t border-nuit/10 pt-1">
             <li>
