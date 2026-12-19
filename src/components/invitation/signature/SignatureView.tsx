@@ -191,7 +191,7 @@ export function SignatureView({
                   : sg.gate === "portal" ||
                       sg.gate === "slide" ||
                       sg.gate === "trace" ||
-                      (sg.gate === "palace" && sg.bareDoor)
+                      ((sg.gate === "palace" || sg.gate === "door") && sg.bareDoor)
                     ? L.touchDoor
                     : sg.gate === "door" || sg.gate === "palace"
                       ? L.touchBow

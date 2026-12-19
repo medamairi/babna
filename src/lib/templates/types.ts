@@ -65,7 +65,7 @@ export interface CalendarFrame {
 }
 
 export interface SignatureStyle {
-  /** Palace door shown without its satin ribbon and bow. */
+  /** Palace or photographed door shown without its satin ribbon and bow (the whole door is the tap). */
   bareDoor?: boolean;
   /** Palace templates whose film ends on plain light: no faded hall behind the hero. */
   noHallHero?: boolean;
