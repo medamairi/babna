@@ -13,7 +13,7 @@ const velours: SignatureStyle = {
   calFrame: {
     kind: "cartouche",
     flora: [
-      { src: "pe-blush", w: 118, left: -52, top: -46, rot: -14 },
+      { src: "pe-blush", w: 118, left: -52, top: -20, rot: -14 },
       { src: "pe-wine", w: 104, right: -46, bottom: -40, rot: 18 },
     ],
   },
@@ -94,7 +94,7 @@ const marbre: SignatureStyle = {
   emblem: "rose",
   calFrame: {
     kind: "cartouche",
-    flora: [{ src: "ra-cluster", w: 120, right: -50, top: -60, rot: 10 }],
+    flora: [{ src: "ra-cluster", w: 120, right: -50, top: -26, rot: 10 }],
   },
   paper: "#F7F5F0",
   ink: "#2B2A27",
@@ -133,7 +133,7 @@ const cote: SignatureStyle = {
   emblem: "blossom",
   calFrame: {
     kind: "cartouche",
-    flora: [{ src: "ci-lemons", w: 96, right: -44, top: -50, rot: 12 }],
+    flora: [{ src: "ci-lemons", w: 96, right: -44, top: -24, rot: 12 }],
   },
   paper: "#FAF6EC",
   ink: "#2E2A24",
@@ -172,7 +172,7 @@ const porcelaine: SignatureStyle = {
   emblem: "blossom",
   calFrame: {
     kind: "cartouche",
-    flora: [{ src: "po-pea", w: 110, right: -50, top: -56, rot: 8 }],
+    flora: [{ src: "po-pea", w: 110, right: -50, top: -26, rot: 8 }],
   },
   paper: "#FAFAF7",
   ink: "#1F2A44",
@@ -200,7 +200,7 @@ const porcelaine: SignatureStyle = {
     heroTop: [],
     heroBottom: [],
     calendar: [],
-    programme: [{ src: "po-delph", w: 110, left: -46, top: -30, rot: -18 }],
+    programme: [{ src: "po-delph", w: 96, left: -46, top: -56, rot: -18 }],
     dress: [],
     closing: [{ src: "po-plate", w: 170, right: -70, bottom: -50, rot: 0 }],
     print: [{ src: "po-delph", w: 120, right: -40, bottom: -50, rot: 24 }],
@@ -211,7 +211,7 @@ const boheme: SignatureStyle = {
   emblem: "rose",
   calFrame: {
     kind: "cartouche",
-    flora: [{ src: "bo-dried", w: 130, left: -56, top: -56, rot: 0 }],
+    flora: [{ src: "bo-dried", w: 130, left: -56, top: -26, rot: 0 }],
   },
   paper: "#F6F1E8",
   ink: "#3A332B",

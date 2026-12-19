@@ -187,7 +187,7 @@ const magnolia: SignatureStyle = {
     ],
     heroTop: [
       { src: "magnolia", w: 260, right: -120, top: -120, rot: 22, sway: 11 },
-      { src: "lily", w: 240, left: 60, top: -120, rot: 170, sway: 10 },
+      { src: "lily", w: 240, left: 60, top: -150, rot: 170, sway: 10 },
       { src: "peony-white", w: 210, left: -110, top: -120, rot: 150, sway: 12 },
     ],
     heroBottom: [
@@ -860,7 +860,7 @@ const bordeaux: SignatureStyle = {
       { src: "rose-leucantha-d", w: 160, left: -70, bottom: -60, rot: 28, sway: 9 },
     ],
     calendar: [{ src: "rose-muscosa-d", w: 130, left: -60, top: -10, rot: 30, sway: 12 }],
-    programme: [{ src: "lily-d", w: 150, right: -70, top: 20, rot: -38, sway: 9 }],
+    programme: [{ src: "lily-d", w: 130, right: -70, top: 30, rot: -38, sway: 9 }],
     dress: [],
     closing: [
       { src: "rose-alba-d", w: 210, left: -50, bottom: -40, rot: 14, sway: 10 },
@@ -1064,7 +1064,7 @@ const sidiBouSaid: SignatureStyle = {
     kind: "arch",
     flora: [
       { src: "sbs-bougain", w: 170, left: -60, top: -30, rot: 0 },
-      { src: "jasmine", w: 110, right: -44, bottom: -34, rot: -24, flip: true, filter: JASMINE_SOFT },
+      { src: "jasmine", w: 110, right: -44, bottom: -8, rot: -24, flip: true, filter: JASMINE_SOFT },
     ],
   },
   petals: ["#D63C8C", "#E86FAA", "#B8337A", "#FFFFFF"],
@@ -1153,7 +1153,7 @@ const djerba: SignatureStyle = {
     programme: [{ src: "dje-boat", w: 200, left: -95, top: 0, rot: 0 }],
     dress: [{ src: "dje-palm", w: 150, right: -60, top: -40, rot: 0 }],
     closing: [
-      { src: "dje-palm", w: 200, left: -70, bottom: -10, rot: 0 },
+      { src: "dje-palm", w: 150, left: -70, bottom: -10, rot: 0 },
       { src: "dje-door", w: 200, right: -90, bottom: -20, rot: 0 },
     ],
   },
