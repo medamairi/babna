@@ -229,7 +229,7 @@ const CONFETTI = ["#F6C9B4", "#CDE8DF", "#D9CBEF", "#FBE7B8", "#FFFFFF"];
 /** SG35 La porte aux ballons: cream, mint, peach and lilac, pastel balloons; children's birthdays. */
 const ballons: SignatureStyle = {
   emblem: "star8",
-  calFrame: { kind: "round", flora: [{ src: "ph-balloons", w: 110, right: -46, top: -70, rot: 8, sway: 6 }] },
+  calFrame: { kind: "round", flora: [{ src: "ph-balloons", w: 110, right: -46, top: -40, rot: 8, sway: 6 }] },
   paper: "#FBF8F3",
   ink: "#37354A",
   inkSoft: "#74708A",

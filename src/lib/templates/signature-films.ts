@@ -11,8 +11,8 @@ import type { FloraPiece, SignatureStyle, TemplateDefinition } from "./types";
 
 function corners(src: string, w = 130, filter?: string): FloraPiece[] {
   return [
-    { src, w, left: -60, bottom: -66, rot: 26, sway: 11, filter },
-    { src, w: w - 10, right: -56, bottom: -60, rot: -26, sway: 12, flip: true, filter },
+    { src, w, left: -60, bottom: -44, rot: 26, sway: 11, filter },
+    { src, w: w - 10, right: -56, bottom: -40, rot: -26, sway: 12, flip: true, filter },
   ];
 }
 

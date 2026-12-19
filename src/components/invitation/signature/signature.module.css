@@ -938,6 +938,18 @@
   padding-top: 60px;
   padding-bottom: 300px;
 }
+/* flowers live on the edges of the page: on phones the text keeps a gutter of its own so a corner flower never
+   reaches a title, the verse or the closing words (Dec 19, Mohamed: "take care of the overlapping on all templates") */
+@media (max-width: 440px) {
+  .section :is(.title, .verse, .inviteLine, .bye, .sig) {
+    padding-inline: 18px;
+  }
+}
+/* on narrow phones the closing words wrap onto more lines: the corner flowers shrink with the screen so they stay
+   in the space under the words (Dec 19 overlap check) */
+.closing > .flora img {
+  max-width: 46vw;
+}
 .bye {
   display: inline-block;
   max-width: 320px;
@@ -2841,6 +2853,7 @@
 /* Calendar frame (Dec 9, after ChungDoi's Qasr cartouche): SVG frame + corner flora around the month grid. */
 .calFrame {
   position: relative;
+  container-type: inline-size;
   width: min(86%, 340px);
   aspect-ratio: 360 / 430;
   margin: 26px auto 0;
@@ -2880,13 +2893,19 @@
 .calDot {
   fill: var(--sg-gold-2);
 }
-.calFrame .flora {
-  z-index: 2;
+/* the corner flowers tuck in BEHIND the frame's card, so they frame the month and never cover a day (Dec 19,
+   Mohamed: "the flowers are hiding the calendar") */
+.calFrame .flora,
+.root[data-real] .page .calFrame .flora {
+  z-index: 0;
+}
+.calFrame .calArt {
+  z-index: 1;
 }
 .calInner {
   position: absolute;
   inset: 9% 8% 10%;
-  z-index: 1;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -2905,8 +2924,9 @@
   font-size: calc(15px * var(--sg-text, 1));
 }
 .calInner .cal span {
-  height: 30px;
-  line-height: 30px;
+  /* six weeks still fit inside an arch on a 360 px phone */
+  height: min(30px, 9.4cqi);
+  line-height: min(30px, 9.4cqi);
 }
 .calInner .cal .on svg {
   width: 38px;
@@ -3359,7 +3379,10 @@
 }
 .root[data-real] .closing {
   margin-bottom: 30px;
-  padding-bottom: 120px;
+}
+/* room for the corner flower under the closing words (Dec 19 overlap check) */
+.root[data-real] .page > footer.closing.closing {
+  padding-bottom: 190px;
 }
 .root[data-real] .flora img {
   filter: drop-shadow(4px 7px 7px rgb(50 22 20 / 0.32));
@@ -3601,12 +3624,16 @@
 }
 
 /* the couple's print: a real photo print with a cream border, tilted, its shadow on the cloth */
+.printSection > .flora {
+  z-index: 0;
+}
 .printSection {
   padding: 46px 0 20px;
 }
 .print {
   position: relative;
-  z-index: 0;
+  /* above its own flowers: they peek out from behind the print, never over the photo (Dec 19) */
+  z-index: 1;
   width: 74%;
   margin: 0 auto;
   padding: 12px 12px 44px;
