@@ -148,5 +148,10 @@
     "code": "SG37",
     "slug": "bouteille-a-la-mer",
     "palettes": 3
+  },
+  {
+    "code": "SG38",
+    "slug": "brocart-dor",
+    "palettes": 3
   }
 ]

@@ -8,6 +8,7 @@ import { VelvetScene } from "./VelvetScene";
 import { FrameScene } from "./FrameScene";
 import { VellumScene } from "./VellumScene";
 import { Bottle, Candles, PortalBalloons } from "./ObjectGates";
+import { Brocade } from "./BrocadeGate";
 import { Ambient } from "./Ambient";
 import s from "./signature.module.css";
 
@@ -48,6 +49,9 @@ interface Props {
   objectPhoto?: string;
   /** Vellum gate: printable area of the card (SignatureStyle.real.area). */
   objectArea?: [number, number, number, number];
+  /** Brocade gate: folder of the envelope stills and the scene, and what the scene's sky says (names, date). */
+  brocade?: string;
+  brocadeCard?: ReactNode;
   sealSrc: string;
   sealLabel: string;
   hint: string;
@@ -95,6 +99,8 @@ export function SignatureGate({
   objectPlaque,
   objectPhoto,
   objectArea,
+  brocade,
+  brocadeCard,
   sealSrc,
   sealLabel,
   hint,
@@ -116,14 +122,20 @@ export function SignatureGate({
   // Dec 18 2026: openings on a photographed object (the cake, the bottle) share the portal door's frame and tap target
   const objectGate = kind === "candles" || kind === "bottle";
   const selfTimed =
-    film || objectGate || kind === "portal" || kind === "velvet" || kind === "frame" || kind === "vellum";
+    film ||
+    objectGate ||
+    kind === "portal" ||
+    kind === "velvet" ||
+    kind === "frame" ||
+    kind === "vellum" ||
+    kind === "brocade";
   const audio = useRef<HTMLAudioElement>(null);
   const [fading, setFading] = useState(false);
   // The photo openings (velvet, frame, vellum) end on the page's first screen: nothing left to fade, open at once.
   // The films and the Sidi Bou door fade out, and the gate's animationend opens the page as soon as the fade ends;
   // the timer is only a safety net in case no animation runs.
   const finish = useCallback(() => {
-    if (kind === "velvet" || kind === "frame" || kind === "vellum") {
+    if (kind === "velvet" || kind === "frame" || kind === "vellum" || kind === "brocade") {
       setState("open");
       return;
     }
@@ -196,7 +208,13 @@ export function SignatureGate({
       {/* iPhone crashes (Dec 19 2026, "A problem repeatedly occurred"): while the full-screen card is closed the page
           under it is not painted and its animations wait, so Safari does not hold the whole invitation's layers in
           memory on top of the opening's. It shows again the moment the opening starts. */}
-      <div className={s.under} data-asleep={state === "closed" && !contained && !bypass ? "" : undefined}>
+      {/* the brocade covers the whole screen until it ends: the page sleeps through its opening too (iPhone memory) */}
+      <div
+        className={s.under}
+        data-asleep={
+          (state === "closed" || (state === "opening" && kind === "brocade")) && !contained && !bypass ? "" : undefined
+        }
+      >
         {children}
       </div>
       {petals && petals.length > 0 && state !== "closed" && !contained && !bypass && <Petals colors={petals} />}
@@ -256,6 +274,15 @@ export function SignatureGate({
               />
             ) : kind === "velvet" && objectArt ? (
               <Velvet folder={objectArt} playing={state === "opening"} onEnd={finish} onTap={open} card={objectCard} />
+            ) : kind === "brocade" && brocade ? (
+              <Brocade
+                folder={brocade}
+                playing={state === "opening"}
+                onEnd={finish}
+                sealSrc={sealSrc}
+                monogram={monogram}
+                card={brocadeCard}
+              />
             ) : kind === "candles" && portal ? (
               <Candles folder={portal} flames={flames ?? []} playing={state === "opening"} onEnd={finish} />
             ) : kind === "bottle" && portal ? (
@@ -403,7 +430,7 @@ export function SignatureGate({
                   <span className={s.badgeCode} aria-hidden />
                 </span>
               </button>
-            ) : film ? null : kind === "portal" || objectGate ? (
+            ) : film ? null : kind === "portal" || objectGate || kind === "brocade" ? (
               <div className={`${s.gateTop} ${s.portalTop}`}>{top}</div>
             ) : (
               <div className={s.gateTop}>{top}</div>
@@ -423,6 +450,7 @@ export function SignatureGate({
                 kind === "velvet" ||
                 kind === "frame" ||
                 kind === "vellum" ||
+                kind === "brocade" ||
                 ((film || kind === "door") && bare) ? null : kind === "door" || film ? (
                   <Bow />
                 ) : (
