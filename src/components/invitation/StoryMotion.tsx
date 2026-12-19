@@ -10,7 +10,16 @@ import { useEffect, useRef, type ReactNode } from "react";
  * - the floating action dock appears after the first screen.
  * Without JS or with reduced motion everything is simply visible.
  */
-export function StoryMotion({ children, className }: { children: ReactNode; className?: string }) {
+export function StoryMotion({
+  children,
+  className,
+  idle = false,
+}: {
+  children: ReactNode;
+  className?: string;
+  /** Mark sections far from the screen data-idle (the live invitation page, which scrolls the window). */
+  idle?: boolean;
+}) {
   const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -89,6 +98,25 @@ export function StoryMotion({ children, className }: { children: ReactNode; clas
       cancelAnimationFrame(frame);
     };
   }, []);
+
+  // Sections more than a screen away from the visible part are marked data-idle: the page's CSS stops painting and
+  // animating them, so a phone keeps only the layers near the screen in memory (iPhone crashes, Dec 19 2026).
+  useEffect(() => {
+    const el = root.current;
+    if (!idle || !el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => (e.target as HTMLElement).toggleAttribute("data-idle", !e.isIntersecting)),
+      { rootMargin: "100% 0px" },
+    );
+    const watch = () => [...el.children].forEach((n) => io.observe(n));
+    watch();
+    const mo = new MutationObserver(watch);
+    mo.observe(el, { childList: true });
+    return () => {
+      io.disconnect();
+      mo.disconnect();
+    };
+  }, [idle]);
 
   return (
     <div ref={root} className={className}>
