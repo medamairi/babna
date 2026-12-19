@@ -35,7 +35,16 @@ export async function isAdmin(): Promise<boolean> {
   return (await adminAuthed()).ok;
 }
 
-const KNOWN: ActionError[] = ["invalid_promo", "in_review", "not_an_upgrade", "proof_required", "invalid_status", "forbidden", "not_found"];
+const KNOWN: ActionError[] = [
+  "invalid_promo",
+  "in_review",
+  "not_an_upgrade",
+  "proof_required",
+  "invalid_status",
+  "empty_message",
+  "forbidden",
+  "not_found",
+];
 function fromDb(message: string): ActionResult<never> {
   const hit = KNOWN.find((k) => message.includes(k));
   return hit ? fail(hit) : fail("server", message);
@@ -55,13 +64,25 @@ export interface OrderView {
   createdAt: string;
   paidAt: string | null;
   proofUploadedAt: string | null;
+  /** A message from Babna arrived after the customer last opened the order. */
+  unread: boolean;
   invitation: { id: string; slug: string; title: string; status: string };
 }
 
 const ORDER_FIELDS =
-  "id, reference, status, kind, plan_key, amount, list_price, discount, launch_offer, admin_note, created_at, paid_at, proof_uploaded_at, invitations ( id, slug, status, content_draft )";
+  "id, reference, status, kind, plan_key, amount, list_price, discount, launch_offer, admin_note, created_at, paid_at, proof_uploaded_at, customer_seen_at, order_messages ( sender, event, created_at ), invitations ( id, slug, status, content_draft )";
 
-type OrderRow = Record<string, unknown> & { invitations: Record<string, unknown> | null };
+type OrderRow = Record<string, unknown> & {
+  invitations: Record<string, unknown> | null;
+  order_messages?: { sender: string; event: string | null; created_at: string }[] | null;
+};
+
+/** Newest first. The "created" line opens every chat and never counts as news. */
+function newsOf(r: OrderRow) {
+  return [...(r.order_messages ?? [])]
+    .filter((m) => m.event !== "created")
+    .sort((a, b) => b.created_at.localeCompare(a.created_at));
+}
 
 function titleOf(content: unknown) {
   try {
@@ -88,6 +109,9 @@ function toView(r: OrderRow): OrderView {
     createdAt: r.created_at as string,
     paidAt: (r.paid_at as string) ?? null,
     proofUploadedAt: (r.proof_uploaded_at as string) ?? null,
+    unread: newsOf(r).some(
+      (m) => m.sender !== "customer" && (!r.customer_seen_at || m.created_at > (r.customer_seen_at as string)),
+    ),
     invitation: {
       id: inv.id as string,
       slug: inv.slug as string,
@@ -173,6 +197,39 @@ export async function paymentMethods(): Promise<{ method: ManualMethod; destinat
   return "methods" in res ? res.methods : [];
 }
 
+type ProofUpload = { ok: true; assetId: string } | { ok: false; error: ActionResult<never> };
+
+/** Stores a payment proof in the private bucket after checking its real type (5 MB max). */
+async function uploadProof(
+  a: Extract<Authed, { ok: true }>,
+  order: { id: string; invitation_id: string },
+  file: File,
+): Promise<ProofUpload> {
+  if (file.size > PROOF_MAX_BYTES) return { ok: false, error: fail("file_too_large") };
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const type = sniffProof(bytes);
+  if (!type) return { ok: false, error: fail("file_type") };
+  const service = getServiceSupabase();
+  if (!service) return { ok: false, error: fail("not_configured") };
+  const key = `${a.user.id}/${order.id}/${crypto.randomUUID()}.${type.ext}`;
+  const up = await service.storage.from("payment-proofs").upload(key, bytes, { contentType: type.mime });
+  if (up.error) return { ok: false, error: fail("server", up.error.message) };
+  const { data: asset, error } = await a.supabase
+    .from("media_assets")
+    .insert({
+      owner_id: a.user.id,
+      invitation_id: order.invitation_id,
+      kind: "payment_proof",
+      storage_key: `payment-proofs/${key}`,
+      mime: type.mime,
+      size_bytes: bytes.length,
+    })
+    .select("id")
+    .single();
+  if (error) return { ok: false, error: fail("server", error.message) };
+  return { ok: true, assetId: asset.id as string };
+}
+
 /** Host declares a payment: transaction number and/or a screenshot (checked by its bytes, 5 MB max). */
 export async function submitProof(formData: FormData): Promise<ActionResult<{ reference: string }>> {
   const reference = String(formData.get("reference") ?? "");
@@ -196,29 +253,9 @@ export async function submitProof(formData: FormData): Promise<ActionResult<{ re
 
   let assetId: string | null = null;
   if (hasFile) {
-    if (file.size > PROOF_MAX_BYTES) return fail("file_too_large");
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    const type = sniffProof(bytes);
-    if (!type) return fail("file_type");
-    const service = getServiceSupabase();
-    if (!service) return fail("not_configured");
-    const key = `${a.user.id}/${order.id}/${crypto.randomUUID()}.${type.ext}`;
-    const up = await service.storage.from("payment-proofs").upload(key, bytes, { contentType: type.mime });
-    if (up.error) return fail("server", up.error.message);
-    const { data: asset, error } = await a.supabase
-      .from("media_assets")
-      .insert({
-        owner_id: a.user.id,
-        invitation_id: order.invitation_id,
-        kind: "payment_proof",
-        storage_key: `payment-proofs/${key}`,
-        mime: type.mime,
-        size_bytes: bytes.length,
-      })
-      .select("id")
-      .single();
-    if (error) return fail("server", error.message);
-    assetId = asset.id as string;
+    const up = await uploadProof(a, order as { id: string; invitation_id: string }, file);
+    if (!up.ok) return up.error;
+    assetId = up.assetId;
   }
 
   const { error } = await a.supabase.rpc("submit_payment_proof", {
@@ -234,6 +271,139 @@ export async function submitProof(formData: FormData): Promise<ActionResult<{ re
 }
 
 // ---------------------------------------------------------------------------
+// Order chat (customer and admin)
+// ---------------------------------------------------------------------------
+
+export interface ChatMessage {
+  id: string;
+  sender: "customer" | "admin" | "system";
+  event: "created" | "proof" | "paid" | "rejected" | "cancelled" | null;
+  body: string | null;
+  createdAt: string;
+  /** Short-lived link to the payment proof, when the message carries one. */
+  fileUrl: string | null;
+  fileMime: string | null;
+}
+
+type MessageRow = {
+  id: string;
+  sender: ChatMessage["sender"];
+  event: ChatMessage["event"];
+  body: string | null;
+  created_at: string;
+  media_assets: { storage_key: string; mime: string } | null;
+};
+
+const MESSAGE_FIELDS = "id, sender, event, body, created_at, media_assets ( storage_key, mime )";
+
+async function toMessages(rows: MessageRow[]): Promise<ChatMessage[]> {
+  const service = getServiceSupabase();
+  const out: ChatMessage[] = [];
+  for (const m of [...rows].sort((x, y) => x.created_at.localeCompare(y.created_at))) {
+    let fileUrl: string | null = null;
+    const key = m.media_assets?.storage_key;
+    if (key && service) {
+      const signed = await service.storage.from("payment-proofs").createSignedUrl(key.replace(/^payment-proofs\//, ""), 600);
+      fileUrl = signed.data?.signedUrl ?? null;
+    }
+    out.push({
+      id: m.id,
+      sender: m.sender,
+      event: m.event,
+      body: m.body,
+      createdAt: m.created_at,
+      fileUrl,
+      fileMime: m.media_assets?.mime ?? null,
+    });
+  }
+  return out;
+}
+
+/** The customer's own order chat (row-level security limits it to their orders). Opening it marks Babna's messages read. */
+export async function getMyOrderChat(orderId: string): Promise<ActionResult<ChatMessage[]>> {
+  if (!z.uuid().safeParse(orderId).success) return fail("invalid");
+  const a = await authed();
+  if (!a.ok) return a.error;
+  const { data, error } = await a.supabase.from("order_messages").select(MESSAGE_FIELDS).eq("order_id", orderId);
+  if (error) return fail("server", error.message);
+  await a.supabase.rpc("mark_order_seen", { p_order: orderId });
+  return ok(await toMessages(data as unknown as MessageRow[]));
+}
+
+/**
+ * Customer writes in the order chat. A file sent while the order waits for payment is the payment
+ * proof: it moves the order to "in review" exactly like the proof form did.
+ */
+export async function postOrderMessage(formData: FormData): Promise<ActionResult<{ reference: string }>> {
+  const reference = String(formData.get("reference") ?? "");
+  const body = String(formData.get("body") ?? "").trim().slice(0, 2000);
+  const method = String(formData.get("method") ?? "");
+  const txRef = String(formData.get("txRef") ?? "").trim().slice(0, 120);
+  const file = formData.get("file");
+  const hasFile = file instanceof File && file.size > 0;
+  if (!/^BAB-\d{4,9}$/.test(reference)) return fail("invalid");
+  if (!body && !hasFile) return fail("empty_message");
+  if (hasFile && !["flouci", "d17", "transfer"].includes(method)) return fail("invalid");
+
+  const a = await authed();
+  if (!a.ok) return a.error;
+  const { data: order } = await a.supabase
+    .from("orders")
+    .select("id, invitation_id, status, reference")
+    .eq("reference", reference)
+    .eq("user_id", a.user.id)
+    .maybeSingle();
+  if (!order) return fail("not_found");
+
+  let assetId: string | null = null;
+  if (hasFile) {
+    if (order.status !== "pending" && order.status !== "rejected") return fail("invalid_status");
+    const up = await uploadProof(a, order as { id: string; invitation_id: string }, file);
+    if (!up.ok) return up.error;
+    assetId = up.assetId;
+    const { error } = await a.supabase.rpc("submit_payment_proof", {
+      p_order: order.id,
+      p_method: method,
+      p_ref: txRef,
+      p_asset: assetId,
+    });
+    if (error) return fromDb(error.message);
+  }
+
+  const { error } = await a.supabase.rpc("post_order_message", {
+    p_order: order.id,
+    p_body: body,
+    p_asset: assetId,
+    p_event: hasFile ? "proof" : null,
+  });
+  if (error) return fromDb(error.message);
+  await alertAdmin(reference, hasFile, body).catch((e) => console.error("[admin-alert]", e));
+  revalidatePath("/[locale]/compte", "layout");
+  revalidatePath("/[locale]/admin", "layout");
+  return ok({ reference });
+}
+
+/** Email to Babna (ADMIN_ALERT_EMAIL) when a customer sends a proof or a message. Console until emails are set up. */
+async function alertAdmin(reference: string, proof: boolean, body: string) {
+  const to = process.env.ADMIN_ALERT_EMAIL?.trim();
+  if (!to) return;
+  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://babna.tn";
+  const what = proof ? "preuve de paiement" : "nouveau message";
+  const link = `${site}/fr/admin/commandes?f=${proof ? "awaiting_confirmation" : "all"}`;
+  const text = `${reference} : ${what}.${body ? `\n\n« ${body} »` : ""}\n\n${link}`;
+  await emailProvider().send({
+    to,
+    subject: `Babna · ${reference} : ${what}`,
+    text,
+    html: `<p><b>${reference}</b> : ${what}.</p>${body ? `<blockquote>${escapeHtml(body)}</blockquote>` : ""}<p><a href="${link}">Ouvrir l'administration</a></p>`,
+  });
+}
+
+function escapeHtml(s: string) {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+// ---------------------------------------------------------------------------
 // Admin
 // ---------------------------------------------------------------------------
 
@@ -243,6 +413,9 @@ export interface AdminOrder extends OrderView {
   /** Milliseconds since the proof was sent, measured when the list was read. */
   waitedMs: number;
   payment: { method: string | null; ref: string | null; proofUrl: string | null; proofMime: string | null } | null;
+  messages: ChatMessage[];
+  /** The customer wrote last: they are waiting for an answer. */
+  awaitingReply: boolean;
 }
 
 export type AdminFilter = "awaiting_confirmation" | "pending" | "paid" | "rejected" | "all";
@@ -253,7 +426,7 @@ export async function listOrdersForAdmin(filter: AdminFilter): Promise<ActionRes
   let q = a.supabase
     .from("orders")
     .select(
-      `${ORDER_FIELDS.replace("content_draft )", "content_draft, host_whatsapp )")}, user_id, payments ( method, provider_ref, status, created_at, media_assets ( storage_key, mime ) )`,
+      `${ORDER_FIELDS.replace("content_draft )", "content_draft, host_whatsapp )").replace("order_messages ( sender, event, created_at )", `order_messages ( ${MESSAGE_FIELDS} )`)}, user_id, payments ( method, provider_ref, status, created_at, media_assets ( storage_key, mime ) )`,
     )
     .order("proof_uploaded_at", { ascending: true, nullsFirst: false })
     .order("created_at", { ascending: false })
@@ -286,6 +459,8 @@ export async function listOrdersForAdmin(filter: AdminFilter): Promise<ActionRes
     let email: string | null = null;
     if (service) email = (await service.auth.admin.getUserById(r.user_id)).data.user?.email ?? null;
     const p = profiles?.find((x) => x.user_id === r.user_id);
+    const messages = await toMessages((r.order_messages ?? []) as unknown as MessageRow[]);
+    const lastPerson = [...messages].reverse().find((m) => m.sender !== "system");
     out.push({
       ...toView(r),
       customer: { name: (p?.full_name as string) ?? null, phone: (p?.phone as string) ?? null, email },
@@ -294,9 +469,26 @@ export async function listOrdersForAdmin(filter: AdminFilter): Promise<ActionRes
       payment: last
         ? { method: last.method, ref: last.provider_ref, proofUrl, proofMime: last.media_assets?.mime ?? null }
         : null,
+      messages,
+      awaitingReply: lastPerson?.sender === "customer",
     });
   }
   return ok(out);
+}
+
+const adminMessageInput = z.object({ orderId: z.uuid(), body: z.string().trim().min(1).max(2000) });
+
+/** Babna answers in the order chat. */
+export async function adminPostOrderMessage(input: z.infer<typeof adminMessageInput>): Promise<ActionResult> {
+  const parsed = adminMessageInput.safeParse(input);
+  if (!parsed.success) return fail("empty_message");
+  const a = await adminAuthed();
+  if (!a.ok) return a.error;
+  const { error } = await a.supabase.rpc("post_order_message", { p_order: parsed.data.orderId, p_body: parsed.data.body });
+  if (error) return fromDb(error.message);
+  revalidatePath("/[locale]/admin", "layout");
+  revalidatePath("/[locale]/compte", "layout");
+  return ok(undefined);
 }
 
 const decisionInput = z.object({ orderId: z.uuid(), note: z.string().trim().max(500).optional() });

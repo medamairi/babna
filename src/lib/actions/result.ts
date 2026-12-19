@@ -13,6 +13,7 @@ export type ActionError =
   | "invalid_status"
   | "file_too_large"
   | "file_type"
+  | "empty_message"
   // Publishing
   | "incomplete"
   | "not_live"
