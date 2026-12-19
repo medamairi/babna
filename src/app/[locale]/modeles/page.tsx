@@ -3,7 +3,7 @@ import { TemplateGallery, type GalleryCard } from "@/components/site/TemplateGal
 import { formatNumber, isLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { isAvailable, TEMPLATES } from "@/lib/templates";
-import { cardPictures, COLLECTIONS, collectionOf, FEATURED_CODES, isNew, openingLabel } from "@/lib/templates/gallery";
+import { cardPictures, COLLECTIONS, collectionOf, FEATURED_CODES, isNew, occasionOf, openingLabel } from "@/lib/templates/gallery";
 import { listFavourites } from "@/lib/actions/favourites";
 
 export default async function Catalogue({ params }: PageProps<"/[locale]/modeles">) {
@@ -17,7 +17,7 @@ export default async function Catalogue({ params }: PageProps<"/[locale]/modeles
     slug: tpl.slug,
     name: tpl.name,
     collection: collectionOf(tpl),
-    occasion: tpl.eventTypes.includes("conference") ? "pro" : "mariage",
+    occasion: occasionOf(tpl),
     isNew: isNew(tpl),
     opening: openingLabel(tpl, locale),
     palettes: tpl.palettes.map((p, i) => ({

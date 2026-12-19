@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { isAvailable, TEMPLATES } from "@/lib/templates";
-import { collectionOf, COLLECTIONS, FEATURED_CODES, thumbUrl } from "@/lib/templates/gallery";
+import { collectionOf, COLLECTIONS, occasionOf, FEATURED_CODES, thumbUrl } from "@/lib/templates/gallery";
 
 const offered = TEMPLATES.filter(isAvailable);
 
@@ -22,5 +22,14 @@ describe("template gallery", () => {
     for (const t of offered) expect(keys).toContain(collectionOf(t));
     const codes = offered.map((t) => t.code);
     for (const code of FEATURED_CODES) expect(codes).toContain(code);
+  });
+
+  it("files birthday templates under their own occasion and collection", () => {
+    const birthdays = offered.filter((t) => t.eventTypes.includes("birthday"));
+    expect(birthdays.length).toBeGreaterThan(0);
+    for (const t of birthdays) {
+      expect(occasionOf(t)).toBe("fetes");
+      expect(collectionOf(t)).toBe("fetes");
+    }
   });
 });
