@@ -378,6 +378,8 @@ const jasmin: SignatureStyle = {
   gate: "door",
   // Dec 13: a real Sidi Bou Saïd door (photo, repainted ivory), Mohamed chose real photos over the 3D model
   doorArt: "/signature/door/jasmin2",
+  // Dec 18: Mohamed asked to remove the ribbon from the jasmine door, the whole door is the tap
+  bareDoor: true,
   doorBox: [14.08, 26.74, 71.79, 60.96],
   fonts: { arDisplay: "Reem Kufi", frDisplay: "Italianno", arWeight: 600, scaleAr: 0.8, scaleFr: 1.28 },
   variants: [
