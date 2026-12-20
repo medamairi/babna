@@ -95,13 +95,15 @@ const COLLECTION_OF: Record<string, CollectionKey> = {
   SG37: "portes",
   SG38: "photo",
   SG39: "photo",
+  SG40: "photo",
+  SG41: "photo",
 };
 
 /** "Nos coups de cœur": the strongest templates, shown first. Order matters. */
-export const FEATURED_CODES = ["SG39", "SG38", "SG25", "SG32", "SG14", "SG13", "SG27", "SG28", "SG17", "SG26", "SG1"];
+export const FEATURED_CODES = ["SG39", "SG41", "SG40", "SG38", "SG25", "SG32", "SG14", "SG13", "SG27", "SG28", "SG17", "SG26", "SG1"];
 
 /** Templates added recently, marked "Nouveau". */
-const NEW_CODES = new Set(["SG22", "SG25", "SG26", "SG27", "SG28", "SG29", "SG30", "SG31", "SG32", "SG33", "SG34", "SG35", "SG36", "SG37", "SG38", "SG39"]);
+const NEW_CODES = new Set(["SG22", "SG25", "SG26", "SG27", "SG28", "SG29", "SG30", "SG31", "SG32", "SG33", "SG34", "SG35", "SG36", "SG37", "SG38", "SG39", "SG40", "SG41"]);
 
 export function collectionOf(t: TemplateDefinition): CollectionKey {
   if (COLLECTION_OF[t.code]) return COLLECTION_OF[t.code];

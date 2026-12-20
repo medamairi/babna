@@ -59,7 +59,9 @@ const TEMPLATE_OPENING: Record<string, OpeningKey> = {
   SG36: "seal", // Souffle les bougies: blow out the candles
   SG37: "seal", // Bouteille à la mer: the cork pops, the scroll unrolls
   SG38: "seal", // Brocart d'or: the brocade envelope's flaps fold out onto the lake
-  SG39: "seal", // Rivage peint: the bow unties, the painted envelope opens onto the painted frame
+  SG39: "seal", // Rivage du matin: the bow unties, the painted envelope opens onto the painted frame
+  SG40: "seal", // Rivage au couchant: the same painted envelope at sunset
+  SG41: "seal", // Rivage de nuit: the same painted envelope on a summer night
   W1: "envelope", // Champagne: gold wax seal
   W2: "door", // Arche ivoire: the Babna arch
   W3: "veil", // Lune dorée

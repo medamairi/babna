@@ -238,7 +238,7 @@ export function SignatureView({
       data-upper={sg.fonts.upper ? "" : undefined}
       data-arch={sg.arch ? "" : undefined}
       data-real={real ? (obj ? "photo" : "drawn") : undefined}
-      data-painted={painting ? "" : undefined}
+      data-painted={painting ? (sg.painted?.split("/").pop() ?? "") : undefined}
       className={s.root}
       style={style}
     >
@@ -620,12 +620,6 @@ export function SignatureView({
                 </>
               )}
               <Flora pieces={sg.flora.heroBottom} eager />
-              {painting?.garden && (
-                <div className={s.pntGarden} aria-hidden>
-                  {/* eslint-disable-next-line @next/next/no-img-element -- an oil painting under the message */}
-                  <img src={painting.garden} alt="" loading="lazy" decoding="async" />
-                </div>
-              )}
             </header>
           )}
           {/* 1b. The couple's photo as a real print (realism brief: the photo always sits in an object) */}
@@ -661,17 +655,9 @@ export function SignatureView({
                   <MonthGrid ceremony={big} locale={locale} ring={!!conf} />
                 </>
               )}
-              {c.sections.countdown &&
-                (painting?.window ? (
-                  // Rivage peint: the countdown sits in a painted window with its blue shutters open on the sea
-                  <div className={s.pntWindow}>
-                    {/* eslint-disable-next-line @next/next/no-img-element -- an oil painting framing the countdown */}
-                    <img src={painting.window} alt="" loading="lazy" decoding="async" />
-                    <SignatureCountdown target={big.startsAt} locale={locale} units={t.units} today={t.today} />
-                  </div>
-                ) : (
-                  <SignatureCountdown target={big.startsAt} locale={locale} units={t.units} today={t.today} />
-                ))}
+              {c.sections.countdown && (
+                <SignatureCountdown target={big.startsAt} locale={locale} units={t.units} today={t.today} />
+              )}
               <div className={`${s.buttons} ${s.calButtons}`}>
                 <a className={s.btn} href={calendarUrl(big, locale, title)} target="_blank" rel="noopener noreferrer">
                   <CalendarIcon />

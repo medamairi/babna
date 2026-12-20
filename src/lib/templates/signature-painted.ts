@@ -9,6 +9,9 @@ import type { FloraPiece, SignatureStyle, TemplateDefinition } from "./types";
  * lemon-garden pergola, the venue on an olive card with a gold filet, oil-painted icons on the programme.
  * Matin (light) first, Coucher de soleil (light, warm) and Nuit d'été (the one dark palette, the client's choice).
  * Every painting is Canva AI (Pro); the envelope is cut by design/signature/_generator/real/painted_layers.py.
+ * Dec 20 (Mohamed, after trying it on his iPhone): the garden pergola and the shutter window behind the countdown are
+ * removed, and the three palettes became three templates: SG39 Rivage du matin, SG40 Rivage au couchant, SG41 Rivage
+ * de nuit (each one palette, its own envelope).
  * Not SG28 Côte italienne, which is a photographed flat-lay: this one is paint, from the envelope to the icons.
  */
 
@@ -21,7 +24,7 @@ const corners = (src: string, w = 96): FloraPiece[] => [
   { src, w: w - 8, right: -58, top: -40, rot: 210, sway: 12, flip: true },
 ];
 
-const rivage: SignatureStyle = {
+const matin: SignatureStyle = {
   emblem: "blossom",
   calFrame: { kind: "cartouche", flora: corners("pt-jasmine") },
   paper: "#FAF7F0",
@@ -39,47 +42,9 @@ const rivage: SignatureStyle = {
   gate: "painted",
   painted: `${P}/matin`,
   paintedInside: "#1F4763",
-  painting: { window: `${P}/window.webp`, garden: `${P}/garden.webp`, icons: `${P}/icons` },
+  painting: { icons: `${P}/icons` },
   real: { paper: REAL_PAPER, photo: "/signature/real/print-rings.webp" },
   fonts: { arDisplay: "Aref Ruqaa", frDisplay: "Pinyon Script" },
-  variants: [
-    {
-      name: "Coucher de soleil",
-      colours: {
-        paper: "#FBF4EE",
-        ink: "#5A3B45",
-        inkSoft: "#8A6A70",
-        gold: ["#8A5E3A", "#C08F62", "#EED2AE"],
-        ribbon: "#F6EDE4",
-        ribbonEdge: "#D9BFAA",
-        seal: "gold",
-        sealInk: "#7A4E2A",
-        heart: "#F0A48C",
-        petals: ["#FFFFFF", "#F9D9CF", "#F3D2DD"],
-        tone: "light",
-        painted: `${P}/soleil`,
-        paintedInside: "#7A4A55",
-      },
-    },
-    {
-      name: "Nuit d'été",
-      colours: {
-        paper: "#1E2B29",
-        ink: "#F1EAD8",
-        inkSoft: "#C9C0AA",
-        gold: ["#B08A4A", "#DDBB78", "#F6E2AE"],
-        ribbon: "#2A3A37",
-        ribbonEdge: "#5E6E62",
-        seal: "gold",
-        sealInk: "#6E4F22",
-        heart: "#DDBB78",
-        petals: ["#FFFFFF", "#F2EBD6", "#E6EFE9"],
-        tone: "dark",
-        painted: `${P}/nuit`,
-        paintedInside: "#14211F",
-      },
-    },
-  ],
   flora: {
     coverLeft: [],
     coverRight: [],
@@ -87,7 +52,7 @@ const rivage: SignatureStyle = {
       { src: "pt-oleander", w: 120, right: -64, top: -56, rot: 196, sway: 10 },
       { src: "pt-jasmine", w: 104, left: -58, top: -50, rot: 156, sway: 12 },
     ],
-    // the painted frame above already carries the names, and the garden painting closes this sheet
+    // the painted frame above already carries the names
     heroBottom: [],
     calendar: [],
     programme: [{ src: "pt-oleander", w: 116, right: -66, top: 10, rot: -34, sway: 9, flip: true }],
@@ -100,24 +65,65 @@ const rivage: SignatureStyle = {
   },
 };
 
+const couchant: SignatureStyle = {
+  ...matin,
+  paper: "#FBF4EE",
+  ink: "#5A3B45",
+  inkSoft: "#8A6A70",
+  gold: ["#8A5E3A", "#C08F62", "#EED2AE"],
+  ribbon: "#F6EDE4",
+  ribbonEdge: "#D9BFAA",
+  sealInk: "#7A4E2A",
+  heart: "#F0A48C",
+  petals: ["#FFFFFF", "#F9D9CF", "#F3D2DD"],
+  painted: `${P}/soleil`,
+  paintedInside: "#7A4A55",
+};
+
+const nuit: SignatureStyle = {
+  ...matin,
+  paper: "#1E2B29",
+  ink: "#F1EAD8",
+  inkSoft: "#C9C0AA",
+  gold: ["#B08A4A", "#DDBB78", "#F6E2AE"],
+  ribbon: "#2A3A37",
+  ribbonEdge: "#5E6E62",
+  sealInk: "#6E4F22",
+  heart: "#DDBB78",
+  petals: ["#FFFFFF", "#F2EBD6", "#E6EFE9"],
+  tone: "dark",
+  painted: `${P}/nuit`,
+  paintedInside: "#14211F",
+};
+
+/** What the three Rivage templates share; each brings its code, name, colours and envelope. */
+const rivageTemplate = (
+  t: Pick<TemplateDefinition, "code" | "slug" | "name" | "dark" | "idea" | "sort" | "palettes" | "signature">,
+): TemplateDefinition => ({
+  ...t,
+  theme: "mariage",
+  launch: true,
+  scene: t.slug,
+  event: "wedding",
+  fonts: { latin: "Cormorant Garamond", arabic: "Amiri" },
+  eventTypes: ["wedding", "engagement"],
+  opening: OPENING,
+  fit: "Summer and seaside weddings, romantic and colourful",
+  hq: [0],
+  layout: "signature",
+});
+
+const OPENING =
+  "The whole screen is a painted envelope tied with a satin bow and a sprig of jasmine. The bow loosens and the ribbon slides away, the flap folds up, a card with the names rises from the pocket and the camera moves into the painting, which frames the names.";
+
 export const PAINTED_TEMPLATES: TemplateDefinition[] = [
-  {
+  rivageTemplate({
     code: "SG39",
     slug: "rivage-peint",
-    name: "Rivage peint",
-    theme: "mariage",
-    launch: true,
+    name: "Rivage du matin",
     dark: false,
-    scene: "rivage-peint",
-    event: "wedding",
-    fonts: { latin: "Cormorant Garamond", arabic: "Amiri" },
-    eventTypes: ["wedding", "engagement"],
-    idea: "An envelope painted in oil, a Mediterranean coast with white houses and blue shutters, jasmine and oleander, tied with a satin ribbon.",
-    opening:
-      "The whole screen is a painted envelope tied with a satin bow and a sprig of jasmine. The bow loosens and the ribbon slides away, the flap folds up, a card rises from the pocket and the camera moves into the painting, which frames the names.",
-    fit: "Summer and seaside weddings, romantic and colourful",
+    idea: "An envelope painted in oil in the morning light, a Mediterranean coast with white houses and blue shutters, jasmine and oleander, tied with a satin ribbon.",
     sort: 39,
-    hq: [0],
     palettes: [
       {
         name: "Matin",
@@ -129,7 +135,46 @@ export const PAINTED_TEMPLATES: TemplateDefinition[] = [
         ink: "#23465F",
       },
     ],
-    layout: "signature",
-    signature: rivage,
-  },
+    signature: matin,
+  }),
+  rivageTemplate({
+    code: "SG40",
+    slug: "rivage-au-couchant",
+    name: "Rivage au couchant",
+    dark: false,
+    idea: "The painted coast envelope at sunset: rose and apricot sky over the white houses and the sea, oleander and jasmine, a satin ribbon.",
+    sort: 40,
+    palettes: [
+      {
+        name: "Coucher de soleil",
+        light: "#FBF4EE",
+        sky: "#F6EDE4",
+        mid: "#EED2AE",
+        deep: "#8A5E3A",
+        accent: "#C08F62",
+        ink: "#5A3B45",
+      },
+    ],
+    signature: couchant,
+  }),
+  rivageTemplate({
+    code: "SG41",
+    slug: "rivage-de-nuit",
+    name: "Rivage de nuit",
+    dark: true,
+    idea: "The painted coast envelope on a summer night: moon over the sea, lit windows, jasmine, a satin ribbon, ivory and gold on deep green.",
+    sort: 41,
+    palettes: [
+      {
+        name: "Nuit d'été",
+        light: "#1E2B29",
+        sky: "#2A3A37",
+        mid: "#F6E2AE",
+        deep: "#B08A4A",
+        accent: "#DDBB78",
+        ink: "#F1EAD8",
+      },
+    ],
+    signature: nuit,
+  }),
 ];

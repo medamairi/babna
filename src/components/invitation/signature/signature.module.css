@@ -4695,84 +4695,35 @@
   color: var(--sg-gold-1);
 }
 /* ---- the sections ---- */
-/* the lemon-garden pergola under the message, melting into the paper above */
-.pntGarden {
-  position: relative;
-  margin: 28px -24px -40px;
-  pointer-events: none;
-}
-.pntGarden img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-.pntGarden::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 45%;
-  background: linear-gradient(to bottom, var(--sg-paper), transparent);
-}
-/* the countdown in the painted window */
-.pntWindow {
-  position: relative;
-  width: min(100%, 420px);
-  margin: 26px auto 6px;
-}
-.pntWindow img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: 4px;
-}
-.root .page .pntWindow .count {
-  position: absolute;
-  left: 50%;
-  top: 36%;
-  width: 96%;
-  margin: 0;
-  gap: 7px;
-  transform: translate(-50%, -50%);
-  text-shadow: none;
-}
-.root .page .pntWindow .count > div {
-  flex: 1;
-  min-width: 0;
-  max-width: 86px;
-}
-.root .page .pntWindow .count strong {
-  font-size: clamp(24px, 7.6vw, 32px);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
-}
-.root .page .pntWindow .count small {
-  margin-top: 3px;
-  font-size: 8.5px;
-  letter-spacing: 0.1em;
-}
-.root[data-lang="ar"] .page .pntWindow .count small {
-  font-size: 12px;
-  letter-spacing: 0;
-}
-.root .page .pntWindow .count > div {
-  padding: 6px 2px 4px;
-  border-radius: 10px;
-  background: rgb(255 255 255 / 0.82);
-  box-shadow: 0 2px 10px rgb(20 50 80 / 0.16);
-  color: #24506e;
-}
-/* the venue as an olive card with a double gold filet: the realism sheet is cut from this paper colour */
+/* the venue as a coloured card with a double gold filet, in each template's own colour (Dec 20, Mohamed: not always
+   green): sea blue in the morning, plum at sunset, ivory on the night page. The realism sheet is cut from --sg-paper. */
 .root[data-painted] .venue {
-  --sg-paper: #26372c;
-  --sg-ink: #efe6cf;
-  --sg-ink-soft: #d9ceb2;
+  --sg-paper: #1f4763;
+  --sg-ink: #f3ecdc;
+  --sg-ink-soft: #d6dde2;
+  --pnt-venue-gold: #e8d39c;
+  --pnt-venue-filet: #c9a65a;
   color: var(--sg-ink);
+}
+.root[data-painted="soleil"] .venue {
+  --sg-paper: #6b3f4b;
+  --sg-ink: #f8ece4;
+  --sg-ink-soft: #e7d2cc;
+  --pnt-venue-gold: #f0d6b0;
+  --pnt-venue-filet: #d2a679;
+}
+.root[data-painted="nuit"] .venue {
+  --sg-paper: #f3ecdc;
+  --sg-ink: #1e2b29;
+  --sg-ink-soft: #4d5a55;
+  --pnt-venue-gold: #8a6a2e;
+  --pnt-venue-filet: #b08a4a;
 }
 .pntFrame,
 .pntFrame::after {
   position: absolute;
   inset: 22px;
-  border: 1.5px solid #c9a65a;
+  border: 1.5px solid var(--pnt-venue-filet, #c9a65a);
   border-radius: 3px;
   pointer-events: none;
 }
@@ -4780,17 +4731,17 @@
   content: "";
   inset: 5px;
   border-width: 1px;
-  border-color: rgb(201 166 90 / 0.55);
+  border-color: color-mix(in srgb, var(--pnt-venue-filet, #c9a65a) 55%, transparent);
 }
 .root[data-painted] .venue :is(.eyebrow, .title, .venueName) {
-  color: #e8d39c;
+  color: var(--pnt-venue-gold);
 }
 .root[data-painted] .venue .btn {
   position: relative;
   z-index: 1;
-  border-color: #c9a65a;
+  border-color: var(--pnt-venue-filet);
   background: transparent;
-  color: #e8d39c;
+  color: var(--pnt-venue-gold);
 }
 /* the painted icons on the programme line */
 .pntIcon {

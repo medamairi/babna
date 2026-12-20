@@ -210,11 +210,10 @@ export interface SignatureStyle {
   /** Colour of the inside of the painted envelope, seen when the flap opens. */
   paintedInside?: string;
   /**
-   * Oil paintings the painted template's sections sit on (Rivage peint): a window with open shutters on the sea
-   * holding the countdown, a lemon-garden pergola under the message, and painted icons for the programme
-   * (folder with rings, glass, dinner, music, henna, star .webp).
+   * Oil-painted icons for the programme (Rivage peint): folder with rings, glass, dinner, music, henna, star .webp.
+   * (The window and garden paintings were removed on Dec 20 at Mohamed's request.)
    */
-  painting?: { window?: string; garden?: string; icons?: string };
+  painting?: { icons?: string };
   /** Candles gate: where the flames are, [x, y] percent of the 390 x 844 stage (folder/lit.webp, out.webp). */
   flames?: [number, number][];
   /**
