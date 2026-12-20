@@ -1,29 +1,46 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import s from "./signature.module.css";
 
 interface Props {
   /** Words printed on the gold foil, e.g. "Grattez pour découvrir la date". */
   label: string;
   children: ReactNode;
+  /**
+   * Sceau de minuit (Dec 20 2026, after Mohamed's Zareqia reel): the foil is a gold heart, the date is written on an
+   * ivory heart under it, and once it is scratched a burst of gold confetti and a line (`forever`) follow.
+   */
+  heart?: boolean;
+  forever?: string;
+  /** Editor preview: no foil, the date shown. */
+  still?: boolean;
 }
+
+// the heart both the foil and the paper are cut to, in a 220 x 200 box
+const HEART =
+  "M110 196C96 182 8 126 8 62 8 30 32 6 62 6c22 0 38 12 48 30C120 18 136 6 158 6c30 0 54 24 54 56 0 64-88 120-102 134z";
+const CONFETTI = Array.from({ length: 40 }, (_, i) => {
+  const a = (i / 40) * Math.PI * 2 + (i % 3) * 0.3;
+  const r = 90 + ((i * 37) % 70);
+  return { dx: Math.round(Math.cos(a) * r), dy: Math.round(Math.sin(a) * r * 0.8 - 30), delay: (i % 5) * 0.06 };
+});
 
 /**
  * Date to scratch (Dec 10 2026, a Far7a idea done our way): the date of the big day sits under a sheet of gold
  * foil drawn on a canvas; the guest rubs it off with a finger. Once about half is gone the foil fades away. The
  * date is in the HTML from the start, so without JS (or with reduced motion) it is simply shown.
  */
-export function ScratchDate({ label, children }: Props) {
+export function ScratchDate({ label, children, heart = false, forever, still = false }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [state, setState] = useState<"off" | "foil" | "clearing" | "done">("off");
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (still || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const id = window.setTimeout(() => setState("foil"), 0);
     return () => window.clearTimeout(id);
-  }, []);
+  }, [still]);
 
   useEffect(() => {
     if (state !== "foil") return;
@@ -52,9 +69,16 @@ export function ScratchDate({ label, children }: Props) {
     grad.addColorStop(0.65, g3);
     grad.addColorStop(1, g2);
     ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.roundRect(0, 0, w, h, 14);
-    ctx.fill();
+    if (heart) {
+      ctx.save();
+      ctx.scale(w / 220, h / 200);
+      ctx.fill(new Path2D(HEART));
+      ctx.restore();
+    } else {
+      ctx.beginPath();
+      ctx.roundRect(0, 0, w, h, 14);
+      ctx.fill();
+    }
     let seed = 11;
     const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
     for (let i = 0; i < (w * h) / 18; i++) {
@@ -63,14 +87,32 @@ export function ScratchDate({ label, children }: Props) {
     }
     ctx.strokeStyle = "rgba(255,255,255,.55)";
     ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.roundRect(6, 6, w - 12, h - 12, 10);
-    ctx.stroke();
-    ctx.fillStyle = g1;
-    ctx.font = `500 15px ${css.fontFamily}`;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(label, w / 2, h / 2);
+    if (heart) {
+      ctx.save();
+      ctx.translate(w * 0.06, h * 0.06);
+      ctx.scale((w * 0.88) / 220, (h * 0.88) / 200);
+      ctx.stroke(new Path2D(HEART));
+      ctx.restore();
+      // the grain was sprinkled on the whole box: keep it inside the heart
+      ctx.globalCompositeOperation = "destination-in";
+      ctx.fillStyle = "#000"; // opaque: destination-in keeps the foil's own alpha
+      ctx.save();
+      ctx.scale(w / 220, h / 200);
+      ctx.fill(new Path2D(HEART));
+      ctx.restore();
+      ctx.globalCompositeOperation = "source-over";
+    } else {
+      ctx.beginPath();
+      ctx.roundRect(6, 6, w - 12, h - 12, 10);
+      ctx.stroke();
+    }
+    if (!heart) {
+      ctx.fillStyle = g1;
+      ctx.font = `500 15px ${css.fontFamily}`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(label, w / 2, h / 2);
+    }
 
     ctx.globalCompositeOperation = "destination-out";
     let last: { x: number; y: number } | null = null;
@@ -90,7 +132,7 @@ export function ScratchDate({ label, children }: Props) {
       if (++moves % 12 === 0) {
         const data = ctx.getImageData(0, 0, cv.width, cv.height).data;
         let clear = 0;
-        for (let i = 3; i < data.length; i += 64) if (data[i] === 0) clear++;
+        for (let i = 3; i < data.length; i += 64) if (data[i] < 40) clear++;
         if (clear / (data.length / 64) > 0.5) setState("clearing");
       }
     };
@@ -111,7 +153,7 @@ export function ScratchDate({ label, children }: Props) {
       cv.removeEventListener("pointermove", move);
       cv.removeEventListener("pointerup", up);
     };
-  }, [state, label]);
+  }, [state, label, heart]);
 
   useEffect(() => {
     if (state !== "clearing") return;
@@ -119,6 +161,35 @@ export function ScratchDate({ label, children }: Props) {
     return () => window.clearTimeout(id);
   }, [state]);
 
+  if (heart) {
+    return (
+      <>
+        <div className={s.sldHeartBox}>
+          <div ref={box} className={s.scratch} data-state={state}>
+            <div className={s.sldHeartPaper}>{children}</div>
+            {(state === "foil" || state === "clearing") && (
+              <canvas ref={canvas} className={s.scratchFoil} aria-label={label} role="img" />
+            )}
+          </div>
+          {(state === "clearing" || state === "done") && (
+            <span className={s.sldConfetti} aria-hidden>
+              {CONFETTI.map((c, i) => (
+                <i
+                  key={i}
+                  style={{ "--dx": `${c.dx}px`, "--dy": `${c.dy}px`, animationDelay: `${c.delay}s` } as CSSProperties}
+                />
+              ))}
+            </span>
+          )}
+        </div>
+        {forever && (
+          <p className={s.sldForeverLine} data-shown={state === "off" || state === "foil" ? undefined : ""}>
+            {forever}
+          </p>
+        )}
+      </>
+    );
+  }
   return (
     <div ref={box} className={s.scratch} data-state={state}>
       {children}

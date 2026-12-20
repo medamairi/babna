@@ -193,6 +193,9 @@
       "touchCard": "Touchez la carte pour ouvrir",
       "touchEnvelope": "Touchez l'enveloppe pour ouvrir",
       "scratch": "Grattez pour découvrir la date",
+      "scratchHeart": "Grattez le cœur pour découvrir la date",
+      "forever": "Notre pour toujours commence",
+      "tapOpen": "Touchez pour ouvrir",
       "replay": "Revoir l'ouverture",
       "calendarGoogle": "Google Agenda",
       "calendarApple": "iPhone / Outlook",
@@ -324,8 +327,18 @@
     "notice": "Bon à savoir (facultatif)",
     "presets": {
       "title": "Suggestions :",
-      "message": { "classic": "Classique", "warm": "Chaleureux", "henna": "Henné", "hammam": "Hammam" },
-      "notice": { "noKids": "Sans enfants", "arrival": "Heure d'arrivée", "parking": "Parking", "gift": "Cadeau" }
+      "message": {
+        "classic": "Classique",
+        "warm": "Chaleureux",
+        "henna": "Henné",
+        "hammam": "Hammam"
+      },
+      "notice": {
+        "noKids": "Sans enfants",
+        "arrival": "Heure d'arrivée",
+        "parking": "Parking",
+        "gift": "Cadeau"
+      }
     },
     "inFrench": "en français",
     "inArabic": "en arabe",

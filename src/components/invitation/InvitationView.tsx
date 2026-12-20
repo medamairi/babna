@@ -661,8 +661,6 @@ function Chapter({
   if (Number.isNaN(start.getTime())) return null;
   const date = formatDate(start, locale, { timeZone: c.timezone, weekday: "long", day: "numeric", month: "long" });
   const time = formatDate(start, locale, { timeZone: c.timezone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
-  const waze =
-    c.lat !== undefined && c.lng !== undefined ? `https://waze.com/ul?ll=${c.lat},${c.lng}&navigate=yes` : undefined;
   const end = c.endsAt ? new Date(c.endsAt) : new Date(start.getTime() + 4 * 3600_000);
   const fmt = (d: Date) =>
     d
@@ -706,11 +704,6 @@ function Chapter({
         <a className="inv-pill inv-pill-solid" href={mapsUrl(c)} target="_blank" rel="noopener noreferrer">
           {t.directions}
         </a>
-        {waze && (
-          <a className="inv-pill" href={waze} target="_blank" rel="noopener noreferrer">
-            Waze
-          </a>
-        )}
         <a className="inv-pill" href={gcal} target="_blank" rel="noopener noreferrer">
           {t.calendar}
         </a>

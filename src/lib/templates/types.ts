@@ -91,18 +91,7 @@ export interface SignatureStyle {
     sceneOpacity?: number;
   };
   /** Small gold line icon above the invitation text that names the theme. */
-  emblem?:
-    | "rose"
-    | "rings"
-    | "blossom"
-    | "heart"
-    | "star8"
-    | "crown"
-    | "key"
-    | "cage"
-    | "fish"
-    | "moon"
-    | "door";
+  emblem?: "rose" | "rings" | "blossom" | "heart" | "star8" | "crown" | "key" | "cage" | "fish" | "moon" | "door";
   /** Metal of the scratch-to-reveal foil (dark, mid, light), when it should not be the template's gold. */
   foil?: [string, string, string];
   /** Frame around the month grid; none = the plain grid. */
@@ -180,6 +169,7 @@ export interface SignatureStyle {
     | "bottle"
     | "brocade"
     | "painted"
+    | "sealed"
     | "none";
   /** Rendered entrance (public/signature/<folder>/hall, door-l, door-r, frame .webp) for the palace gate. */
   palace?: string;
@@ -209,6 +199,15 @@ export interface SignatureStyle {
   painted?: string;
   /** Colour of the inside of the painted envelope, seen when the flap opens. */
   paintedInside?: string;
+  /**
+   * Sealed gate (Sceau de minuit, Dec 20 2026, after a Zareqia reel Mohamed shared): folder of
+   * public/signature/sealed/<name> holding the ivory envelope (closed.webp), its gold-edged flap with the wax seal
+   * (flap.webp), the pocket (body.webp) and the navy card in its baroque gold frame (card.webp), which rises, grows to
+   * fill the screen and is the first screen of the page, and whose gold rails run down both sides of the page.
+   */
+  sealed?: string;
+  /** The date hides under a gold heart to scratch, in its own section after the first screen (Sceau de minuit). */
+  heartDate?: boolean;
   /**
    * Oil-painted icons for the programme (Rivage peint): folder with rings, glass, dinner, music, henna, star .webp.
    * (The window and garden paintings were removed on Dec 20 at Mohamed's request.)

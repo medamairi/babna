@@ -45,7 +45,12 @@ describe("light template library v4", () => {
       const x = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
       return (x * 60 + 360) % 360;
     };
-    for (const t of TEMPLATES.filter((t) => t.theme === "mariage" || t.theme === "fiancailles"))
+    // Dec 20 2026: Mohamed asked for the navy and gold look of a Zareqia reel ("exactly something like that"), so
+    // Sceau de minuit is the one wedding allowed a midnight-blue page.
+    const navyOk = new Set(["SG42"]);
+    for (const t of TEMPLATES.filter(
+      (t) => (t.theme === "mariage" || t.theme === "fiancailles") && !navyOk.has(t.code),
+    ))
       for (const p of t.palettes)
         if (lum(p.light) < 0.85) expect(hue(p.light) < 180 || hue(p.light) > 330, `${t.code} ${p.name}`).toBe(true);
   });
