@@ -55,6 +55,10 @@ export interface SignatureVariant {
   doorArt?: string;
   /** Brocade envelope and scene matching this palette (Brocart d'or: ivory, sage, bordeaux). */
   brocade?: string;
+  /** Painted envelope and frame matching this palette (Rivage peint: morning, sunset, summer night). */
+  painted?: string;
+  /** Inside of the painted envelope seen when its flap opens (Rivage peint), a CSS colour. */
+  paintedInside?: string;
 }
 
 /**
@@ -175,6 +179,7 @@ export interface SignatureStyle {
     | "candles"
     | "bottle"
     | "brocade"
+    | "painted"
     | "none";
   /** Rendered entrance (public/signature/<folder>/hall, door-l, door-r, frame .webp) for the palace gate. */
   palace?: string;
@@ -195,6 +200,21 @@ export interface SignatureStyle {
    * (view.webp), which is also the first screen of the page with the names in its sky.
    */
   brocade?: string;
+  /**
+   * Painted gate (Rivage peint, Dec 20 2026, after a reel Mohamed shared): folder of public/signature/painted/<name>
+   * holding the envelope painted in oil with its satin ribbon (closed.webp), the same envelope without the ribbon cut
+   * into its pocket (body.webp) and pointed flap (flap.webp), the ribbon and bow alone (ribbon.webp) and the painted
+   * frame it opens onto (view.webp), whose ivory panel carries the names and is the first screen of the page.
+   */
+  painted?: string;
+  /** Colour of the inside of the painted envelope, seen when the flap opens. */
+  paintedInside?: string;
+  /**
+   * Oil paintings the painted template's sections sit on (Rivage peint): a window with open shutters on the sea
+   * holding the countdown, a lemon-garden pergola under the message, and painted icons for the programme
+   * (folder with rings, glass, dinner, music, henna, star .webp).
+   */
+  painting?: { window?: string; garden?: string; icons?: string };
   /** Candles gate: where the flames are, [x, y] percent of the 390 x 844 stage (folder/lit.webp, out.webp). */
   flames?: [number, number][];
   /**

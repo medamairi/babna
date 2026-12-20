@@ -173,7 +173,16 @@
 }
 /* the camera walks in while the card or door opens, like a guest stepping through (not the films nor the
    Sidi Bou door, which move their own camera) */
-.gate[data-state="opening"]:not([data-kind="palace"], [data-kind="portal"], [data-kind="velvet"], [data-kind="frame"], [data-kind="vellum"], [data-kind="brocade"]) .gateInner {
+.gate[data-state="opening"]:not(
+    [data-kind="palace"],
+    [data-kind="portal"],
+    [data-kind="velvet"],
+    [data-kind="frame"],
+    [data-kind="vellum"],
+    [data-kind="brocade"],
+    [data-kind="painted"]
+  )
+  .gateInner {
   /* no delay and a curve that already moves on the first frame: the step forward starts with the opening */
   animation: gateWalkIn 5s cubic-bezier(0.3, 0.3, 0.55, 1) both;
 }
@@ -3290,7 +3299,11 @@
   /* without a photo (realism preview of the drawn templates): a linen table in the paper's own colour, lit from the top left */
   background-image:
     radial-gradient(130% 70% at 15% 0%, color-mix(in srgb, var(--sg-paper) 70%, white), transparent 70%),
-    linear-gradient(170deg, color-mix(in srgb, var(--sg-paper) 88%, var(--sg-ink)), color-mix(in srgb, var(--sg-paper) 80%, var(--sg-ink)));
+    linear-gradient(
+      170deg,
+      color-mix(in srgb, var(--sg-paper) 88%, var(--sg-ink)),
+      color-mix(in srgb, var(--sg-paper) 80%, var(--sg-ink))
+    );
   background-size: cover;
   background-position: center;
   pointer-events: none;
@@ -3327,8 +3340,7 @@
   background-blend-mode: normal;
   background-image:
     radial-gradient(120% 90% at 18% 0%, rgb(255 255 255 / 0.4), transparent 60%),
-    linear-gradient(170deg, transparent 70%, rgb(120 90 70 / 0.05)),
-    var(--real-paper);
+    linear-gradient(170deg, transparent 70%, rgb(120 90 70 / 0.05)), var(--real-paper);
   background-size:
     100% 100%,
     100% 100%,
@@ -3897,9 +3909,7 @@
   padding: 4% 5%;
   box-sizing: content-box;
   rotate: -1.6deg;
-  background:
-    radial-gradient(120% 80% at 25% 10%, rgb(255 255 255 / 0.55), transparent 60%),
-    rgb(246 245 241 / 0.66);
+  background: radial-gradient(120% 80% at 25% 10%, rgb(255 255 255 / 0.55), transparent 60%), rgb(246 245 241 / 0.66);
   backdrop-filter: blur(1.6px) saturate(0.85);
   box-shadow:
     0.6cqw 0.9cqw 1.6cqw rgb(60 55 45 / 0.16),
@@ -3974,10 +3984,12 @@
    iPhone Safari crash (Dec 19): before the tap the envelope is one still, with nothing endless; the flaps are cropped
    half-frames that exist only while opening, in a flat (not preserve-3d) parent with a perspective; no endless mist,
    no light bigger than the screen, no mask on the hero. Slowed down the same evening (~10 s). ---------- */
-.gate[data-kind="brocade"][data-state="opening"] {
+.gate[data-kind="brocade"][data-state="opening"],
+.gate[data-kind="painted"][data-state="opening"] {
   animation: none;
 }
-.gate[data-kind="brocade"] .seal {
+.gate[data-kind="brocade"] .seal,
+.gate[data-kind="painted"] .seal {
   inset: 0;
   left: 0;
   top: 0;
@@ -3987,10 +3999,12 @@
   z-index: 4;
   border-radius: 0;
 }
-.gate[data-kind="brocade"] .seal::after {
+.gate[data-kind="brocade"] .seal::after,
+.gate[data-kind="painted"] .seal::after {
   display: none;
 }
-.gate[data-kind="brocade"] .gateHint {
+.gate[data-kind="brocade"] .gateHint,
+.gate[data-kind="painted"] .gateHint {
   top: auto;
   bottom: calc(max(1.5rem, env(safe-area-inset-bottom)) + 52px);
   z-index: 5;
@@ -4003,14 +4017,17 @@
   color: #4a3b28;
   pointer-events: none;
 }
-.gate[data-kind="brocade"] .portalTop {
+.gate[data-kind="brocade"] .portalTop,
+.gate[data-kind="painted"] .portalTop {
   pointer-events: none;
 }
 /* the pill stays light on the dark palette too */
-.gate[data-kind="brocade"] .portalTop .kicker {
+.gate[data-kind="brocade"] .portalTop .kicker,
+.gate[data-kind="painted"] .portalTop .kicker {
   color: #6b5326;
 }
-.gate[data-kind="brocade"] .langs {
+.gate[data-kind="brocade"] .langs,
+.gate[data-kind="painted"] .langs {
   z-index: 6;
 }
 .brcStage {
@@ -4427,5 +4444,334 @@
   .brcMist,
   .brcCue {
     animation: none;
+  }
+}
+
+/* ---------- Rivage peint (SG39, Dec 20 2026, after a reel Mohamed shared): an envelope painted in oil, a satin
+   ribbon and a sprig of jasmine. The bow loosens and the ribbon slides away, the pointed flap folds up, a card rises
+   from the pocket and the camera moves into the painted frame around the names (PaintedGate.tsx, ~9.8 s).
+   Same rules as Brocart d'or for iPhone Safari: one still before the tap, layers only while opening, transform and
+   opacity only, no preserve-3d, nothing endless. The gate chrome (tap anywhere, hint pill) is shared above. ---------- */
+.pntStage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, calc(100dvh * 9 / 16));
+  aspect-ratio: 9 / 16;
+  transform: translate(-50%, -50%);
+  overflow: hidden;
+  background: var(--sg-paper);
+}
+.pntEnv {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 34%;
+}
+.pntClosed,
+.pntBody,
+.pntInside {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.pntInside {
+  /* the inside of the envelope, lined in deep paper, seen where the flap was */
+  background:
+    radial-gradient(70% 40% at 50% 0%, rgb(255 255 255 / 0.12), transparent 70%),
+    linear-gradient(to bottom, color-mix(in srgb, var(--pnt-inside) 82%, #000), var(--pnt-inside) 30%);
+}
+/* the still gives way to the layers (the same pixels) just before they move */
+.pntStage[data-playing] .pntClosed {
+  animation: brcGone 0.01s linear 0.35s both;
+}
+.pntStage[data-playing] .pntEnv {
+  /* the camera moves in from the first frame, then dives into the card */
+  animation: pntPush 8.4s cubic-bezier(0.35, 0.15, 0.4, 1) both;
+}
+@keyframes pntPush {
+  0% {
+    transform: scale(1);
+  }
+  55% {
+    transform: scale(1.1);
+  }
+  72% {
+    transform: scale(1.16);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(2.4) translateY(6%);
+    opacity: 0;
+  }
+}
+.pntFlap {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: var(--pnt-flap-h);
+  transform-origin: 50% 0;
+  backface-visibility: hidden;
+}
+.pntStage[data-playing] .pntFlap {
+  animation: pntFlap 2.6s cubic-bezier(0.55, 0.05, 0.35, 1) 2.7s both;
+}
+@keyframes pntFlap {
+  to {
+    transform: perspective(1100px) rotateX(-92deg);
+  }
+}
+/* the ribbon: the bow loosens (a breath around the knot), then the ribbon slides down and away */
+.pntRibbon {
+  position: absolute;
+  transform-origin: 52% 42%;
+  filter: drop-shadow(0 6px 10px rgb(30 40 50 / 0.28));
+}
+.pntStage[data-playing] .pntRibbon {
+  animation:
+    pntUntie 1.4s ease-in-out 0.4s both,
+    pntSlide 1.9s cubic-bezier(0.5, 0, 0.75, 0.6) 1.6s both;
+}
+@keyframes pntUntie {
+  40% {
+    transform: scale(1.035, 0.985) rotate(-1.2deg);
+  }
+  75% {
+    transform: scale(0.985, 1.02) rotate(0.8deg);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes pntSlide {
+  to {
+    transform: translateY(78%) rotate(5deg);
+    opacity: 0;
+  }
+}
+/* the card comes up out of the pocket, behind its front */
+.pntCard {
+  position: absolute;
+  left: 13%;
+  width: 74%;
+  top: calc(var(--pnt-tip-y) - 6%);
+  height: 46%;
+  display: grid;
+  place-items: start center;
+  padding-top: 7%;
+  border-radius: 3px;
+  background:
+    url(/signature/real/velours/paper.webp) center / cover,
+    #fbf6ea;
+  background-blend-mode: multiply;
+  box-shadow: 0 -2px 18px rgb(20 30 40 / 0.22);
+  transform: translateY(30%);
+}
+.pntCard::before {
+  content: "";
+  position: absolute;
+  inset: 5%;
+  border: 1px solid color-mix(in srgb, var(--sg-gold-2) 75%, transparent);
+  border-radius: 2px;
+}
+.pntMono {
+  font-family: var(--sg-fr-display);
+  font-size: clamp(34px, 11vw, 52px);
+  color: var(--sg-gold-1);
+}
+.pntStage[data-playing] .pntCard {
+  animation: pntRise 2.4s cubic-bezier(0.3, 0.1, 0.3, 1) 4.7s both;
+}
+@keyframes pntRise {
+  to {
+    transform: translateY(-34%);
+  }
+}
+/* ---- the painted frame (inside the opening and as the page's first screen) ---- */
+.pntScene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.pntView {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: 50% 50%;
+}
+.pntScene[data-landing] .pntView {
+  animation: pntSettle 4s cubic-bezier(0.2, 0.6, 0.2, 1) 5.8s both;
+}
+@keyframes pntSettle {
+  from {
+    opacity: 0;
+    transform: scale(1.5) translateY(4%);
+  }
+}
+/* the ivory panel of the painting: about 18-82% across and 13-78% down the 9:16 frame */
+.pntPanel {
+  position: absolute;
+  /* the panel's centre in the painting, which covers the screen (1% of the painting's width = the larger of the two) */
+  left: calc(50% + var(--pnt-panel-dx, 0) * max(1%, 100svh * 9 / 1600));
+  top: var(--pnt-panel-y, 45.5%);
+  z-index: 2;
+  width: min(var(--pnt-panel-w, 64%), calc(100svh * 9 / 16 * var(--pnt-panel-k, 0.6)));
+  transform: translate(-50%, -50%);
+  text-align: center;
+  color: var(--sg-ink);
+}
+/* on the ivory panel the names are written in the ink of the sea, not foil (gold read too faint on ivory) */
+.pntPanel .foil {
+  filter: none;
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  color: var(--sg-ink);
+  animation: none;
+}
+.pntPanel .brcKicker {
+  font-size: calc(10.5px * var(--sg-text, 1));
+  letter-spacing: 0.24em;
+}
+.pntPanel .brcAmp {
+  color: var(--sg-gold-1);
+}
+.pntScene[data-landing] .pntPanel > * {
+  animation: brcText 1.5s ease-out both;
+}
+.pntScene[data-landing] .pntPanel > :nth-child(1) {
+  animation-delay: 7.3s;
+}
+.pntScene[data-landing] .pntPanel > :nth-child(2) {
+  animation-delay: 7.8s;
+}
+.pntScene[data-landing] .pntPanel > :nth-child(3) {
+  animation-delay: 8.4s;
+}
+.pntScene[data-landing] .pntPanel > :nth-child(4) {
+  animation-delay: 8.7s;
+}
+/* the panel stays ivory on the night palette: dark ink on it */
+.root[data-tone="dark"] .pntPanel {
+  --sg-ink: #2c2a26;
+  --sg-ink-soft: #5f594f;
+}
+/* the panel is ivory in every palette: no glow meant for text on a dark page */
+.root[data-tone="dark"] .pntPanel :is(h1, h2, p, span, div) {
+  text-shadow: none;
+  filter: none;
+}
+.root[data-tone="dark"] .pntPanel .brcKicker {
+  color: var(--sg-gold-1);
+}
+/* ---- the sections ---- */
+/* the lemon-garden pergola under the message, melting into the paper above */
+.pntGarden {
+  position: relative;
+  margin: 28px -24px -40px;
+  pointer-events: none;
+}
+.pntGarden img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.pntGarden::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 45%;
+  background: linear-gradient(to bottom, var(--sg-paper), transparent);
+}
+/* the countdown in the painted window */
+.pntWindow {
+  position: relative;
+  width: min(100%, 420px);
+  margin: 26px auto 6px;
+}
+.pntWindow img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+.root .page .pntWindow .count {
+  position: absolute;
+  left: 50%;
+  top: 36%;
+  width: 96%;
+  margin: 0;
+  gap: 7px;
+  transform: translate(-50%, -50%);
+  text-shadow: none;
+}
+.root .page .pntWindow .count > div {
+  flex: 1;
+  min-width: 0;
+  max-width: 86px;
+}
+.root .page .pntWindow .count strong {
+  font-size: clamp(24px, 7.6vw, 32px);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.root .page .pntWindow .count small {
+  margin-top: 3px;
+  font-size: 8.5px;
+  letter-spacing: 0.1em;
+}
+.root[data-lang="ar"] .page .pntWindow .count small {
+  font-size: 12px;
+  letter-spacing: 0;
+}
+.root .page .pntWindow .count > div {
+  padding: 6px 2px 4px;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.82);
+  box-shadow: 0 2px 10px rgb(20 50 80 / 0.16);
+  color: #24506e;
+}
+/* the venue as an olive card with a double gold filet: the realism sheet is cut from this paper colour */
+.root[data-painted] .venue {
+  --sg-paper: #26372c;
+  --sg-ink: #efe6cf;
+  --sg-ink-soft: #d9ceb2;
+  color: var(--sg-ink);
+}
+.pntFrame,
+.pntFrame::after {
+  position: absolute;
+  inset: 22px;
+  border: 1.5px solid #c9a65a;
+  border-radius: 3px;
+  pointer-events: none;
+}
+.pntFrame::after {
+  content: "";
+  inset: 5px;
+  border-width: 1px;
+  border-color: rgb(201 166 90 / 0.55);
+}
+.root[data-painted] .venue :is(.eyebrow, .title, .venueName) {
+  color: #e8d39c;
+}
+.root[data-painted] .venue .btn {
+  position: relative;
+  z-index: 1;
+  border-color: #c9a65a;
+  background: transparent;
+  color: #e8d39c;
+}
+/* the painted icons on the programme line */
+.pntIcon {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pntStage[data-playing] * {
+    animation-duration: 0.01s !important;
+    animation-delay: 0s !important;
   }
 }

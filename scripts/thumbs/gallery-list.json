@@ -153,5 +153,10 @@
     "code": "SG38",
     "slug": "brocart-dor",
     "palettes": 3
+  },
+  {
+    "code": "SG39",
+    "slug": "rivage-peint",
+    "palettes": 3
   }
 ]
