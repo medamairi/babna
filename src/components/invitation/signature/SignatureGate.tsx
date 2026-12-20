@@ -300,7 +300,6 @@ export function SignatureGate({
                 playing={state === "opening"}
                 onEnd={finish}
                 inside={paintedInside}
-                monogram={monogram}
                 card={brocadeCard}
               />
             ) : kind === "candles" && portal ? (

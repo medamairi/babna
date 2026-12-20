@@ -4575,17 +4575,54 @@
   border: 1px solid color-mix(in srgb, var(--sg-gold-2) 75%, transparent);
   border-radius: 2px;
 }
-.pntMono {
-  font-family: var(--sg-fr-display);
-  font-size: clamp(34px, 11vw, 52px);
-  color: var(--sg-gold-1);
+/* the card rising out of the envelope carries the very text of the panel that follows, smaller */
+.pntCard .pntCardFace {
+  position: relative;
+  left: auto;
+  top: auto;
+  width: 132%;
+  margin-inline: -16%;
+  transform: scale(0.62);
+  transform-origin: 50% 0;
+}
+/* the card slides up out of the pocket, then is laid in front of the envelope, so all of its text (the same as on the
+   painted frame that follows) can be read before the camera moves into it */
+.pntBody,
+.pntFlap,
+.pntRibbon {
+  z-index: 2;
+}
+.pntCard {
+  z-index: 1;
 }
 .pntStage[data-playing] .pntCard {
-  animation: pntRise 2.4s cubic-bezier(0.3, 0.1, 0.3, 1) 4.7s both;
+  animation:
+    pntRise 1.9s cubic-bezier(0.3, 0.1, 0.3, 1) 4.4s both,
+    pntFront 1s cubic-bezier(0.3, 0.1, 0.3, 1) 6.3s forwards;
+}
+/* its text gives way just before the frame's own copy of it is written in (no double text while the camera dives) */
+.pntStage[data-playing] .pntCardFace {
+  animation: pntFadeOut 0.5s ease-in 6.9s both;
+}
+@keyframes pntFadeOut {
+  to {
+    opacity: 0;
+  }
 }
 @keyframes pntRise {
   to {
     transform: translateY(-34%);
+  }
+}
+@keyframes pntFront {
+  from {
+    z-index: 3;
+    transform: translateY(-34%);
+  }
+  to {
+    z-index: 3;
+    transform: translateY(-22%) scale(1.05);
+    box-shadow: 0 18px 40px rgb(20 40 60 / 0.3);
   }
 }
 /* ---- the painted frame (inside the opening and as the page's first screen) ---- */
@@ -4639,17 +4676,10 @@
 .pntScene[data-landing] .pntPanel > * {
   animation: brcText 1.5s ease-out both;
 }
-.pntScene[data-landing] .pntPanel > :nth-child(1) {
-  animation-delay: 7.3s;
-}
-.pntScene[data-landing] .pntPanel > :nth-child(2) {
-  animation-delay: 7.8s;
-}
-.pntScene[data-landing] .pntPanel > :nth-child(3) {
-  animation-delay: 8.4s;
-}
-.pntScene[data-landing] .pntPanel > :nth-child(4) {
-  animation-delay: 8.7s;
+/* the text is already on the card that rose, so it comes in with the painting, all at once */
+.pntScene[data-landing] .pntPanel > * {
+  animation-duration: 0.9s;
+  animation-delay: 7.4s;
 }
 /* the panel stays ivory on the night palette: dark ink on it */
 .root[data-tone="dark"] .pntPanel {
@@ -4774,4 +4804,14 @@
     animation-duration: 0.01s !important;
     animation-delay: 0s !important;
   }
+}
+/* "skip" over the busy painting: a small paper pill so it reads in both languages */
+.gate[data-kind="painted"] .skip {
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgb(251 247 240 / 0.82);
+  color: #23465f;
+  text-decoration: none;
+  opacity: 0.9;
+  box-shadow: 0 2px 10px rgb(20 40 60 / 0.18);
 }

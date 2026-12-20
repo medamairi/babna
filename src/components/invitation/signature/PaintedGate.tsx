@@ -35,14 +35,12 @@ export function Painted({
   playing,
   onEnd,
   inside,
-  monogram,
   card,
 }: {
   folder: string;
   playing: boolean;
   onEnd: () => void;
   inside?: string;
-  monogram: string;
   card: ReactNode;
 }) {
   const name = folder.split("/").pop() ?? "matin";
@@ -80,7 +78,8 @@ export function Painted({
           <>
             <span className={s.pntInside} />
             <div className={s.pntCard}>
-              <span className={s.pntMono}>{monogram}</span>
+              {/* the same card the painted frame then shows (names, date, place), not a monogram */}
+              <div className={`${s.pntPanel} ${s.pntCardFace}`}>{card}</div>
             </div>
             <img className={s.pntBody} src={`${folder}/body.webp`} alt="" />
             <img className={s.pntFlap} src={`${folder}/flap.webp`} alt="" />
