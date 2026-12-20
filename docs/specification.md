@@ -100,7 +100,7 @@ Priority: **M** = MVP (launch), **V2** = before summer 2027, **V3** = later.
 | F-EDT-01 | Step-by-step form from the event type schema: details, ceremonies, design, media, options, preview | M |
 | F-EDT-02 | Multi-ceremony wedding: henna, hammam, contract signing, outia/jelwa, party, sabeh, custom; each with date, time, time zone, venue, map pin, dress code, note | M |
 | F-EDT-03 | Every text field in French, Arabic or both; missing language falls back to the other | M |
-| F-EDT-04 | Venue picker with OpenStreetMap search (Photon/Nominatim), "Open in Google Maps / Waze" buttons for guests | M |
+| F-EDT-04 | Venue picker with OpenStreetMap search (Photon/Nominatim), "Open in Google Maps" button for guests (no Waze: not used in Tunisia, Mohamed Dec 20) | M |
 | F-EDT-05 | Photos (cover, couple, gallery) with in-browser crop and compression, max 1600 px, WebP | M |
 | F-EDT-06 | Host's own song: upload MP3/M4A (max 8 MB) or YouTube/SoundCloud link, start time, rights confirmation checkbox | M |
 | F-EDT-07 | Side-by-side live preview (toggle on mobile), update under 100 ms after typing | M |
@@ -304,7 +304,7 @@ Template fonts: Instrument Serif or Outfit (Latin) with Alexandria, Readex Pro o
 | 3D | Three.js + React Three Fiber + Drei, glTF with Draco/meshopt | Free |
 | 2D animation | CSS/SVG + GSAP (free licence) | Free |
 | Share images, cards | Satori + resvg (OG and PNG card), pdf-lib (A5 PDF), qrcode | Free |
-| Maps | OpenStreetMap (Leaflet or MapLibre), Photon/Nominatim search, Google Maps/Waze deep links | Free |
+| Maps | OpenStreetMap (Leaflet or MapLibre), Photon/Nominatim search, Google Maps deep links | Free |
 | Email | Resend (3,000/month), Brevo backup (300/day) | Free |
 | Tests | Vitest, Playwright, Lighthouse CI | Free |
 | CI/CD | GitHub Actions (private repo, 2,000 min/month) | Free |

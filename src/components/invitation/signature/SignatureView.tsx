@@ -799,16 +799,6 @@ export function SignatureView({
                   </svg>
                   {t.directions}
                 </a>
-                {big.lat !== undefined && big.lng !== undefined && (
-                  <a
-                    className={s.btn}
-                    href={`https://waze.com/ul?ll=${big.lat},${big.lng}&navigate=yes`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Waze
-                  </a>
-                )}
               </div>
             </section>
           )}
