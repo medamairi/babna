@@ -153,5 +153,20 @@
     "code": "SG38",
     "slug": "brocart-dor",
     "palettes": 3
+  },
+  {
+    "code": "SG39",
+    "slug": "rivage-peint",
+    "palettes": 1
+  },
+  {
+    "code": "SG40",
+    "slug": "rivage-au-couchant",
+    "palettes": 1
+  },
+  {
+    "code": "SG41",
+    "slug": "rivage-de-nuit",
+    "palettes": 1
   }
 ]

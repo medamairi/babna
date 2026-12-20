@@ -9,6 +9,7 @@ import { FrameScene } from "./FrameScene";
 import { VellumScene } from "./VellumScene";
 import { Bottle, Candles, PortalBalloons } from "./ObjectGates";
 import { Brocade } from "./BrocadeGate";
+import { Painted } from "./PaintedGate";
 import { Ambient } from "./Ambient";
 import s from "./signature.module.css";
 
@@ -52,6 +53,9 @@ interface Props {
   /** Brocade gate: folder of the envelope stills and the scene, and what the scene's sky says (names, date). */
   brocade?: string;
   brocadeCard?: ReactNode;
+  /** Painted gate (Rivage peint): folder of the painted envelope and frame, inside colour, names on the panel. */
+  painted?: string;
+  paintedInside?: string;
   sealSrc: string;
   sealLabel: string;
   hint: string;
@@ -101,6 +105,8 @@ export function SignatureGate({
   objectArea,
   brocade,
   brocadeCard,
+  painted,
+  paintedInside,
   sealSrc,
   sealLabel,
   hint,
@@ -128,14 +134,15 @@ export function SignatureGate({
     kind === "velvet" ||
     kind === "frame" ||
     kind === "vellum" ||
-    kind === "brocade";
+    kind === "brocade" ||
+    kind === "painted";
   const audio = useRef<HTMLAudioElement>(null);
   const [fading, setFading] = useState(false);
   // The photo openings (velvet, frame, vellum) end on the page's first screen: nothing left to fade, open at once.
   // The films and the Sidi Bou door fade out, and the gate's animationend opens the page as soon as the fade ends;
   // the timer is only a safety net in case no animation runs.
   const finish = useCallback(() => {
-    if (kind === "velvet" || kind === "frame" || kind === "vellum" || kind === "brocade") {
+    if (kind === "velvet" || kind === "frame" || kind === "vellum" || kind === "brocade" || kind === "painted") {
       setState("open");
       return;
     }
@@ -212,7 +219,11 @@ export function SignatureGate({
       <div
         className={s.under}
         data-asleep={
-          (state === "closed" || (state === "opening" && kind === "brocade")) && !contained && !bypass ? "" : undefined
+          (state === "closed" || (state === "opening" && (kind === "brocade" || kind === "painted"))) &&
+          !contained &&
+          !bypass
+            ? ""
+            : undefined
         }
       >
         {children}
@@ -281,6 +292,14 @@ export function SignatureGate({
                 onEnd={finish}
                 sealSrc={sealSrc}
                 monogram={monogram}
+                card={brocadeCard}
+              />
+            ) : kind === "painted" && painted ? (
+              <Painted
+                folder={painted}
+                playing={state === "opening"}
+                onEnd={finish}
+                inside={paintedInside}
                 card={brocadeCard}
               />
             ) : kind === "candles" && portal ? (
@@ -430,7 +449,7 @@ export function SignatureGate({
                   <span className={s.badgeCode} aria-hidden />
                 </span>
               </button>
-            ) : film ? null : kind === "portal" || objectGate || kind === "brocade" ? (
+            ) : film ? null : kind === "portal" || objectGate || kind === "brocade" || kind === "painted" ? (
               <div className={`${s.gateTop} ${s.portalTop}`}>{top}</div>
             ) : (
               <div className={s.gateTop}>{top}</div>
@@ -451,6 +470,7 @@ export function SignatureGate({
                 kind === "frame" ||
                 kind === "vellum" ||
                 kind === "brocade" ||
+                kind === "painted" ||
                 ((film || kind === "door") && bare) ? null : kind === "door" || film ? (
                   <Bow />
                 ) : (

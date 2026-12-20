@@ -23,6 +23,7 @@ import { VelvetScene } from "./VelvetScene";
 import { FrameScene } from "./FrameScene";
 import { VellumScene } from "./VellumScene";
 import { BrocadeScene } from "./BrocadeGate";
+import { PaintedScene } from "./PaintedGate";
 import s from "./signature.module.css";
 import d from "./doors.module.css";
 
@@ -176,27 +177,31 @@ export function SignatureView({
   // Brocart d'or (Dec 19 2026): the envelope opens onto a scene whose sky carries the names and the date; it is
   // also the first screen of the page, so the regular hero below keeps only the verse, families and message.
   const brocade = sg.gate === "brocade" ? sg.brocade : undefined;
-  const brocadeCard = brocade ? (
-    <>
-      <p className={s.brcKicker}>{kicker}</p>
-      <p className={s.brcNames}>
-        <span className={s.foil}>{nameA}</span>
-        {nameB && (
+  // Rivage peint (Dec 20 2026): the same card, written on the ivory panel of the painted frame
+  const painted = sg.gate === "painted" ? sg.painted : undefined;
+  const brocadeCard =
+    brocade || painted ? (
+      <>
+        <p className={s.brcKicker}>{kicker}</p>
+        <p className={s.brcNames}>
+          <span className={s.foil}>{nameA}</span>
+          {nameB && (
+            <>
+              <span className={s.brcAmp}>{locale === "ar" ? "و" : "&"}</span>
+              <span className={s.foil}>{nameB}</span>
+            </>
+          )}
+        </p>
+        {dp && (
           <>
-            <span className={s.brcAmp}>{locale === "ar" ? "و" : "&"}</span>
-            <span className={s.foil}>{nameB}</span>
+            <p className={s.brcDate}>{`${dp.weekday} ${dp.day} ${dp.month} ${dp.year}`}</p>
+            <p className={s.brcPlace}>{big!.venueName}</p>
           </>
         )}
-      </p>
-      {dp && (
-        <>
-          <p className={s.brcDate}>{`${dp.weekday} ${dp.day} ${dp.month} ${dp.year}`}</p>
-          <p className={s.brcPlace}>{big!.venueName}</p>
-        </>
-      )}
-    </>
-  ) : undefined;
-  const intro = !!obj || !!brocade;
+      </>
+    ) : undefined;
+  const intro = !!obj || !!brocade || !!painted;
+  const painting = sg.painting;
 
   // The visible tap hint doubles as the accessible name of the tap target: a door or a badge has no seal to touch.
   const gateHint =
@@ -233,6 +238,7 @@ export function SignatureView({
       data-upper={sg.fonts.upper ? "" : undefined}
       data-arch={sg.arch ? "" : undefined}
       data-real={real ? (obj ? "photo" : "drawn") : undefined}
+      data-painted={painting ? (sg.painted?.split("/").pop() ?? "") : undefined}
       className={s.root}
       style={style}
     >
@@ -288,6 +294,8 @@ export function SignatureView({
         objectArea={real?.area}
         brocade={brocade}
         brocadeCard={brocadeCard}
+        painted={painted}
+        paintedInside={sg.paintedInside}
         sealSrc={`/signature/seal-${sg.seal}.webp`}
         sealLabel={gateHint}
         hint={gateHint}
@@ -324,6 +332,22 @@ export function SignatureView({
           {brocade && (
             <header className={s.brcHero}>
               <BrocadeScene folder={brocade} card={brocadeCard} />
+              <span className={s.brcCue} aria-hidden />
+              {other && !preview && (
+                <a
+                  href={`?lang=${other}`}
+                  hrefLang={other}
+                  className={`${s.btn} ${s.langSwitch} absolute end-4 top-4 z-10 !px-3 !py-1.5 !text-xs`}
+                >
+                  {other === "ar" ? "العربية" : "Français"}
+                </a>
+              )}
+            </header>
+          )}
+          {/* 0c. Rivage peint: the painted frame the envelope opened onto, names on its ivory panel */}
+          {painted && (
+            <header className={s.brcHero}>
+              <PaintedScene folder={painted} card={brocadeCard} />
               <span className={s.brcCue} aria-hidden />
               {other && !preview && (
                 <a
@@ -662,7 +686,21 @@ export function SignatureView({
                       ceremony={cer}
                       locale={locale}
                       showDay={new Set(ceremonies.map((x) => x.startsAt.slice(0, 10))).size > 1}
-                      icon={sg.vine ? <VineBloom src={sg.vine[i % sg.vine.length]} i={i} /> : ICONS[iconFor(cer, i)]}
+                      icon={
+                        sg.vine ? (
+                          <VineBloom src={sg.vine[i % sg.vine.length]} i={i} />
+                        ) : painting?.icons ? (
+                          // eslint-disable-next-line @next/next/no-img-element -- a small oil-painted icon
+                          <img
+                            className={s.pntIcon}
+                            src={`${painting.icons}/${iconFor(cer, i)}.webp`}
+                            alt=""
+                            loading="lazy"
+                          />
+                        ) : (
+                          ICONS[iconFor(cer, i)]
+                        )
+                      }
                       bare={!!sg.vine}
                     />
                   ))}
@@ -674,6 +712,7 @@ export function SignatureView({
           {/* 4. Venue of the big day */}
           {big && c.sections.map && (
             <section data-rv className={`${s.section} ${s.venue}`}>
+              {painting && <span className={s.pntFrame} aria-hidden />}
               <Ornament diamond harqus={sg.ornament === "harqus"} />
               <p className={s.eyebrow}>{L.venueEyebrow}</p>
               <h2 className={s.title}>{L.venue}</h2>
