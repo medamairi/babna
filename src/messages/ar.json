@@ -193,6 +193,9 @@
       "touchCard": "المس البطاقة لفتح الدعوة",
       "touchEnvelope": "المس الظرف لفتح الدعوة",
       "scratch": "امسح لاكتشاف التاريخ",
+      "scratchHeart": "امسحوا القلب لتكتشفوا التاريخ",
+      "forever": "هنا يبدأ عمرنا معاً",
+      "tapOpen": "المسوا للفتح",
       "replay": "إعادة مشاهدة الافتتاح",
       "calendarGoogle": "تقويم Google",
       "calendarApple": "iPhone / Outlook",
@@ -324,8 +327,18 @@
     "notice": "للعلم (اختياري)",
     "presets": {
       "title": "اقتراحات:",
-      "message": { "classic": "كلاسيكي", "warm": "دافئ", "henna": "حنّة", "hammam": "حمّام" },
-      "notice": { "noKids": "بدون أطفال", "arrival": "وقت الوصول", "parking": "مأوى السيارات", "gift": "الهدية" }
+      "message": {
+        "classic": "كلاسيكي",
+        "warm": "دافئ",
+        "henna": "حنّة",
+        "hammam": "حمّام"
+      },
+      "notice": {
+        "noKids": "بدون أطفال",
+        "arrival": "وقت الوصول",
+        "parking": "مأوى السيارات",
+        "gift": "الهدية"
+      }
     },
     "inFrench": "بالفرنسية",
     "inArabic": "بالعربية",

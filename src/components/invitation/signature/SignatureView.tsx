@@ -24,6 +24,7 @@ import { FrameScene } from "./FrameScene";
 import { VellumScene } from "./VellumScene";
 import { BrocadeScene } from "./BrocadeGate";
 import { PaintedScene } from "./PaintedGate";
+import { SealedScene } from "./SealedGate";
 import s from "./signature.module.css";
 import d from "./doors.module.css";
 
@@ -200,33 +201,70 @@ export function SignatureView({
         )}
       </>
     ) : undefined;
-  const intro = !!obj || !!brocade || !!painted;
+  // Sceau de minuit (Dec 20 2026): the navy card in its baroque frame, as in Mohamed's Zareqia reel: a heart, the
+  // kicker, each name with the parents' line under it; the date waits under a gold heart further down
+  const sealed = sg.gate === "sealed" ? sg.sealed : undefined;
+  const heart = (
+    <svg className={s.sldHeart} viewBox="0 0 24 22" aria-hidden>
+      <path
+        fill="currentColor"
+        d="M12 21.5C10.6 20.2 1 13.7 1 7.2 1 3.8 3.6 1 6.8 1c2.3 0 4.1 1.3 5.2 3.2C13.1 2.3 14.9 1 17.2 1 20.4 1 23 3.8 23 7.2c0 6.5-9.6 13-11 14.3z"
+      />
+    </svg>
+  );
+  const sealedCard = sealed ? (
+    <>
+      {heart}
+      <p className={s.brcKicker}>{kicker}</p>
+      <p className={s.sldRule} aria-hidden>
+        <i />
+      </p>
+      <p className={s.brcNames}>
+        <span>
+          <span className={s.foil}>{nameA}</span>
+          {famA && <small className={s.sldFamily}>{famA}</small>}
+        </span>
+        {nameB && (
+          <>
+            <span className={s.brcAmp}>{locale === "ar" ? "و" : "&"}</span>
+            <span>
+              <span className={s.foil}>{nameB}</span>
+              {famB && <small className={s.sldFamily}>{famB}</small>}
+            </span>
+          </>
+        )}
+      </p>
+    </>
+  ) : undefined;
+  const intro = !!obj || !!brocade || !!painted || !!sealed;
   const painting = sg.painting;
 
   // The visible tap hint doubles as the accessible name of the tap target: a door or a badge has no seal to touch.
   const gateHint =
-    sg.tapHint === "envelope"
-      ? L.touchEnvelope
-      : sg.gate === "candles"
-        ? L.touchCandles
-        : sg.gate === "bottle"
-          ? L.touchBottle
-          : sg.gate === "badge"
-            ? L.touchBadge
-            : sg.gate === "film"
-              ? L.touchBox
-              : sg.gate === "frame"
-                ? L.touchFrame
-                : sg.gate === "vellum"
-                  ? L.touchCard
-                  : sg.gate === "portal" ||
-                      sg.gate === "slide" ||
-                      sg.gate === "trace" ||
-                      ((sg.gate === "palace" || sg.gate === "door") && sg.bareDoor)
-                    ? L.touchDoor
-                    : sg.gate === "door" || sg.gate === "palace"
-                      ? L.touchBow
-                      : L.touchSeal;
+    sg.gate === "sealed"
+      ? L.tapOpen
+      : sg.tapHint === "envelope"
+        ? L.touchEnvelope
+        : sg.gate === "candles"
+          ? L.touchCandles
+          : sg.gate === "bottle"
+            ? L.touchBottle
+            : sg.gate === "badge"
+              ? L.touchBadge
+              : sg.gate === "film"
+                ? L.touchBox
+                : sg.gate === "frame"
+                  ? L.touchFrame
+                  : sg.gate === "vellum"
+                    ? L.touchCard
+                    : sg.gate === "portal" ||
+                        sg.gate === "slide" ||
+                        sg.gate === "trace" ||
+                        ((sg.gate === "palace" || sg.gate === "door") && sg.bareDoor)
+                      ? L.touchDoor
+                      : sg.gate === "door" || sg.gate === "palace"
+                        ? L.touchBow
+                        : L.touchSeal;
 
   return (
     <div
@@ -239,8 +277,9 @@ export function SignatureView({
       data-arch={sg.arch ? "" : undefined}
       data-real={real ? (obj ? "photo" : "drawn") : undefined}
       data-painted={painting ? (sg.painted?.split("/").pop() ?? "") : undefined}
+      data-sealed={sealed ? "" : undefined}
       className={s.root}
-      style={style}
+      style={sealed ? ({ ...style, "--sld-card": `url(${sealed}/card.webp)` } as CSSProperties) : style}
     >
       {real && (
         <div className={s.realBg} style={real.bg ? { backgroundImage: `url(${real.bg})` } : undefined} aria-hidden />
@@ -293,9 +332,10 @@ export function SignatureView({
         objectPhoto={print}
         objectArea={real?.area}
         brocade={brocade}
-        brocadeCard={brocadeCard}
+        brocadeCard={sealedCard ?? brocadeCard}
         painted={painted}
         paintedInside={sg.paintedInside}
+        sealed={sealed}
         sealSrc={`/signature/seal-${sg.seal}.webp`}
         sealLabel={gateHint}
         hint={gateHint}
@@ -348,6 +388,22 @@ export function SignatureView({
           {painted && (
             <header className={s.brcHero}>
               <PaintedScene folder={painted} card={brocadeCard} />
+              <span className={s.brcCue} aria-hidden />
+              {other && !preview && (
+                <a
+                  href={`?lang=${other}`}
+                  hrefLang={other}
+                  className={`${s.btn} ${s.langSwitch} absolute end-4 top-4 z-10 !px-3 !py-1.5 !text-xs`}
+                >
+                  {other === "ar" ? "العربية" : "Français"}
+                </a>
+              )}
+            </header>
+          )}
+          {/* 0d. Sceau de minuit: the navy card in its baroque frame the envelope opened onto */}
+          {sealed && (
+            <header className={s.sldHero}>
+              <SealedScene folder={sealed} card={sealedCard} />
               <span className={s.brcCue} aria-hidden />
               {other && !preview && (
                 <a
@@ -621,6 +677,23 @@ export function SignatureView({
               )}
               <Flora pieces={sg.flora.heroBottom} eager />
             </header>
+          )}
+          {/* 1a. Sceau de minuit: the date under a gold heart to scratch, then confetti */}
+          {sg.heartDate && dp && (
+            <section data-rv className={`${s.section} ${s.sldDate}`}>
+              <h2 className={s.sldForever}>{L.scratchHeart}</h2>
+              <ScratchDate label={L.scratch} heart forever={L.forever} still={preview}>
+                <div className={s.dateline}>
+                  <span className={s.side}>{dp.weekday}</span>
+                  <span className={s.day}>{dp.day}</span>
+                  <span className={s.side}>{dp.month}</span>
+                </div>
+                <p className={s.year}>{dp.year}</p>
+              </ScratchDate>
+              <p className={s.place}>
+                {[big!.venueName, big!.address].filter(Boolean).join(locale === "ar" ? "، " : ", ")}
+              </p>
+            </section>
           )}
           {/* 1b. The couple's photo as a real print (realism brief: the photo always sits in an object) */}
           {real && print && (

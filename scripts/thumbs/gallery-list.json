@@ -168,5 +168,10 @@
     "code": "SG41",
     "slug": "rivage-de-nuit",
     "palettes": 1
+  },
+  {
+    "code": "SG42",
+    "slug": "sceau-de-minuit",
+    "palettes": 1
   }
 ]
