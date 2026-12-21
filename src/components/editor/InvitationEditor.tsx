@@ -229,7 +229,7 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
               </button>
             ) : (
               <Link
-                href={`/${locale}/connexion?next=${encodeURIComponent(`/${locale}/creer?import=1`)}`}
+                href={`/${locale}/connexion?mode=inscription&next=${encodeURIComponent(`/${locale}/creer?import=1`)}`}
                 className="btn btn-primary !min-h-10 !py-2 text-sm"
               >
                 {t.saveToAccount}

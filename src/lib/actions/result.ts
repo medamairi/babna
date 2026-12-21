@@ -5,6 +5,9 @@ export type ActionError =
   | "invalid"
   | "not_found"
   | "server"
+  // Accounts
+  | "exists"
+  | "weak_password"
   // Checkout and payment
   | "invalid_promo"
   | "in_review"

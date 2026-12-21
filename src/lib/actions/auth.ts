@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { isLocale } from "@/lib/i18n/config";
-import { getSupabase } from "@/lib/supabase/server";
+import { getServiceSupabase, getSupabase } from "@/lib/supabase/server";
 import { fail, ok, type ActionResult } from "./result";
 
 const SITE = () => process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
@@ -55,4 +55,79 @@ export async function signOut(locale: string) {
   const supabase = await getSupabase();
   await supabase?.auth.signOut();
   redirect(`/${isLocale(locale) ? locale : "fr"}`);
+}
+
+const signUpInput = z.object({
+  firstName: z.string().trim().min(1).max(60),
+  lastName: z.string().trim().min(1).max(60),
+  email: z.string().trim().toLowerCase().pipe(z.email()),
+  // Tunisian or international number: 8 to 15 digits, optional +, spaces, dots and dashes.
+  phone: z
+    .string()
+    .trim()
+    .transform((v) => v.replace(/[\s.-]/g, ""))
+    .pipe(z.string().regex(/^\+?[0-9]{8,15}$/)),
+  password: z.string().min(8).max(72),
+  locale: z.enum(["fr", "ar"]),
+  /** Honeypot: hidden field that people never fill. */
+  website: z.string().max(0).optional(),
+});
+
+export type SignUpInput = z.input<typeof signUpInput>;
+export type SignUpField = "firstName" | "lastName" | "email" | "phone" | "password";
+
+/**
+ * Classic sign-up (nom, prénom, e-mail, téléphone, mot de passe).
+ * The account is created already confirmed, so the host can order right away without an e-mail round trip;
+ * the browser then signs in with the same password. Without the service key, falls back to a normal sign-up.
+ * Returns `signedIn` when the session cookie is already set (fallback path).
+ */
+export async function signUpWithPassword(input: SignUpInput): Promise<ActionResult<{ signedIn: boolean }>> {
+  const parsed = signUpInput.safeParse(input);
+  if (!parsed.success) {
+    const field = parsed.error.issues[0]?.path[0];
+    return fail("invalid", typeof field === "string" ? field : undefined);
+  }
+  const { firstName, lastName, email, phone, password, locale } = parsed.data;
+  const fullName = `${firstName} ${lastName}`;
+  const metadata = { first_name: firstName, last_name: lastName, full_name: fullName, phone, locale };
+  const admin = getServiceSupabase();
+  if (admin) {
+    const { data, error } = await admin.auth.admin.createUser({
+      email,
+      password,
+      email_confirm: true,
+      user_metadata: metadata,
+    });
+    if (error || !data.user) return authFail(error);
+    // The insert trigger made the profile row; add the phone and the language.
+    await admin.from("profiles").update({ full_name: fullName, phone, locale }).eq("user_id", data.user.id);
+    return ok({ signedIn: false });
+  }
+  const supabase = await getSupabase();
+  if (!supabase) return fail("not_configured");
+  const { data, error } = await supabase.auth.signUp({ email, password, options: { data: metadata } });
+  if (error || !data.user) return authFail(error);
+  // An existing address comes back as a user with no identity and no session.
+  if (data.user.identities?.length === 0) return fail("exists");
+  if (data.session) await supabase.from("profiles").update({ phone, locale }).eq("user_id", data.user.id);
+  return ok({ signedIn: Boolean(data.session) });
+}
+
+/** Change (or set, for accounts made by e-mail link) the signed-in host's password. */
+export async function changePassword(password: string): Promise<ActionResult> {
+  if (password.length < 8 || password.length > 72) return fail("invalid", "password");
+  const supabase = await getSupabase();
+  if (!supabase) return fail("not_configured");
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return fail("unauthenticated");
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error?.code === "same_password") return ok(undefined);
+  return error ? authFail(error) : ok(undefined);
+}
+
+function authFail(error: { code?: string; message?: string } | null): ActionResult<never> {
+  if (error?.code === "email_exists" || error?.code === "user_already_exists") return fail("exists");
+  if (error?.code === "weak_password") return fail("weak_password");
+  return fail("server", error?.message);
 }

@@ -90,3 +90,11 @@ Mohamed asked for "very HQ" images and 3D, then approved the cinematic entrance 
 - A file sent in the chat while the order waits for payment is the payment proof: the server uploads it to the private `payment-proofs` bucket and calls `submit_payment_proof`, as the old proof form did. Files are accepted only then.
 - Nobody inserts into `order_messages` directly: `post_order_message` checks the order belongs to the caller (or that the caller is an admin). `orders.customer_seen_at` marks Babna's messages as read, for the "Nouveau message" badge.
 - WhatsApp and Messenger stay as options: contact buttons for customers (`ADMIN_WHATSAPP`, `CONTACT_MESSENGER`) and, in the admin card, a WhatsApp button whose text matches the order (live link once paid, reason once refused). `ADMIN_ALERT_EMAIL` gets an email for each proof or message once emails are set up.
+
+## Classic sign-up with password (2026-12-21)
+
+- Mohamed asked for a simple sign-up form: prénom, nom, e-mail, téléphone, mot de passe, reachable from "Mon espace" and from the editor when the host saves the draft to order (`/connexion?mode=inscription`). Sign-in offers the password or a one-time code sent by e-mail each time.
+- `signUpWithPassword` creates the user with the service key (`auth.admin.createUser`, `email_confirm: true`): no confirmation e-mail, so sign-up works before custom SMTP exists and the host can order straight away. The profile row (from the `handle_new_user` trigger) then gets the full name, phone and language. Without the service key it falls back to `auth.signUp`. No migration needed.
+- The browser then signs in with `signInWithPassword`, so Supabase's per-IP sign-in limits count the visitor's IP, not the Worker's.
+- Trade-off: addresses are not verified at sign-up. A honeypot field stops simple bots. If fake accounts appear, turn on Supabase "Confirm email" once SMTP is set up and drop `email_confirm: true`.
+- Forgotten password: one-time e-mail code, then "Mot de passe" in the profile (`changePassword`). E-mail codes reach real customers only once custom SMTP is set up (the default mailer only sends to the Supabase team).
