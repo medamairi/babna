@@ -113,3 +113,11 @@ Mohamed asked for "very HQ" images and 3D, then approved the cinematic entrance 
 - Forgotten password: one-time e-mail code, then "Mot de passe" in the profile (`changePassword`). E-mail codes reach real customers only once custom SMTP is set up (the default mailer only sends to the Supabase team).
 - Personal data (Mohamed, 2026-12-21): sign-up needs a ticked "J'accepte la politique de confidentialité"; `user_metadata.privacy_accepted_at` and `privacy_version` keep the proof (bump `PRIVACY_VERSION` in `auth.ts` when the policy changes). The policy is `/[locale]/confidentialite` (text in the dictionaries under `privacy`), linked from the footer, the sign-up form and under the RSVP button. It follows Tunisian law 2004-63 (INPDP) and is GDPR-compatible.
 - The policy promises deletion of guest answers 12 months after the event and of payment proofs 12 months after the order (spec section 2). That automatic clean-up is not built yet: it must exist before launch.
+
+## Automatic data clean-up (2026-12-21)
+
+- The privacy policy promises that guest answers (RSVP and Mabrouk wishes) are deleted 12 months after the event, and payment screenshots 12 months after they were sent. Migration `20261221000000_data_retention.sql` adds the SQL functions; `.github/workflows/retention.yml` runs `scripts/retention/purge.mjs` every day at 03:05 UTC.
+- The event date is the latest ceremony start or end in the invitation's content (`invitation_event_date`), else `event_end_at`, else the last edit.
+- A host who asks to keep answers longer: Babna sets `invitations.guest_data_keep_until`.
+- Screenshot files are removed through the Storage API (Supabase refuses direct deletes from storage tables), then `forget_payment_proofs` removes their rows; the payment and the chat line stay, without the file.
+- Only the service role can call these functions. The workflow cleans babna-dev with the GitHub secrets `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` and babna-prod with `SUPABASE_PROD_URL` + `SUPABASE_PROD_SERVICE_ROLE_KEY`; a step without its secrets skips. `--dry` counts without deleting.
