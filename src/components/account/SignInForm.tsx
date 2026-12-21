@@ -42,6 +42,7 @@ export function SignInForm({
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [person, setPerson] = useState({ firstName: "", lastName: "", phone: "", website: "" });
+  const [acceptPrivacy, setAcceptPrivacy] = useState(false);
   const [code, setCode] = useState("");
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<ErrorKey | null>(null);
@@ -71,7 +72,13 @@ export function SignInForm({
   const signUp = () =>
     start(async () => {
       setError(null);
-      const res = await signUpWithPassword({ ...person, email, password, locale: locale === "ar" ? "ar" : "fr" });
+      const res = await signUpWithPassword({
+        ...person,
+        email,
+        password,
+        acceptPrivacy: acceptPrivacy as true,
+        locale: locale === "ar" ? "ar" : "fr",
+      });
       if (res.ok) {
         if (res.data.signedIn) return go(next);
         return passwordSignIn();
@@ -80,6 +87,7 @@ export function SignInForm({
       if (res.error === "weak_password") return setError("password");
       if (res.error === "invalid") {
         const field = res.message as SignUpField | "website" | undefined;
+        if (field === "acceptPrivacy") return setError("consent");
         return setError(
           field === "firstName" || field === "lastName"
             ? "name"
@@ -241,6 +249,28 @@ export function SignInForm({
             />
           </label>
           {passwordField}
+          <label className="flex items-start gap-3 text-sm">
+            <input
+              type="checkbox"
+              required
+              checked={acceptPrivacy}
+              onChange={(e) => setAcceptPrivacy(e.target.checked)}
+              className="mt-0.5 size-5 shrink-0 accent-bleu"
+            />
+            <span>
+              {t.consent.split("{link}")[0]}
+              <a
+                href={`/${locale}/confidentialite`}
+                target="_blank"
+                rel="noopener"
+                className="font-medium text-bleu underline"
+              >
+                {t.consentLink}
+              </a>
+              {t.consent.split("{link}")[1]}
+              <span className="mt-1 block text-xs text-nuit/55">{t.consentNote}</span>
+            </span>
+          </label>
           {/* Honeypot for bots: hidden from people and screen readers. */}
           <input
             type="text"

@@ -57,6 +57,9 @@ export async function signOut(locale: string) {
   redirect(`/${isLocale(locale) ? locale : "fr"}`);
 }
 
+/** Date of the privacy policy text the host accepts at sign-up (bump it when the policy changes). */
+const PRIVACY_VERSION = "2026-12-21";
+
 const signUpInput = z.object({
   firstName: z.string().trim().min(1).max(60),
   lastName: z.string().trim().min(1).max(60),
@@ -69,12 +72,14 @@ const signUpInput = z.object({
     .pipe(z.string().regex(/^\+?[0-9]{8,15}$/)),
   password: z.string().min(8).max(72),
   locale: z.enum(["fr", "ar"]),
+  /** The host ticked "J'accepte la politique de confidentialité" (required). */
+  acceptPrivacy: z.literal(true),
   /** Honeypot: hidden field that people never fill. */
   website: z.string().max(0).optional(),
 });
 
 export type SignUpInput = z.input<typeof signUpInput>;
-export type SignUpField = "firstName" | "lastName" | "email" | "phone" | "password";
+export type SignUpField = "firstName" | "lastName" | "email" | "phone" | "password" | "acceptPrivacy";
 
 /**
  * Classic sign-up (nom, prénom, e-mail, téléphone, mot de passe).
@@ -90,7 +95,16 @@ export async function signUpWithPassword(input: SignUpInput): Promise<ActionResu
   }
   const { firstName, lastName, email, phone, password, locale } = parsed.data;
   const fullName = `${firstName} ${lastName}`;
-  const metadata = { first_name: firstName, last_name: lastName, full_name: fullName, phone, locale };
+  // Proof of consent: when, and which version of /confidentialite the host accepted.
+  const metadata = {
+    first_name: firstName,
+    last_name: lastName,
+    full_name: fullName,
+    phone,
+    locale,
+    privacy_accepted_at: new Date().toISOString(),
+    privacy_version: PRIVACY_VERSION,
+  };
   const admin = getServiceSupabase();
   if (admin) {
     const { data, error } = await admin.auth.admin.createUser({

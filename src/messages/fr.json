@@ -232,7 +232,9 @@
       "registerTitle": "Réservez votre place",
       "register": "S'inscrire",
       "closingConference": "Au plaisir de vous accueillir"
-    }
+    },
+    "rsvpPrivacy": "Votre réponse est transmise uniquement aux hôtes.",
+    "rsvpPrivacyLink": "Confidentialité"
   },
   "auth": {
     "title": "Votre espace Babna",
@@ -264,6 +266,9 @@
     "useCode": "Recevoir un code par e-mail",
     "codeTitle": "Connexion par code",
     "codeLead": "Recevez un code à usage unique par e-mail, sans mot de passe. Si vous n'avez pas encore de compte, il est créé.",
+    "consent": "J'accepte la {link} de Babna.",
+    "consentLink": "politique de confidentialité",
+    "consentNote": "Vos données servent uniquement à votre compte et à vos invitations. Elles ne sont jamais vendues.",
     "errors": {
       "email": "Adresse e-mail invalide.",
       "code": "Code incorrect ou expiré.",
@@ -275,7 +280,8 @@
       "exists": "Un compte existe déjà avec cette adresse.",
       "name": "Indiquez votre prénom et votre nom.",
       "phone": "Numéro de téléphone invalide (8 à 15 chiffres).",
-      "password": "Le mot de passe doit faire au moins 8 caractères."
+      "password": "Le mot de passe doit faire au moins 8 caractères.",
+      "consent": "Acceptez la politique de confidentialité pour créer votre compte."
     }
   },
   "account": {
@@ -785,7 +791,8 @@
     "tagline": "L'invitation qu'on ouvre. Faite en Tunisie.",
     "product": "Babna",
     "legal": "Tous droits réservés.",
-    "credits": "Crédits photos"
+    "credits": "Crédits photos",
+    "privacy": "Confidentialité"
   },
   "photoCredits": {
     "title": "Crédits photos",
@@ -795,5 +802,84 @@
     "author": "Auteur",
     "licence": "Licence",
     "source": "Source"
+  },
+  "privacy": {
+    "title": "Politique de confidentialité",
+    "updated": "Dernière mise à jour : 21 décembre 2026",
+    "intro": "Babna protège vos données personnelles. Cette page explique, simplement, quelles données nous collectons, pourquoi, combien de temps nous les gardons et comment exercer vos droits. Elle suit la loi organique tunisienne n° 2004-63 du 27 juillet 2004 sur la protection des données à caractère personnel et, pour les utilisateurs en Europe, le Règlement général sur la protection des données (RGPD).",
+    "sections": [
+      {
+        "title": "1. Qui est responsable de vos données",
+        "body": [
+          "Babna, service d'invitations digitales édité en Tunisie, est responsable des données de votre compte et de vos commandes.",
+          "Pour la liste d'invités et les réponses de vos invités, c'est vous, l'hôte, qui décidez de leur usage : Babna les traite uniquement pour votre compte, pour faire fonctionner votre invitation."
+        ]
+      },
+      {
+        "title": "2. Les données que nous collectons",
+        "body": [
+          "Votre compte : prénom, nom, adresse e-mail, numéro de téléphone, mot de passe (enregistré chiffré, nous ne le voyons jamais) et langue de l'interface.",
+          "Vos invitations : les textes, dates, lieux, photos et liens que vous ajoutez.",
+          "Vos commandes : le modèle et l'offre choisis, le montant, la référence et la capture de paiement que vous envoyez, ainsi que vos messages avec Babna sur la commande.",
+          "Les réponses de vos invités : nom, présence, nombre de places, cérémonies choisies et message éventuel. Les invités n'ont pas besoin de compte.",
+          "Des données techniques : une empreinte anonymisée de l'adresse IP pour bloquer les abus, et des statistiques de visite sans cookie (Cloudflare Web Analytics)."
+        ]
+      },
+      {
+        "title": "3. Pourquoi nous les utilisons",
+        "body": [
+          "Créer et sécuriser votre compte, et vous permettre de vous connecter.",
+          "Créer, publier et mettre à jour votre invitation, et recevoir les réponses de vos invités.",
+          "Traiter votre commande et votre paiement, et vous contacter à ce sujet, par e-mail, dans le chat de la commande ou sur WhatsApp.",
+          "Prévenir la fraude et les abus.",
+          "Nous ne vendons jamais vos données, nous ne les louons pas et nous ne les utilisons pas pour de la publicité ciblée. Nous vous envoyons des nouvelles de Babna seulement si vous l'acceptez."
+        ]
+      },
+      {
+        "title": "4. Combien de temps nous les gardons",
+        "body": [
+          "Votre compte et vos invitations : tant que votre compte existe. Vous pouvez le supprimer à tout moment depuis Mon espace, Profil.",
+          "Les réponses des invités : 12 mois après la date de l'événement, puis elles sont supprimées, sauf si l'hôte demande de les garder plus longtemps.",
+          "Les captures de paiement : 12 mois après la commande.",
+          "Les factures et les informations de paiement nécessaires à la comptabilité : le temps exigé par la loi."
+        ]
+      },
+      {
+        "title": "5. Qui peut les voir",
+        "body": [
+          "L'équipe Babna, uniquement pour faire fonctionner le service et répondre à vos demandes.",
+          "Vos invités voient ce que vous publiez sur votre invitation. Ils ne voient pas votre e-mail ni votre téléphone, sauf si vous les ajoutez vous-même.",
+          "Nos prestataires techniques, qui hébergent le service : Supabase (base de données et comptes, serveurs dans l'Union européenne) et Cloudflare (hébergement du site et statistiques sans cookie). Ils n'ont le droit d'utiliser vos données que pour nous fournir ce service."
+        ]
+      },
+      {
+        "title": "6. Sécurité",
+        "body": [
+          "Connexion chiffrée (HTTPS), mots de passe chiffrés, accès limité à chaque compte par des règles dans la base de données, captures de paiement dans un espace privé, et liens de brouillon impossibles à deviner."
+        ]
+      },
+      {
+        "title": "7. Vos droits",
+        "body": [
+          "Vous pouvez à tout moment accéder à vos données, les corriger, vous opposer à leur traitement pour un motif légitime, demander leur suppression ou en recevoir une copie.",
+          "Depuis Mon espace, Profil : modifiez vos informations, téléchargez vos données ou supprimez votre compte et tout ce qui y est lié.",
+          "Pour toute autre demande, écrivez-nous à contact.babna@gmail.com. Nous répondons sous 30 jours.",
+          "Si vous pensez que vos droits ne sont pas respectés, vous pouvez saisir l'Instance nationale de protection des données personnelles (INPDP) en Tunisie, ou l'autorité de protection des données de votre pays en Europe (en France, la CNIL)."
+        ]
+      },
+      {
+        "title": "8. Cookies",
+        "body": [
+          "Nous utilisons uniquement les cookies nécessaires à votre connexion. Les modèles favoris et le brouillon commencé sans compte sont gardés sur votre appareil. Aucun cookie publicitaire ni de suivi."
+        ]
+      },
+      {
+        "title": "9. Changements",
+        "body": [
+          "Si cette politique change, nous mettons à jour la date en haut de cette page et, pour un changement important, nous vous prévenons par e-mail."
+        ]
+      }
+    ],
+    "contact": "Une question ? contact.babna@gmail.com"
   }
 }
