@@ -32,6 +32,7 @@ import { publishKey } from "@/lib/invitations/publish-key";
 import { defaultOpening, resolveOpening } from "@/lib/openings";
 import { getTemplate, TEMPLATES } from "@/lib/templates";
 import { OpeningPicker } from "./OpeningPicker";
+import { PhotoField } from "./PhotoField";
 
 type Mode = { kind: "local" } | { kind: "cloud"; id: string; publish?: PublishState };
 type PublishUi = "idle" | "publishing" | "published" | "error" | "incomplete" | "plan_limit";
@@ -523,6 +524,19 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
                     ))}
                   </div>
                 </fieldset>
+                <PhotoField
+                  photos={c.gallery}
+                  invitationId={mode.kind === "cloud" ? mode.id : undefined}
+                  t={t}
+                  onChange={(photos) =>
+                    update((o) => ({
+                      ...o,
+                      gallery: photos,
+                      // More photos than the couple photo: the gallery section comes on by itself.
+                      sections: photos.length > o.gallery.length && photos.length > 1 ? { ...o.sections, gallery: true } : o.sections,
+                    }))
+                  }
+                />
                 {template.layout !== "signature" && (
                   <OpeningPicker
                     value={resolveOpening(template, c.opening)}

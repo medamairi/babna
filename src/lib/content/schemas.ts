@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { OPENING_KEYS } from "@/lib/openings";
+import { isPhotoUrl, MAX_PHOTOS } from "@/lib/invitations/photos";
 import { VERSE_KEYS } from "@/lib/verses";
 
 /** Bilingual text: French, Arabic or both (F-EDT-03). At least one language is required. */
@@ -97,7 +98,8 @@ const common = {
     .regex(/^\+?[0-9 ]{8,16}$/, "invalid_phone")
     .optional(),
   coverPhotoUrl: z.url().optional(),
-  gallery: z.array(z.url()).max(30).default([]),
+  /** The host's photos (src/lib/invitations/photos.ts): the first is the couple photo, the others the gallery. */
+  gallery: z.array(z.url().refine(isPhotoUrl, "invalid_photo")).max(MAX_PHOTOS).default([]),
   song: song.optional(),
   gifts: optionalI18nText,
   sections,
