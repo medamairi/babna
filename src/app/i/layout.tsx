@@ -1,4 +1,4 @@
-import "../globals.css";
+import "./globals.css";
 import { templateFontVars } from "./fonts";
 
 /** Root layout for public invitation pages: no site header, nothing heavy. */

@@ -1,4 +1,4 @@
-import { formatDate, type Locale } from "@/lib/i18n/config";
+import { formatDate, type Locale, SITE_TIME_ZONE } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { ChatMessage } from "@/lib/actions/orders";
 import { fill } from "@/lib/site/url";
@@ -17,7 +17,7 @@ interface Props {
 /** The messages of one order, oldest first. Site lines are centred, people's messages are bubbles. */
 export function ChatThread({ messages, viewer, reference, amount, liveUrl, locale, t }: Props) {
   const time = (iso: string) =>
-    formatDate(new Date(iso), locale, { dateStyle: "short", timeStyle: "short", hourCycle: "h23" });
+    formatDate(new Date(iso), locale, { dateStyle: "short", timeStyle: "short", hourCycle: "h23", timeZone: SITE_TIME_ZONE });
   return (
     <ol className="space-y-3">
       {messages.map((m) => {

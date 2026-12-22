@@ -32,7 +32,7 @@ function Scene({ code, className }: { code: string; className: string }) {
   return (
     <div className={className} style={{ background: tpl.palettes[0].light }}>
       {/* eslint-disable-next-line @next/next/no-img-element -- animated SVG scene, its CSS motion needs <img> */}
-      <img src={illustrationUrl(tpl, 0)} alt="" className="h-full w-full object-cover" />
+      <img src={illustrationUrl(tpl, 0)} alt="" loading="lazy" className="h-full w-full object-cover" />
     </div>
   );
 }

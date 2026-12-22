@@ -19,6 +19,7 @@ export function ProfileForm({ locale, email, initial, t }: Props) {
   const [values, setValues] = useState(initial);
   const [status, setStatus] = useState<"" | "saved" | "error">("");
   const [confirm, setConfirm] = useState("");
+  const [deleteFailed, setDeleteFailed] = useState(false);
   const [password, setPassword] = useState("");
   const [passwordStatus, setPasswordStatus] = useState<"" | "saved" | "error">("");
   const [pending, start] = useTransition();
@@ -128,7 +129,13 @@ export function ProfileForm({ locale, email, initial, t }: Props) {
       </button>
 
       <form
-        action={() => start(async () => void (await deleteAccount(locale, confirm)))}
+        action={() =>
+          start(async () => {
+            setDeleteFailed(false);
+            const res = await deleteAccount(locale, confirm); // leaves the page when it works
+            if (res && !res.ok) setDeleteFailed(true);
+          })
+        }
         className="space-y-3 rounded-2xl border border-red-200 bg-red-50 p-5"
       >
         <h2 className="font-medium text-red-900">{t.deleteTitle}</h2>
@@ -145,6 +152,11 @@ export function ProfileForm({ locale, email, initial, t }: Props) {
         >
           {t.deleteButton}
         </button>
+        {deleteFailed && (
+          <p role="alert" className="text-sm font-medium text-red-800">
+            {t.deleteError}
+          </p>
+        )}
       </form>
     </div>
   );

@@ -53,7 +53,8 @@ export async function signInWithGoogle(locale: string, next?: string) {
 
 export async function signOut(locale: string) {
   const supabase = await getSupabase();
-  await supabase?.auth.signOut();
+  // this device only: signing out on the phone must not close the session on the computer
+  await supabase?.auth.signOut({ scope: "local" });
   redirect(`/${isLocale(locale) ? locale : "fr"}`);
 }
 

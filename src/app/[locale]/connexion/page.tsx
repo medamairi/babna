@@ -55,7 +55,7 @@ export default async function SignInPage({ params, searchParams }: PageProps<"/[
             style={{ background: art?.light }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element -- animated SVG scene */}
-            {art && <img src={art.url} alt="" className="h-full w-full object-cover" />}
+            {art && <img src={art.url} alt="" loading="lazy" className="h-full w-full object-cover" />}
           </div>
         </div>
       </div>

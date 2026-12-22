@@ -56,7 +56,7 @@ export function LocalDraftEditor({ locale, t, tInvitation, fallback, fresh, auto
     setDraft(resume ? local : fallback);
   }, [autoImport, fallback, fresh, locale, router]);
 
-  if (!draft) return <div className="min-h-[60vh]" aria-busy="true" />;
+  if (!draft) return <div className="min-h-screen" aria-busy="true" />;
   return (
     <InvitationEditor
       locale={locale}

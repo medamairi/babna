@@ -38,8 +38,16 @@ export function ScratchDate({ label, children, heart = false, forever, still = f
 
   useEffect(() => {
     if (still || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const id = window.setTimeout(() => setState("foil"), 0);
-    return () => window.clearTimeout(id);
+    const el = box.current;
+    if (!el) return;
+    // the foil is drawn to the size of the box, which has none until the page under the opening is laid out
+    const ro = new ResizeObserver(() => {
+      if (!el.offsetWidth) return;
+      ro.disconnect();
+      setState("foil");
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
   }, [still]);
 
   useEffect(() => {

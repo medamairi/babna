@@ -322,6 +322,7 @@
       "deleteTitle": "Supprimer mon compte",
       "deleteText": "Toutes vos invitations, réponses et données seront supprimées définitivement. Tapez SUPPRIMER pour confirmer.",
       "deleteButton": "Supprimer définitivement",
+      "deleteError": "La suppression n'a pas abouti. Réessayez, ou écrivez-nous et nous le ferons pour vous.",
       "passwordTitle": "Mot de passe",
       "passwordLead": "Choisissez un nouveau mot de passe pour vous connecter avec votre e-mail.",
       "newPassword": "Nouveau mot de passe",

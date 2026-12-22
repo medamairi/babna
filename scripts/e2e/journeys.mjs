@@ -82,7 +82,8 @@ async function openGate(page) {
   }
   check(best, "no button to open the invitation");
   await page.mouse.click(best.x, best.y);
-  await page.locator('[data-state="open"]').first().waitFor({ state: "attached", timeout: 20_000 });
+  // the opening leaves the page once it has played
+  await page.locator('[data-state="closed"], [data-state="opening"]').first().waitFor({ state: "detached", timeout: 20_000 });
 }
 
 async function answer(page, { name, yes, more = 0, message }) {
@@ -100,7 +101,6 @@ const host = await newPage(phone, "customer");
 const admin = await newPage({ viewport: { width: 1280, height: 900 } }, "admin");
 let invitationId = "";
 let reference = "";
-let firstSlug = "";
 
 try {
   // --- Visitor -------------------------------------------------------------------------------------------------

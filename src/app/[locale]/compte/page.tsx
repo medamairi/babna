@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LocalDraftNotice } from "@/components/account/LocalDraftNotice";
 import { listMyInvitations } from "@/lib/actions/invitations";
-import { formatDate, isLocale } from "@/lib/i18n/config";
+import { formatDate, isLocale, SITE_TIME_ZONE } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getTemplate } from "@/lib/templates";
 import { cardImage } from "@/lib/templates/gallery";
@@ -53,7 +53,7 @@ export default async function MyInvitations({ params }: PageProps<"/[locale]/com
                     {t.account.status[inv.status]} · {tpl?.name}
                   </p>
                   <p className="text-xs text-nuit/50">
-                    {t.account.updated} {formatDate(new Date(inv.updatedAt), locale, { dateStyle: "medium" })}
+                    {t.account.updated} {formatDate(new Date(inv.updatedAt), locale, { dateStyle: "medium", timeZone: SITE_TIME_ZONE })}
                   </p>
                   <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium">
                     <Link href={`/${locale}/compte/invitations/${inv.id}`} className="text-bleu">
