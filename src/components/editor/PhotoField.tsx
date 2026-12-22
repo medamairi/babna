@@ -55,8 +55,8 @@ export function PhotoField({ photos, invitationId, t, onChange }: Props) {
     );
   }
 
-  async function add(files: FileList | null) {
-    if (!files?.length || !supabase) return;
+  async function add(files: File[]) {
+    if (!files.length || !supabase) return;
     const room = MAX_PHOTOS - photos.length;
     if (room <= 0) return setStatus("full");
     setStatus("uploading");
@@ -65,7 +65,7 @@ export function PhotoField({ photos, invitationId, t, onChange }: Props) {
     if (!uid) return setStatus("error");
     const added: string[] = [];
     let failed = false;
-    for (const file of Array.from(files).slice(0, room)) {
+    for (const file of files.slice(0, room)) {
       try {
         if (!/^image\//.test(file.type) || file.size > PHOTO_MAX_PICK_BYTES) throw new Error("bad_file");
         const blob = await reduce(file);
@@ -141,8 +141,10 @@ export function PhotoField({ photos, invitationId, t, onChange }: Props) {
           disabled={status === "uploading"}
           className="mt-3 text-sm file:me-3 file:rounded-full file:border-0 file:bg-ecume file:px-4 file:py-2 file:text-nuit"
           onChange={(e) => {
-            void add(e.target.files);
+            // Copy first: clearing the input empties its live FileList (so the same photo can be picked again).
+            const files = Array.from(e.target.files ?? []);
             e.target.value = "";
+            void add(files);
           }}
         />
       )}
