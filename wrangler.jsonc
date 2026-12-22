@@ -15,7 +15,11 @@
   // deploy. Without this, each deploy from Git deletes the plain-text ones.
   "keep_vars": true,
   "env": {
-    "staging": { "name": "babna-staging" }
+    "staging": { "name": "babna-staging" },
+    // Production on babna.tn: a second Worker "babna-prod", built by Workers Builds from the
+    // `production` branch with `npx opennextjs-cloudflare deploy --env prod` and the babna-prod
+    // Supabase keys (docs/production.md). The top-level Worker "babna" stays staging.
+    "prod": { "name": "babna-prod" }
   }
   // R2 bucket for photos, songs, payment proofs and printable cards. Uncomment once the
   // Cloudflare account and the bucket exist (see README, "Accounts").

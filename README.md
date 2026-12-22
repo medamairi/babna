@@ -4,6 +4,7 @@
 
 - Product and technical specification (single source of truth): [docs/specification.md](docs/specification.md)
 - Decisions log: [docs/decisions.md](docs/decisions.md)
+- Production on babna.tn (Workers, release, domain, keys): [docs/production.md](docs/production.md)
 
 ## Stack (all free tiers)
 
