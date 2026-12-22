@@ -99,6 +99,11 @@ Mohamed asked for "very HQ" images and 3D, then approved the cinematic entrance 
 - Only the host babna.tn is indexed (`X-Robots-Tag: noindex` everywhere else, from `next.config.ts`); www.babna.tn redirects to babna.tn.
 - Email: Resend free tier on babna.tn, both as Supabase's SMTP and as the app's `EMAIL_PROVIDER`. Details in `docs/production.md`.
 
+## Bank transfer only at launch (2026-12-22)
+
+- Mohamed: no D17, Flouci later (his Flouci account is not set up yet). Checkout, the order page and the order chat list only the methods whose number is set in the Worker env (`PAYMENT_RIB`, `PAYMENT_FLOUCI_NUMBER`, `PAYMENT_D17_NUMBER`); with none set, the chat falls back to bank transfer, never to a method without a number. With a single method, the chat does not ask "Payé avec".
+- The fixed texts (home page, pricing page) now say "virement bancaire". When Flouci arrives: set `PAYMENT_FLOUCI_NUMBER` and add Flouci back to those texts (`fr.json`/`ar.json`: `payText` and the two home-page "Paiement" lines).
+
 ## Classic sign-up with password (2026-12-21)
 
 - Mohamed asked for a simple sign-up form: prénom, nom, e-mail, téléphone, mot de passe, reachable from "Mon espace" and from the editor when the host saves the draft to order (`/connexion?mode=inscription`). Sign-in offers the password or a one-time code sent by e-mail each time.
