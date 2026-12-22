@@ -19,6 +19,9 @@ export const formatNumber = (n: number, locale: Locale, options?: Intl.NumberFor
 export const formatDate = (d: Date, locale: Locale, options?: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat(intlLocale(locale), { ...options, numberingSystem: "latn" }).format(d);
 
+/** The site's own dates (orders, messages) are told in Tunisian time, on the server as on the phone. */
+export const SITE_TIME_ZONE = "Africa/Tunis";
+
 /** Bilingual text stored as JSON in the database: { fr, ar }. */
 export type I18nText = Partial<Record<Locale, string>>;
 

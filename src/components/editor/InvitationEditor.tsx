@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { InvitationView } from "@/components/invitation/InvitationView";
+import dynamic from "next/dynamic";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { createInvitation, publishChanges, saveDraft, type PublishState } from "@/lib/actions/invitations";
 import {
   CEREMONY_KINDS,
@@ -33,6 +33,19 @@ import { defaultOpening, resolveOpening } from "@/lib/openings";
 import { getTemplate, TEMPLATES } from "@/lib/templates";
 import { OpeningPicker } from "./OpeningPicker";
 import { PhotoField } from "./PhotoField";
+
+// The invitation itself is heavy: a phone fetches it when the host asks for the preview.
+const InvitationView = dynamic(() => import("@/components/invitation/InvitationView").then((m) => m.InvitationView), {
+  ssr: false,
+});
+
+/** Tailwind's `lg`: the preview stands beside the form. Smaller screens show it on demand. */
+const WIDE = "(min-width: 64rem)";
+const watchWide = (onChange: () => void) => {
+  const mq = window.matchMedia(WIDE);
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+};
 
 type Mode = { kind: "local" } | { kind: "cloud"; id: string; publish?: PublishState };
 type PublishUi = "idle" | "publishing" | "published" | "error" | "incomplete" | "plan_limit";
@@ -66,6 +79,11 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
   const [step, setStep] = useState<Step>("details");
   const [save, setSave] = useState<SaveState>("idle");
   const [showPreview, setShowPreview] = useState(false);
+  const wide = useSyncExternalStore(
+    watchWide,
+    () => window.matchMedia(WIDE).matches,
+    () => false,
+  );
   /** Bumped to replay the opening in the phone preview (0 = show the open invitation). */
   const [openingRun, setOpeningRun] = useState(0);
   /**
@@ -616,7 +634,7 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
               {t.playOpening}
             </button>
           </div>
-          {preview}
+          {(wide || showPreview) && preview}
         </aside>
       </div>
 

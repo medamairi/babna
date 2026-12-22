@@ -1,0 +1,17 @@
+# Cloudflare static assets (read at deploy, never served).
+# Build files carry a hash in their name: a phone keeps them for good.
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+# Artwork keeps its name when it changes: kept a day, then refreshed in the background.
+/signature/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/thumbs/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/models/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/templates/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/templates-hq/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/brand/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800

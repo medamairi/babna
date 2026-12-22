@@ -1,0 +1,4 @@
+/* The site's styles in a stylesheet of their own: sharing the site's file also brought, and preloaded, the site's
+   fonts (about 210 KB) on every invitation, which uses none of them. The name matters: next.config.ts runs Tailwind on
+   files called globals.css. */
+@import "../globals.css";

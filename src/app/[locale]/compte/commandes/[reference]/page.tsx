@@ -5,7 +5,7 @@ import { PrintButton } from "@/components/checkout/PrintButton";
 import { OrderChat } from "@/components/checkout/OrderChat";
 import { StatusPill } from "@/components/checkout/StatusPill";
 import { getMyOrder, getMyOrderChat, paymentMethods } from "@/lib/actions/orders";
-import { formatDate, isLocale } from "@/lib/i18n/config";
+import { formatDate, isLocale, SITE_TIME_ZONE } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { orderItems } from "@/lib/payments/order-items";
 import { formatTnd } from "@/lib/payments/order-state";
@@ -116,7 +116,7 @@ export default async function OrderPage({ params }: PageProps<"/[locale]/compte/
               <dt>{to.reference}</dt>
               <dd dir="ltr" className="text-end font-mono">{o.reference}</dd>
               <dt>{to.paidOn}</dt>
-              <dd className="text-end">{o.paidAt && formatDate(new Date(o.paidAt), locale, { dateStyle: "long" })}</dd>
+              <dd className="text-end">{o.paidAt && formatDate(new Date(o.paidAt), locale, { dateStyle: "long", timeZone: SITE_TIME_ZONE })}</dd>
               <dt>{to.plan}</dt>
               <dd className="text-end">
                 {items.map((i) => (

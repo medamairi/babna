@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { listMyOrders } from "@/lib/actions/orders";
-import { formatDate, isLocale } from "@/lib/i18n/config";
+import { formatDate, isLocale, SITE_TIME_ZONE } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { orderItems } from "@/lib/payments/order-items";
 import { formatTnd } from "@/lib/payments/order-state";
@@ -21,7 +21,7 @@ export default async function MyOrders({ params }: PageProps<"/[locale]/compte/c
           <span className="min-w-0 flex-1 truncate">
             {o.invitation.title || t.account.untitled} · {orderItems(o, t.pricing).map((i) => i.name).join(" + ")}
           </span>
-          <span className="text-sm text-nuit/60">{formatDate(new Date(o.createdAt), locale, { dateStyle: "medium" })}</span>
+          <span className="text-sm text-nuit/60">{formatDate(new Date(o.createdAt), locale, { dateStyle: "medium", timeZone: SITE_TIME_ZONE })}</span>
           <span className="font-medium">{formatTnd(o.amount, locale)}</span>
           <StatusPill status={o.status} label={t.orders.status[o.status]} />
           {o.unread && <span className="rounded-full bg-bleu px-3 py-1 text-xs font-medium text-white">{t.orders.chat.unread}</span>}

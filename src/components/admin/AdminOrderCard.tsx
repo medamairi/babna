@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { ChatThread } from "@/components/chat/ChatThread";
 import { adminPostOrderMessage, confirmOrder, rejectOrder, type AdminOrder } from "@/lib/actions/orders";
-import { formatDate, formatNumber, type Locale } from "@/lib/i18n/config";
+import { formatDate, formatNumber, type Locale, SITE_TIME_ZONE } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { CONFIRMATION_ALERT_MS, formatTnd } from "@/lib/payments/order-state";
 import { fill } from "@/lib/site/url";
@@ -118,7 +118,7 @@ export function AdminOrderCard({ order: o, locale, liveUrl, items, t, tOrders }:
             <div>
               <dt className="inline text-nuit/60">{t.waitingFor} : </dt>
               <dd className="inline">
-                {formatDate(new Date(o.proofUploadedAt), locale, { dateStyle: "short", timeStyle: "short", hourCycle: "h23" })} (
+                {formatDate(new Date(o.proofUploadedAt), locale, { dateStyle: "short", timeStyle: "short", hourCycle: "h23", timeZone: SITE_TIME_ZONE })} (
                 {t.minutes.replace("{n}", formatNumber(Math.floor(waitedMs / 60000), locale))})
               </dd>
             </div>

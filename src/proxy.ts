@@ -3,6 +3,9 @@ import { isLocale, negotiateLocale } from "@/lib/i18n/config";
 import { RESERVED_SLUGS } from "@/lib/slug";
 import { refreshSession } from "@/lib/supabase/proxy-session";
 
+/** Pages that look at who is signed in (the catalogue marks the favourites). */
+const SESSION_PAGES = new Set(["compte", "admin", "creer", "connexion", "modeles"]);
+
 /**
  * Routing:
  *   /                 -> redirect to /fr or /ar (Accept-Language)
@@ -19,9 +22,8 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL(`/${locale}`, request.url));
   }
 
-  // Signed-in areas need a fresh session cookie; public pages stay cookie-free and cacheable.
-  if (isLocale(first) && (rest[0] === "compte" || rest[0] === "creer" || rest[0] === "connexion"))
-    return refreshSession(request, NextResponse.next());
+  // Pages that read the session need a fresh cookie; the other public pages stay cookie-free and cacheable.
+  if (isLocale(first) && SESSION_PAGES.has(rest[0])) return refreshSession(request);
   if (isLocale(first) || first === "i" || RESERVED_SLUGS.has(first)) return NextResponse.next();
 
   const url = request.nextUrl.clone();

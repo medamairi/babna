@@ -123,3 +123,15 @@ Mohamed asked for "very HQ" images and 3D, then approved the cinematic entrance 
 - Chosen link: an order holds its link while its payment is checked, or 7 days when unpaid; the link is checked again at confirmation, where the admin can type another one agreed with the customer. If the invitation was already live, the former link goes to `slug_aliases` and redirects, so messages and printed QR codes keep working.
 - `supabase/migrations/20261222000000_one_price.sql` is safe to run twice.
 - The Worker is minified by Wrangler (`"minify": true`): the bundle had reached 2,805 KiB gzip, over our 2,800 KiB CI guard (free limit 3 MiB); minified it is 2,475 KiB.
+
+## Speed on phones and full journey test (2026-12-22)
+
+- `node scripts/perf/speed.mjs [base-url] /fr /demo-<slug> ...` (or `--demos`) loads pages as an iPhone 13 on slow 4G with an empty cache and prints one line per page. `node scripts/e2e/journeys.mjs [base-url]` plays a whole order (visitor, sign-up, payment proof, admin, guests, edits, card, account deletion) with a throw-away account; it needs an admin account in `E2E_ADMIN_EMAIL` / `E2E_ADMIN_PASSWORD` and refuses babna.tn.
+- While an opening loads, the page under it is `display: none` (`data-cold`), so its pictures, papers and fonts are fetched only after the page's `load` event. They used to compete with the code that answers the tap. A component under the opening therefore has no size when it mounts: wait for one with a ResizeObserver (see `ScratchDate`).
+- Invitations have their own `src/app/i/globals.css` (an import of the site's): with a shared file, Next preloaded the site's seven font files on every invitation. On the site, only Latin fonts are preloaded.
+- `public/_headers`: hashed build files are cached for a year, artwork for a day. When a picture changes under the same name, phones may show the old one for up to a day.
+- The catalogue fetches the opened picture of a card on hover only, and the editor fetches the preview on phones only when it is asked for.
+- Deleting an account: orders do not cascade from `auth.users`, so `deleteAccount` removes files and orders itself. Paid orders first leave a line in `audit_log` (`order.archive`: reference, amount, date, nothing about the person) for the accounts.
+- Dates of orders and messages are always shown in `SITE_TIME_ZONE` (Africa/Tunis): the server runs in UTC and the phone does not.
+- Sign-out closes the session of this device only.
+- Host photos on iPhones: no Safari version can write WebP from a canvas, so `PhotoField` falls back to `@jsquash/webp` (Apache-2.0, WebAssembly, fetched with the first photo on those browsers only). `next.config.ts` replaces it with a stub on the server, to keep it out of the Worker bundle.

@@ -89,6 +89,10 @@
 .under[data-asleep] {
   visibility: hidden;
 }
+/* until the opening has loaded, the page under it is not laid out, so the browser fetches none of its pictures or fonts */
+.under[data-cold] > * {
+  display: none;
+}
 .under[data-asleep] *,
 .under[data-asleep] *::before,
 .under[data-asleep] *::after,
