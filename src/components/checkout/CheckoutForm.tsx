@@ -1,34 +1,64 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
-import { createOrder, previewPromo } from "@/lib/actions/orders";
+import { useEffect, useState, useTransition } from "react";
+import { checkCustomLink, createOrder, previewPromo } from "@/lib/actions/orders";
 import { formatTnd } from "@/lib/payments/order-state";
-import { PLANS, quote, upgradeTargets, type PlanKey, type PromoPreview } from "@/lib/payments/plans";
+import { PLAN, addonPrice, quote, type AddonKey, type PromoPreview } from "@/lib/payments/plans";
 import type { Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
+import { checkSlug, slugify } from "@/lib/slug";
 import { PlanFeatures } from "./PlanFeatures";
 
 interface Props {
   locale: Locale;
   invitationId: string;
-  currentPlan: PlanKey | null;
-  launchRemaining: number;
+  /** Already paid and online: only options are for sale. */
+  live: boolean;
+  /** Options this invitation can still buy. */
+  addons: AddonKey[];
+  /** First idea for the chosen link, from the names. */
+  suggestedSlug: string;
+  /** Site address shown before the chosen link ("babna.tn"). */
+  host: string;
   t: Dictionary["checkout"];
   tPricing: Dictionary["pricing"];
 }
 
-export function CheckoutForm({ locale, invitationId, currentPlan, launchRemaining, t, tPricing }: Props) {
+type LinkState = "checking" | "free" | "taken" | "invalid" | "error";
+
+export function CheckoutForm({ locale, invitationId, live, addons, suggestedSlug, host, t, tPricing }: Props) {
   const router = useRouter();
-  const options = currentPlan ? upgradeTargets(currentPlan) : PLANS;
-  const [plan, setPlan] = useState<PlanKey>(options.find((p) => p.key === "premium")?.key ?? options[0]?.key ?? "premium");
+  const [chosen, setChosen] = useState<AddonKey[]>([]);
+  const [slug, setSlug] = useState(suggestedSlug);
+  const [checked, setChecked] = useState<{ slug: string; state: LinkState } | null>(null);
   const [code, setCode] = useState("");
   const [promo, setPromo] = useState<PromoPreview>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
-  const q = quote(plan, { promo, launchOfferActive: launchRemaining > 0, currentPlan });
+  const q = quote({ addons: chosen, promo, live });
   const money = (m: number) => formatTnd(m, locale);
   const err = (k: string) => (t.errors as Record<string, string>)[k] ?? t.errors.server;
+
+  const wantsLink = chosen.includes("custom_link");
+  const valid = checkSlug(slug).ok;
+  const linkState: LinkState = !valid ? "invalid" : checked?.slug === slug ? checked.state : "checking";
+
+  // Ask the server whether the link is free, once the customer stops typing.
+  useEffect(() => {
+    if (!wantsLink || !valid) return;
+    let stale = false;
+    const timer = setTimeout(async () => {
+      const r = await checkCustomLink({ invitationId, slug }).catch(() => null);
+      if (!stale) setChecked({ slug, state: !r?.ok ? "error" : r.data.free ? "free" : "taken" });
+    }, 400);
+    return () => {
+      stale = true;
+      clearTimeout(timer);
+    };
+  }, [wantsLink, valid, slug, invitationId]);
+
+  const toggle = (k: AddonKey) => setChosen((c) => (c.includes(k) ? c.filter((x) => x !== k) : [...c, k]));
 
   function applyPromo() {
     setError(null);
@@ -45,60 +75,110 @@ export function CheckoutForm({ locale, invitationId, currentPlan, launchRemainin
   function submit() {
     setError(null);
     start(async () => {
-      const r = await createOrder({ invitationId, plan, promo: promo ? code : undefined });
+      const r = await createOrder({
+        invitationId,
+        addons: chosen,
+        slug: wantsLink ? slug : undefined,
+        promo: promo ? code : undefined,
+      });
       if (r.ok) router.push(`/${locale}/compte/commandes/${r.data.reference}`);
-      else setError(err(r.error));
+      else {
+        if (r.error === "slug_taken") setChecked({ slug, state: "taken" });
+        setError(err(r.error));
+      }
     });
   }
 
-  if (options.length === 0) return null;
+  const blocked = (live && chosen.length === 0) || (wantsLink && (linkState === "invalid" || linkState === "taken"));
+
   return (
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
-      <fieldset className="grid min-w-0 gap-4 sm:grid-cols-3">
-        <legend className="sr-only">{t.plan}</legend>
-        {options.map((p) => {
-          const pq = quote(p.key, { launchOfferActive: launchRemaining > 0, currentPlan });
-          const selected = plan === p.key;
-          return (
-            <label
-              key={p.key}
-              className={`relative flex cursor-pointer flex-col rounded-2xl border-2 bg-white p-5 transition ${selected ? "border-bleu shadow-lg shadow-bleu/10" : "border-transparent hover:border-nuit/15"}`}
-            >
-              <input type="radio" name="plan" value={p.key} checked={selected} onChange={() => setPlan(p.key)} className="sr-only" />
-              <span className="font-display text-xl font-semibold">{tPricing.plans[p.key]}</span>
-              <span className="mt-2 text-2xl font-semibold">{money(pq.price)}</span>
-              {pq.launchOffer && (
-                <span className="text-sm text-nuit/60">
-                  <s>{money(pq.listPrice)}</s> · {t.launchOffer}
-                </span>
-              )}
-              <PlanFeatures plan={p} t={tPricing} className="mt-4 text-sm" />
-            </label>
-          );
-        })}
-      </fieldset>
+      <div className="min-w-0 space-y-6">
+        {!live && (
+          <section className="rounded-2xl bg-white p-6">
+            <div className="flex flex-wrap items-baseline justify-between gap-3">
+              <h3 className="font-display text-xl font-semibold">{tPricing.planName}</h3>
+              <span className="text-2xl font-semibold">{money(PLAN.price)}</span>
+            </div>
+            <PlanFeatures t={tPricing} className="mt-4 text-sm" />
+          </section>
+        )}
+
+        {addons.length > 0 && (
+          <fieldset>
+            <legend className="font-display text-xl font-semibold">{t.options}</legend>
+            <div className="mt-3 space-y-3">
+              {addons.map((k) => {
+                const on = chosen.includes(k);
+                return (
+                  <div
+                    key={k}
+                    className={`rounded-2xl border-2 bg-white transition ${on ? "border-bleu" : "border-transparent hover:border-nuit/15"}`}
+                  >
+                    <label className="flex cursor-pointer items-start gap-3 p-5">
+                      <input type="checkbox" checked={on} onChange={() => toggle(k)} className="mt-1 size-5 shrink-0 accent-bleu" />
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-medium">{tPricing.addons[k].name}</span>
+                        <span className="mt-0.5 block text-sm text-nuit/70">{tPricing.addons[k].text}</span>
+                      </span>
+                      <span className="shrink-0 font-semibold">+{money(addonPrice(k))}</span>
+                    </label>
+                    {k === "custom_link" && on && (
+                      <div className="border-t border-nuit/10 p-5">
+                        <label htmlFor="custom-link" className="text-sm font-medium">
+                          {t.link.label}
+                        </label>
+                        <div
+                          dir="ltr"
+                          className="mt-1 flex items-center rounded-xl border border-nuit/15 ps-3 focus-within:border-bleu"
+                        >
+                          <span className="shrink-0 text-sm text-nuit/60">{host}/</span>
+                          <input
+                            id="custom-link"
+                            value={slug}
+                            onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[\s_]+/g, "-"))}
+                            onBlur={() => setSlug((s) => slugify(s))}
+                            maxLength={40}
+                            autoComplete="off"
+                            autoCapitalize="none"
+                            spellCheck={false}
+                            aria-describedby="custom-link-state"
+                            className="min-w-0 flex-1 bg-transparent py-2.5 pe-3 font-medium outline-none"
+                          />
+                        </div>
+                        <p
+                          id="custom-link-state"
+                          role="status"
+                          className={`mt-2 text-sm ${linkState === "free" ? "text-emerald-700" : linkState === "checking" ? "text-nuit/60" : "text-red-800"}`}
+                        >
+                          {t.link[linkState]}
+                        </p>
+                        {live && <p className="mt-1 text-sm text-nuit/60">{t.link.oldLink}</p>}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </fieldset>
+        )}
+      </div>
 
       <aside className="h-fit rounded-2xl bg-white p-6 lg:sticky lg:top-20">
         <h3 className="font-display text-lg font-semibold">{t.summary}</h3>
         <dl className="mt-4 space-y-2 text-sm">
-          <div className="flex justify-between gap-4">
-            <dt>
-              {t.plan} {tPricing.plans[plan]}
-            </dt>
-            <dd>{money(q.listPrice)}</dd>
-          </div>
-          {q.upgrade && (
-            <div className="flex justify-between gap-4 text-nuit/70">
-              <dt>{t.credit}</dt>
-              <dd>−{money(q.listPrice - q.price)}</dd>
+          {!live && (
+            <div className="flex justify-between gap-4">
+              <dt>{tPricing.planName}</dt>
+              <dd>{money(PLAN.price)}</dd>
             </div>
           )}
-          {q.launchOffer && (
-            <div className="flex justify-between gap-4 text-nuit/70">
-              <dt>{t.launchOffer}</dt>
-              <dd>−{money(q.listPrice - q.price)}</dd>
+          {chosen.map((k) => (
+            <div key={k} className="flex justify-between gap-4">
+              <dt>{tPricing.addons[k].name}</dt>
+              <dd>{money(addonPrice(k))}</dd>
             </div>
-          )}
+          ))}
           {q.discount > 0 && (
             <div className="flex justify-between gap-4 text-nuit/70">
               <dt>{t.discount}</dt>
@@ -143,10 +223,10 @@ export function CheckoutForm({ locale, invitationId, currentPlan, launchRemainin
             {error}
           </p>
         )}
-        <button type="button" onClick={submit} disabled={pending} className="mt-6 w-full rounded-full bg-bleu px-6 py-3 font-medium text-white hover:bg-nuit disabled:opacity-60">
+        <button type="button" onClick={submit} disabled={pending || blocked} className="mt-6 w-full rounded-full bg-bleu px-6 py-3 font-medium text-white hover:bg-nuit disabled:opacity-60">
           {t.submit}
         </button>
-        <p className="mt-3 text-xs text-nuit/60">{t.notLive}</p>
+        <p className="mt-3 text-xs text-nuit/60">{live ? t.optionsNotLive : t.notLive}</p>
       </aside>
     </div>
   );

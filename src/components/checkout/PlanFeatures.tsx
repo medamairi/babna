@@ -1,31 +1,22 @@
-import type { PlanInfo } from "@/lib/payments/plans";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
+import { PLAN } from "@/lib/payments/plans";
 import { fill } from "@/lib/site/url";
 
-/** Feature list of a plan, from the plan data (no hard-coded copy per plan). */
-export function PlanFeatures({
-  plan,
-  t,
-  className = "",
-}: {
-  plan: PlanInfo;
-  t: Dictionary["pricing"];
-  className?: string;
-}) {
+/** What every invitation includes, whatever the template. Only list what is built. */
+export function PlanFeatures({ t, className = "" }: { t: Dictionary["pricing"]; className?: string }) {
   const f = t.features;
   const items = [
-    plan.ceremonies === 1 ? fill(f.ceremonies, { n: 1 }) : fill(f.ceremoniesUnlimited, { n: plan.ceremonies }),
-    plan.guests ? fill(f.guests, { n: plan.guests }) : f.guestsUnlimited,
-    f.song,
-    f.edits,
-    plan.opening3d ? f.opening3d : f.opening2d,
-    // every plan publishes in French and Arabic (the editor and the server do not limit languages by plan)
+    f.templates,
+    f.opening,
+    fill(f.ceremonies, { n: PLAN.ceremonies }),
     f.languages,
-    plan.gallery && f.gallery,
-    plan.customSlug && f.customSlug,
-    plan.removeFooter && f.removeFooter,
+    f.photos,
+    f.song,
+    f.rsvp,
+    f.edits,
+    f.removeFooter,
     f.card,
-  ].filter(Boolean) as string[];
+  ];
   return (
     <ul className={`space-y-2.5 ${className}`}>
       {items.map((i) => (

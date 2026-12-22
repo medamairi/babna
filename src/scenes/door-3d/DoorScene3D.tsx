@@ -7,7 +7,7 @@ import * as THREE from "three";
 export type DoorParticles = "dust" | "confetti";
 
 /**
- * Signature 3D opening "Bab" (Prestige): a light arched door stands in front of the template's own
+ * Signature 3D opening "Bab": a light arched door stands in front of the template's own
  * animated scene. The leaves swing open, light pours through, a little gold dust (or confetti for
  * parties) drifts out, and the camera walks through the doorway into the invitation.
  *

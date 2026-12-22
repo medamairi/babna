@@ -12,6 +12,7 @@ describe("slugs", () => {
     expect(checkSlug("modeles")).toEqual({ ok: false, reason: "reserved" });
     expect(checkSlug("Amira")).toEqual({ ok: false, reason: "format" });
     expect(checkSlug("a--b")).toEqual({ ok: false, reason: "format" });
+    expect(checkSlug("demo-lagune")).toEqual({ ok: false, reason: "reserved" });
     expect(checkSlug("amira-youssef")).toEqual({ ok: true });
   });
   it("adds a short random suffix to auto slugs", () => {

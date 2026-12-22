@@ -113,3 +113,13 @@ Mohamed asked for "very HQ" images and 3D, then approved the cinematic entrance 
 - Forgotten password: one-time e-mail code, then "Mot de passe" in the profile (`changePassword`). E-mail codes reach real customers only once custom SMTP is set up (the default mailer only sends to the Supabase team).
 - Personal data (Mohamed, 2026-12-21): sign-up needs a ticked "J'accepte la politique de confidentialité"; `user_metadata.privacy_accepted_at` and `privacy_version` keep the proof (bump `PRIVACY_VERSION` in `auth.ts` when the policy changes). The policy is `/[locale]/confidentialite` (text in the dictionaries under `privacy`), linked from the footer, the sign-up form and under the RSVP button. It follows Tunisian law 2004-63 (INPDP) and is GDPR-compatible.
 - The policy promises deletion of guest answers 12 months after the event and of payment proofs 12 months after the order (spec section 2). That automatic clean-up is not built yet: it must exist before launch.
+
+## One price and paid options (2026-12-22)
+
+- Mohamed: 59 TND for every template, paid options on top (chosen link 10 TND, opening video 15 TND), printable card free with every order. The three plans and the launch offer are gone; everything that depended on the plan (3D door, guest cap, export, footer line, `?to=Name`) is now the same for all invitations.
+- The plan row keeps the key `essentiel` because it already cost 59 TND in both databases: the site charges the right price even before the migration has run. `premium` and `prestige` stay as inactive rows, since past orders point to them.
+- An option is a row in `addons` (price, on/off) plus a line in `ADDONS` (`src/lib/payments/plans.ts`) and texts in `pricing.addons`. Orders list options in `orders.addon_keys`; `admin_confirm_order` copies them to `invitations.addon_keys`, which hosts cannot write. Rights to an option are read from that column.
+- A live invitation can buy options later: an order of kind `upgrade` that holds only options.
+- Chosen link: an order holds its link while its payment is checked, or 7 days when unpaid; the link is checked again at confirmation, where the admin can type another one agreed with the customer. If the invitation was already live, the former link goes to `slug_aliases` and redirects, so messages and printed QR codes keep working.
+- `supabase/migrations/20261222000000_one_price.sql` is safe to run twice.
+- The Worker is minified by Wrangler (`"minify": true`): the bundle had reached 2,805 KiB gzip, over our 2,800 KiB CI guard (free limit 3 MiB); minified it is 2,475 KiB.

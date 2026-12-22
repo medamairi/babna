@@ -62,11 +62,6 @@ export function rsvpTotals(rows: RsvpRow[], ceremonyIds: string[]): RsvpTotals {
   return { replies: rows.length, yes, no, people, perCeremony };
 }
 
-/** People already counted, without the reply being changed: used for the plan's guest cap. */
-export function seatsTaken(rows: Pick<RsvpRow, "id" | "status" | "seats">[], exceptId?: string): number {
-  return rows.reduce((n, r) => (r.status === "yes" && r.id !== exceptId ? n + r.seats : n), 0);
-}
-
 /** Quote a CSV cell; formulas are neutralised so a guest cannot inject one into the host's spreadsheet. */
 export function csvCell(value: string | number): string {
   let s = String(value);

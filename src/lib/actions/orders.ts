@@ -5,9 +5,10 @@ import { z } from "zod";
 import { invitationTitle, type InvitationContent } from "@/lib/content/schemas";
 import { emailProvider } from "@/lib/email/provider";
 import { manualProviderFromEnv } from "@/lib/payments/manual";
-import type { PlanKey, PromoPreview } from "@/lib/payments/plans";
+import { ADDONS, PLAN, knownAddons, type AddonKey, type PromoPreview } from "@/lib/payments/plans";
 import { PROOF_MAX_BYTES, sniffProof } from "@/lib/payments/proof";
 import type { ManualMethod, OrderStatus } from "@/lib/payments/types";
+import { checkSlug } from "@/lib/slug";
 import { getServiceSupabase, getSupabase } from "@/lib/supabase/server";
 import { fail, ok, type ActionError, type ActionResult } from "./result";
 
@@ -38,7 +39,11 @@ export async function isAdmin(): Promise<boolean> {
 const KNOWN: ActionError[] = [
   "invalid_promo",
   "in_review",
-  "not_an_upgrade",
+  "already_owned",
+  "nothing_to_buy",
+  "invalid_option",
+  "invalid_slug",
+  "slug_taken",
   "proof_required",
   "invalid_status",
   "empty_message",
@@ -55,11 +60,13 @@ export interface OrderView {
   reference: string;
   status: OrderStatus;
   kind: "purchase" | "upgrade";
-  planKey: PlanKey;
+  /** Paid options bought with this order. */
+  addons: AddonKey[];
+  /** Link asked for with the option "Lien choisi" (the one given, once paid). */
+  requestedSlug: string | null;
   amount: number;
   listPrice: number;
   discount: number;
-  launchOffer: boolean;
   adminNote: string | null;
   createdAt: string;
   paidAt: string | null;
@@ -69,8 +76,9 @@ export interface OrderView {
   invitation: { id: string; slug: string; title: string; status: string };
 }
 
+// "*" and not a column list: orders stay readable while the database still misses a new column.
 const ORDER_FIELDS =
-  "id, reference, status, kind, plan_key, amount, list_price, discount, launch_offer, admin_note, created_at, paid_at, proof_uploaded_at, customer_seen_at, order_messages ( sender, event, created_at ), invitations ( id, slug, status, content_draft )";
+  "*, order_messages ( sender, event, created_at ), invitations ( id, slug, status, content_draft )";
 
 type OrderRow = Record<string, unknown> & {
   invitations: Record<string, unknown> | null;
@@ -100,11 +108,11 @@ function toView(r: OrderRow): OrderView {
     reference: r.reference as string,
     status: r.status as OrderStatus,
     kind: r.kind as OrderView["kind"],
-    planKey: r.plan_key as PlanKey,
+    addons: knownAddons(r.addon_keys as string[] | null),
+    requestedSlug: (r.requested_slug as string) ?? null,
     amount: r.amount as number,
     listPrice: r.list_price as number,
     discount: r.discount as number,
-    launchOffer: r.launch_offer as boolean,
     adminNote: (r.admin_note as string) ?? null,
     createdAt: r.created_at as string,
     paidAt: (r.paid_at as string) ?? null,
@@ -125,12 +133,28 @@ function toView(r: OrderRow): OrderView {
 // Host
 // ---------------------------------------------------------------------------
 
-/** Places left in the launch offer (Prestige at the Premium price). 0 when off or not configured. */
-export async function launchOfferRemaining(): Promise<number> {
+/** Options an admin has switched on in the database, among those this version of the site can sell. */
+export async function addonsOnSale(): Promise<AddonKey[]> {
   const supabase = await getSupabase();
-  if (!supabase) return 100;
-  const { data } = await supabase.rpc("launch_offer_remaining");
-  return typeof data === "number" ? data : 0;
+  if (!supabase) return [];
+  const { data } = await supabase.from("addons").select("key").eq("active", true);
+  return knownAddons(data?.map((a) => a.key as string));
+}
+
+const linkInput = z.object({ invitationId: z.uuid(), slug: z.string().max(48) });
+
+/** Is this chosen link still free? The order checks it again when it is created and when it is confirmed. */
+export async function checkCustomLink(input: z.infer<typeof linkInput>): Promise<ActionResult<{ free: boolean }>> {
+  const parsed = linkInput.safeParse(input);
+  if (!parsed.success || !checkSlug(parsed.data.slug).ok) return fail("invalid_slug");
+  const a = await authed();
+  if (!a.ok) return a.error;
+  const { data, error } = await a.supabase.rpc("slug_is_free", {
+    p_slug: parsed.data.slug,
+    p_invitation: parsed.data.invitationId,
+  });
+  if (error) return fail("server", error.message);
+  return ok({ free: data === true });
 }
 
 export async function previewPromo(code: string): Promise<ActionResult<PromoPreview>> {
@@ -146,7 +170,8 @@ export async function previewPromo(code: string): Promise<ActionResult<PromoPrev
 
 const orderInput = z.object({
   invitationId: z.uuid(),
-  plan: z.enum(["essentiel", "premium", "prestige"]),
+  addons: z.array(z.enum(ADDONS.map((a) => a.key))).max(ADDONS.length),
+  slug: z.string().trim().max(48).optional(),
   promo: z.string().trim().max(40).optional(),
 });
 
@@ -155,9 +180,16 @@ export async function createOrder(input: z.infer<typeof orderInput>): Promise<Ac
   if (!parsed.success) return fail("invalid");
   const a = await authed();
   if (!a.ok) return a.error;
-  const { invitationId, plan, promo } = parsed.data;
+  const { invitationId, addons, slug, promo } = parsed.data;
+  const wantsLink = addons.includes("custom_link");
+  if (wantsLink && !checkSlug(slug ?? "").ok) return fail("invalid_slug");
   const { data, error } = await a.supabase
-    .rpc("create_order", { p_invitation: invitationId, p_plan: plan, p_promo: promo || null })
+    .rpc("create_order", {
+      p_invitation: invitationId,
+      p_plan: PLAN.key,
+      p_promo: promo || null,
+      ...(addons.length ? { p_addons: addons, p_slug: wantsLink ? slug : null } : {}),
+    })
     .single();
   if (error) return fromDb(error.message);
   revalidatePath("/[locale]/compte", "layout");
@@ -491,15 +523,22 @@ export async function adminPostOrderMessage(input: z.infer<typeof adminMessageIn
   return ok(undefined);
 }
 
-const decisionInput = z.object({ orderId: z.uuid(), note: z.string().trim().max(500).optional() });
+const decisionInput = z.object({
+  orderId: z.uuid(),
+  note: z.string().trim().max(500).optional(),
+  /** Another chosen link, agreed with the customer because theirs was taken meanwhile. */
+  slug: z.string().trim().max(48).optional(),
+});
 
 export async function confirmOrder(input: z.infer<typeof decisionInput>): Promise<ActionResult<{ slug: string }>> {
   const parsed = decisionInput.safeParse(input);
   if (!parsed.success) return fail("invalid");
   const a = await adminAuthed();
   if (!a.ok) return a.error;
+  const { orderId, note, slug } = parsed.data;
+  if (slug && !checkSlug(slug).ok) return fail("invalid_slug");
   const { data, error } = await a.supabase
-    .rpc("admin_confirm_order", { p_order: parsed.data.orderId, p_note: parsed.data.note || null })
+    .rpc("admin_confirm_order", { p_order: orderId, p_note: note || null, ...(slug ? { p_slug: slug } : {}) })
     .single();
   if (error) return fromDb(error.message);
   const inv = data as { slug: string; owner_id: string; content_draft: unknown };
@@ -526,7 +565,7 @@ async function sendReceipt(orderId: string) {
   if (!service) return;
   const { data: o } = await service
     .from("orders")
-    .select("reference, amount, plan_key, user_id, invitations ( slug )")
+    .select("reference, amount, user_id, invitations ( slug )")
     .eq("id", orderId)
     .single();
   if (!o) return;
@@ -538,7 +577,7 @@ async function sendReceipt(orderId: string) {
   await emailProvider().send({
     to: u.user.email,
     subject: `Babna · Paiement confirmé ${o.reference} / تم تأكيد الدفع`,
-    text: `Votre paiement ${o.reference} (${tnd} TND, ${o.plan_key}) est confirmé. Votre invitation est en ligne : ${site}/${slug}\n\nتم تأكيد دفعتكم ${o.reference}. دعوتكم متاحة الآن: ${site}/${slug}`,
-    html: `<p>Votre paiement <b>${o.reference}</b> (${tnd} TND, ${o.plan_key}) est confirmé. Votre invitation est en ligne : <a href="${site}/${slug}">${site}/${slug}</a></p><p>Votre carte imprimable est dans votre espace.</p><hr><p dir="rtl">تم تأكيد دفعتكم <b>${o.reference}</b>. دعوتكم متاحة الآن: <a href="${site}/${slug}">${site}/${slug}</a></p>`,
+    text: `Votre paiement ${o.reference} (${tnd} TND) est confirmé. Votre invitation est en ligne : ${site}/${slug}\n\nتم تأكيد دفعتكم ${o.reference}. دعوتكم متاحة الآن: ${site}/${slug}`,
+    html: `<p>Votre paiement <b>${o.reference}</b> (${tnd} TND) est confirmé. Votre invitation est en ligne : <a href="${site}/${slug}">${site}/${slug}</a></p><p>Votre carte imprimable est dans votre espace.</p><hr><p dir="rtl">تم تأكيد دفعتكم <b>${o.reference}</b>. دعوتكم متاحة الآن: <a href="${site}/${slug}">${site}/${slug}</a></p>`,
   });
 }

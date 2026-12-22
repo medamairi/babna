@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { listMyOrders } from "@/lib/actions/orders";
 import { formatDate, isLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
+import { orderItems } from "@/lib/payments/order-items";
 import { formatTnd } from "@/lib/payments/order-state";
 import { StatusPill } from "@/components/checkout/StatusPill";
 
@@ -18,8 +19,7 @@ export default async function MyOrders({ params }: PageProps<"/[locale]/compte/c
         <li key={o.id} className="flex flex-wrap items-center gap-x-6 gap-y-1 p-4">
           <span dir="ltr" className="font-mono text-sm">{o.reference}</span>
           <span className="min-w-0 flex-1 truncate">
-            {o.invitation.title || t.account.untitled} · {t.pricing.plans[o.planKey]}
-            {o.kind === "upgrade" && ` (${t.orders.kind.upgrade})`}
+            {o.invitation.title || t.account.untitled} · {orderItems(o, t.pricing).map((i) => i.name).join(" + ")}
           </span>
           <span className="text-sm text-nuit/60">{formatDate(new Date(o.createdAt), locale, { dateStyle: "medium" })}</span>
           <span className="font-medium">{formatTnd(o.amount, locale)}</span>

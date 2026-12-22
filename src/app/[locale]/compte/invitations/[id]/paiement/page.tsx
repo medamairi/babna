@@ -2,9 +2,11 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { CheckoutForm } from "@/components/checkout/CheckoutForm";
 import { getMyInvitationMeta } from "@/lib/actions/invitations";
-import { launchOfferRemaining } from "@/lib/actions/orders";
+import { addonsOnSale } from "@/lib/actions/orders";
 import { isLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
+import { slugify } from "@/lib/slug";
+import { siteUrl } from "@/lib/site/url";
 
 export default async function CheckoutPage({ params }: PageProps<"/[locale]/compte/invitations/[id]/paiement">) {
   const { locale, id } = await params;
@@ -16,13 +18,14 @@ export default async function CheckoutPage({ params }: PageProps<"/[locale]/comp
   }
   const inv = res.data;
   if (inv.openOrder?.status === "awaiting_confirmation") redirect(`/${locale}/compte/commandes/${inv.openOrder.reference}`);
-  const [t, remaining] = await Promise.all([getDictionary(locale), launchOfferRemaining()]);
-  const upgrading = inv.status === "live";
+  const [t, onSale] = await Promise.all([getDictionary(locale), addonsOnSale()]);
+  const live = inv.status === "live";
+  const addons = onSale.filter((k) => !inv.addons.includes(k));
   return (
     <div>
-      <h2 className="font-display text-2xl font-semibold">{upgrading ? t.checkout.upgradeTitle : t.checkout.title}</h2>
+      <h2 className="font-display text-2xl font-semibold">{live ? t.checkout.optionsTitle : t.checkout.title}</h2>
       <p className="mt-1 text-nuit/70">
-        {upgrading ? t.checkout.upgradeText : `${t.checkout.for} « ${inv.title || t.account.untitled} »`}
+        {live && addons.length === 0 ? t.checkout.noOptions : `${t.checkout.for} « ${inv.title || t.account.untitled} »`}
       </p>
       {inv.openOrder && (
         <Link
@@ -33,14 +36,18 @@ export default async function CheckoutPage({ params }: PageProps<"/[locale]/comp
         </Link>
       )}
       <div className="mt-8">
-        <CheckoutForm
-          locale={locale}
-          invitationId={inv.id}
-          currentPlan={upgrading ? inv.planKey : null}
-          launchRemaining={remaining}
-          t={t.checkout}
-          tPricing={t.pricing}
-        />
+        {(!live || addons.length > 0) && (
+          <CheckoutForm
+            locale={locale}
+            invitationId={inv.id}
+            live={live}
+            addons={addons}
+            suggestedSlug={slugify(inv.title)}
+            host={siteUrl().replace(/^https?:\/\//, "")}
+            t={t.checkout}
+            tPricing={t.pricing}
+          />
+        )}
       </div>
     </div>
   );

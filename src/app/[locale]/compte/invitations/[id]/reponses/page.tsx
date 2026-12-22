@@ -5,9 +5,7 @@ import { getMyInvitationMeta } from "@/lib/actions/invitations";
 import { listRsvps } from "@/lib/actions/rsvp";
 import { formatDate, formatNumber, isLocale, pickText } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
-import { getPlan } from "@/lib/payments/plans";
 import { rsvpTotals } from "@/lib/rsvp";
-import { fill } from "@/lib/site/url";
 
 /** Host's RSVP dashboard (F-GST-02): totals, totals per ceremony, every reply, export. */
 export default async function RsvpPage({ params }: PageProps<"/[locale]/compte/invitations/[id]/reponses">) {
@@ -27,8 +25,6 @@ export default async function RsvpPage({ params }: PageProps<"/[locale]/compte/i
     rows,
     ceremonies.map((c) => c.id),
   );
-  const plan = getPlan(inv.planKey ?? "essentiel");
-  const canExport = inv.planKey === "premium" || inv.planKey === "prestige";
   const live = inv.status === "live";
   const n = (v: number) => formatNumber(v, locale);
   const notice =
@@ -60,7 +56,7 @@ export default async function RsvpPage({ params }: PageProps<"/[locale]/compte/i
           <p className="text-sm text-nuit/60">{t.people}</p>
           <p className="mt-1 font-display text-5xl font-semibold text-bleu">{n(totals.people)}</p>
           <p className="mt-1 text-xs text-nuit/55">
-            {plan?.guests ? fill(t.capacity, { n: n(plan.guests) }) : t.unlimited}
+            {t.unlimited}
           </p>
         </div>
         {(
@@ -95,18 +91,9 @@ export default async function RsvpPage({ params }: PageProps<"/[locale]/compte/i
       )}
 
       <div className="mt-8 flex flex-wrap items-center gap-3">
-        {canExport ? (
-          <a href={`/${locale}/compte/invitations/${id}/reponses/export`} className="btn btn-primary" download>
-            {t.export}
-          </a>
-        ) : (
-          <p className="text-sm text-nuit/70">
-            {t.exportLocked}{" "}
-            <Link href={`/${locale}/compte/invitations/${id}/paiement`} className="font-medium text-bleu">
-              {t.upgrade}
-            </Link>
-          </p>
-        )}
+        <a href={`/${locale}/compte/invitations/${id}/reponses/export`} className="btn btn-primary" download>
+          {t.export}
+        </a>
         {live && (
           <a href={`/${inv.slug}`} target="_blank" rel="noopener" className="btn btn-quiet">
             {t.openLive}

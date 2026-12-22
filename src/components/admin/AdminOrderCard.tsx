@@ -15,7 +15,7 @@ interface Props {
   order: AdminOrder;
   locale: Locale;
   liveUrl: string;
-  planName: string;
+  items: { key: string; name: string; detail?: string }[];
   t: Dictionary["admin"];
   tOrders: Dictionary["orders"];
 }
@@ -27,9 +27,10 @@ function whatsappText(o: AdminOrder, liveUrl: string, t: Dictionary["admin"]["ch
   return fill(t.waOtherText, { ref: o.reference });
 }
 
-export function AdminOrderCard({ order: o, locale, liveUrl, planName, t, tOrders }: Props) {
+export function AdminOrderCard({ order: o, locale, liveUrl, items, t, tOrders }: Props) {
   const router = useRouter();
   const [note, setNote] = useState("");
+  const [slug, setSlug] = useState(o.requestedSlug ?? "");
   const [reply, setReply] = useState("");
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
@@ -56,7 +57,7 @@ export function AdminOrderCard({ order: o, locale, liveUrl, planName, t, tOrders
   function act(kind: "confirm" | "reject") {
     setMsg(null);
     start(async () => {
-      const r = kind === "confirm" ? await confirmOrder({ orderId: o.id, note }) : await rejectOrder({ orderId: o.id, note });
+      const r = kind === "confirm" ? await confirmOrder({ orderId: o.id, note, slug: slug && slug !== o.requestedSlug ? slug : undefined }) : await rejectOrder({ orderId: o.id, note });
       if (r.ok) {
         setMsg({ ok: true, text: kind === "confirm" ? t.confirmed : t.rejectedDone });
         router.refresh();
@@ -87,7 +88,7 @@ export function AdminOrderCard({ order: o, locale, liveUrl, planName, t, tOrders
           <StatusPill status={o.status} label={tOrders.status[o.status]} />
           <span className="text-lg font-semibold">{formatTnd(o.amount, locale)}</span>
           <span className="text-sm text-nuit/60">
-            {planName}
+            {items.map((i) => i.name).join(" + ")}
             {o.kind === "upgrade" && ` · ${tOrders.kind.upgrade}`}
           </span>
           {late && <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-medium text-amber-900">{t.late}</span>}
@@ -124,8 +125,26 @@ export function AdminOrderCard({ order: o, locale, liveUrl, planName, t, tOrders
           )}
         </dl>
         {o.adminNote && <p className="text-sm text-nuit/70">“{o.adminNote}”</p>}
+        {o.requestedSlug && !decidable && (
+          <p className="text-sm">
+            <span className="text-nuit/60">{t.requestedLink} : </span>
+            <span dir="ltr" className="font-mono">{o.requestedSlug}</span>
+          </p>
+        )}
         {decidable && (
           <div className="flex flex-wrap items-end gap-3">
+            {o.requestedSlug && (
+              <label className="w-full text-sm">
+                <span className="text-nuit/60">{t.requestedLinkHint}</span>
+                <input
+                  value={slug}
+                  onChange={(e) => setSlug(e.target.value.toLowerCase())}
+                  maxLength={48}
+                  dir="ltr"
+                  className="mt-1 block w-full rounded-xl border border-nuit/15 px-3 py-2 font-mono"
+                />
+              </label>
+            )}
             <label className="min-w-56 flex-1 text-sm">
               <span className="text-nuit/60">{t.note}</span>
               <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} className="mt-1 block w-full rounded-xl border border-nuit/15 px-3 py-2" />

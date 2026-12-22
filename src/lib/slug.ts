@@ -61,7 +61,8 @@ export type SlugCheck = { ok: true } | { ok: false; reason: "format" | "reserved
 
 export function checkSlug(slug: string): SlugCheck {
   if (!SLUG_RE.test(slug) || slug.includes("--")) return { ok: false, reason: "format" };
-  if (RESERVED_SLUGS.has(slug)) return { ok: false, reason: "reserved" };
+  // "demo-…" links are the catalogue demos.
+  if (RESERVED_SLUGS.has(slug) || slug.startsWith("demo-")) return { ok: false, reason: "reserved" };
   return { ok: true };
 }
 
@@ -92,7 +93,7 @@ function cryptoRandom(n: number): number {
   return buf[0] % n;
 }
 
-/** Auto slug for Essentiel and Premium plans: "amira-youssef-7k2". Prestige hosts choose theirs. */
+/** Slug every invitation starts with: "amira-youssef-7k2". The paid option "Lien choisi" replaces it. */
 export function autoSlug(names: string, rand?: (n: number) => number): string {
   const base = slugify(names) || "invitation";
   return `${base}-${randomCode(3, rand)}`;

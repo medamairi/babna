@@ -9,8 +9,8 @@ import { isLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getDemoInvitation } from "@/lib/invitations/demo";
 import { formatTnd } from "@/lib/payments/order-state";
-import { LAUNCH_OFFER, PLANS, getPlan } from "@/lib/payments/plans";
-import { fill, invitationUrl } from "@/lib/site/url";
+import { ADDONS, PLAN } from "@/lib/payments/plans";
+import { invitationUrl } from "@/lib/site/url";
 import { getTemplate } from "@/lib/templates";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/tarifs">): Promise<Metadata> {
@@ -27,8 +27,6 @@ export default async function PricingPage({ params }: PageProps<"/[locale]/tarif
   const tp = t.pricing;
   const demo = getDemoInvitation("demo-lagune")!;
   const template = getTemplate(demo.templateCode)!;
-  // Static page: the offer is shown from configuration; checkout applies the live counter on the server.
-  const offerPrice = getPlan(LAUNCH_OFFER.priceOf)!.price;
 
   return (
     <>
@@ -41,47 +39,36 @@ export default async function PricingPage({ params }: PageProps<"/[locale]/tarif
         <div className="reveal relative mx-auto max-w-6xl px-4 pt-12 pb-6 text-center sm:pt-16">
           <h1 className="font-display text-4xl font-semibold tracking-tight sm:text-6xl">{tp.title}</h1>
           <p className="mx-auto mt-4 max-w-2xl text-lg text-nuit/70">{tp.subtitle}</p>
-          <p className="glass mt-6 inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium">
-            <span aria-hidden className="size-2 rounded-full bg-soleil" />
-            {fill(tp.launch, { n: LAUNCH_OFFER.limit })}
-          </p>
         </div>
       </section>
       <div className="mx-auto max-w-6xl px-4 pb-14">
-        <div className="mt-8 grid items-stretch gap-5 md:grid-cols-3">
-          {PLANS.map((p) => {
-            const offer = p.key === LAUNCH_OFFER.plan;
-            // While the launch offer runs, Prestige costs the same as Premium: highlight the offer, not "most chosen".
-            const popular = LAUNCH_OFFER.limit > 0 ? offer : p.key === "premium";
-            return (
-              <section
-                key={p.key}
-                className={`relative flex flex-col rounded-[2rem] p-7 sm:p-8 ${popular ? "bg-nuit text-white shadow-[0_30px_60px_rgb(14_27_51/0.25)] md:-my-3" : "card-soft"}`}
-              >
-                {popular && (
-                  <span className="absolute -top-3 start-7 rounded-full bg-lagune px-3 py-1 text-xs font-semibold text-white">
-                    {offer ? tp.offerBadge : tp.popular}
-                  </span>
-                )}
-                <h2 className="font-display text-2xl font-semibold">{tp.plans[p.key]}</h2>
-                <p className="mt-4 flex items-baseline gap-2">
-                  <span className="font-display text-5xl font-semibold tracking-tight">
-                    {formatTnd(offer ? offerPrice : p.price, locale)}
-                  </span>
-                  {offer && <s className={popular ? "text-white/50" : "text-nuit/45"}>{formatTnd(p.price, locale)}</s>}
-                </p>
-                <p className={`text-sm ${popular ? "text-white/65" : "text-nuit/60"}`}>{tp.perInvitation}</p>
-                <PlanFeatures plan={p} t={tp} className={`mt-6 flex-1 text-sm`} />
-                <Link
-                  href={`/${locale}/modeles`}
-                  className={`btn mt-8 ${popular ? "bg-white text-nuit hover:bg-ecume" : "btn-quiet"}`}
-                >
-                  {tp.choose}
-                </Link>
-              </section>
-            );
-          })}
-        </div>
+        <section className="card-soft mx-auto mt-8 grid max-w-4xl gap-8 rounded-[2rem] p-7 sm:p-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
+          <div className="flex flex-col">
+            <h2 className="font-display text-2xl font-semibold">{tp.planName}</h2>
+            <p className="mt-4 font-display text-6xl font-semibold tracking-tight">{formatTnd(PLAN.price, locale)}</p>
+            <p className="mt-1 text-sm text-nuit/60">{tp.perInvitation}</p>
+            <Link href={`/${locale}/modeles`} className="btn btn-primary mt-8 md:mt-auto">
+              {tp.choose}
+            </Link>
+          </div>
+          <PlanFeatures t={tp} />
+        </section>
+
+        <section className="mx-auto mt-14 max-w-4xl">
+          <h2 className="font-display text-2xl font-semibold">{tp.addonsTitle}</h2>
+          <p className="mt-2 text-nuit/70">{tp.addonsText}</p>
+          <ul className="mt-5 space-y-3">
+            {ADDONS.map((a) => (
+              <li key={a.key} className="card-soft flex items-start justify-between gap-6 p-5 sm:p-6">
+                <div>
+                  <h3 className="font-medium">{tp.addons[a.key].name}</h3>
+                  <p className="mt-1 text-sm text-nuit/70">{tp.addons[a.key].text}</p>
+                </div>
+                <p className="shrink-0 font-display text-xl font-semibold">+{formatTnd(a.price, locale)}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
 
         <section
           className={`card-soft mt-20 grid items-center gap-10 p-6 sm:p-10 md:grid-cols-[minmax(0,340px)_1fr] ${templateFontVars}`}

@@ -95,8 +95,7 @@ export function SignatureView({
   const nameB = couple ? pickText(couple.partnerB, locale) : "";
   const title = invitationTitle(c, locale);
   const conf = c.eventType === "conference" ? c : undefined;
-  // Personal per-guest links are a Prestige extra (business study v3).
-  const guest = invitation.plan === "prestige" ? guestName : undefined;
+  const guest = guestName;
   const age = c.eventType === "birthday" ? c.age : undefined;
   // One small ceremony of the wedding week (henna, hammam, outiya) names itself on the cover.
   const only = c.ceremonies.length === 1 ? c.ceremonies[0].kind : undefined;
@@ -946,11 +945,6 @@ export function SignatureView({
               )}
             </p>
             {!preview && sg.gate !== "none" && <ReplayOpening label={L.replay} />}
-            {invitation.plan !== "prestige" && (
-              <a href={`/${locale}`} className={s.made}>
-                {t.madeWith}
-              </a>
-            )}
             <Flora pieces={sg.flora.closing} />
           </footer>
         </StoryMotion>
