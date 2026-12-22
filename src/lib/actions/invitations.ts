@@ -10,6 +10,7 @@ import { autoSlug } from "@/lib/slug";
 import { getSupabase } from "@/lib/supabase/server";
 import { DEFAULT_TEMPLATE_CODE, getTemplate } from "@/lib/templates";
 import type { EditorDraft } from "@/lib/invitations/draft";
+import { VIDEO_ADDON } from "@/lib/video/opening-video";
 import { fail, ok, type ActionResult } from "./result";
 
 export interface InvitationSummary {
@@ -19,6 +20,8 @@ export interface InvitationSummary {
   templateCode: string;
   title: string;
   updatedAt: string;
+  /** The paid film of the opening. */
+  hasVideo: boolean;
 }
 
 const MAX_DRAFT_BYTES = 200_000;
@@ -111,7 +114,7 @@ export async function listMyInvitations(): Promise<ActionResult<InvitationSummar
   if (!a.ok) return a.error;
   const { data, error } = await a.supabase
     .from("invitations")
-    .select("id, slug, status, template_code, content_draft, updated_at")
+    .select("id, slug, status, template_code, content_draft, updated_at, addon_keys")
     .order("updated_at", { ascending: false });
   if (error) return fail("server", error.message);
   return ok(
@@ -122,6 +125,7 @@ export async function listMyInvitations(): Promise<ActionResult<InvitationSummar
       templateCode: (r.template_code as string) ?? DEFAULT_TEMPLATE_CODE,
       title: titleOf(r.content_draft as InvitationContent),
       updatedAt: r.updated_at as string,
+      hasVideo: ((r.addon_keys as string[] | null) ?? []).includes(VIDEO_ADDON),
     })),
   );
 }

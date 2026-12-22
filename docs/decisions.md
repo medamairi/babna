@@ -122,3 +122,13 @@ Mohamed asked for "very HQ" images and 3D, then approved the cinematic entrance 
 - A live invitation can buy options later: an order of kind `upgrade` that holds only options.
 - Chosen link: an order holds its link while its payment is checked, or 7 days when unpaid; the link is checked again at confirmation, where the admin can type another one agreed with the customer. If the invitation was already live, the former link goes to `slug_aliases` and redirects, so messages and printed QR codes keep working.
 - `supabase/migrations/20261222000000_one_price.sql` is safe to run twice.
+
+## Film of the opening, paid option (2026-12-22)
+
+- Mohamed: "Version vidéo de l'ouverture", an MP4 for WhatsApp and Instagram status, sold as an option (addon `opening_video`, 15 DT). No music from us: the film has a silent sound track and the customer adds a song when posting it.
+- A GitHub Actions job films the live invitation (`.github/workflows/opening-video.yml`, `scripts/film/`). Cloudflare's free plan cannot run a browser that long and phones cannot record a web page into a file. A film takes about 3 of the 2,000 free minutes a month of the private repository.
+- The page's clock is moved by hand, one image at a time (`scripts/film/clock.js`): timers, CSS animations and template films all follow it, so the film is smooth at 30 images a second on a slow machine. New openings need nothing special as long as they use CSS, timers, `requestAnimationFrame` or `<video>`. Check a template quickly with `STILLS=1 node scripts/film/record.mjs <url> <folder>`.
+- The film shows the closed opening, the opening, the first screen, then scrolls to the names, the date and the place (and scratches the gold foil when there is one). Buttons and hints are hidden. The invitation's address is not shown, because a story can be seen by people who are not invited.
+- Flow: the customer presses "Créer ma vidéo" (`/compte/invitations/[id]/video`), `request_opening_video` checks that the option is paid, the site starts the job, the job calls `/api/opening-video` with a key valid for that film only and uploads to the private bucket `opening-videos`. The customer gets an e-mail. Nothing to do for Babna.
+- Limits: one film at a time, 10 per invitation, 6 requests a day. Only the last film is kept, 30 days (Supabase's free storage is 1 GB).
+- Secret: `GITHUB_VIDEO_TOKEN` on each Worker (docs/production.md). Without it the page says that the option is not available yet.

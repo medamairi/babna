@@ -328,6 +328,7 @@
       "passwordError": "Le mot de passe doit faire au moins 8 caractères."
     },
     "pay": "Payer et publier",
+    "video": "Vidéo",
     "card": "Carte imprimable",
     "openLive": "Ouvrir le lien",
     "seeOrder": "Suivre le paiement",
@@ -547,6 +548,33 @@
     "watermark": "EXEMPLE",
     "notLive": "Votre carte sera prête dès la confirmation du paiement.",
     "draftWatermark": "BROUILLON"
+  },
+  "video": {
+    "title": "Vidéo de l'ouverture",
+    "subtitle": "Votre invitation qui s'ouvre, en vidéo verticale pour votre statut WhatsApp ou votre story Instagram. La vidéo est sans musique : ajoutez votre chanson au moment de publier.",
+    "language": "Langue de la vidéo",
+    "languages": {
+      "fr": "Français",
+      "ar": "Arabe"
+    },
+    "make": "Créer ma vidéo",
+    "again": "Refaire la vidéo",
+    "working": "Votre vidéo est en préparation. Comptez environ 5 minutes. Vous pouvez quitter cette page, nous vous écrivons par e-mail quand elle est prête.",
+    "failed": "La vidéo n'a pas pu être créée. Réessayez.",
+    "outdated": "Vous avez modifié votre invitation depuis cette vidéo. Refaites la vidéo pour la mettre à jour.",
+    "download": "Télécharger la vidéo",
+    "share": "Partager la vidéo",
+    "keep": "La vidéo reste disponible {n} jours. Téléchargez-la sur votre téléphone.",
+    "notLive": "Vous pourrez créer votre vidéo dès que votre invitation est en ligne.",
+    "off": "La création de vidéos n'est pas encore activée sur ce site.",
+    "errors": {
+      "in_progress": "Une vidéo est déjà en préparation.",
+      "rate_limited": "Vous avez atteint la limite de vidéos. Écrivez-nous et nous vous aidons.",
+      "not_live": "Votre invitation n'est pas encore en ligne.",
+      "not_paid": "Cette option n'est pas encore payée.",
+      "unauthenticated": "Connectez-vous pour continuer.",
+      "server": "Une erreur est survenue. Réessayez."
+    }
   },
   "pricing": {
     "title": "Tarifs",

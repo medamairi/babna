@@ -27,7 +27,11 @@ export type ActionError =
   | "plan_limit"
   // Guest RSVP
   | "rate_limited"
-  | "verification";
+  | "full"
+  | "verification"
+  // Opening video
+  | "not_paid"
+  | "in_progress";
 export type ActionResult<T = undefined> = { ok: true; data: T } | { ok: false; error: ActionError; message?: string };
 
 export const ok = <T>(data: T): ActionResult<T> => ({ ok: true, data });
