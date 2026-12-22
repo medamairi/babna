@@ -103,3 +103,13 @@ Mohamed asked for "very HQ" images and 3D, then approved the cinematic entrance 
 
 - Mohamed: no D17, Flouci later (his Flouci account is not set up yet). Checkout, the order page and the order chat list only the methods whose number is set in the Worker env (`PAYMENT_RIB`, `PAYMENT_FLOUCI_NUMBER`, `PAYMENT_D17_NUMBER`); with none set, the chat falls back to bank transfer, never to a method without a number. With a single method, the chat does not ask "Payé avec".
 - The fixed texts (home page, pricing page) now say "virement bancaire". When Flouci arrives: set `PAYMENT_FLOUCI_NUMBER` and add Flouci back to those texts (`fr.json`/`ar.json`: `payText` and the two home-page "Paiement" lines).
+
+## Classic sign-up with password (2026-12-21)
+
+- Mohamed asked for a simple sign-up form: prénom, nom, e-mail, téléphone, mot de passe, reachable from "Mon espace" and from the editor when the host saves the draft to order (`/connexion?mode=inscription`). Sign-in offers the password or a one-time code sent by e-mail each time.
+- `signUpWithPassword` creates the user with the service key (`auth.admin.createUser`, `email_confirm: true`): no confirmation e-mail, so sign-up works before custom SMTP exists and the host can order straight away. The profile row (from the `handle_new_user` trigger) then gets the full name, phone and language. Without the service key it falls back to `auth.signUp`. No migration needed.
+- The browser then signs in with `signInWithPassword`, so Supabase's per-IP sign-in limits count the visitor's IP, not the Worker's.
+- Trade-off: addresses are not verified at sign-up. A honeypot field stops simple bots. If fake accounts appear, turn on Supabase "Confirm email" once SMTP is set up and drop `email_confirm: true`.
+- Forgotten password: one-time e-mail code, then "Mot de passe" in the profile (`changePassword`). E-mail codes reach real customers only once custom SMTP is set up (the default mailer only sends to the Supabase team).
+- Personal data (Mohamed, 2026-12-21): sign-up needs a ticked "J'accepte la politique de confidentialité"; `user_metadata.privacy_accepted_at` and `privacy_version` keep the proof (bump `PRIVACY_VERSION` in `auth.ts` when the policy changes). The policy is `/[locale]/confidentialite` (text in the dictionaries under `privacy`), linked from the footer, the sign-up form and under the RSVP button. It follows Tunisian law 2004-63 (INPDP) and is GDPR-compatible.
+- The policy promises deletion of guest answers 12 months after the event and of payment proofs 12 months after the order (spec section 2). That automatic clean-up is not built yet: it must exist before launch.

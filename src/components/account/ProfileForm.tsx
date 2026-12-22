@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { changePassword } from "@/lib/actions/auth";
 import { deleteAccount, exportMyData, updateProfile } from "@/lib/actions/profile";
 import type { Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
@@ -18,12 +19,21 @@ export function ProfileForm({ locale, email, initial, t }: Props) {
   const [values, setValues] = useState(initial);
   const [status, setStatus] = useState<"" | "saved" | "error">("");
   const [confirm, setConfirm] = useState("");
+  const [password, setPassword] = useState("");
+  const [passwordStatus, setPasswordStatus] = useState<"" | "saved" | "error">("");
   const [pending, start] = useTransition();
 
   const save = () =>
     start(async () => {
       const res = await updateProfile(values);
       setStatus(res.ok ? "saved" : "error");
+    });
+
+  const savePassword = () =>
+    start(async () => {
+      const res = await changePassword(password);
+      setPasswordStatus(res.ok ? "saved" : "error");
+      if (res.ok) setPassword("");
     });
 
   const download = () =>
@@ -79,6 +89,35 @@ export function ProfileForm({ locale, email, initial, t }: Props) {
           {status === "saved" && (
             <span role="status" className="text-sm text-nuit/70">
               {t.saved}
+            </span>
+          )}
+        </div>
+      </form>
+
+      <form action={savePassword} id="mot-de-passe" className="scroll-mt-28 space-y-3">
+        <h2 className="font-medium">{t.passwordTitle}</h2>
+        <p className="text-sm text-nuit/70">{t.passwordLead}</p>
+        <label className="block text-sm font-medium">
+          {t.newPassword}
+          <input
+            type="password"
+            dir="ltr"
+            required
+            minLength={8}
+            maxLength={72}
+            autoComplete="new-password"
+            className={input}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+        </label>
+        <div className="flex items-center gap-4">
+          <button disabled={pending} className="btn btn-quiet disabled:opacity-60">
+            {t.passwordSave}
+          </button>
+          {passwordStatus && (
+            <span role="status" className={`text-sm ${passwordStatus === "saved" ? "text-nuit/70" : "text-red-700"}`}>
+              {passwordStatus === "saved" ? t.passwordSaved : t.passwordError}
             </span>
           )}
         </div>

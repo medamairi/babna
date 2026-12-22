@@ -38,7 +38,13 @@ export default async function SignInPage({ params, searchParams }: PageProps<"/[
             </p>
           )}
           {isSupabaseConfigured() ? (
-            <SignInForm locale={locale} next={next} t={t.auth} google={google} />
+            <SignInForm
+              locale={locale}
+              next={next}
+              t={t.auth}
+              google={google}
+              initialMode={sp.mode === "inscription" ? "signup" : "signin"}
+            />
           ) : (
             <p className="mt-8 rounded-2xl bg-ecume p-4 text-sm">{t.auth.notConfigured}</p>
           )}

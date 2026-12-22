@@ -29,6 +29,7 @@ A host picks a template, fills in a form adapted to the event type, sees a water
 | Song | Upload, link, or a "free library" | **Host's own song only**: upload (MP3/M4A, max 8 MB) or YouTube/SoundCloud link, with a start time. No library. | We produce no audio and host no catalogue (rights). |
 | Invitation URL | `/i/[slug]` (dev plan) vs `/[slug]` (v2, business study) | **`babna.tn/<slug>`** for invitations, `babna.tn/<slug>/g/<code>` for personal guest links. Site pages live under `/fr/…` and `/ar/…`, and slugs are checked against a reserved-word list. | Short, shareable link as promised to customers, with no clash with site pages. |
 | Custom slug | Any plan (v1) vs Prestige (v2) | **Auto slug on Essentiel and Premium** (for example `amira-youssef-7k2`), **chosen slug on Prestige**. | Upsell from the business study. |
+| Sign-up and sign-in | Passwordless email code / magic link only (v3) | **Classic account: prénom, nom, e-mail, téléphone, mot de passe**, created from "Mon espace" or when the host saves the draft to order. **Sign-in by password or by a one-time e-mail code**, the host chooses. Forgotten password = e-mail code, then a new password in the profile. | Mohamed, 2026-12-21: simple and familiar; the phone is needed for WhatsApp follow-up. |
 | Draft before account | Account required (v2) vs start without account (v1) | **Start without an account** (saved in the browser); sign in to save to the cloud or get the draft link. | More drafts, more sales. |
 | Draft link limits | Not set (v2) vs 30 days / 25 viewers (v1) | **Draft link: watermark "Brouillon / مسودة", `noindex`, expires 30 days after last edit, max 25 unique viewers.** | Draft must not replace the paid link. |
 | MVP event types | 4 types (v1) vs 3 (v2) | **Wedding (multi-ceremony), engagement, birthday.** Corporate and conference after MVP. | Weddings are the core market. |
@@ -76,7 +77,7 @@ Priority: **M** = MVP (launch), **V2** = before summer 2027, **V3** = later.
 ### 4.2 Accounts and customer space
 | ID | Requirement | P |
 |---|---|---|
-| F-ACC-01 | Sign up / sign in by email one-time code or magic link, and Google | M |
+| F-ACC-01 | Sign up with first name, last name, email, phone and password (from the menu or when ordering); sign in with email + password or with a one-time email code; Google later | M |
 | F-ACC-02 | Phone sign-in by SMS or WhatsApp code | V2 |
 | F-ACC-03 | Profile: name, phone, interface language, invoicing details | M |
 | F-ACC-04 | Customer space: My invitations (drafts, live, past), Favourites, Orders and receipts, Profile | M |
@@ -182,7 +183,7 @@ Launch offer: first 100 customers get Prestige at the Premium price.
 | NF-04 | Scalability | 2,000 guests opening one invitation within an hour; 50 events on the same weekend; 50,000 page views a day on free tiers |
 | NF-05 | Real-time | Published edits visible within 10 s (poll of cached version endpoint) |
 | NF-06 | Security | RLS on every table; HTTPS; HttpOnly secure cookies; unguessable draft tokens and guest codes; signed, time-limited upload URLs with server-side type and size checks; Turnstile and rate limits on RSVP, sign-up and checkout; admin 2FA; secrets never in the repo or browser; Dependabot; OWASP Top 10 review before launch |
-| NF-07 | Privacy | Tunisian law 2004-63 (INPDP declaration before scale), GDPR-ready (EU database region from day one); host is controller of the guest list, we are processor; minimal data, guests need no account; guest data deleted 12 months after the event |
+| NF-07 | Privacy | Privacy policy page `/confidentialite` (FR/AR) linked from footer, sign-up and RSVP; consent checkbox at sign-up with timestamp; Tunisian law 2004-63 (INPDP declaration before scale), GDPR-ready (EU database region from day one); host is controller of the guest list, we are processor; minimal data, guests need no account; guest data deleted 12 months after the event |
 | NF-08 | Languages | FR and AR at launch, EN later; all text in message files; CSS logical properties only; mixed Arabic/Latin text handled; Western digits (0123456789) everywhere, Arabic pages included (no Eastern Arabic digits); TND with 3 decimals; time zone per ceremony |
 | NF-09 | Accessibility | WCAG 2.1 AA for site, editor and the invitation's information layer; song never autoplays, visible play/pause |
 | NF-10 | Compatibility | Last 2 versions of Chrome, Safari, Samsung Internet, Firefox; WhatsApp, Facebook and Instagram in-app browsers; Android 9+, iOS 15+ |
@@ -295,7 +296,7 @@ Template fonts: Instrument Serif or Outfit (Latin) with Alexandria, Readex Pro o
 | Language | TypeScript (strict) | Free |
 | Framework | Next.js (App Router, React 19) | Free |
 | Hosting | Cloudflare Workers via OpenNext; Cloudflare CDN, DNS, Turnstile, Web Analytics | Free tier (commercial use allowed). Vercel Hobby is excluded (non-commercial only) |
-| Database / auth | Supabase Postgres in an EU region, Supabase Auth (email code, magic link, Google) | Free, then $25/month before summer 2027 |
+| Database / auth | Supabase Postgres in an EU region, Supabase Auth (email + password, email code, Google) | Free, then $25/month before summer 2027 |
 | Storage | Cloudflare R2 (S3 API). Fallback: Supabase Storage if a card cannot be added | Free up to 10 GB |
 | Styling | Tailwind CSS (logical properties), Radix primitives / shadcn-style components | Free |
 | Design system | UI UX Pro Max skill, committed into the repo under `.claude/skills` | Free |

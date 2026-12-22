@@ -266,6 +266,17 @@ export function RsvpForm({ slug, locale, t, ceremonies, whatsappHref, preview = 
             >
               {sending ? t.rsvpSending : t.rsvpSend}
             </button>
+            <p className="mt-3 text-xs opacity-60">
+              {t.rsvpPrivacy}{" "}
+              <a
+                href={`/${locale}/confidentialite`}
+                target="_blank"
+                rel="noopener"
+                className="underline underline-offset-2"
+              >
+                {t.rsvpPrivacyLink}
+              </a>
+            </p>
           </form>
         </>
       )}
