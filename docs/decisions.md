@@ -122,3 +122,4 @@ Mohamed asked for "very HQ" images and 3D, then approved the cinematic entrance 
 - A live invitation can buy options later: an order of kind `upgrade` that holds only options.
 - Chosen link: an order holds its link while its payment is checked, or 7 days when unpaid; the link is checked again at confirmation, where the admin can type another one agreed with the customer. If the invitation was already live, the former link goes to `slug_aliases` and redirects, so messages and printed QR codes keep working.
 - `supabase/migrations/20261222000000_one_price.sql` is safe to run twice.
+- The Worker is minified by Wrangler (`"minify": true`): the bundle had reached 2,805 KiB gzip, over our 2,800 KiB CI guard (free limit 3 MiB); minified it is 2,475 KiB.
