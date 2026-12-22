@@ -4,6 +4,7 @@ import { invitationTitle, type Ceremony, type VerseChoice } from "@/lib/content/
 import { dirFor, formatDate, formatNumber, pickText, type Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { PublishedInvitation } from "@/lib/invitations/demo";
+import { couplePhoto, galleryPhotos } from "@/lib/invitations/photos";
 import { monogramOf } from "@/lib/openings";
 import { paletteVars, type FloraPiece, type SignatureStyle, type TemplateDefinition } from "@/lib/templates";
 import { BISMILLAH, VERSES, verseReference } from "@/lib/verses";
@@ -145,7 +146,9 @@ export function SignatureView({
   // Photographic templates (Dec 13 2026): the names and the date are printed on the object's card.
   const real = sg.real;
   const obj = real?.object;
-  const print = c.gallery[0] ?? real?.photo;
+  const print = (real ? couplePhoto(c.gallery) : undefined) ?? real?.photo;
+  // The host's other photos (all of them when the template has no photo spot), in the gallery section.
+  const moments = c.sections.gallery ? galleryPhotos(c.gallery, Boolean(real)) : [];
   const framed = sg.gate === "frame";
   const objectPlaque =
     framed && dp ? (
@@ -854,6 +857,22 @@ export function SignatureView({
                   {L.register}
                 </a>
               </div>
+            </section>
+          )}
+
+          {/* 4c. The host's photos, as small prints */}
+          {moments.length > 0 && (
+            <section data-rv className={`${s.section} ${s.moments}`}>
+              <p className={s.eyebrow}>{L.momentsEyebrow}</p>
+              <h2 className={s.title}>{L.moments}</h2>
+              <ul className={s.momentsGrid} data-count={moments.length}>
+                {moments.map((url) => (
+                  <li key={url} className={s.momentPrint}>
+                    {/* eslint-disable-next-line @next/next/no-img-element -- the host's own photo */}
+                    <img src={url} alt="" loading="lazy" decoding="async" />
+                  </li>
+                ))}
+              </ul>
             </section>
           )}
 
