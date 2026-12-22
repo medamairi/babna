@@ -22,7 +22,7 @@ jobs:
     outputs:
       codes: ${{ steps.r.outputs.codes }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - id: r
         run: echo "codes=$(jq -c .codes scripts/blender/render-request.json)" >> "$GITHUB_OUTPUT"
 
@@ -35,7 +35,7 @@ jobs:
       matrix:
         code: ${{ fromJson(needs.plan.outputs.codes) }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
@@ -71,7 +71,7 @@ jobs:
     if: always() && needs.render.result != 'cancelled'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.ref }}
       - uses: actions/setup-node@v4

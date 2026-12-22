@@ -25,7 +25,7 @@ jobs:
       films: ${{ steps.p.outputs.films }}
       jobs: ${{ steps.p.outputs.jobs }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - id: p
         run: |
           req=design/signature/_generator/film-requests.json
@@ -42,7 +42,7 @@ jobs:
       matrix:
         include: ${{ fromJson(needs.plan.outputs.jobs) }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
@@ -80,7 +80,7 @@ jobs:
       matrix:
         dest: ${{ fromJson(needs.plan.outputs.films) }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.ref }}
       - uses: actions/download-artifact@v4
