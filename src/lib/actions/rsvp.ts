@@ -4,8 +4,8 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { z } from "zod";
 import type { InvitationContent } from "@/lib/content/schemas";
-import { getPlan } from "@/lib/payments/plans";
-import { rsvpInput, seatsTaken, type RsvpInput, type RsvpRow } from "@/lib/rsvp";
+import { findLiveInvitation } from "@/lib/invitations/live";
+import { rsvpInput, type RsvpInput, type RsvpRow } from "@/lib/rsvp";
 import { checkRsvpEditKey, clientIp, ipHash, rsvpEditKey, turnstileOk } from "@/lib/rsvp-server";
 import { getServiceSupabase, getSupabase } from "@/lib/supabase/server";
 import { fail, ok, type ActionResult } from "./result";
@@ -25,7 +25,7 @@ interface SubmitOptions {
 /**
  * Guest RSVP (F-GST-01). Guests have no account: the reply goes through this server action with
  * the service role, only for a live invitation whose RSVP section is on, after the honeypot,
- * Turnstile (when configured), a rate limit and the plan's guest cap.
+ * Turnstile (when configured) and a rate limit.
  */
 export async function submitRsvp(
   slug: string,
@@ -42,13 +42,8 @@ export async function submitRsvp(
 
   const db = getServiceSupabase();
   if (!db) return fail("not_configured");
-  const { data: inv } = await db
-    .from("invitations")
-    .select("id, plan_key, published_version")
-    .eq("slug", slug)
-    .eq("status", "live")
-    .maybeSingle();
-  if (!inv?.published_version) return fail("not_found");
+  const inv = await findLiveInvitation(db, slug);
+  if (!inv) return fail("not_found");
   const { data: version } = await db
     .from("invitation_versions")
     .select("content")
@@ -73,7 +68,7 @@ export async function submitRsvp(
   const editing = opts.id && z.uuid().safeParse(opts.id).success ? opts.id : undefined;
   if (editing && !(await checkRsvpEditKey(editing, opts.key ?? ""))) return fail("forbidden");
 
-  const hash = await ipHash(ip, inv.id as string);
+  const hash = await ipHash(ip, inv.id);
   if (!editing && hash) {
     const since = new Date(Date.now() - 3600_000).toISOString();
     const { count } = await db
@@ -83,14 +78,6 @@ export async function submitRsvp(
       .eq("ip_hash", hash)
       .gte("created_at", since);
     if ((count ?? 0) >= NEW_REPLIES_PER_HOUR) return fail("rate_limited");
-  }
-
-  // Guest cap of the plan (Essentiel 200, Premium 600, Prestige unlimited).
-  const cap = getPlan((inv.plan_key as string) ?? "essentiel")?.guests ?? null;
-  if (cap !== null && r.status === "yes") {
-    const { data: rows } = await db.from("rsvps").select("id, status, seats").eq("invitation_id", inv.id);
-    const taken = seatsTaken((rows ?? []) as Pick<RsvpRow, "id" | "status" | "seats">[], editing);
-    if (taken + r.seats > cap) return fail("full");
   }
 
   const row = {

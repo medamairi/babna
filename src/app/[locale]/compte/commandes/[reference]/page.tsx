@@ -7,6 +7,7 @@ import { StatusPill } from "@/components/checkout/StatusPill";
 import { getMyOrder, getMyOrderChat, paymentMethods } from "@/lib/actions/orders";
 import { formatDate, isLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
+import { orderItems } from "@/lib/payments/order-items";
 import { formatTnd } from "@/lib/payments/order-state";
 import { VAT_RATE } from "@/lib/payments/plans";
 import { babnaContact } from "@/lib/site/contact";
@@ -24,6 +25,7 @@ export default async function OrderPage({ params }: PageProps<"/[locale]/compte/
   const [t, methods, chat] = await Promise.all([getDictionary(locale), paymentMethods(), getMyOrderChat(o.id)]);
   const to = t.orders;
   const amount = formatTnd(o.amount, locale);
+  const items = orderItems(o, t.pricing);
   const canPay = o.status === "pending" || o.status === "rejected";
 
   return (
@@ -32,9 +34,18 @@ export default async function OrderPage({ params }: PageProps<"/[locale]/compte/
         <h2 dir="ltr" className="font-mono text-2xl font-semibold">{o.reference}</h2>
         <StatusPill status={o.status} label={to.status[o.status]} />
         <span className="text-nuit/60">
-          {o.invitation.title || t.account.untitled} · {t.pricing.plans[o.planKey]}
+          {o.invitation.title || t.account.untitled} · {items.map((i) => i.name).join(" + ")}
         </span>
       </div>
+
+      {o.requestedSlug && o.status !== "paid" && (
+        <p className="text-sm text-nuit/70">
+          {to.requestedLink}{" "}
+          <span dir="ltr" className="font-medium text-nuit">
+            {invitationUrl(o.requestedSlug).replace(/^https?:\/\//, "")}
+          </span>
+        </p>
+      )}
 
       {o.status === "rejected" && (
         <p role="status" className="rounded-2xl bg-red-50 p-4 text-red-900">
@@ -108,8 +119,11 @@ export default async function OrderPage({ params }: PageProps<"/[locale]/compte/
               <dd className="text-end">{o.paidAt && formatDate(new Date(o.paidAt), locale, { dateStyle: "long" })}</dd>
               <dt>{to.plan}</dt>
               <dd className="text-end">
-                {t.pricing.plans[o.planKey]}
-                {o.kind === "upgrade" && ` (${to.kind.upgrade})`}
+                {items.map((i) => (
+                  <span key={i.key} className="block">
+                    {i.name}
+                  </span>
+                ))}
               </dd>
               <dt>{to.listPrice}</dt>
               <dd className="text-end">{formatTnd(o.listPrice, locale)}</dd>

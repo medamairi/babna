@@ -11,7 +11,7 @@ Tool rule: only 100% free tools and free tiers, plus Claude and Gemini Pro (Gemi
 
 ## 1. Product in one paragraph
 
-A host picks a template, fills in a form adapted to the event type, sees a watermarked draft link, pays (manual payment at launch), and receives a live link that guests open on their phone. Opening it plays a short opening animation chosen from a library (door, envelope and wax seal, veil, folded card, jasmine, wave, scratch-to-reveal date, balloons, grid; the door also in 3D on Prestige) that also starts the host's song. Guests read the details, RSVP, and send a "Mabrouk" message to the host on WhatsApp. Every edit the host makes appears on the same live link within 10 seconds. Every paid link comes with a free printable and shareable invitation card (PDF + image) carrying a QR code to the link.
+A host picks a template, fills in a form adapted to the event type, sees a watermarked draft link, pays (manual payment at launch), and receives a live link that guests open on their phone. Opening it plays a short opening animation chosen from a library (door, envelope and wax seal, veil, folded card, jasmine, wave, scratch-to-reveal date, balloons, grid; the door also in 3D on capable phones) that also starts the host's song. Guests read the details, RSVP, and send a "Mabrouk" message to the host on WhatsApp. Every edit the host makes appears on the same live link within 10 seconds. Every paid link comes with a free printable and shareable invitation card (PDF + image) carrying a QR code to the link.
 
 **Positioning:** "L'invitation qu'on ouvre / الدعوة التي تُفتح". The brand name Babna ("our door") is the opening gesture.
 
@@ -28,7 +28,7 @@ A host picks a template, fills in a form adapted to the event type, sees a water
 | Email | Resend (v1) vs Brevo (v2) | **Resend first, Brevo as backup**, behind one `EmailProvider` interface. | Simpler API; switching is a setting. |
 | Song | Upload, link, or a "free library" | **Host's own song only**: upload (MP3/M4A, max 8 MB) or YouTube/SoundCloud link, with a start time. No library. | We produce no audio and host no catalogue (rights). |
 | Invitation URL | `/i/[slug]` (dev plan) vs `/[slug]` (v2, business study) | **`babna.tn/<slug>`** for invitations, `babna.tn/<slug>/g/<code>` for personal guest links. Site pages live under `/fr/…` and `/ar/…`, and slugs are checked against a reserved-word list. | Short, shareable link as promised to customers, with no clash with site pages. |
-| Custom slug | Any plan (v1) vs Prestige (v2) | **Auto slug on Essentiel and Premium** (for example `amira-youssef-7k2`), **chosen slug on Prestige**. | Upsell from the business study. |
+| Custom slug | Any plan (v1) vs Prestige (v2) | **Auto slug by default** (for example `amira-youssef-7k2`); the **chosen slug `babna.tn/<names>` is a paid option, 10 TND**, bought with the invitation or later. The former link then redirects to the new one. | Mohamed, 2026-12-22. |
 | Sign-up and sign-in | Passwordless email code / magic link only (v3) | **Classic account: prénom, nom, e-mail, téléphone, mot de passe**, created from "Mon espace" or when the host saves the draft to order. **Sign-in by password or by a one-time e-mail code**, the host chooses. Forgotten password = e-mail code, then a new password in the profile. | Mohamed, 2026-12-21: simple and familiar; the phone is needed for WhatsApp follow-up. |
 | Draft before account | Account required (v2) vs start without account (v1) | **Start without an account** (saved in the browser); sign in to save to the cloud or get the draft link. | More drafts, more sales. |
 | Draft link limits | Not set (v2) vs 30 days / 25 viewers (v1) | **Draft link: watermark "Brouillon / مسودة", `noindex`, expires 30 days after last edit, max 25 unique viewers.** | Draft must not replace the paid link. |
@@ -41,7 +41,7 @@ A host picks a template, fills in a form adapted to the event type, sees a water
 | Availability target | 99.5% (v1) vs 99.9% (v2) | **99.9% for invitation pages** (edge cached). | The invitation page is sacred. |
 | Analytics | Cloudflare / Umami (v1) vs PostHog (v2) | **Cloudflare Web Analytics** (cookieless, no banner); PostHog free tier optional later for the funnel. | No consent banner needed. |
 | Template look | Heritage crafts (v1 design) | **Modern, cool colours** (v2 catalogue): 21 templates in 6 themes, 9 at launch. | Mohamed's feedback, 29 Nov. |
-| Opening animation | One door opening for every template | **Library of 9 openings** (door, envelope & wax seal, veil, folded card, jasmine, wave, scratch-to-reveal date, balloons, grid). Each template has a recommended one; the host can switch it in the editor at no extra cost. The door keeps its 3D version on Prestige. All drawn in code (CSS/SVG/canvas), light on every template. | Mohamed, 3 Dec: "all our templates open with a door, we need to diversify". Competitors play heavy pre-rendered videos; ours stay light and live-editable. |
+| Opening animation | One door opening for every template | **Library of 9 openings** (door, envelope & wax seal, veil, folded card, jasmine, wave, scratch-to-reveal date, balloons, grid). Each template has a recommended one; the host can switch it in the editor at no extra cost. The door has a 3D version on capable phones. All drawn in code (CSS/SVG/canvas), light on every template. | Mohamed, 3 Dec: "all our templates open with a door, we need to diversify". Competitors play heavy pre-rendered videos; ours stay light and live-editable. |
 
 ---
 
@@ -92,7 +92,7 @@ Priority: **M** = MVP (launch), **V2** = before summer 2027, **V3** = later.
 | F-TPL-02 | Favourites: add, remove, list; anonymous favourites kept in the browser and merged at sign-up | M |
 | F-TPL-03 | Preview any template with the host's own content before choosing | M |
 | F-TPL-04 | Switching template keeps all content | M |
-| F-TPL-05 | Theme options limited to what stays beautiful: palette, photo position, opening (any of the 9 in the library; the door in 3D on Prestige) | M |
+| F-TPL-05 | Theme options limited to what stays beautiful: palette, photo position, opening (any of the 9 in the library; the door in 3D on capable phones) | M |
 | F-TPL-06 | Admin publishes, hides and versions templates; configuration changes need no deploy | M |
 
 ### 4.4 Invitation editor
@@ -114,13 +114,13 @@ Priority: **M** = MVP (launch), **V2** = before summer 2027, **V3** = later.
 | ID | Requirement | P |
 |---|---|---|
 | F-PAY-01 | Free draft link: "Brouillon / مسودة" watermark, `noindex`, 30-day expiry, 25 unique viewers max | M |
-| F-PAY-02 | Checkout: plan + add-ons, total in TND including VAT, unique order reference (for example `BAB-2481`) | M |
+| F-PAY-02 | Checkout: one price (59 TND) + paid options, total in TND including VAT, unique order reference (for example `BAB-2481`) | M |
 | F-PAY-03 | Manual payment: instructions for each method Babna has set up (bank transfer at launch, Flouci later; a method appears only when its number is set); host uploads a screenshot or transaction number; order is "awaiting confirmation" until an admin confirms | M |
 | F-PAY-04 | Reminder to the host and alert to the team (email, plus WhatsApp link for the admin) for orders waiting more than 2 hours | M |
 | F-PAY-05 | On confirmation: link goes live, watermark removed, receipt emailed | M |
 | F-PAY-06 | Free gift: printable A5 PDF + PNG invitation card in the same design, FR/AR/both, QR code to the live link, downloadable from the customer space | M |
 | F-PAY-07 | Promo codes and partner referral codes | M |
-| F-PAY-08 | Upgrade to a higher plan by paying the difference | M |
+| F-PAY-08 | Buy an option later for an invitation that is already live | M |
 | F-PAY-09 | Refunds from the back-office | M |
 | F-PAY-10 | Online payment (Konnect first, then Flouci API, ClicToPay, Paymee) through `PaymentProvider`, once the business is registered; only a verified webhook marks paid | V2 |
 | F-PAY-11 | EUR payments for France (Stripe via an EU entity) | V3 |
@@ -128,7 +128,7 @@ Priority: **M** = MVP (launch), **V2** = before summer 2027, **V3** = later.
 ### 4.6 Live link and real-time edits
 | ID | Requirement | P |
 |---|---|---|
-| F-LIV-01 | Stable URL `babna.tn/<slug>`; chosen slug on Prestige | M |
+| F-LIV-01 | Stable URL `babna.tn/<slug>`; chosen slug as a paid option (former links keep working) | M |
 | F-LIV-02 | A published edit is visible to every guest within 10 seconds, including pages already open | M |
 | F-LIV-03 | "Mis à jour / تم التحديث" banner listing what changed (date, time, venue) for guests who already saw an older version | M |
 | F-LIV-04 | Share preview (Open Graph image per invitation and language) for WhatsApp, Messenger, Instagram | M |
@@ -158,18 +158,17 @@ Priority: **M** = MVP (launch), **V2** = before summer 2027, **V3** = later.
 | F-ADM-04 | Dashboard: sales per day, draft to paid conversion, top templates | M |
 | F-ADM-05 | Partners and commissions | V2 |
 
-### 4.9 Plans (configuration, not code; prices are estimates to test)
+### 4.9 Price and options (Mohamed, 2026-12-22)
 
-| Plan | TND | Includes |
+| Item | TND | Includes |
 |---|---|---|
-| Essentiel | 59 | 1 ceremony, song, map, countdown, RSVP up to 200 guests, unlimited edits, free printable card, 2D opening |
-| Premium | 129 | Up to 5 ceremonies, up to 600 guests, gallery, FR + AR, RSVP export |
-| Prestige | 249 | Unlimited guests, 3D opening, chosen slug, thank-you page (V2), "Créé avec Babna" footer removable, priority support |
-| Add-on: personal links (V2) | 49 / 89 / 129 | Up to 150 / 400 / unlimited guests |
-| Add-on: door QR (V2) | 79 | QR per guest + usher app |
-| Pro (V2) | 199 / month | 15 active events, client handover, own logo |
+| Invitation, any template | 59 | Everything built: all openings (3D door on capable phones), up to 10 ceremonies, FR + AR, song, map, countdown, unlimited RSVPs with Excel export, unlimited edits, no "Créé avec Babna" line, free printable card (PDF + PNG + QR) |
+| Option: chosen link | 10 | `babna.tn/<names>` instead of the automatic link |
+| Option: opening video | 15 | MP4 of the opening for WhatsApp and Instagram status; on sale only once it works |
+| Option: personal links (V2) | to decide | One link per guest or family |
+| Option: door QR (V2) | to decide | QR per guest + usher app |
 
-Launch offer: first 100 customers get Prestige at the Premium price.
+This replaces the Essentiel / Premium / Prestige plans (59 / 129 / 249) and the launch offer. Nothing is advertised before it is built.
 
 ---
 
@@ -256,7 +255,7 @@ A template is data plus a small set of reusable components:
 
 Template fonts: Instrument Serif or Outfit (Latin) with Alexandria, Readex Pro or Tajawal (Arabic), all Google Fonts (OFL), self-hosted. Avoid heritage tile/carpet/pottery patterns and warm terracotta palettes for templates.
 
-**Signature 3D opening ("Bab")**: a modern, minimal arched door in the template's palette swings open, light pours through, the card rises and the names write themselves. One parameterised scene serves every Prestige invitation; per-template 3D scenes come later. Build time estimate: about 2.5 working days per 2D template once the engine exists, plus about a week per 3D scene.
+**Signature 3D opening ("Bab")**: a modern, minimal arched door in the template's palette swings open, light pours through, the card rises and the names write themselves. One parameterised scene serves every invitation; per-template 3D scenes come later. Build time estimate: about 2.5 working days per 2D template once the engine exists, plus about a week per 3D scene.
 
 ---
 

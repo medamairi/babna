@@ -87,7 +87,7 @@ export function InvitationView({
   const layers = sceneLayers(template, invitation.paletteIndex);
   const opening = openingOverride ?? resolveOpening(template, c.opening);
   const firstDate = firstCeremonyDate(c, locale);
-  const entrance = entranceFor(template, invitation.paletteIndex, opening, invitation.plan);
+  const entrance = entranceFor(template, invitation.paletteIndex, opening);
   const languages =
     c.languages.length > 1
       ? c.languages.map((l) => ({
@@ -168,7 +168,7 @@ export function InvitationView({
           openLabel={t.open}
           hint={t.openHint}
           skipLabel={t.skip}
-          allow3D={invitation.plan === "prestige" && (has3D(opening) || !!entrance)}
+          allow3D={has3D(opening) || !!entrance}
           entrance={entrance}
           particles={template.theme === "fetes" ? "confetti" : "dust"}
           songUrl={c.song?.kind === "upload" ? c.song.url : undefined}
@@ -435,11 +435,6 @@ export function InvitationView({
               >
                 {monogram(c, locale)}
               </p>
-              {invitation.plan !== "prestige" && (
-                <a data-rv href={`/${locale}`} className="inv-d1 mt-5 text-[0.65rem] tracking-[0.3em] uppercase opacity-60">
-                  {t.madeWith}
-                </a>
-              )}
             </footer>
 
             {/* Floating actions */}

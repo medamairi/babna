@@ -1,38 +1,29 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { PLANS, quote, upgradeTargets } from "@/lib/payments/plans";
+import { knownAddons, quote } from "@/lib/payments/plans";
 import { sniffProof } from "@/lib/payments/proof";
 
-describe("plans mirror the database seed", () => {
-  it("has the same TND prices as supabase/seed.sql", () => {
-    const seed = readFileSync("supabase/seed.sql", "utf8");
-    for (const p of PLANS) {
-      const m = new RegExp(`\\('${p.key}',[^\\n]*"TND":(\\d+)`).exec(seed);
-      expect(m?.[1], p.key).toBe(String(p.price));
-    }
-  });
-});
-
 describe("quote (same rules as create_order)", () => {
-  it("applies the launch offer to Prestige only", () => {
-    expect(quote("prestige", { launchOfferActive: true })).toMatchObject({ price: 129000, launchOffer: true, total: 129000 });
-    expect(quote("prestige", { launchOfferActive: false }).total).toBe(249000);
-    expect(quote("premium", { launchOfferActive: true }).launchOffer).toBe(false);
+  it("charges 59 TND, plus the options", () => {
+    expect(quote().total).toBe(59000);
+    expect(quote({ addons: ["custom_link"] }).total).toBe(69000);
+  });
+
+  it("charges only the options once the invitation is live", () => {
+    expect(quote({ addons: ["custom_link"], live: true }).total).toBe(10000);
   });
 
   it("applies percent and amount promos without going below zero", () => {
-    expect(quote("prestige", { launchOfferActive: true, promo: { kind: "percent", value: 10 } })).toMatchObject({ discount: 12900, total: 116100 });
-    expect(quote("essentiel", { promo: { kind: "amount", value: 100000 } }).total).toBe(0);
-  });
-
-  it("charges only the difference for an upgrade", () => {
-    expect(quote("premium", { currentPlan: "essentiel", launchOfferActive: true })).toMatchObject({ total: 70000, upgrade: true, launchOffer: false });
-    expect(upgradeTargets("premium").map((p) => p.key)).toEqual(["prestige"]);
-    expect(upgradeTargets("prestige")).toEqual([]);
+    expect(quote({ promo: { kind: "percent", value: 10 } })).toMatchObject({ discount: 5900, total: 53100 });
+    expect(quote({ promo: { kind: "amount", value: 100000 } }).total).toBe(0);
   });
 
   it("shows the VAT included in the total", () => {
-    expect(quote("premium").vatIncluded).toBe(20597);
+    expect(quote().vatIncluded).toBe(9420);
+  });
+
+  it("ignores options this version of the site does not know", () => {
+    expect(knownAddons(["door_qr", "custom_link"])).toEqual(["custom_link"]);
+    expect(knownAddons(null)).toEqual([]);
   });
 });
 

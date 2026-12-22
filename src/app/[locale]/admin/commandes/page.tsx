@@ -4,6 +4,7 @@ import { AdminOrderCard } from "@/components/admin/AdminOrderCard";
 import { listOrdersForAdmin, type AdminFilter } from "@/lib/actions/orders";
 import { isLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
+import { orderItems } from "@/lib/payments/order-items";
 import { invitationUrl } from "@/lib/site/url";
 
 const FILTERS: AdminFilter[] = ["awaiting_confirmation", "pending", "paid", "rejected", "all"];
@@ -41,7 +42,7 @@ export default async function AdminOrders({ params, searchParams }: PageProps<"/
                 liveUrl={invitationUrl(o.invitation.slug)}
                 t={t.admin}
                 tOrders={t.orders}
-                planName={t.pricing.plans[o.planKey]}
+                items={orderItems(o, t.pricing)}
               />
             </li>
           ))}
