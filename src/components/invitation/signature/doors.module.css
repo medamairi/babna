@@ -554,19 +554,9 @@
   height: 74px;
   object-fit: contain;
   filter: drop-shadow(0 3px 4px rgb(60 50 40 / 0.18));
-  transform-origin: 50% 60%;
-  animation: bloomSway 5s ease-in-out calc(var(--i) * -1.3s) infinite alternate;
 }
 .vineBloom[data-flip] {
   scale: -1 1;
-}
-@keyframes bloomSway {
-  from {
-    rotate: -4deg;
-  }
-  to {
-    rotate: 4deg;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -12,6 +12,8 @@ const SEALED_GEO: Record<string, { tip: [number, number]; flapH: number; seal: [
   minuit: { tip: [50.07, 48.96], flapH: 56.88, seal: [50.04, 47.21, 30.44] },
 };
 const LAYERS = ["flap", "body", "card"] as const;
+/** the framed card stops this far inside the screen's edges, so its gold frame is whole (as the papers below it) */
+const EDGE = 6;
 
 /**
  * Sceau de minuit (SG42, Dec 20 2026, after a Zareqia reel Mohamed shared: "I want exactly something like that"): the
@@ -51,9 +53,9 @@ export function Sealed({
     if (!playing) return;
     const gate = stage.current?.parentElement;
     const r = gate?.getBoundingClientRect();
-    const id0 = window.setTimeout(() => r && setBox({ w: r.width, h: r.height }), 0);
+    const id0 = window.setTimeout(() => r && setBox({ w: r.width - 2 * EDGE, h: r.height - 2 * EDGE }), 0);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const id = window.setTimeout(onEnd, reduced ? 50 : 8600);
+    const id = window.setTimeout(onEnd, reduced ? 50 : 8000);
     return () => {
       window.clearTimeout(id0);
       window.clearTimeout(id);
