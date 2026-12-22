@@ -29,7 +29,9 @@ export function OrderChat({ reference, amount, liveUrl, messages, canPay, method
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
-  const all: ManualMethod[] = methods.length ? methods : ["flouci", "d17", "transfer"];
+  // Only the methods Babna has set up (server env). Bank transfer is the fallback, never a method without a number.
+  const all: ManualMethod[] = methods.length ? methods : ["transfer"];
+  const wallets = all.filter((m) => m !== "transfer");
   const c = t.chat;
   const err = (k: string) => (t.errors as Record<string, string>)[k] ?? t.errors.server;
 
@@ -56,7 +58,12 @@ export function OrderChat({ reference, amount, liveUrl, messages, canPay, method
     <section className="rounded-2xl bg-ciel/20 p-4 sm:p-6 print:hidden">
       <h3 className="font-display text-xl font-semibold">{c.title}</h3>
       <p className="mt-1 text-sm text-nuit/70">{c.intro}</p>
-      {canPay && <p className="mt-1 text-xs text-nuit/60">{c.delays}</p>}
+      {canPay && (
+        <p className="mt-1 text-xs text-nuit/60">
+          {wallets.length > 0 && `${c.delaysWallet.replace("{methods}", wallets.map((m) => t.methods[m]).join(", "))} `}
+          {all.includes("transfer") && c.delays}
+        </p>
+      )}
 
       <div className="mt-5">
         <ChatThread messages={messages} viewer="customer" reference={reference} amount={amount} liveUrl={liveUrl} locale={locale} t={c} />
@@ -99,25 +106,36 @@ export function OrderChat({ reference, amount, liveUrl, messages, canPay, method
                 {c.removeFile}
               </button>
             </div>
-            <fieldset>
-              <legend className="text-sm font-medium">{c.paidWith}</legend>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {all.map((m, i) => (
-                  <label
-                    key={m}
-                    className="flex cursor-pointer items-center gap-2 rounded-full border border-nuit/15 px-4 py-2 text-sm has-[:checked]:border-bleu has-[:checked]:bg-ciel/30"
-                  >
-                    <input type="radio" name="method" value={m} defaultChecked={i === 0} className="accent-bleu" />
-                    {t.methods[m]}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
+            {all.length === 1 ? (
+              <input type="hidden" name="method" value={all[0]} />
+            ) : (
+              <fieldset>
+                <legend className="text-sm font-medium">{c.paidWith}</legend>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {all.map((m, i) => (
+                    <label
+                      key={m}
+                      className="flex cursor-pointer items-center gap-2 rounded-full border border-nuit/15 px-4 py-2 text-sm has-[:checked]:border-bleu has-[:checked]:bg-ciel/30"
+                    >
+                      <input type="radio" name="method" value={m} defaultChecked={i === 0} className="accent-bleu" />
+                      {t.methods[m]}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            )}
             <div>
               <label htmlFor="chat-tx" className="text-sm font-medium">
                 {c.txRef}
               </label>
-              <input id="chat-tx" name="txRef" dir="ltr" maxLength={120} autoComplete="off" className="mt-1 block w-full rounded-xl border border-nuit/15 px-3 py-2" />
+              <input
+                id="chat-tx"
+                name="txRef"
+                dir="ltr"
+                maxLength={120}
+                autoComplete="off"
+                className="mt-1 block w-full rounded-xl border border-nuit/15 px-3 py-2"
+              />
             </div>
           </div>
         )}
@@ -127,7 +145,10 @@ export function OrderChat({ reference, amount, liveUrl, messages, canPay, method
             {error}
           </p>
         )}
-        <button disabled={pending} className="rounded-full bg-bleu px-6 py-2.5 font-medium text-white hover:bg-nuit disabled:opacity-60">
+        <button
+          disabled={pending}
+          className="rounded-full bg-bleu px-6 py-2.5 font-medium text-white hover:bg-nuit disabled:opacity-60"
+        >
           {c.send}
         </button>
       </form>
@@ -137,12 +158,22 @@ export function OrderChat({ reference, amount, liveUrl, messages, canPay, method
           <p className="text-sm text-nuit/70">{c.contactTitle}</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {contact.whatsapp && (
-              <a href={contact.whatsapp} target="_blank" rel="noopener noreferrer" className="rounded-full border border-nuit/15 bg-white px-4 py-2 text-sm font-medium">
+              <a
+                href={contact.whatsapp}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-full border border-nuit/15 bg-white px-4 py-2 text-sm font-medium"
+              >
                 {c.whatsapp}
               </a>
             )}
             {contact.messenger && (
-              <a href={contact.messenger} target="_blank" rel="noopener noreferrer" className="rounded-full border border-nuit/15 bg-white px-4 py-2 text-sm font-medium">
+              <a
+                href={contact.messenger}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-full border border-nuit/15 bg-white px-4 py-2 text-sm font-medium"
+              >
                 {c.messenger}
               </a>
             )}
