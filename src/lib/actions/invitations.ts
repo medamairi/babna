@@ -5,6 +5,7 @@ import { z } from "zod";
 import { invitationContent, invitationTitle, type InvitationContent } from "@/lib/content/schemas";
 import { changeSummary } from "@/lib/invitations/change-summary";
 import { publishKey } from "@/lib/invitations/publish-key";
+import { knownAddons, type AddonKey } from "@/lib/payments/plans";
 import { autoSlug } from "@/lib/slug";
 import { getSupabase } from "@/lib/supabase/server";
 import { DEFAULT_TEMPLATE_CODE, getTemplate } from "@/lib/templates";
@@ -223,7 +224,8 @@ export interface InvitationMeta {
   id: string;
   slug: string;
   status: InvitationSummary["status"];
-  planKey: "essentiel" | "premium" | "prestige" | null;
+  /** Paid options this invitation already has. */
+  addons: AddonKey[];
   title: string;
   templateCode: string;
   paletteIndex: number;
@@ -241,7 +243,7 @@ export async function getMyInvitationMeta(id: string): Promise<ActionResult<Invi
   if (!a.ok) return a.error;
   const { data, error } = await a.supabase
     .from("invitations")
-    .select("id, slug, status, plan_key, template_code, palette_index, content_draft, published_version")
+    .select("*") // stays readable while the database still misses a new column
     .eq("id", id)
     .maybeSingle();
   if (error) return fail("server", error.message);
@@ -270,7 +272,7 @@ export async function getMyInvitationMeta(id: string): Promise<ActionResult<Invi
     id: data.id as string,
     slug: data.slug as string,
     status: data.status as InvitationSummary["status"],
-    planKey: (data.plan_key as InvitationMeta["planKey"]) ?? null,
+    addons: knownAddons(data.addon_keys as string[] | null),
     title: titleOf(draft),
     templateCode: theme.templateCode ?? (data.template_code as string) ?? DEFAULT_TEMPLATE_CODE,
     paletteIndex: theme.paletteIndex ?? (data.palette_index as number) ?? 0,

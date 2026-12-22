@@ -112,7 +112,7 @@ export function resolveOpening(
   return isOpeningKey(chosen) ? chosen : defaultOpening(template);
 }
 
-/** Only the door has a 3D version (Prestige, capable devices). */
+/** Only the door has a 3D version (capable devices). */
 export const has3D = (key: OpeningKey) => key === "door";
 
 /** Initials shown on seals and covers ("A & Y", "L", "FT"). */

@@ -71,7 +71,7 @@ export default async function MyInvitations({ params }: PageProps<"/[locale]/com
                           {t.account.card}
                         </Link>
                         <Link href={`/${locale}/compte/invitations/${inv.id}/paiement`} className="text-nuit/60">
-                          {t.account.upgrade}
+                          {t.account.options}
                         </Link>
                       </>
                     ) : (

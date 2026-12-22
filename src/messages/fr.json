@@ -51,7 +51,11 @@
     "titleStart": "Ouvrez la porte à vos ",
     "titleAccent": "invités",
     "titleEnd": ", d'un seul lien.",
-    "trust": ["Brouillon gratuit", "Français et arabe", "Carte imprimable offerte"],
+    "trust": [
+      "Brouillon gratuit",
+      "Français et arabe",
+      "Carte imprimable offerte"
+    ],
     "chipMabrouk": "Mabrouk !",
     "chipMabroukSub": "12 vœux reçus",
     "chipCountdown": "J - 24",
@@ -84,7 +88,7 @@
     "bandStart": "Votre brouillon est ",
     "bandAccent": "gratuit",
     "bandEnd": ".",
-    "bandText": "Vous ne payez que pour publier le lien. À partir de {price}.",
+    "bandText": "Vous ne payez que pour publier le lien. {price}, quel que soit le modèle.",
     "bandCta": "Commencer maintenant"
   },
   "catalogue": {
@@ -134,7 +138,6 @@
     "mabroukPlaceholder": "Votre message pour les mariés…",
     "mabroukSend": "Envoyer sur WhatsApp",
     "music": "Musique",
-    "madeWith": "Créé avec Babna",
     "agenda": "Programme",
     "speakers": "Intervenants",
     "register": "S'inscrire",
@@ -177,7 +180,6 @@
     "rsvpErrors": {
       "invalid": "Indiquez votre nom et votre réponse.",
       "rate_limited": "Trop de réponses depuis ce téléphone. Réessayez dans une heure.",
-      "full": "La liste des invités est complète. Contactez directement les hôtes.",
       "verification": "La vérification anti-robot a échoué. Réessayez.",
       "not_found": "Les réponses en ligne sont fermées pour cette invitation.",
       "server": "Une erreur est survenue. Réessayez dans un instant."
@@ -328,9 +330,9 @@
     "pay": "Payer et publier",
     "card": "Carte imprimable",
     "openLive": "Ouvrir le lien",
-    "upgrade": "Changer de formule",
     "seeOrder": "Suivre le paiement",
-    "responses": "Réponses"
+    "responses": "Réponses",
+    "options": "Options"
   },
   "editor": {
     "title": "Créer mon invitation",
@@ -472,7 +474,7 @@
       "errors": {
         "error": "La publication a échoué. Réessayez dans un instant.",
         "incomplete": "Complétez d'abord les informations manquantes.",
-        "plan_limit": "Votre formule ne permet pas autant de cérémonies. Passez à une formule supérieure."
+        "plan_limit": "Une invitation peut contenir 10 cérémonies au maximum."
       }
     },
     "opening": {
@@ -493,7 +495,7 @@
         "seal": "Carte & ruban"
       },
       "descriptions": {
-        "door": "L'arche Babna s'ouvre sur votre invitation (en 3D avec Prestige).",
+        "door": "L'arche Babna s'ouvre sur votre invitation, en 3D sur les téléphones récents.",
         "envelope": "Un cachet de cire à vos initiales, l'enveloppe s'ouvre et la carte monte.",
         "veil": "Deux voiles légers s'écartent dans la lumière.",
         "unfold": "Une carte pliée en trois se déplie : la date, puis vos noms.",
@@ -548,65 +550,73 @@
   },
   "pricing": {
     "title": "Tarifs",
-    "subtitle": "Un seul paiement par invitation, en dinars, TVA comprise. Modifications illimitées sur le même lien.",
+    "subtitle": "Le même prix pour tous les modèles. Un seul paiement par invitation, en dinars, TVA comprise.",
     "perInvitation": "par invitation",
-    "launch": "Offre de lancement : Prestige au prix de Premium pour les {n} prochains clients.",
     "choose": "Créer mon invitation",
     "features": {
-      "ceremonies": "{n} cérémonie",
-      "ceremoniesUnlimited": "Jusqu'à {n} cérémonies",
-      "guests": "Réponses jusqu'à {n} invités",
-      "guestsUnlimited": "Invités illimités",
-      "gallery": "Galerie photos",
-      "opening3d": "Ouverture 3D de la porte",
-      "opening2d": "Ouverture animée 2D",
-      "customSlug": "Lien personnalisé au choix",
+      "templates": "Tous les modèles, au même prix",
+      "opening": "Ouverture animée : porte, enveloppe, rideau…",
+      "ceremonies": "Jusqu'à {n} cérémonies",
+      "languages": "Français et arabe",
+      "song": "Votre chanson, carte Google Maps, compte à rebours",
+      "rsvp": "Réponses des invités sans limite, avec export Excel",
+      "edits": "Modifications illimitées sur le même lien",
       "removeFooter": "Sans mention « Créé avec Babna »",
-      "card": "Carte imprimable offerte (PDF + image)",
-      "song": "Votre chanson, carte, compte à rebours",
-      "edits": "Modifications illimitées",
-      "languages": "Français et arabe"
+      "card": "Carte imprimable offerte (PDF + image avec QR code)"
     },
     "cardTitle": "La carte offerte",
-    "cardText": "Avec chaque lien payé, nous vous offrons une carte au même design, avec un QR code vers votre invitation. Imprimez-la ou envoyez-la en image.",
+    "cardText": "Avec chaque commande, nous vous offrons une carte au même design, avec un QR code vers votre invitation. Imprimez-la ou envoyez-la en image.",
     "payTitle": "Comment payer",
     "payText": "Par virement bancaire. Envoyez la capture du paiement, nous confirmons et votre lien passe en ligne.",
-    "popular": "Le plus choisi",
-    "offerBadge": "Offre de lancement",
-    "plans": {
-      "essentiel": "Essentiel",
-      "premium": "Premium",
-      "prestige": "Prestige"
+    "planName": "Invitation Babna",
+    "addonsTitle": "Options, si vous le souhaitez",
+    "addonsText": "À ajouter au moment de commander, ou plus tard depuis votre espace.",
+    "addons": {
+      "custom_link": {
+        "name": "Lien choisi",
+        "text": "Un lien à vos prénoms, comme babna.tn/sarra-ali, à la place du lien automatique."
+      }
     }
   },
   "checkout": {
-    "title": "Choisir une formule",
+    "title": "Votre commande",
     "for": "Pour l'invitation",
-    "upgradeTitle": "Passer à une formule supérieure",
-    "upgradeText": "Vous payez seulement la différence.",
     "promo": "Code promo",
     "promoApply": "Appliquer",
     "promoOk": "Code appliqué",
     "summary": "Récapitulatif",
-    "plan": "Formule",
-    "launchOffer": "Offre de lancement",
     "discount": "Réduction",
     "total": "Total TTC",
     "vat": "dont TVA (19 %)",
-    "credit": "Déjà payé",
     "submit": "Valider et voir comment payer",
     "notLive": "Le lien passe en ligne dès que nous confirmons votre paiement.",
     "errors": {
       "invalid_promo": "Ce code promo n'est pas valide.",
       "in_review": "Un paiement est déjà en cours de vérification pour cette invitation.",
-      "not_an_upgrade": "Choisissez une formule supérieure à la vôtre.",
       "server": "Une erreur est survenue. Réessayez.",
       "invalid": "Vérifiez vos choix.",
       "unauthenticated": "Connectez-vous pour continuer.",
-      "not_configured": "Le paiement n'est pas encore activé sur ce site."
+      "not_configured": "Le paiement n'est pas encore activé sur ce site.",
+      "already_owned": "Vous avez déjà cette option.",
+      "nothing_to_buy": "Choisissez une option.",
+      "invalid_option": "Cette option n'est pas disponible.",
+      "invalid_slug": "Ce lien n'est pas valide.",
+      "slug_taken": "Ce lien est déjà pris. Choisissez-en un autre."
     },
     "payButton": "Payer et publier",
-    "upgradeButton": "Changer de formule"
+    "optionsTitle": "Ajouter une option",
+    "noOptions": "Vous avez déjà toutes les options disponibles pour cette invitation.",
+    "options": "Options",
+    "optionsNotLive": "L'option est ajoutée dès que nous confirmons votre paiement. Votre invitation reste en ligne.",
+    "link": {
+      "label": "Votre lien",
+      "checking": "Vérification…",
+      "free": "Ce lien est disponible.",
+      "taken": "Ce lien est déjà pris. Ajoutez un nom ou l'année.",
+      "invalid": "Au moins 3 caractères : lettres sans accent, chiffres et tirets. Certains mots sont réservés.",
+      "error": "Nous n'avons pas pu vérifier ce lien. Vous pouvez continuer, nous le vérifierons à la commande.",
+      "oldLink": "Votre lien actuel continuera de fonctionner."
+    }
   },
   "orders": {
     "title": "Mes commandes",
@@ -625,7 +635,7 @@
     },
     "kind": {
       "purchase": "Achat",
-      "upgrade": "Changement de formule"
+      "upgrade": "Ajout d'option"
     },
     "payTitle": "Payez {amount} avec la référence {ref}",
     "payIntro": "Choisissez un moyen de paiement, indiquez la référence {ref} dans le motif, puis envoyez-nous la preuve dans la discussion ci-dessous.",
@@ -672,7 +682,7 @@
     "receiptTitle": "Reçu de paiement",
     "receiptSeller": "Babna · babna.tn",
     "paidOn": "Payé le",
-    "plan": "Formule",
+    "plan": "Commande",
     "listPrice": "Prix",
     "total": "Total TTC",
     "vat": "dont TVA (19 %)",
@@ -704,7 +714,8 @@
       "contactTitle": "Vous préférez nous écrire ailleurs ?",
       "whatsapp": "WhatsApp",
       "messenger": "Messenger"
-    }
+    },
+    "requestedLink": "Lien demandé :"
   },
   "admin": {
     "title": "Administration",
@@ -735,7 +746,9 @@
       "invalid_status": "Cette commande a déjà été traitée.",
       "forbidden": "Réservé aux administrateurs.",
       "server": "Une erreur est survenue.",
-      "empty_message": "Écrivez un message."
+      "empty_message": "Écrivez un message.",
+      "slug_taken": "Ce lien a été pris entre-temps. Convenez d'un autre lien avec le client et écrivez-le ici.",
+      "invalid_slug": "Ce lien n'est pas valide : lettres sans accent, chiffres et tirets."
     },
     "minutes": "{n} min",
     "chat": {
@@ -749,7 +762,9 @@
       "waPaidText": "Mabrouk ! Votre paiement {ref} est confirmé et votre invitation est en ligne : {link}",
       "waRejectedText": "Bonjour, nous n'avons pas pu valider le paiement de votre commande Babna {ref} : {reason} Vous pouvez envoyer une nouvelle preuve dans la discussion de votre commande, sur votre compte Babna.",
       "waOtherText": "Bonjour, au sujet de votre commande Babna {ref} : "
-    }
+    },
+    "requestedLink": "Lien choisi",
+    "requestedLinkHint": "Lien choisi par le client (à changer seulement avec son accord)"
   },
   "rsvps": {
     "title": "Réponses des invités",
@@ -757,7 +772,6 @@
     "back": "Mes invitations",
     "openLive": "Ouvrir le lien",
     "people": "Personnes attendues",
-    "capacity": "sur {n} places de votre formule",
     "unlimited": "Invités illimités",
     "yes": "Viennent",
     "no": "Ne viennent pas",
@@ -781,8 +795,6 @@
     "allCeremonies": "Toutes",
     "changed": "modifiée",
     "export": "Télécharger (Excel, CSV)",
-    "exportLocked": "L'export Excel est inclus dans les formules Premium et Prestige.",
-    "upgrade": "Changer de formule",
     "delete": "Supprimer",
     "deleteConfirm": "Confirmer la suppression",
     "deleteError": "Suppression impossible. Réessayez.",

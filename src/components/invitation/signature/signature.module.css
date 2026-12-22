@@ -955,15 +955,6 @@
   font-size: calc(14px * var(--sg-text, 1));
   color: var(--sg-ink-soft);
 }
-.made {
-  display: inline-block;
-  margin-top: 14px;
-  font-family: var(--sg-fr-text);
-  font-size: calc(11px * var(--sg-text, 1));
-  letter-spacing: 0.25em;
-  text-transform: uppercase;
-  color: var(--sg-ink-soft);
-}
 
 @media (prefers-reduced-motion: reduce) {
   .flora img,
@@ -3920,7 +3911,7 @@
 .root[data-real] .page .flora {
   z-index: 0;
 }
-.root[data-real] .page :is(h1, h2, h3, p, .count, .replay, .made) {
+.root[data-real] .page :is(h1, h2, h3, p, .count, .replay) {
   position: relative;
   z-index: 2;
 }

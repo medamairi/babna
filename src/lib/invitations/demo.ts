@@ -5,7 +5,6 @@ export interface PublishedInvitation {
   slug: string;
   templateCode: string;
   paletteIndex: number;
-  plan: "essentiel" | "premium" | "prestige";
   status: "draft" | "live";
   version: number;
   content: InvitationContent;
@@ -305,7 +304,6 @@ export function getDemoInvitation(slug: string): PublishedInvitation | undefined
     slug,
     templateCode: template.code,
     paletteIndex: 0,
-    plan: "prestige",
     status: "live",
     version: 1,
     content: ritual

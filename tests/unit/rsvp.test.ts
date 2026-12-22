@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import ar from "@/messages/ar.json";
-import { csvCell, csvDate, rsvpCsv, rsvpInput, rsvpTotals, seatsTaken, type RsvpRow } from "@/lib/rsvp";
+import { csvCell, csvDate, rsvpCsv, rsvpInput, rsvpTotals, type RsvpRow } from "@/lib/rsvp";
 
 const row = (p: Partial<RsvpRow>): RsvpRow => ({
   id: "x",
@@ -48,10 +48,6 @@ describe("RSVP totals", () => {
       people: 5,
       perCeremony: { henna: 5, party: 2 },
     });
-  });
-  it("ignores the reply being changed for the guest cap", () => {
-    expect(seatsTaken(rows)).toBe(5);
-    expect(seatsTaken(rows, "1")).toBe(2);
   });
 });
 

@@ -11,7 +11,11 @@ export type ActionError =
   // Checkout and payment
   | "invalid_promo"
   | "in_review"
-  | "not_an_upgrade"
+  | "already_owned"
+  | "nothing_to_buy"
+  | "invalid_option"
+  | "invalid_slug"
+  | "slug_taken"
   | "proof_required"
   | "invalid_status"
   | "file_too_large"
@@ -23,7 +27,6 @@ export type ActionError =
   | "plan_limit"
   // Guest RSVP
   | "rate_limited"
-  | "full"
   | "verification";
 export type ActionResult<T = undefined> = { ok: true; data: T } | { ok: false; error: ActionError; message?: string };
 

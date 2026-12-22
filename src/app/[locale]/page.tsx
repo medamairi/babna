@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { formatTnd } from "@/lib/payments/order-state";
-import { PLANS } from "@/lib/payments/plans";
+import { PLAN } from "@/lib/payments/plans";
 import { fill } from "@/lib/site/url";
 import { getTemplate, illustrationUrl, isAvailable, LAUNCH_TEMPLATES } from "@/lib/templates";
 import { cardImage, COLLECTIONS, collectionOf, FEATURED_CODES } from "@/lib/templates/gallery";
@@ -47,7 +47,6 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
   if (!isLocale(locale)) notFound();
   const t = await getDictionary(locale);
   const h = t.home;
-  const from = formatTnd(Math.min(...PLANS.map((p) => p.price)), locale);
   // Favourites first, then the rest of the collection, as on the catalogue page.
   const gallery = LAUNCH_TEMPLATES.filter(isAvailable).sort(
     (a, b) => rank(a.code) - rank(b.code),
@@ -243,7 +242,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
               <em className="accent-serif">{h.bandAccent}</em>
               {h.bandEnd}
             </h2>
-            <p className="mt-3 text-nuit/70">{fill(h.bandText, { price: from })}</p>
+            <p className="mt-3 text-nuit/70">{fill(h.bandText, { price: formatTnd(PLAN.price, locale) })}</p>
           </div>
           <Link href={`/${locale}/modeles`} className="btn btn-primary">
             {h.bandCta}{" "}
