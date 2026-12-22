@@ -43,7 +43,7 @@
       },
       {
         "title": "Paiement simple",
-        "text": "Flouci, D17 ou virement : envoyez la capture, on confirme."
+        "text": "Virement bancaire : envoyez la capture, on confirme."
       }
     ],
     "eyebrowBadge": "Nouveau",
@@ -75,7 +75,7 @@
       },
       {
         "title": "Partagez",
-        "text": "Payez par Flouci, D17 ou virement, puis envoyez votre lien sur WhatsApp."
+        "text": "Payez par virement, puis envoyez votre lien sur WhatsApp."
       }
     ],
     "featuresStart": "Tout ce qu'une invitation ",
@@ -534,7 +534,7 @@
     "cardTitle": "La carte offerte",
     "cardText": "Avec chaque lien payé, nous vous offrons une carte au même design, avec un QR code vers votre invitation. Imprimez-la ou envoyez-la en image.",
     "payTitle": "Comment payer",
-    "payText": "Flouci, D17 ou virement bancaire. Envoyez la capture du paiement, nous confirmons et votre lien passe en ligne.",
+    "payText": "Par virement bancaire. Envoyez la capture du paiement, nous confirmons et votre lien passe en ligne.",
     "popular": "Le plus choisi",
     "offerBadge": "Offre de lancement",
     "plans": {
@@ -610,7 +610,7 @@
     "proofTitle": "J'ai payé",
     "method": "Moyen utilisé",
     "txRef": "Numéro de transaction",
-    "txRefHint": "Il apparaît dans le reçu Flouci, D17 ou de la banque.",
+    "txRefHint": "Il apparaît sur le reçu de votre paiement.",
     "file": "Capture d'écran ou reçu (JPG, PNG, PDF, 5 Mo max)",
     "send": "Envoyer la preuve",
     "sent": "Merci ! Nous vérifions votre paiement, en général en moins de 2 heures.",
@@ -643,7 +643,8 @@
     "chat": {
       "title": "Discussion avec Babna",
       "intro": "Envoyez ici votre preuve de paiement ou vos questions. Nous vous répondons au plus vite.",
-      "delays": "Flouci et D17 : confirmation en quelques heures. Virement bancaire : dès qu'il arrive sur notre compte, ce qui peut prendre 1 à 2 jours ouvrables entre banques.",
+      "delays": "Virement bancaire : confirmé dès qu'il arrive sur notre compte, ce qui peut prendre 1 à 2 jours ouvrables entre banques.",
+      "delaysWallet": "{methods} : confirmation en quelques heures.",
       "you": "Vous",
       "babna": "Babna",
       "customer": "Client",

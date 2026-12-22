@@ -23,7 +23,7 @@ A host picks a template, fills in a form adapted to the event type, sees a water
 
 | Topic | Earlier options | Decision | Why |
 |---|---|---|---|
-| Payment at launch | Konnect at launch (v1, dev plan) vs manual only (v2) | **Manual only**: Flouci, D17 or bank transfer, the host uploads a screenshot or reference, an admin confirms. Konnect and others plug in later behind the same `PaymentProvider` interface. | No business registration at start (business study v3). Manual works from day one. |
+| Payment at launch | Konnect at launch (v1, dev plan) vs manual only (v2) | **Manual only**: bank transfer at launch (Mohamed, 2026-12-22: no D17; Flouci added once his Flouci account exists), the host uploads a screenshot or reference, an admin confirms. Konnect and others plug in later behind the same `PaymentProvider` interface. | No business registration at start (business study v3). Manual works from day one. |
 | Live updates for open pages | Supabase Realtime for every guest (v2) vs polling every 60 s (v1) | **Poll a tiny cached version endpoint every 10 s while the page is visible**, plus on tab focus. Realtime only inside the editor (co-editors, V2). | Meets the 10 s target; the Supabase free tier allows only ~200 concurrent realtime connections for the whole project. |
 | Email | Resend (v1) vs Brevo (v2) | **Resend first, Brevo as backup**, behind one `EmailProvider` interface. | Simpler API; switching is a setting. |
 | Song | Upload, link, or a "free library" | **Host's own song only**: upload (MP3/M4A, max 8 MB) or YouTube/SoundCloud link, with a start time. No library. | We produce no audio and host no catalogue (rights). |
@@ -114,7 +114,7 @@ Priority: **M** = MVP (launch), **V2** = before summer 2027, **V3** = later.
 |---|---|---|
 | F-PAY-01 | Free draft link: "Brouillon / مسودة" watermark, `noindex`, 30-day expiry, 25 unique viewers max | M |
 | F-PAY-02 | Checkout: plan + add-ons, total in TND including VAT, unique order reference (for example `BAB-2481`) | M |
-| F-PAY-03 | Manual payment: instructions for Flouci, D17 and bank transfer; host uploads a screenshot or transaction number; order is "awaiting confirmation" until an admin confirms | M |
+| F-PAY-03 | Manual payment: instructions for each method Babna has set up (bank transfer at launch, Flouci later; a method appears only when its number is set); host uploads a screenshot or transaction number; order is "awaiting confirmation" until an admin confirms | M |
 | F-PAY-04 | Reminder to the host and alert to the team (email, plus WhatsApp link for the admin) for orders waiting more than 2 hours | M |
 | F-PAY-05 | On confirmation: link goes live, watermark removed, receipt emailed | M |
 | F-PAY-06 | Free gift: printable A5 PDF + PNG invitation card in the same design, FR/AR/both, QR code to the live link, downloadable from the customer space | M |
