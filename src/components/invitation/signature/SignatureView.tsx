@@ -294,14 +294,14 @@ export function SignatureView({
         left={
           <>
             {sg.deco && sg.gate !== "slide" && <Deco side="start" />}
-            <Flora pieces={sg.flora.coverLeft} eager still />
+            <Flora pieces={sg.flora.coverLeft} eager />
           </>
         }
         right={
           <>
             {sg.deco && sg.gate !== "slide" && <Deco side="end" />}
             {sg.confetti && <Confetti seed={3} />}
-            <Flora pieces={sg.flora.coverRight} eager still />
+            <Flora pieces={sg.flora.coverRight} eager />
           </>
         }
         top={
@@ -940,7 +940,7 @@ export function SignatureView({
   );
 }
 
-function Flora({ pieces, eager = false, still = false }: { pieces: FloraPiece[]; eager?: boolean; still?: boolean }) {
+function Flora({ pieces, eager = false }: { pieces: FloraPiece[]; eager?: boolean }) {
   return (
     <div className={s.flora} aria-hidden>
       {pieces.map((p, i) => (
@@ -951,7 +951,6 @@ function Flora({ pieces, eager = false, still = false }: { pieces: FloraPiece[];
           alt=""
           loading={eager ? "eager" : "lazy"}
           decoding="async"
-          data-sway={!still && p.sway ? "" : undefined}
           style={
             {
               width: p.w,
@@ -961,7 +960,6 @@ function Flora({ pieces, eager = false, still = false }: { pieces: FloraPiece[];
               right: p.right,
               filter: p.filter,
               "--r": `${p.rot}deg`,
-              "--d": `${p.sway ?? 10}s`,
               scale: p.flip ? "-1 1" : undefined,
             } as CSSProperties
           }
@@ -1056,8 +1054,9 @@ function CalendarFrameArt({ kind }: { kind: NonNullable<SignatureStyle["calFrame
 function Strip({ name, flip = false, soft = false }: { name: string; flip?: boolean; soft?: boolean }) {
   return (
     <div className={s.strip} data-flip={flip ? "" : undefined} data-soft={soft ? "" : undefined} aria-hidden>
+      {/* sized (the drawings are 2:1), so the page keeps its height when the picture arrives */}
       {/* eslint-disable-next-line @next/next/no-img-element -- transparent watercolour, sized in CSS */}
-      <img src={`/signature/flora/${name}.webp`} alt="" loading="lazy" decoding="async" />
+      <img src={`/signature/flora/${name}.webp`} alt="" width={1100} height={550} loading="lazy" decoding="async" />
     </div>
   );
 }

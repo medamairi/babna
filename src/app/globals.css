@@ -189,19 +189,24 @@ body {
   }
 }
 
+/* What the guest scrolls to is already there and does not move (Dec 22 2026, iPhone: blank gaps, then "still
+   shaking"). Only the first screen fades in; below it, data-in just lets the drawings trace (heart, vine, gold lines).
+   No blur filter either, a phone redraws the whole block on every frame of it. */
 [data-motion="on"] [data-rv] {
-  opacity: 0;
-  transform: translateY(28px) scale(0.98);
-  filter: blur(8px);
-  transition:
-    opacity 1.1s ease,
-    transform 1.3s cubic-bezier(0.19, 1, 0.22, 1),
-    filter 1.1s ease;
-}
-[data-motion="on"] [data-rv][data-in] {
   opacity: 1;
-  transform: none;
   filter: none;
+  transform: none;
+}
+[data-motion="on"] header[data-rv],
+[data-motion="on"] header [data-rv] {
+  transition:
+    opacity 0.9s ease,
+    transform 0.9s cubic-bezier(0.19, 1, 0.22, 1);
+}
+[data-motion="on"] header[data-rv]:not([data-in]),
+[data-motion="on"] header [data-rv]:not([data-in]) {
+  opacity: 0;
+  transform: translateY(18px);
 }
 [data-motion="on"] .inv-d1 {
   transition-delay: 0.12s;
