@@ -740,7 +740,8 @@
 }
 [data-motion="on"] .cal .heartFill {
   opacity: 0;
-  transition: opacity 0.6s 0.9s;
+  /* early: the day's number is white and only reads on its heart */
+  transition: opacity 0.5s 0.15s;
 }
 [data-motion="on"] .cal .heartLine {
   stroke-dasharray: 140;
@@ -943,6 +944,15 @@
 
 .answer {
   padding-top: 40px;
+}
+/* the answer and the congratulations are as tall as their form: at full-screen height they read as empty papers */
+.root .answer > section,
+.root .page > section:not(.section) {
+  min-height: 0;
+}
+/* the paper already has its margins: a second set squeezed "Malheureusement non" out of its button */
+.root[data-real] .page > .answer > section {
+  padding: 0;
 }
 .closing {
   padding-top: 60px;
@@ -2243,6 +2253,10 @@
   opacity: 0.28;
   mask-image: linear-gradient(to bottom, transparent, black 30%, black 65%, transparent);
 }
+/* the one above the closing words: it may not climb onto the paper before it, whose button sits at the bottom */
+.root[data-real] .strip[data-soft][data-flip] {
+  margin-block: -20px -165px;
+}
 .strip img {
   display: block;
   width: 100%;
@@ -3345,7 +3359,8 @@
   background-size:
     100% 100%,
     100% 100%,
-    380px 190px;
+    380px auto;
+  /* the torn strips stop short of the corners: full length, they crossed there and drew a small plus sign */
   -webkit-mask-image:
     url(/signature/real/paper/deckle-top.png), url(/signature/real/paper/deckle-bottom.png),
     url(/signature/real/paper/deckle-left.png), url(/signature/real/paper/deckle-right.png), linear-gradient(#000, #000);
@@ -3353,16 +3368,16 @@
     url(/signature/real/paper/deckle-top.png), url(/signature/real/paper/deckle-bottom.png),
     url(/signature/real/paper/deckle-left.png), url(/signature/real/paper/deckle-right.png), linear-gradient(#000, #000);
   -webkit-mask-size:
-    100% 12px,
-    100% 12px,
-    12px 100%,
-    12px 100%,
+    calc(100% - 14px) 12px,
+    calc(100% - 14px) 12px,
+    12px calc(100% - 14px),
+    12px calc(100% - 14px),
     calc(100% - 22px) calc(100% - 22px);
   mask-size:
-    100% 12px,
-    100% 12px,
-    12px 100%,
-    12px 100%,
+    calc(100% - 14px) 12px,
+    calc(100% - 14px) 12px,
+    12px calc(100% - 14px),
+    12px calc(100% - 14px),
     calc(100% - 22px) calc(100% - 22px);
   -webkit-mask-position: top, bottom, left, right, center;
   mask-position: top, bottom, left, right, center;
@@ -3651,7 +3666,7 @@
   margin: 0 auto;
   padding: 12px 12px 44px;
   background: #f7f2e9 var(--real-paper);
-  background-size: 380px 190px;
+  background-size: 380px auto;
   rotate: -3deg;
   box-shadow:
     0 1px 1px rgb(0 0 0 / 0.08),

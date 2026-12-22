@@ -1056,8 +1056,9 @@ function CalendarFrameArt({ kind }: { kind: NonNullable<SignatureStyle["calFrame
 function Strip({ name, flip = false, soft = false }: { name: string; flip?: boolean; soft?: boolean }) {
   return (
     <div className={s.strip} data-flip={flip ? "" : undefined} data-soft={soft ? "" : undefined} aria-hidden>
+      {/* sized (the drawings are 2:1), so the page keeps its height when the picture arrives */}
       {/* eslint-disable-next-line @next/next/no-img-element -- transparent watercolour, sized in CSS */}
-      <img src={`/signature/flora/${name}.webp`} alt="" loading="lazy" decoding="async" />
+      <img src={`/signature/flora/${name}.webp`} alt="" width={1100} height={550} loading="lazy" decoding="async" />
     </div>
   );
 }
