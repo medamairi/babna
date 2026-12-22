@@ -226,3 +226,20 @@ describe("one price and paid options (database)", () => {
     expect((await rows<{ n: number }>("select public.launch_offer_remaining() as n"))[0].n).toBe(0);
   });
 });
+
+// Last: it removes the host. Same order of steps as removeOrdersAndFiles (src/lib/actions/profile.ts).
+describe("account deletion (database)", () => {
+  it("removes a host who paid and published, once orders then invitations are gone", async () => {
+    const inv = await newInvitation("sonia-wael");
+    await confirm((await order(inv, [])).id);
+    await as(HOST);
+    await rows("select public.publish_invitation($1)", [inv]);
+    const remove = () => error("delete from auth.users where id = $1", [HOST]);
+    expect(await remove()).toMatch(/foreign key/);
+    await rows("delete from public.orders where user_id = $1", [HOST]);
+    expect(await remove()).toMatch(/published_by/);
+    await rows("delete from public.invitations where owner_id = $1", [HOST]);
+    expect(await remove()).toBe("no error");
+    expect(await rows("select 1 from public.profiles where user_id = $1", [HOST])).toEqual([]);
+  });
+});
