@@ -132,3 +132,5 @@ Mohamed asked for "very HQ" images and 3D, then approved the cinematic entrance 
 - Flow: the customer presses "Créer ma vidéo" (`/compte/invitations/[id]/video`), `request_opening_video` checks that the option is paid, the site starts the job, the job calls `/api/opening-video` with a key valid for that film only and uploads to the private bucket `opening-videos`. The customer gets an e-mail. Nothing to do for Babna.
 - Limits: one film at a time, 10 per invitation, 6 requests a day. Only the last film is kept, 30 days (Supabase's free storage is 1 GB).
 - Secret: `GITHUB_VIDEO_TOKEN` on each Worker (docs/production.md). Without it the page says that the option is not available yet.
+
+- The Worker is minified by Wrangler (`"minify": true`): the bundle had reached 2,805 KiB gzip, over our 2,800 KiB CI guard (free limit 3 MiB); minified it is 2,475 KiB.
