@@ -30,12 +30,16 @@ async function reduce(file: File): Promise<Blob> {
   const canvas = document.createElement("canvas");
   canvas.width = Math.max(1, Math.round(bitmap.width * k));
   canvas.height = Math.max(1, Math.round(bitmap.height * k));
-  canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  const ctx = canvas.getContext("2d")!;
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   bitmap.close();
   const blob = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, "image/webp", 0.82));
-  // Safari before 17 has no WebP encoder: it returns a PNG, which the bucket refuses.
-  if (!blob || blob.type !== "image/webp") throw new Error("no_webp");
-  return blob;
+  if (blob?.type === "image/webp") return blob;
+  // No Safari, so no iPhone, can write WebP: it hands back a PNG, which the bucket refuses. Those browsers fetch an
+  // encoder (about 150 KB) with the first photo.
+  const { default: encode } = await import("@jsquash/webp/encode.js");
+  const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  return new Blob([await encode(pixels, { quality: 82 })], { type: "image/webp" });
 }
 
 /**

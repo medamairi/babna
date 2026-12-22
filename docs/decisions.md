@@ -134,3 +134,4 @@ Mohamed asked for "very HQ" images and 3D, then approved the cinematic entrance 
 - Deleting an account: orders do not cascade from `auth.users`, so `deleteAccount` removes files and orders itself. Paid orders first leave a line in `audit_log` (`order.archive`: reference, amount, date, nothing about the person) for the accounts.
 - Dates of orders and messages are always shown in `SITE_TIME_ZONE` (Africa/Tunis): the server runs in UTC and the phone does not.
 - Sign-out closes the session of this device only.
+- Host photos on iPhones: no Safari version can write WebP from a canvas, so `PhotoField` falls back to `@jsquash/webp` (Apache-2.0, WebAssembly, fetched with the first photo on those browsers only). `next.config.ts` replaces it with a stub on the server, to keep it out of the Worker bundle.

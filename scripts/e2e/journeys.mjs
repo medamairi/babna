@@ -184,6 +184,26 @@ try {
     const v = await host.getByRole("textbox", { name: "Message d'invitation en français" }).inputValue();
     check(v === "Test : venez nombreux.", `message is "${v}"`);
   });
+  await step("two photos are uploaded and saved, on a browser without a WebP encoder like Safari", host, async () => {
+    await host.addInitScript(() => {
+      const toBlob = HTMLCanvasElement.prototype.toBlob;
+      HTMLCanvasElement.prototype.toBlob = function (done, type, quality) {
+        return toBlob.call(this, done, type === "image/webp" ? "image/png" : type, quality);
+      };
+    });
+    await go(host, `/fr/compte/invitations/${invitationId}`);
+    await host.getByRole("button", { name: /Design/ }).click();
+    const art = ["closed", "open"].map((k) => `public/signature/real/velours/${k}.webp`);
+    await host.getByLabel("Ajouter des photos").setInputFiles(art);
+    const photos = host.locator('img[src*="/invitation-photos/"]');
+    await photos.nth(1).waitFor({ timeout: 40_000 });
+    await saved(host);
+    await go(host, `/fr/compte/invitations/${invitationId}`);
+    await host.getByRole("button", { name: /Design/ }).click();
+    await photos.nth(1).waitFor();
+    const type = (await host.request.get(await photos.first().getAttribute("src"))).headers()["content-type"];
+    check(type === "image/webp", `stored as ${type}`);
+  });
   await step("favourite follows into the account", host, async () => {
     await go(host, "/fr/compte/favoris");
     await go(host, "/fr/compte/favoris");
