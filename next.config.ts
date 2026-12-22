@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 // Cache Components and Partial Prefetching (on by default in the Next 16 template) are turned
 // off for now: the invitation renderer is cached at the Cloudflare edge instead, and the
 // OpenNext Cloudflare adapter is the deployment target. Revisit once OpenNext supports them.
+const PRODUCTION_HOST = "babna.tn";
+
 const nextConfig: NextConfig = {
   turbopack: {
     rules: {
@@ -15,6 +17,28 @@ const nextConfig: NextConfig = {
     },
   },
   poweredByHeader: false,
+  // Only babna.tn is indexed: staging (workers.dev) and any other host send noindex.
+  // Invitation pages are noindex everywhere through their own metadata.
+  headers() {
+    return [
+      {
+        source: "/:path*",
+        missing: [{ type: "host", value: PRODUCTION_HOST }],
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
+    ];
+  },
+  // www.babna.tn is an alias: one address for links, sign-in cookies and search engines.
+  redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: `www.${PRODUCTION_HOST}` }],
+        destination: `https://${PRODUCTION_HOST}/:path*`,
+        permanent: true,
+      },
+    ];
+  },
 };
 
 export default nextConfig;
