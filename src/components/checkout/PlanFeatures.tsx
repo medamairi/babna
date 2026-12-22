@@ -10,6 +10,7 @@ export function PlanFeatures({ t, className = "" }: { t: Dictionary["pricing"]; 
     f.opening,
     fill(f.ceremonies, { n: PLAN.ceremonies }),
     f.languages,
+    f.photos,
     f.song,
     f.rsvp,
     f.edits,
