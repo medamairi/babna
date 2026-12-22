@@ -72,8 +72,11 @@ async function removeOrdersAndFiles(admin: Service, userId: string): Promise<str
     if (error) return error.message;
   }
 
-  // Payments and messages go with their order.
-  const { error } = await admin.from("orders").delete().eq("user_id", userId);
+  // Payments and messages go with their order. The invitations go before the account, not with it: a version the
+  // host published points to them, and the database refuses to remove the account while it does.
+  const sold = await admin.from("orders").delete().eq("user_id", userId);
+  if (sold.error) return sold.error.message;
+  const { error } = await admin.from("invitations").delete().eq("owner_id", userId);
   return error?.message ?? null;
 }
 
