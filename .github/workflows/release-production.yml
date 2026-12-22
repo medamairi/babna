@@ -1,0 +1,39 @@
+name: Release to production
+
+# Puts babna.tn on the current main: moves the `production` branch forward to main (check that
+# main's CI is green first). Cloudflare Workers Builds (Worker babna-prod) deploys every push to `production`.
+# Run it by hand: Actions > Release to production > Run workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Commit or branch to release (default: main)"
+        required: false
+        default: main
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-production
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Move production to the release commit
+        env:
+          REF: ${{ inputs.ref }}
+        run: |
+          set -euo pipefail
+          sha=$(git rev-parse --verify "origin/$REF^{commit}" 2>/dev/null || git rev-parse --verify "$REF^{commit}")
+          if git rev-parse --verify -q origin/production >/dev/null; then
+            # Only forward: production must never lose a commit that is live.
+            git merge-base --is-ancestor origin/production "$sha" || { echo "production has commits that $REF does not; refusing"; exit 1; }
+          fi
+          git push origin "$sha:refs/heads/production"
+          echo "Released $sha to production" >> "$GITHUB_STEP_SUMMARY"

@@ -90,3 +90,11 @@ Mohamed asked for "very HQ" images and 3D, then approved the cinematic entrance 
 - A file sent in the chat while the order waits for payment is the payment proof: the server uploads it to the private `payment-proofs` bucket and calls `submit_payment_proof`, as the old proof form did. Files are accepted only then.
 - Nobody inserts into `order_messages` directly: `post_order_message` checks the order belongs to the caller (or that the caller is an admin). `orders.customer_seen_at` marks Babna's messages as read, for the "Nouveau message" badge.
 - WhatsApp and Messenger stay as options: contact buttons for customers (`ADMIN_WHATSAPP`, `CONTACT_MESSENGER`) and, in the admin card, a WhatsApp button whose text matches the order (live link once paid, reason once refused). `ADMIN_ALERT_EMAIL` gets an email for each proof or message once emails are set up.
+
+## Production on babna.tn (2026-12-22)
+
+- Staging and production are two Workers built from the same repository: `babna` from `main` (babna-dev) and `babna-prod` from a `production` branch (babna-prod), through a wrangler environment `prod`. `NEXT_PUBLIC_*` values are baked in at build time, so production needs its own build, not just other runtime variables.
+- Releases are explicit: the "Release to production" workflow moves `production` forward to `main`, so a merge never reaches customers by accident. Rollback is Cloudflare's version rollback.
+- babna.tn's DNS moved to Cloudflare's free plan (needed for Worker custom domains); OVH keeps the registration and the Zimbra mailbox.
+- Only the host babna.tn is indexed (`X-Robots-Tag: noindex` everywhere else, from `next.config.ts`); www.babna.tn redirects to babna.tn.
+- Email: Resend free tier on babna.tn, both as Supabase's SMTP and as the app's `EMAIL_PROVIDER`. Details in `docs/production.md`.
