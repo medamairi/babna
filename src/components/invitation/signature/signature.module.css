@@ -4776,8 +4776,8 @@
 .root {
   /* the nine-slice of the framed card: where its corner clusters end in card.webp (1080 x 1920; the long sides
      between them are straight double mouldings, repeated), and how big they show (about 0.35 of the source) */
-  --sld-slice: 430 92 430 100;
-  --sld-width: 150px 33px 150px 36px;
+  --sld-slice: 470 92 470 100;
+  --sld-width: 164px 33px 164px 36px;
 }
 .gate[data-kind="sealed"][data-state="opening"] {
   animation: none;
@@ -4891,32 +4891,52 @@
   background-size: 260% 100%;
   opacity: 0;
 }
-/* every envelope layer moves with the same camera, from the first frame */
+/* every envelope layer moves with the same camera, from the first frame. v2 (Dec 22, Mohamed: "make the opening
+   smoother"): one long gentle push, the phases overlap, and the envelope no longer has to pass behind the card: once
+   the card is out of the pocket the camera goes on through the envelope, which melts away around the growing card */
 .sldStage[data-playing] .sldPush {
-  animation: sldPush 6.2s cubic-bezier(0.35, 0.15, 0.4, 1) both;
+  animation: sldPush 6.4s cubic-bezier(0.42, 0, 0.3, 1) both;
 }
 .sldStage[data-playing] .sldPush:first-child {
   animation:
-    sldPush 6.2s cubic-bezier(0.35, 0.15, 0.4, 1) both,
+    sldPush 6.4s cubic-bezier(0.42, 0, 0.3, 1) both,
     brcGone 0.01s linear 0.3s both;
 }
 @keyframes sldPush {
   0% {
     transform: scale(1);
   }
-  60% {
-    transform: scale(1.1);
-  }
-  84% {
+  55% {
+    transform: scale(1.08);
     opacity: 1;
   }
+  85% {
+    opacity: 0;
+  }
   100% {
-    transform: scale(1.22) translateY(3%);
+    transform: scale(1.14);
     opacity: 0;
   }
 }
+/* the front of the envelope and its open flap slide down and away under the growing card, whole (no see-through
+   envelope over the card) */
+.sldStage[data-playing] .sldPush:is([data-layer="body"], [data-layer="flap"]) {
+  animation: sldDrop 6.4s cubic-bezier(0.42, 0, 0.3, 1) both;
+}
+@keyframes sldDrop {
+  0% {
+    transform: scale(1);
+  }
+  55% {
+    transform: scale(1.08);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.6, 1);
+  }
+  100% {
+    transform: translateY(85%) scale(1.12);
+  }
+}
 .sldStage[data-playing] .sldGlint {
-  animation: sldGlint 1.1s ease-in-out 0.2s both;
+  animation: sldGlint 1.2s ease-in-out 0.15s both;
 }
 @keyframes sldGlint {
   0% {
@@ -4925,7 +4945,7 @@
   }
   30% {
     opacity: 1;
-    transform: scale(0.96);
+    transform: scale(0.97);
   }
   100% {
     opacity: 0;
@@ -4934,14 +4954,19 @@
   }
 }
 .sldStage[data-playing] [data-layer="flap"] .sldFlap {
-  animation: sldFlap 2.3s cubic-bezier(0.55, 0.05, 0.35, 1) 1.1s both;
+  animation: sldFlap 2.2s cubic-bezier(0.45, 0, 0.25, 1) 0.8s both;
 }
 @keyframes sldFlap {
+  70% {
+    opacity: 1;
+  }
   to {
-    transform: perspective(1200px) rotateX(-96deg);
+    transform: perspective(1400px) rotateX(-92deg);
+    opacity: 0.6;
   }
 }
-/* the card: the size of the screen, shown smaller inside the pocket, then up, forward and grown to the full screen */
+/* the card: a little smaller than the screen, shown smaller inside the pocket, then up and grown to the full screen,
+   in one continuous move (no stop between rising and growing) */
 .sldCard {
   position: absolute;
   left: 50%;
@@ -4950,33 +4975,30 @@
   transform: translate(-50%, -50%) translateY(66%) scale(0.7);
 }
 .sldStage[data-playing] .sldCard {
-  animation:
-    sldRise 1.9s cubic-bezier(0.3, 0.1, 0.3, 1) 2.9s both,
-    sldGrow 1.9s cubic-bezier(0.5, 0, 0.25, 1) 4.9s forwards;
+  animation: sldOut 4.4s 2.2s both;
 }
-@keyframes sldRise {
-  to {
-    transform: translate(-50%, -50%) translateY(2%) scale(0.7);
+@keyframes sldOut {
+  0% {
+    transform: translate(-50%, -50%) translateY(66%) scale(0.7);
+    box-shadow: 0 10px 30px rgb(10 15 30 / 0);
+    animation-timing-function: cubic-bezier(0.35, 0, 0.45, 1);
   }
-}
-@keyframes sldGrow {
-  from {
-    z-index: 9;
-    transform: translate(-50%, -50%) translateY(2%) scale(0.7);
-    box-shadow: 0 20px 50px rgb(10 15 30 / 0.45);
+  42% {
+    transform: translate(-50%, -50%) translateY(6%) scale(0.72);
+    box-shadow: 0 20px 50px rgb(10 15 30 / 0.4);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   }
-  to {
-    z-index: 9;
+  100% {
     transform: translate(-50%, -50%);
-    box-shadow: none;
+    box-shadow: 0 10px 30px rgb(10 15 30 / 0.35);
   }
 }
 .sldStage[data-playing] .sldCard .sldPanel > * {
-  animation: brcText 0.9s ease-out both;
-  animation-delay: 6.6s;
+  animation: brcText 1s ease-out both;
+  animation-delay: 6.2s;
 }
 .sldStage[data-playing] .sldCard .sldPanel > :nth-child(n + 4) {
-  animation-delay: 7s;
+  animation-delay: 6.6s;
 }
 .sldStage [data-layer="body"] {
   z-index: 3;
@@ -4996,7 +5018,7 @@
   place-items: center;
   border-style: solid;
   border-width: var(--sld-width);
-  border-image: var(--sld-card) var(--sld-slice) fill / var(--sld-width) / 0 stretch round;
+  border-image: var(--sld-card) var(--sld-slice) fill / var(--sld-width) / 0 stretch;
   background: #142046;
 }
 .sldPanel {
@@ -5080,33 +5102,65 @@
   max-height: 940px;
   overflow: hidden;
 }
+.sldHero .sldFrame {
+  inset: 6px;
+  box-shadow: 0 10px 30px rgb(10 15 30 / 0.35);
+}
 .sldHero .brcCue {
   bottom: 30px;
   z-index: 3;
 }
-/* the rest of the page: navy, with the frame's rails down both sides and its bottom corners at the very end */
+/* the rest of the page. v2 (Dec 22, Mohamed: "add more on width ... make the invitation on multi paper instead of one
+   paper"): no more rails down one long sheet; each part of the invitation is its own navy paper in a slim gold frame
+   (paper.webp, a Canva AI frame with small baroque corners, as a nine-slice), laid one under the other on a deeper
+   night blue, with the text almost as wide as the phone */
 .root[data-sealed] {
   --sg-paper: #142046;
+  --sld-paper: url(/signature/sealed/minuit/paper.webp);
 }
 .root[data-sealed] .page {
-  background: #142046;
-}
-.root[data-sealed] .page::after {
-  content: "";
-  position: absolute;
-  inset: clamp(620px, 100svh, 940px) 0 0;
-  z-index: 3;
-  border-style: solid;
-  border-width: 0 33px 150px 36px;
-  border-image: var(--sld-card) 0 92 430 100 / 0 33px 150px 36px / 0 stretch round;
-  pointer-events: none;
-}
-/* the content keeps clear of the rails: the page is narrowed by them, the first screen keeps the full width */
-.root[data-sealed] .page {
-  padding-inline: 34px;
+  padding: 0 6px 18px;
+  background:
+    radial-gradient(120% 60% at 50% 0%, rgb(40 62 120 / 0.35), transparent 70%),
+    #0b1330;
 }
 .root[data-sealed] .page > .sldHero {
-  margin-inline: -34px;
+  margin-inline: -6px;
+}
+:is(.root[data-sealed] .page > :is(.section:not(.sldHero), section:not(.section)), .root[data-sealed] .page > .answer > section) {
+  position: relative;
+  max-width: 520px;
+  min-height: 0;
+  margin: 14px auto 0;
+  padding: 74px 26px 70px;
+  border-style: solid;
+  border-width: 0;
+  background: #142046;
+  box-shadow:
+    0 14px 34px rgb(0 0 0 / 0.38),
+    0 2px 6px rgb(0 0 0 / 0.3);
+}
+.root[data-sealed] .page > .answer {
+  margin: 0;
+  padding: 0;
+}
+:is(.root[data-sealed] .page > :is(.section:not(.sldHero), section:not(.section)), .root[data-sealed] .page > .answer > section)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-style: solid;
+  border-width: 68px;
+  border-image: var(--sld-paper) 140 fill / 68px / 0 stretch;
+  pointer-events: none;
+}
+:is(.root[data-sealed] .page > :is(.section:not(.sldHero), section:not(.section)), .root[data-sealed] .page > .answer > section) > * {
+  position: relative;
+  z-index: 1;
+  max-width: none;
+}
+.root[data-sealed] .page > .section > .flora {
+  display: none;
 }
 /* the gold heart to scratch, and the date it hides */
 .sldHeartBox {
@@ -5247,4 +5301,11 @@
 .sldForeverLine[data-shown] {
   opacity: 1;
   transform: none;
+}
+/* the countdown stays inside its paper's frame */
+.root[data-sealed] .count {
+  gap: 12px;
+}
+.root[data-sealed][data-lang="fr"] .count small {
+  letter-spacing: 0.1em;
 }
