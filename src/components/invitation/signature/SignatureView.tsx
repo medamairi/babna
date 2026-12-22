@@ -294,14 +294,14 @@ export function SignatureView({
         left={
           <>
             {sg.deco && sg.gate !== "slide" && <Deco side="start" />}
-            <Flora pieces={sg.flora.coverLeft} eager still />
+            <Flora pieces={sg.flora.coverLeft} eager />
           </>
         }
         right={
           <>
             {sg.deco && sg.gate !== "slide" && <Deco side="end" />}
             {sg.confetti && <Confetti seed={3} />}
-            <Flora pieces={sg.flora.coverRight} eager still />
+            <Flora pieces={sg.flora.coverRight} eager />
           </>
         }
         top={
@@ -940,7 +940,7 @@ export function SignatureView({
   );
 }
 
-function Flora({ pieces, eager = false, still = false }: { pieces: FloraPiece[]; eager?: boolean; still?: boolean }) {
+function Flora({ pieces, eager = false }: { pieces: FloraPiece[]; eager?: boolean }) {
   return (
     <div className={s.flora} aria-hidden>
       {pieces.map((p, i) => (
@@ -951,7 +951,6 @@ function Flora({ pieces, eager = false, still = false }: { pieces: FloraPiece[];
           alt=""
           loading={eager ? "eager" : "lazy"}
           decoding="async"
-          data-sway={!still && p.sway ? "" : undefined}
           style={
             {
               width: p.w,
@@ -961,7 +960,6 @@ function Flora({ pieces, eager = false, still = false }: { pieces: FloraPiece[];
               right: p.right,
               filter: p.filter,
               "--r": `${p.rot}deg`,
-              "--d": `${p.sway ?? 10}s`,
               scale: p.flip ? "-1 1" : undefined,
             } as CSSProperties
           }

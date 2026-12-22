@@ -5,8 +5,8 @@ import { useEffect, useRef, type ReactNode } from "react";
 /**
  * Scroll motion of the invitation page ("Cinéma" layout), in plain JS (no library, ~1 kB):
  * - the illustration stage slowly zooms and a light veil rises as the guest scrolls;
- * - elements marked `data-rv` slide into place when they enter the screen (`data-in`); only those of the first
- *   screen (in a header) also fade in, the rest is never hidden, so a fast flick cannot show an empty page;
+ * - elements marked `data-rv` get `data-in` when they enter the screen: those of the first screen (in a header) fade
+ *   in, the rest neither hides nor moves, only its drawings trace (no empty page and no shaking on a flick);
  * - words of `[data-words]` light up one by one with the scroll;
  * - the floating action dock appears after the first screen.
  * Without JS or with reduced motion everything is simply visible.

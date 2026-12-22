@@ -9,7 +9,7 @@
   --sg-fr-display: var(--tf-pinyon), cursive;
   --sg-fr-text: var(--tf-cormorant), serif;
   position: relative;
-  min-height: 100dvh;
+  min-height: 100svh;
   overflow-x: clip;
   color: var(--sg-ink);
   font-family: var(--sg-ar-text);
@@ -76,41 +76,8 @@
   transform: rotate(var(--r));
   transform-origin: 50% 50%;
 }
-.flora img[data-sway] {
-  animation: sway var(--d) ease-in-out infinite alternate;
-}
-/* flowers drift a little against the scroll, like ChungDoi's parallax (browsers with scroll timelines) */
-@supports (animation-timeline: view()) {
-  .flora img {
-    animation: drift linear both;
-    animation-timeline: view();
-  }
-  .flora img:nth-child(even) {
-    --py: 18px;
-  }
-  .flora img[data-sway] {
-    animation:
-      sway var(--d) ease-in-out infinite alternate,
-      drift linear both;
-    animation-timeline: auto, view();
-  }
-}
-@keyframes drift {
-  from {
-    translate: 0 var(--py, 34px);
-  }
-  to {
-    translate: 0 calc(var(--py, 34px) * -1);
-  }
-}
-@keyframes sway {
-  from {
-    transform: rotate(calc(var(--r) - 1.4deg));
-  }
-  to {
-    transform: rotate(calc(var(--r) + 1.4deg));
-  }
-}
+/* the flowers are still (Dec 22 2026, Mohamed on his iPhone: "the flowers on the edges are the ones shaking"): no
+   sway and no scroll parallax, both read as trembling while the page moves */
 
 /* ---------- memory on phones (Dec 19 2026, iPhone "A problem repeatedly occurred") ----------
    The page under a closed opening card is neither painted nor animated, and the sections far from the screen
@@ -765,6 +732,7 @@
 }
 .count strong {
   display: block;
+  font-variant-numeric: lining-nums tabular-nums;
   font-family: var(--sg-fr-text);
   font-weight: 500;
   font-size: 44px;
@@ -1000,7 +968,6 @@
 @media (prefers-reduced-motion: reduce) {
   .flora img,
   .foil,
-  .flora img[data-sway],
   .seal::after,
   .gateHint {
     animation: none;
@@ -2225,7 +2192,8 @@
   position: relative;
   display: block;
   width: auto;
-  height: min(46dvh, 380px);
+  /* svh, not dvh: dvh follows Safari's address bar and moved the whole page under the finger */
+  height: min(46svh, 380px);
   margin: 0.5rem auto 1.25rem;
   animation: coupleIn 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.3s both;
 }
@@ -2265,35 +2233,10 @@
 .strip[data-flip] img {
   transform: scaleX(-1);
 }
-@supports (animation-timeline: view()) {
-  .strip img {
-    animation: stripDrift linear both;
-    animation-timeline: view();
-  }
-  .strip[data-flip] img {
-    animation-name: stripDriftFlip;
-  }
-}
-@keyframes stripDrift {
-  from {
-    transform: translateX(-3%) scale(1.04);
-  }
-  to {
-    transform: translateX(3%) scale(1.04);
-  }
-}
-@keyframes stripDriftFlip {
-  from {
-    transform: scaleX(-1) translateX(-3%) scale(1.04);
-  }
-  to {
-    transform: scaleX(-1) translateX(3%) scale(1.04);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .strip img {
-    animation: none;
-  }
+
+/* the opening's last picture stays as the first screen of the page: it must not resize with Safari's address bar */
+.page > header :is(.brcStage, .pntStage, .sldStage) {
+  width: max(100%, calc(100svh * 9 / 16));
 }
 
 /* ---------- petals when the card opens ---------- */
@@ -3308,8 +3251,10 @@
   background: color-mix(in srgb, var(--sg-paper) 84%, var(--sg-ink));
 }
 .realBg {
+  /* the tallest screen from the start: with bottom: 0 it was resized each time Safari's address bar came or went */
   position: fixed;
-  inset: 0;
+  inset: 0 0 auto;
+  height: 100lvh;
   z-index: 0;
   /* without a photo (realism preview of the drawn templates): a linen table in the paper's own colour, lit from the top left */
   background-image:

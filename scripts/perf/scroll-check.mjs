@@ -5,6 +5,8 @@
  *   gap    tallest part of the screen (px) left blank because content on it is still hidden, stopping every 120 px
  *   flick  the same while the page is flicked at ~2400 px/s
  *   jump   px the page height changes while scrolling (late images pushing the content)
+ *   move   px any block of the page shifts from its place while scrolling (shaking). Safari's address bar does not
+ *          exist here: also keep dvh out of the page (only the full-screen openings may use it)
  *   blur   blocks carrying a blur filter while hidden (each one is an extra layer to rasterise on a phone)
  * Needs: apt-get install webkit2gtk-driver xvfb python3-gi gir1.2-webkit2-4.1; the site on BASE; then
  *   node scripts/perf/scroll-check.mjs [SG13 ...]      (LANGS=fr,ar  JOBS=3  SHOTS=dir  EXTRA=lune-doree,...)
@@ -51,7 +53,8 @@ const STEPS = `const done = arguments[arguments.length - 1];
 (async () => {
   const raf = () => new Promise((r) => requestAnimationFrame(r));
   const H = () => document.documentElement.scrollHeight - innerHeight;
-  const out = { gap: 0, at: 0, what: "", flick: 0, blur: 0, jump: 0 };
+  const spots = new Map();
+  const out = { gap: 0, at: 0, what: "", flick: 0, blur: 0, jump: 0, move: 0, mover: "" };
   // a flick first, on content no one has seen yet
   let y = 0, last = performance.now(); const h0 = document.documentElement.scrollHeight;
   if (arguments0 === "flick") {
@@ -66,6 +69,17 @@ const STEPS = `const done = arguments[arguments.length - 1];
       scrollTo({ top: y, behavior: "instant" }); await raf(); await raf();
       let p = __probe();
       if (p.worst > out.gap && p.worst > 40) { await new Promise((r) => setTimeout(r, 900)); p = __probe(); }
+      for (const n of document.querySelectorAll("[data-motion] :is(section, footer, h2, p, form, li, button, a, strong, img)")) {
+        const r = n.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > innerHeight || !r.width) continue;
+        // a picture that animates forever is shaking too, whatever its size
+        if (n.tagName === "IMG" && n.getAnimations().some((a) => a.effect.getTiming().iterations === Infinity))
+          Object.assign(out, { move: 99, mover: "endless " + n.src.split("/").pop() });
+        const x = r.left + r.width / 2, at = r.top + r.height / 2 + scrollY, was = spots.get(n) ?? [x, at];
+        spots.set(n, was);
+        const m = Math.round(Math.hypot(x - was[0], at - was[1]));
+        if (m > out.move) Object.assign(out, { move: m, mover: n.tagName.toLowerCase() + " " + n.textContent.trim().slice(0, 24) + (n.src ? n.src.split("/").pop() : "") });
+      }
       if (p.worst > out.gap) Object.assign(out, { gap: p.worst, at: y, what: p.what });
     }
   }
@@ -123,7 +137,7 @@ async function worker(id, results) {
         row.error = String(e).slice(0, 160);
       }
       results.push(row);
-      const bad = row.error || row.gap > LIMIT || row.flick > LIMIT || Math.abs(row.jump) > 4;
+      const bad = row.error || row.gap > LIMIT || row.flick > LIMIT || Math.abs(row.jump) > 4 || row.move > 2;
       console.log(bad ? "BAD" : "ok ", JSON.stringify(row));
     }
     // the bare window never answers a close: it goes with its display below
@@ -135,7 +149,7 @@ async function worker(id, results) {
 
 const results = [];
 await Promise.all(Array.from({ length: JOBS }, (_, i) => worker(i, results)));
-const bad = results.filter((r) => r.error || r.gap > LIMIT || r.flick > LIMIT || Math.abs(r.jump) > 4);
+const bad = results.filter((r) => r.error || r.gap > LIMIT || r.flick > LIMIT || Math.abs(r.jump) > 4 || r.move > 2);
 console.log(`${results.length} pages, ${bad.length} with a glitch`);
 if (process.env.OUT) writeFileSync(process.env.OUT, JSON.stringify(results, null, 1));
 process.exit(bad.length ? 1 : 0);

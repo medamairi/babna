@@ -189,30 +189,24 @@ body {
   }
 }
 
-/* What the guest scrolls to is always there (Dec 22 2026, iPhone recording: blank gaps where the papers should be, an
-   RSVP paper without its form, a closing line that arrived late). A block may slide into place, but only the first
-   screen fades in: below it, nothing waits for the scroll to become visible, however fast the flick. No blur filter
-   either, a phone redraws the whole block on every frame of it. */
+/* What the guest scrolls to is already there and does not move (Dec 22 2026, iPhone: blank gaps, then "still
+   shaking"). Only the first screen fades in; below it, data-in just lets the drawings trace (heart, vine, gold lines).
+   No blur filter either, a phone redraws the whole block on every frame of it. */
 [data-motion="on"] [data-rv] {
   opacity: 1;
   filter: none;
-  transform: translateY(18px);
+  transform: none;
+}
+[data-motion="on"] header[data-rv],
+[data-motion="on"] header [data-rv] {
   transition:
     opacity 0.9s ease,
     transform 0.9s cubic-bezier(0.19, 1, 0.22, 1);
 }
-/* whole papers do not move: their drawings (heart, vine, gold lines) still trace in with data-in */
-[data-motion="on"] section[data-rv] {
-  transform: none;
-  transition: none;
-}
-[data-motion="on"] header[data-rv],
-[data-motion="on"] header [data-rv] {
+[data-motion="on"] header[data-rv]:not([data-in]),
+[data-motion="on"] header [data-rv]:not([data-in]) {
   opacity: 0;
-}
-[data-motion="on"] [data-rv][data-in] {
-  opacity: 1;
-  transform: none;
+  transform: translateY(18px);
 }
 [data-motion="on"] .inv-d1 {
   transition-delay: 0.12s;
