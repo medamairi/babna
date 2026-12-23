@@ -10,7 +10,7 @@ import { isLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getDemoInvitation } from "@/lib/invitations/demo";
 import { formatTnd } from "@/lib/payments/order-state";
-import { ADDONS, PLAN } from "@/lib/payments/plans";
+import { ADDONS, COMING_ADDONS, PLAN } from "@/lib/payments/plans";
 import { invitationUrl } from "@/lib/site/url";
 import { getTemplate } from "@/lib/templates";
 
@@ -68,6 +68,18 @@ export default async function PricingPage({ params }: PageProps<"/[locale]/tarif
                 <p className="shrink-0 font-display text-xl font-semibold">+{formatTnd(a.price, locale)}</p>
               </li>
             ))}
+            {COMING_ADDONS.map((a) => (
+              <li key={a.key} className="card-soft flex items-start justify-between gap-6 p-5 sm:p-6">
+                <div>
+                  <h3 className="flex flex-wrap items-center gap-2 font-medium">
+                    {tp.coming[a.key].name}
+                    <span className="rounded-full bg-ecume px-2.5 py-0.5 text-xs font-semibold text-lagune">{tp.soon}</span>
+                  </h3>
+                  <p className="mt-1 text-sm text-nuit/70">{tp.coming[a.key].text}</p>
+                </div>
+                <p className="shrink-0 font-display text-xl font-semibold">+{formatTnd(a.price, locale)}</p>
+              </li>
+            ))}
           </ul>
         </section>
 
@@ -86,7 +98,8 @@ export default async function PricingPage({ params }: PageProps<"/[locale]/tarif
             compact
           />
           <div>
-            <h2 className="font-display text-3xl font-semibold tracking-tight">{tp.cardTitle}</h2>
+            <p className="inline-block rounded-full bg-lagune px-3 py-1 text-xs font-semibold text-on-accent">{t.home.cardBadge}</p>
+            <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight">{tp.cardTitle}</h2>
             <p className="mt-3 max-w-xl text-nuit/75">{tp.cardText}</p>
             <h2 className="mt-10 font-display text-2xl font-semibold">{tp.payTitle}</h2>
             <p className="mt-3 max-w-xl text-nuit/75">{tp.payText}</p>

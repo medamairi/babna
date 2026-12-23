@@ -17,6 +17,8 @@ import {
   collectionOf,
   OPENING_TILES,
   openingLabel,
+  PAPER_CARD_CODES,
+  paperCardUrl,
   thumbUrl,
 } from "@/lib/templates/gallery";
 import { templateName } from "@/lib/templates/names";
@@ -27,7 +29,7 @@ const FEATURE_ICONS = [
   "M4 6h16M4 12h16M4 18h10", // one week, one link
   "M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4", // always up to date
   "M4 20l1.5-4A8 8 0 1 1 9 19z", // WhatsApp message
-  "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM14 14h2v2h-2zM18 18h2v2h-2z", // QR card
+  "M6 3h12v18H6zM9 8h6M9 12h6M9 16h4", // paper card
   "M3 7h18v10H3zM3 11h18M7 15h3", // payment
 ];
 
@@ -84,6 +86,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
         opening: openingLabel(tpl, locale),
         light: tpl.palettes[0].light,
         ...pictures,
+        card: paperCardUrl(tpl.code),
         frontIsOpen: pictures.front !== thumbUrl(tpl, 0, "cover"),
       };
     });
@@ -250,6 +253,51 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
             </li>
           ))}
         </ul>
+      </section>
+
+      {/* The free paper card */}
+      <section id="carte" className="mx-auto max-w-6xl scroll-mt-28 px-4 pt-4 pb-14" aria-labelledby="carte-offerte">
+        <div className="card-soft grid items-center gap-8 overflow-hidden rounded-[2rem] p-6 sm:p-10 md:grid-cols-2">
+          <div>
+            <p className="inline-block rounded-full bg-lagune px-3 py-1 text-xs font-semibold text-on-accent">{h.cardBadge}</p>
+            <h2
+              id="carte-offerte"
+              className="mt-4 font-display text-3xl font-semibold tracking-tight sm:text-[2.6rem] sm:leading-tight"
+            >
+              {h.cardStart}
+              <em className="accent-serif">{h.cardAccent}</em>
+              {h.cardEnd}
+            </h2>
+            <p className="mt-3 max-w-xl leading-relaxed text-nuit/70">{h.cardText}</p>
+            <ul className="mt-5 space-y-2 text-sm">
+              {h.cardPoints.map((point) => (
+                <li key={point} className="flex gap-2">
+                  <span className="mt-0.5 text-lagune">
+                    <Check />
+                  </span>
+                  {point}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="relative mx-auto aspect-[5/4] w-full max-w-md max-md:row-start-1">
+            {PAPER_CARD_CODES.map((code, i) => (
+              // eslint-disable-next-line @next/next/no-img-element -- static 480x677 picture
+              <img
+                key={code}
+                src={paperCardUrl(code)}
+                alt={i === 1 ? t.card.alt : ""}
+                width={480}
+                height={677}
+                loading="lazy"
+                decoding="async"
+                className={`absolute rounded-md shadow-[var(--shadow-lift)] ${
+                  ["top-[14%] left-[3%] w-[42%] -rotate-[9deg]", "top-[2%] left-[24%] z-10 w-[52%]", "top-[14%] right-[3%] w-[42%] rotate-[9deg]"][i]
+                }`}
+              />
+            ))}
+          </div>
+        </div>
       </section>
 
       {/* How to prepare the link */}

@@ -210,6 +210,12 @@ export function cardPictures(t: TemplateDefinition, paletteIndex: number, locale
   return insideFirst ? { front: inside, back: cover } : { front: cover, back: inside };
 }
 
+/** The free paper card of a template with sample names. Pictures: scripts/thumbs/cards.mjs. */
+export const paperCardUrl = (code: string) => `/thumbs/cards/${code}.webp`;
+
+/** Paper cards fanned out on the home page, the middle one in front. */
+export const PAPER_CARD_CODES = ["SG39", "SG38", "SG42"] as const;
+
 /** Card picture for any template: the gallery cover when it has one (Signature), else its old illustration. */
 export function cardImage(t: TemplateDefinition, locale: Locale = "fr", paletteIndex = 0): string {
   return t.code.startsWith("SG") ? cardPictures(t, paletteIndex, locale).front : illustrationUrl(t, paletteIndex);

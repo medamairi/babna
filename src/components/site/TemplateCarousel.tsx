@@ -15,7 +15,11 @@ export interface CarouselItem {
   back: string;
   /** The first picture is the opened invitation (templates whose closed opening says little). */
   frontIsOpen: boolean;
+  /** The free paper card of this template. */
+  card: string;
 }
+
+type View = "closed" | "open" | "card";
 
 export interface CarouselLabels {
   title: string;
@@ -28,6 +32,8 @@ export interface CarouselLabels {
   goTo: string;
   closed: string;
   open: string;
+  card: string;
+  cardNote: string;
   demo: string;
   close: string;
 }
@@ -43,7 +49,7 @@ export function TemplateCarousel({ locale, items, labels }: { locale: Locale; it
   const [playing, setPlaying] = useState(false);
   const [hold, setHold] = useState(false);
   const [previewed, setPreviewed] = useState<CarouselItem | null>(null);
-  const [inside, setInside] = useState(false);
+  const [view, setView] = useState<View>("closed");
   const root = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const start = useRef<{ x: number; y: number } | null>(null);
@@ -74,7 +80,7 @@ export function TemplateCarousel({ locale, items, labels }: { locale: Locale; it
 
   const openPreview = (item: CarouselItem) => {
     setPreviewed(item);
-    setInside(item.frontIsOpen);
+    setView(item.frontIsOpen ? "open" : "closed");
     dialog.current?.showModal();
   };
 
@@ -224,34 +230,41 @@ export function TemplateCarousel({ locale, items, labels }: { locale: Locale; it
               </button>
             </div>
             <div
-              className="relative mx-auto mt-3 aspect-[3/4] w-[min(100%,calc((94dvh-17.5rem)*3/4))] overflow-hidden rounded-2xl"
+              className="relative mx-auto mt-3 aspect-[3/4] w-[min(100%,calc((94dvh-19.5rem)*3/4))] overflow-hidden rounded-2xl"
               style={{ background: previewed.light }}
             >
-              {[previewed.front, previewed.back].map((src, i) => (
-                // eslint-disable-next-line @next/next/no-img-element -- static 600x800 thumbnail
+              {(
+                [
+                  [previewed.frontIsOpen ? "open" : "closed", previewed.front],
+                  [previewed.frontIsOpen ? "closed" : "open", previewed.back],
+                  ["card", previewed.card],
+                ] as const
+              ).map(([key, src]) => (
+                // eslint-disable-next-line @next/next/no-img-element -- static thumbnail
                 <img
                   key={src}
                   src={src}
                   alt=""
-                  className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
-                    (i === 0) === (inside === previewed.frontIsOpen) ? "" : "opacity-0"
-                  }`}
+                  className={`absolute inset-0 h-full w-full transition-opacity duration-700 ${
+                    key === "card" ? "bg-ecume object-contain p-3 drop-shadow-lg" : "object-cover"
+                  } ${view === key ? "" : "opacity-0"}`}
                 />
               ))}
             </div>
             <div className="mx-auto mt-3 flex w-fit rounded-full bg-ecume p-1 text-sm font-medium">
-              {[false, true].map((v) => (
+              {(["closed", "open", "card"] as const).map((v) => (
                 <button
-                  key={String(v)}
+                  key={v}
                   type="button"
-                  aria-pressed={inside === v}
-                  onClick={() => setInside(v)}
-                  className={`min-h-9 rounded-full px-5 ${inside === v ? "bg-surface shadow-sm" : "text-nuit/70"}`}
+                  aria-pressed={view === v}
+                  onClick={() => setView(v)}
+                  className={`min-h-9 rounded-full px-4 ${view === v ? "bg-surface shadow-sm" : "text-nuit/70"}`}
                 >
-                  {v ? labels.open : labels.closed}
+                  {labels[v]}
                 </button>
               ))}
             </div>
+            <p className={`mt-2 text-center text-sm text-nuit/70 ${view === "card" ? "" : "invisible"}`}>{labels.cardNote}</p>
             <div className="mt-3 grid gap-2">
               <a href={demoHref(previewed)} className="btn btn-quiet">
                 {labels.demo}

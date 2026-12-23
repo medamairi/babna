@@ -140,7 +140,9 @@
       "closed": "Fermée",
       "open": "Ouverte",
       "demo": "Vivre l'ouverture en vrai",
-      "close": "Fermer"
+      "close": "Fermer",
+      "card": "Carte",
+      "cardNote": "À imprimer, offerte avec votre lien"
     },
     "openingsStart": "Comment s'ouvrira ",
     "openingsAccent": "la vôtre",
@@ -186,6 +188,16 @@
         "q": "Que se passe-t-il après l'événement ?",
         "a": "Votre lien reste en ligne et vous pouvez toujours le modifier. Les réponses des invités sont gardées 12 mois après la date, puis supprimées. Pensez à les exporter si vous voulez les garder."
       }
+    ],
+    "cardBadge": "Offerte avec chaque commande",
+    "cardStart": "Et la carte ",
+    "cardAccent": "à imprimer",
+    "cardEnd": " est offerte",
+    "cardText": "Pour les parents et les grands-parents, ou en souvenir : un faire-part dans le style de votre modèle, avec vos familles, vos noms, la date et le lieu.",
+    "cardPoints": [
+      "À imprimer en A5, chez vous ou chez l'imprimeur",
+      "PDF et image, à télécharger dans votre espace",
+      "En français, en arabe ou dans les deux langues"
     ]
   },
   "catalogue": {
@@ -686,6 +698,13 @@
       "custom_link": {
         "name": "Lien choisi",
         "text": "Un lien à vos prénoms, comme babna.tn/sarra-ali, à la place du lien automatique."
+      }
+    },
+    "soon": "Bientôt",
+    "coming": {
+      "opening_video": {
+        "name": "Vidéo de l'ouverture",
+        "text": "Votre invitation qui s'ouvre, en vidéo MP4 pour votre statut WhatsApp ou Instagram."
       }
     }
   },
