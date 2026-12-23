@@ -1,0 +1,39 @@
+# Films the opening of a customer's invitation as an MP4 (paid option "Version vidéo de l'ouverture").
+# Started by the site when the customer asks for the film (src/lib/video/opening-video.ts); about 3 free minutes each.
+# On a pull request that touches the recorder it films one demo and keeps the MP4 as an artifact, to check it.
+name: Opening video
+
+on:
+  workflow_dispatch:
+    inputs:
+      site: { description: "Site address (staging or babna.tn)", required: true }
+      job: { description: "Film id", required: true }
+      key: { description: "Key of this film", required: true }
+  pull_request:
+    paths: ["scripts/film/**", ".github/workflows/opening-video.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  film:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      BROWSER_CHANNEL: chrome # Google Chrome of the runner: it reads the templates' H.264 films
+      PLAYWRIGHT: /tmp/pw/node_modules/playwright-core
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: |
+          mkdir -p /tmp/pw && npm install --prefix /tmp/pw --no-audit --no-fund --silent playwright-core@1.63.0
+          command -v ffmpeg > /dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg > /dev/null)
+      - name: Film the demo
+        if: github.event_name == 'pull_request'
+        run: node scripts/film/record.mjs "https://babna.contact-babna.workers.dev/demo-ecrin?lang=fr" film.mp4 && ls -l film.mp4
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request'
+        with: { name: film, path: film.mp4, retention-days: 7 }
+      - name: Film the invitation
+        if: github.event_name == 'workflow_dispatch'
+        run: node scripts/film/job.mjs

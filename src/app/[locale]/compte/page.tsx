@@ -71,6 +71,11 @@ export default async function MyInvitations({ params }: PageProps<"/[locale]/com
                         <Link href={`/${locale}/compte/invitations/${inv.id}/carte`} className="text-bleu">
                           {t.account.card}
                         </Link>
+                        {inv.hasVideo && (
+                          <Link href={`/${locale}/compte/invitations/${inv.id}/video`} className="text-bleu">
+                            {t.account.video}
+                          </Link>
+                        )}
                         <Link href={`/${locale}/compte/invitations/${inv.id}/paiement`} className="text-nuit/60">
                           {t.account.options}
                         </Link>
