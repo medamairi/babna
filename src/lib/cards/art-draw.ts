@@ -22,8 +22,9 @@ export interface ArtLine {
 /** A name never breaks in its middle. */
 const whole = (name: string) => name.trim().replace(/\s+/g, "\u00a0");
 
-/** "Les familles A et B" / "عائلتا A وB", or the single line of the other templates. */
+/** "Les familles A et B" / "عائلتا A وB", or the single line of the other templates; the organiser of a conference. */
 function hostsLine(c: InvitationContent, l: Locale): string {
+  if (c.eventType === "conference") return c.organizer?.[l] ?? "";
   if (c.eventType !== "wedding" && c.eventType !== "engagement") return "";
   const a = c.familyA && whole(pickText(c.familyA, l));
   const b = c.familyB && whole(pickText(c.familyB, l));
@@ -57,6 +58,7 @@ export function artLines(c: InvitationContent, lang: CardLanguage, bismillah: bo
       add("message", message);
       add("names", names(l));
     } else {
+      add("hosts", hosts);
       add("kicker", EYEBROW[c.eventType][l]);
       add("names", names(l));
       add("message", message);
@@ -141,13 +143,13 @@ interface Laid {
 }
 
 /** Stacks the lines at a given scale; `fits` is false when a word is wider or the stack taller than the box. */
-function stack(ctx: CanvasRenderingContext2D, lines: ArtLine[], art: CardArt, scale: number) {
+function stack(ctx: CanvasRenderingContext2D, lines: ArtLine[], art: CardArt, scale: number, air = 0) {
   const [, , w, h] = art.text;
   const laid: Laid[] = [];
   let y = 0;
   let wide = false;
   lines.forEach((line, i) => {
-    if (i) y += GAP[line.role] * scale;
+    if (i) y += GAP[line.role] * scale + (line.role !== lines[i - 1].role ? air : 0);
     if (line.role === "divider") {
       laid.push({ text: "", line, size: 0, y });
       return;
@@ -162,6 +164,7 @@ function stack(ctx: CanvasRenderingContext2D, lines: ArtLine[], art: CardArt, sc
       const least = line.role === "message" || line.role === "hosts" ? 0.92 : line.role === "place" ? 0.85 : 0.7;
       if (max / width >= least) size *= max / width;
       else parts = wrapEven(ctx, line.text, max);
+      if ((line.role === "names" || line.role === "hosts") && parts.length > 2) wide = true;
       setFont(ctx, line, size, art.fonts);
     }
     for (const text of parts) {
@@ -202,9 +205,13 @@ export async function drawArtCard(
   const lines = artLines(content, lang, art.bismillah);
   ctx.textAlign = "center";
   ctx.textBaseline = "alphabetic";
-  let scale = 1.4;
+  let scale = 1.55;
   let s = stack(ctx, lines, art, scale);
   while (!s.fits && scale > 0.4) s = stack(ctx, lines, art, (scale -= 0.02));
+  // A short text (one language) breathes instead of huddling in the middle of the card
+  const steps = lines.filter((l, i) => i && l.role !== lines[i - 1].role).length;
+  const air = Math.min(70, Math.max(0, bh * 0.86 - s.height) / Math.max(1, steps));
+  s = stack(ctx, lines, art, scale, air);
   const top = by + (bh - s.height) / 2;
   for (const l of s.laid) {
     const y = top + l.y;

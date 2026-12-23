@@ -1,9 +1,13 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { existsSync } from "node:fs";
+import { cardArt } from "@/lib/cards/art";
 import { artLines } from "@/lib/cards/art-draw";
 import { cardColors, cardContent } from "@/lib/cards/layout";
 import { getDemoInvitation } from "@/lib/invitations/demo";
-import { TEMPLATES } from "@/lib/templates";
+import { isAvailable, TEMPLATES } from "@/lib/templates";
+
+// next/font only exists inside the Next.js build
+vi.mock("@/app/i/fonts", () => ({ fontVar: (name: string) => name }));
 
 const demo = getDemoInvitation("demo-lagune")!.content;
 
@@ -73,7 +77,19 @@ describe("gift card in the template's artwork", () => {
     expect(artLines({ ...wedding, verse: "none" } as typeof wedding, "ar", true)[0].role).toBe("hosts");
   });
 
-  it("has its paper on disk", () => {
-    for (const f of ["brocart-bordeaux", "rivage-matin", "bougies"]) expect(existsSync(`public/signature/card/${f}.webp`)).toBe(true);
+  it("exists for every palette of every offered template, with its paper on disk", () => {
+    const missing: string[] = [];
+    for (const t of TEMPLATES.filter(isAvailable))
+      t.palettes.forEach((_, i) => {
+        const art = cardArt(t, i);
+        if (!art || !existsSync(`public${art.image}`)) missing.push(`${t.code}-${i + 1}`);
+      });
+    // add the template to src/lib/cards/art.ts and design/signature/_generator/card/paper_cards.py
+    expect(missing).toEqual([]);
+  });
+
+  it("names the organiser of a conference", () => {
+    const conf = getDemoInvitation("demo-horizon")!.content;
+    expect(artLines(conf, "fr", false).map((l) => l.role)).toEqual(["hosts", "kicker", "names", "message", "date", "place"]);
   });
 });

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { templateFontVars } from "@/app/i/fonts";
 import { CardStudio } from "@/components/card/CardStudio";
 import { PlanFeatures } from "@/components/checkout/PlanFeatures";
+import { cardArt } from "@/lib/cards/art";
 import { cardFontVars } from "@/lib/cards/fonts";
 import { isLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
@@ -25,7 +26,7 @@ export default async function PricingPage({ params }: PageProps<"/[locale]/tarif
   if (!isLocale(locale)) notFound();
   const t = await getDictionary(locale);
   const tp = t.pricing;
-  const demo = getDemoInvitation("demo-lagune")!;
+  const demo = getDemoInvitation("demo-brocart-dor")!;
   const template = getTemplate(demo.templateCode)!;
 
   return (
@@ -77,6 +78,7 @@ export default async function PricingPage({ params }: PageProps<"/[locale]/tarif
             content={demo.content}
             palette={template.palettes[0]}
             fontVars={cardFontVars(template)}
+            art={cardArt(template, 0)}
             url={invitationUrl("amira-youssef")}
             fileName="babna-exemple"
             t={t.card}
