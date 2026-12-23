@@ -34,6 +34,12 @@ function readLocal(): EditorDraft | null {
   }
 }
 
+/**
+ * One import per page: the effect can run again before the import ends (new props after sign-in, React's double
+ * run in development), and each run would create another invitation and upload the photos again.
+ */
+let importing: ReturnType<typeof importLocalDraft> | null = null;
+
 /** Editor before an account exists: resume the draft kept in this browser. */
 export function LocalDraftEditor({ locale, t, tInvitation, tPricing, fallback, fresh, autoImport, signedIn }: Props) {
   const router = useRouter();
@@ -42,14 +48,19 @@ export function LocalDraftEditor({ locale, t, tInvitation, tPricing, fallback, f
   useEffect(() => {
     const local = readLocal();
     if (autoImport && local) {
-      void importLocalDraft(local).then((res) => {
+      importing ??= importLocalDraft(local);
+      void importing.then((res) => {
         if (res.ok) {
           try {
             localStorage.removeItem(LOCAL_DRAFT_KEY);
           } catch {}
+          importing = null; // the browser draft is gone, so no later run imports it again
           moveWanted(DRAFT, res.data.id);
           router.replace(`/${locale}/compte/invitations/${res.data.id}`);
-        } else setDraft(local);
+        } else {
+          importing = null; // let a later try start again
+          setDraft(local);
+        }
       });
       return;
     }
