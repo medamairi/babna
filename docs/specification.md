@@ -11,11 +11,11 @@ Tool rule: only 100% free tools and free tiers, plus Claude and Gemini Pro (Gemi
 
 ## 1. Product in one paragraph
 
-A host picks a template, fills in a form adapted to the event type, sees a watermarked draft link, pays (manual payment at launch), and receives a live link that guests open on their phone. Opening it plays a short opening animation chosen from a library (door, envelope and wax seal, veil, folded card, jasmine, wave, scratch-to-reveal date, balloons, grid; the door also in 3D on capable phones) that also starts the host's song. Guests read the details, RSVP, and send a "Mabrouk" message to the host on WhatsApp. Every edit the host makes appears on the same live link within 10 seconds. Every paid link comes with a free printable and shareable invitation card (PDF + image) carrying a QR code to the link.
+A host picks a template, fills in a form adapted to the event type, sees a watermarked draft link, pays (manual payment at launch), and receives a live link that guests open on their phone. Opening it plays a short opening animation chosen from a library (door, envelope and wax seal, veil, folded card, jasmine, wave, scratch-to-reveal date, balloons, grid; the door also in 3D on capable phones) that also starts the host's song. Guests read the details, RSVP, and send a "Mabrouk" message to the host on WhatsApp. Every edit the host makes appears on the same live link within 10 seconds. Every paid link comes with a free printable and shareable invitation card (PDF + image) in the template's own artwork.
 
 **Positioning:** "L'invitation qu'on ouvre / الدعوة التي تُفتح". The brand name Babna ("our door") is the opening gesture.
 
-**Differentiators:** the opened invitation (3D door, 2D fallback); one link for a multi-day wedding (henna, outia, contract, party, sabeh); bilingual FR/AR by design with full RTL; live edits with a visible "Updated" banner; WhatsApp-first sharing and Mabrouk box; free printable card with QR; personal per-guest links as a paid extra.
+**Differentiators:** the opened invitation (3D door, 2D fallback); one link for a multi-day wedding (henna, outia, contract, party, sabeh); bilingual FR/AR by design with full RTL; live edits with a visible "Updated" banner; WhatsApp-first sharing and Mabrouk box; free printable card in the template's artwork; personal per-guest links as a paid extra.
 
 ---
 
@@ -36,7 +36,7 @@ A host picks a template, fills in a form adapted to the event type, sees a water
 | Personal guest links | Should-have (v1) vs V2 paid add-on | **Paid add-on, V2** (49 / 89 / 129 TND by guest count). Database and URL shape ready from MVP. | Business study v3. |
 | Door QR check-in | Phase 2 | **Separate paid option, V2** (79 TND), for corporate and special events. | Most salles des fêtes do not scan guests. |
 | Mabrouk box | Not in v1 | **MVP**: guest writes a message, taps "Send on WhatsApp" (free `wa.me` link to the host's number); optional saved copy for the thank-you page. | Business study v3, zero cost. |
-| Free printable card | Not in v1 | **MVP**: A5 PDF (print) + PNG (WhatsApp/Instagram) in the same design, FR, AR or both, with a QR code to the link. | Business study v3, gift with every paid link. |
+| Free printable card | Not in v1 | **MVP**: A5 PDF (print) + PNG (WhatsApp/Instagram) in the template's own artwork, FR, AR or both, like a traditional paper invitation, no QR code. | Business study v3, gift with every paid link; no QR code: Mohamed, 2026-12-23. |
 | Data retention | 6 months (v1) vs 12 months (v2) | **Guest data deleted 12 months after the event** unless the host extends; payment proofs deleted after 12 months; invoices kept as tax law requires. | Longer thank-you period; still minimal. |
 | Availability target | 99.5% (v1) vs 99.9% (v2) | **99.9% for invitation pages** (edge cached). | The invitation page is sacred. |
 | Analytics | Cloudflare / Umami (v1) vs PostHog (v2) | **Cloudflare Web Analytics** (cookieless, no banner); PostHog free tier optional later for the funnel. | No consent banner needed. |
@@ -118,7 +118,7 @@ Priority: **M** = MVP (launch), **V2** = before summer 2027, **V3** = later.
 | F-PAY-03 | Manual payment: instructions for each method Babna has set up (bank transfer at launch, Flouci later; a method appears only when its number is set); host uploads a screenshot or transaction number; order is "awaiting confirmation" until an admin confirms | M |
 | F-PAY-04 | Reminder to the host and alert to the team (email, plus WhatsApp link for the admin) for orders waiting more than 2 hours | M |
 | F-PAY-05 | On confirmation: link goes live, watermark removed, receipt emailed | M |
-| F-PAY-06 | Free gift: printable A5 PDF + PNG invitation card in the same design, FR/AR/both, QR code to the live link, downloadable from the customer space | M |
+| F-PAY-06 | Free gift: printable A5 PDF + PNG invitation card in the template's own artwork, FR/AR/both, no QR code, downloadable from the customer space | M |
 | F-PAY-07 | Promo codes and partner referral codes | M |
 | F-PAY-08 | Buy an option later for an invitation that is already live | M |
 | F-PAY-09 | Refunds from the back-office | M |
@@ -162,7 +162,7 @@ Priority: **M** = MVP (launch), **V2** = before summer 2027, **V3** = later.
 
 | Item | TND | Includes |
 |---|---|---|
-| Invitation, any template | 59 | Everything built: all openings (3D door on capable phones), up to 10 ceremonies, FR + AR, song, map, countdown, unlimited RSVPs with Excel export, unlimited edits, no "Créé avec Babna" line, free printable card (PDF + PNG + QR) |
+| Invitation, any template | 59 | Everything built: all openings (3D door on capable phones), up to 10 ceremonies, FR + AR, song, map, countdown, unlimited RSVPs with Excel export, unlimited edits, no "Créé avec Babna" line, free printable card (PDF + PNG) |
 | Option: chosen link | 10 | `babna.tn/<names>` instead of the automatic link |
 | Option: opening video | 15 | MP4 of the opening for WhatsApp and Instagram status; on sale only once it works |
 | Option: personal links (V2) | to decide | One link per guest or family |
@@ -225,7 +225,7 @@ This replaces the Essentiel / Premium / Prestige plans (59 / 129 / 249) and the 
 | Publishing | Draft tokens, slugs, watermark, versions, change summary, cache purge, version endpoint, OG images |
 | Guests & RSVP | RSVP, Mabrouk, exports, digests; V2 guest list, groups, personal links |
 | Orders & payments | Plans, add-ons, promo codes, `PaymentProvider` (`ManualProvider` first), proofs, confirmation, refunds, receipts |
-| Printable cards | Render A5 PDF + PNG from the template, with QR code |
+| Printable cards | Render A5 PDF + PNG from the template's artwork |
 | Media | Signed uploads to R2, image processing, audio validation and links |
 | Notifications | Email via `EmailProvider`; admin alerts |
 | Admin | Back-office screens and audit log |
@@ -365,7 +365,7 @@ Rules: the renderer reads only `invitation_versions`, never `content_draft`; RLS
 | M2 Template engine and catalogue | 3–4 | Catalogue by theme, demos, favourites, 3 launch templates (S1 Lagune, N1 Olivier, M2 Arche) with 2D openings; content renders in all 3 in FR and AR |
 | M3 Editor | 5–6 | Full multi-ceremony wedding in Arabic with photos and song, saved and restored |
 | M4 Renderer, draft, live updates | 7 | Venue edit appears on two open phones within 10 s with banner; WhatsApp preview correct |
-| M5 Checkout, manual payment, printable card | 8 | Order → proof → admin confirm → live link, receipt and card PDF/PNG with QR |
+| M5 Checkout, manual payment, printable card | 8 | Order → proof → admin confirm → live link, receipt and card PDF/PNG |
 | M6 RSVP, Mabrouk, back-office | 9 | 50 test RSVPs in FR/AR with correct totals and export; Mabrouk opens WhatsApp; admin dashboard |
 | M7 3D, templates, hardening, soft launch | 10–11 | 3D door on Prestige with fallback, all 9 launch templates, Lighthouse budget green, security review, backup restore tested, 20 first customers |
 

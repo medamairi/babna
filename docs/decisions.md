@@ -148,3 +148,10 @@ Mohamed asked for "very HQ" images and 3D, then approved the cinematic entrance 
 - The five steps are Babna's own path (choose, fill in, order and pay by transfer, share, follow the replies; Mohamed: "they should be our steps, not the example"). Their demos are HTML and CSS (`StepDemos`), use the labels of the real screens and play only on screen. Prices there and in the questions come from `PLAN` and `ADDONS`.
 - The WhatsApp button links to `/api/contact`, which redirects to `ADMIN_WHATSAPP` when tapped: static pages are built without that setting. Without a number it falls back to Messenger, then e-mail.
 - A new template needs an Arabic name in `src/lib/templates/names.ts` (a unit test checks it).
+
+## Gift card in the template's artwork (2026-12-23)
+
+- Mohamed: the card must be related to the template, printable, like a traditional paper invitation, without a QR code. A5 at 300 dpi; the PDF carries 3 mm of bleed with trim and crop boxes, so home printers see A5 and print shops find the bleed.
+- The paper of each template and palette is a picture, `public/signature/card/<code>-<palette>.webp`, composed from the template's own art by `design/signature/_generator/card/paper_cards.py` (run `list.ts` first when palettes change). `src/lib/cards/art.ts` says where the words go, `art-draw.ts` draws them in the browser. A new Signature template needs an entry in both; a unit test lists what is missing. The retired templates keep the former plain card with its QR code.
+- The card shows the main event only (the last of the programme), as on the first screen of the invitation.
+- `next/font` puts a local fallback (Arial) in each family: `document.fonts.load` with the whole list fails at once where Arial is missing (Android), so the canvas loads fonts by their first family only.

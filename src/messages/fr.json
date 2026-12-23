@@ -42,7 +42,7 @@
       },
       {
         "title": "Carte offerte",
-        "text": "Une carte imprimable avec QR code offerte avec chaque lien payé."
+        "text": "Une carte à imprimer, aux couleurs de votre modèle, offerte avec chaque lien payé."
       },
       {
         "title": "Paiement simple",
@@ -646,7 +646,7 @@
     "download": "Télécharger",
     "pdf": "PDF (impression A5)",
     "png": "Image PNG",
-    "printHint": "Format A5 (14,8 × 21 cm), 300 dpi. Imprimez sans marges pour un meilleur résultat.",
+    "printHint": "Format A5 (14,8 × 21 cm), 300 dpi. Le PDF contient 3 mm de fond perdu pour l'imprimeur. Chez vous, imprimez sans marges.",
     "share": "Partager le lien",
     "copy": "Copier le lien",
     "copied": "Lien copié",
@@ -673,10 +673,10 @@
       "rsvp": "Réponses des invités sans limite, avec export Excel",
       "edits": "Modifications illimitées sur le même lien",
       "removeFooter": "Sans mention « Créé avec Babna »",
-      "card": "Carte imprimable offerte (PDF + image avec QR code)"
+      "card": "Carte imprimable offerte, au design de votre modèle (PDF + image)"
     },
     "cardTitle": "La carte offerte",
-    "cardText": "Avec chaque commande, nous vous offrons une carte au même design, avec un QR code vers votre invitation. Imprimez-la ou envoyez-la en image.",
+    "cardText": "Avec chaque commande, nous vous offrons un faire-part à imprimer, dans le style de votre modèle : vos familles, vos noms, la date et le lieu, en français, en arabe ou dans les deux langues. Format A5, en PDF pour l'imprimeur et en image.",
     "payTitle": "Comment payer",
     "payText": "Par virement bancaire. Envoyez la capture du paiement, nous confirmons et votre lien passe en ligne.",
     "planName": "Invitation Babna",
