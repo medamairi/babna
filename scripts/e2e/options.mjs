@@ -150,6 +150,9 @@ async function check(code, locale) {
     await page.getByLabel(t.paid.linkLabel, { exact: true }).fill("sarra-ali");
     note("paid link in the preview", (await page.locator("[data-address]").innerText()).endsWith("/sarra-ali"));
     note("paid total", /69/.test(await page.locator("[data-total]").innerText()));
+    const film = page.getByRole("checkbox", { name: new RegExp(messages.pricing[locale].addons.opening_video.name) });
+    await film.check();
+    note("paid total with the film", /84/.test(await page.locator("[data-total]").innerText()));
 
     // the same tab on a phone: nothing wider than the screen
     await page.setViewportSize({ width: 360, height: 740 });

@@ -151,6 +151,15 @@ async function confirm(orderId: string, slug: string | null = null) {
 }
 
 describe("one price and paid options (database)", () => {
+  it("sells the film of the opening, with the first order or later", async () => {
+    const inv = await newInvitation("nour-aziz");
+    const o = await order(inv, ["opening_video"], null);
+    expect(await rows("select amount from public.orders where id = $1", [o.id])).toEqual([{ amount: 74000 }]);
+    expect(await confirm(o.id)).toMatchObject({ status: "live", addon_keys: ["opening_video"] });
+    await as(HOST);
+    expect(await error(ORDER, [inv, ["opening_video"], null])).toMatch(/already_owned/);
+  });
+
   it("matches the prices shown on the site", async () => {
     await as(ADMIN);
     expect(await rows("select key, (prices ->> 'TND')::int as price, (limits ->> 'ceremonies')::int as ceremonies from public.plans where active")).toEqual([
@@ -189,7 +198,6 @@ describe("one price and paid options (database)", () => {
     const inv = await newInvitation("mouna-e4f");
     expect(await error(ORDER, [inv, ["custom_link"], null])).toMatch(/invalid_slug/);
     expect(await error(ORDER, [inv, ["custom_link"], "a b"])).toMatch(/invalid_slug/);
-    expect(await error(ORDER, [inv, ["opening_video"], null])).toMatch(/invalid_option/);
     expect(await error(ORDER, [inv, ["door_qr"], null])).toMatch(/invalid_option/);
   });
 
@@ -222,7 +230,7 @@ describe("one price and paid options (database)", () => {
     await db.exec(sql);
     await db.exec(sql);
     expect(await rows("select key, limits from public.plans where active")).toEqual([{ key: "essentiel", limits: { ceremonies: 10, guests: null } }]);
-    expect(await rows("select key from public.addons where active")).toEqual([{ key: "custom_link" }]);
+    expect(await rows("select key from public.addons where active order by key")).toEqual([{ key: "custom_link" }, { key: "opening_video" }]);
     expect((await rows<{ n: number }>("select public.launch_offer_remaining() as n"))[0].n).toBe(0);
   });
 });

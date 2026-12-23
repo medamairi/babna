@@ -47,4 +47,4 @@ babna.tn's DNS is on Cloudflare (free plan); OVH keeps the registration and the 
 
 The site starts the filming job on GitHub with a key that can do only that. GitHub > Settings > Developer settings > **Fine-grained tokens > Generate new token**: name `babna-video`, longest expiry offered, repository access **Only select repositories > babna**, permission **Actions: Read and write**, nothing else. Save it as a runtime **Secret** named `GITHUB_VIDEO_TOKEN` on the Workers `babna` and `babna-prod`. Renew it before it expires, or new films stop (customers then see "La vidéo n'a pas pu être créée").
 
-The option also needs the migration `20261222200000_opening_video.sql` in each database, and the workflow file on `main`.
+The option also needs the migration `20261222200000_opening_video.sql` in each database, and the workflow file on `main`. `20261223210000_sell_opening_video.sql` puts it on sale at checkout.

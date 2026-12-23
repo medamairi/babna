@@ -41,13 +41,13 @@ export function CheckoutForm({ locale, invitationId, live, addons, suggestedSlug
   const money = (m: number) => formatTnd(m, locale);
   const err = (k: string) => (t.errors as Record<string, string>)[k] ?? t.errors.server;
 
-  // The link the host asked for in the editor comes already ticked; it can still be changed or dropped here.
+  // The options the host asked for in the editor come already ticked; they can still be changed or dropped here.
   useEffect(() => {
-    const wanted = readWanted(invitationId).link;
-    if (wanted === undefined || !addons.includes("custom_link")) return;
+    const { link, video } = readWanted(invitationId);
+    const wanted = addons.filter((k) => (k === "custom_link" ? link !== undefined : k === "opening_video" && video));
     // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage is only readable after mount
-    setChosen((c) => (c.includes("custom_link") ? c : [...c, "custom_link"]));
-    if (wanted) setSlug(slugify(wanted));
+    setChosen((c) => [...c, ...wanted.filter((k) => !c.includes(k))]);
+    if (link && wanted.includes("custom_link")) setSlug(slugify(link));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the page opens
   }, []);
 

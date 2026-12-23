@@ -107,6 +107,11 @@ export default async function OrderPage({ params }: PageProps<"/[locale]/compte/
             <Link href={`/${locale}/compte/invitations/${o.invitation.id}/carte`} className="rounded-full border border-nuit/15 bg-surface px-5 py-2.5 text-sm font-medium">
               {to.seeCard}
             </Link>
+            {o.addons.includes("opening_video") && (
+              <Link href={`/${locale}/compte/invitations/${o.invitation.id}/video`} className="rounded-full border border-nuit/15 bg-surface px-5 py-2.5 text-sm font-medium">
+                {t.video.make}
+              </Link>
+            )}
             <PrintButton label={to.printReceipt} />
           </div>
           <section className="rounded-2xl bg-surface p-6 print:p-0">

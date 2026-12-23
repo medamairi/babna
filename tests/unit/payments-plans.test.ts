@@ -6,6 +6,7 @@ describe("quote (same rules as create_order)", () => {
   it("charges 59 TND, plus the options", () => {
     expect(quote().total).toBe(59000);
     expect(quote({ addons: ["custom_link"] }).total).toBe(69000);
+    expect(quote({ addons: ["custom_link", "opening_video"] }).total).toBe(84000);
   });
 
   it("charges only the options once the invitation is live", () => {
