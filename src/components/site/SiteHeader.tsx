@@ -4,7 +4,10 @@ import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { SiteLogo } from "./SiteLogo";
 import { ThemeToggle } from "./ThemeToggle";
 
-/** Floating glass header. On phones the links fold into a native <details> menu (no client JS). */
+/**
+ * Floating glass header. On phones the links fold into a native <details> menu (no client JS). No "create" button:
+ * Mohamed (Dec 23) found the menu too crowded, and "Modèles" leads to the same page.
+ */
 export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary["nav"] }) {
   const other = locale === "fr" ? "ar" : "fr";
   const links = [
@@ -37,9 +40,6 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary["nav"]
             className="hidden min-h-11 items-center rounded-full border border-nuit/12 px-4 text-sm font-medium hover:border-bleu sm:inline-flex"
           >
             {t.switchLang}
-          </Link>
-          <Link href={`/${locale}/modeles`} className="btn btn-primary max-[385px]:!hidden">
-            {t.create}
           </Link>
           <details className="group relative md:hidden">
             <summary
@@ -82,9 +82,6 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary["nav"]
                   </Link>
                 </li>
               </ul>
-              <Link href={`/${locale}/modeles`} className="btn btn-primary mt-2 w-full">
-                {t.create}
-              </Link>
             </div>
           </details>
         </div>
