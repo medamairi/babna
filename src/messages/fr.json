@@ -580,7 +580,7 @@
     "logoError": "Ce fichier n'est pas une image utilisable.",
     "photos": "Vos photos",
     "photosHint": "Une photo du couple, puis jusqu'à {n} photos pour la galerie. Elles sont réduites sur votre appareil.",
-    "photosSignIn": "Connectez-vous pour ajouter vos photos à l'invitation.",
+    "photosLocal": "Une photo du couple, puis jusqu'à {n} photos pour la galerie. Elles restent sur cet appareil et s'envoient quand vous enregistrez votre invitation dans votre espace.",
     "photosAdd": "Ajouter des photos",
     "photosUploading": "Envoi des photos…",
     "photosError": "Une photo n'a pas pu être ajoutée. Essayez une autre image (JPG, PNG ou WebP).",
