@@ -1,17 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { fill } from "@/lib/site/url";
+import { dropLocalPhoto, keepLocalPhoto, readLocalPhoto, uploadPhoto } from "@/lib/invitations/local-photos";
 import {
+  isLocalPhoto,
   MAX_PHOTOS,
-  newPhotoPath,
   PHOTO_BUCKET,
   PHOTO_MAX_PICK_BYTES,
   PHOTO_MAX_SIDE,
   photoPath,
 } from "@/lib/invitations/photos";
 import { getBrowserSupabase } from "@/lib/supabase/browser";
+import { usePhotoResolver } from "./usePhotoUrls";
 
 type Status = "idle" | "uploading" | "error" | "full";
 
@@ -44,41 +46,50 @@ async function reduce(file: File): Promise<Blob> {
 
 /**
  * The host's photos: the first is the couple photo (the template's photo spot), the others make the gallery.
- * Uploads go straight from the device to Supabase Storage; the content keeps only the public URLs.
+ * In the account, uploads go straight from the device to Supabase Storage and the content keeps the public URLs.
+ * Before sign-in (Dec 23 2026) the photos stay on this device and show in the preview; they are uploaded when the
+ * draft moves to the account (src/lib/invitations/local-photos.ts).
  */
 export function PhotoField({ photos, invitationId, t, onChange }: Props) {
   const [status, setStatus] = useState<Status>("idle");
-  const supabase = getBrowserSupabase();
+  const resolve = usePhotoResolver(photos);
+  const online = Boolean(invitationId && getBrowserSupabase());
 
-  if (!invitationId || !supabase) {
-    return (
-      <div className="text-sm">
-        <p className="font-medium">{t.photos}</p>
-        <p className="mt-1 text-nuit/60">{t.photosSignIn}</p>
-      </div>
-    );
-  }
+  // A photo still on this device in a draft that is now in the account (an upload that failed when it moved):
+  // upload it now and put its URL in its place.
+  const pending = online ? photos.filter(isLocalPhoto).join("|") : "";
+  useEffect(() => {
+    if (!pending) return;
+    let alive = true;
+    void (async () => {
+      const swaps: Record<string, string> = {};
+      for (const ref of pending.split("|")) {
+        const blob = await readLocalPhoto(ref).catch(() => undefined);
+        if (!blob) continue;
+        swaps[ref] = await uploadPhoto(blob, invitationId!).catch(() => "");
+      }
+      if (!alive) return;
+      onChange(photos.flatMap((p) => (isLocalPhoto(p) ? (swaps[p] ? [swaps[p]] : []) : [p])));
+      await Promise.all(Object.keys(swaps).filter((r) => swaps[r]).map(dropLocalPhoto));
+    })();
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once per set of pending photos
+  }, [pending, invitationId]);
 
   async function add(files: File[]) {
-    if (!files.length || !supabase) return;
+    if (!files.length) return;
     const room = MAX_PHOTOS - photos.length;
     if (room <= 0) return setStatus("full");
     setStatus("uploading");
-    const { data } = await supabase.auth.getUser();
-    const uid = data.user?.id;
-    if (!uid) return setStatus("error");
     const added: string[] = [];
     let failed = false;
     for (const file of files.slice(0, room)) {
       try {
         if (!/^image\//.test(file.type) || file.size > PHOTO_MAX_PICK_BYTES) throw new Error("bad_file");
         const blob = await reduce(file);
-        const path = newPhotoPath(uid, invitationId!, crypto.randomUUID());
-        const up = await supabase.storage
-          .from(PHOTO_BUCKET)
-          .upload(path, blob, { contentType: "image/webp", cacheControl: "31536000", upsert: false });
-        if (up.error) throw up.error;
-        added.push(supabase.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl);
+        added.push(online ? await uploadPhoto(blob, invitationId!) : await keepLocalPhoto(blob));
       } catch {
         failed = true;
       }
@@ -88,9 +99,11 @@ export function PhotoField({ photos, invitationId, t, onChange }: Props) {
   }
 
   function remove(i: number) {
-    const url = photos[i];
+    const ref = photos[i];
     onChange(photos.filter((_, j) => j !== i));
-    const path = photoPath(url);
+    if (isLocalPhoto(ref)) return void dropLocalPhoto(ref);
+    const path = photoPath(ref);
+    const supabase = getBrowserSupabase();
     // Best effort: a published version may still show it until the next publish, so a failure is harmless.
     if (path && supabase) void supabase.storage.from(PHOTO_BUCKET).remove([path]);
   }
@@ -106,17 +119,21 @@ export function PhotoField({ photos, invitationId, t, onChange }: Props) {
         ? t.photosError
         : status === "full"
           ? fill(t.photosFull, { n: MAX_PHOTOS })
-          : fill(t.photosHint, { n: MAX_PHOTOS - 1 });
+          : fill(online ? t.photosHint : t.photosLocal, { n: MAX_PHOTOS - 1 });
 
   return (
     <div className="text-sm">
       <p className="font-medium">{t.photos}</p>
       {photos.length > 0 && (
         <ul className="mt-2 grid grid-cols-3 gap-3 sm:grid-cols-4">
-          {photos.map((url, i) => (
-            <li key={url} className="relative">
-              {/* eslint-disable-next-line @next/next/no-img-element -- the host's own photo */}
-              <img src={url} alt="" className="aspect-[4/5] w-full rounded-lg object-cover shadow-sm" />
+          {photos.map((ref, i) => (
+            <li key={ref} className="relative">
+              {resolve(ref) ? (
+                // eslint-disable-next-line @next/next/no-img-element -- the host's own photo
+                <img src={resolve(ref)} alt="" className="aspect-[4/5] w-full rounded-lg object-cover shadow-sm" />
+              ) : (
+                <div className="aspect-[4/5] w-full animate-pulse rounded-lg bg-nuit/5" />
+              )}
               {i === 0 && (
                 <span className="absolute start-1 top-1 rounded-full bg-surface/90 px-2 py-0.5 text-[0.65rem] font-medium">
                   {t.photosCouple}

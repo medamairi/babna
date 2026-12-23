@@ -29,3 +29,15 @@ export const newPhotoPath = (userId: string, invitationId: string, random: strin
 export const couplePhoto = (gallery: string[]) => gallery[0];
 /** The gallery photos: the others when the template has a photo spot, all of them otherwise. */
 export const galleryPhotos = (gallery: string[], hasPhotoSpot: boolean) => (hasPhotoSpot ? gallery.slice(1) : gallery);
+
+/**
+ * A photo picked before the draft is in an account (Dec 23 2026, Mohamed: "Yes please good Idea"): the reduced
+ * WebP stays in this browser's IndexedDB (src/lib/invitations/local-photos.ts) and the content holds
+ * `local:<id>` in its place, until the draft moves to the account and the photo is uploaded.
+ */
+export const LOCAL_PHOTO_PREFIX = "local:";
+export const isLocalPhoto = (ref: string) => ref.startsWith(LOCAL_PHOTO_PREFIX);
+export const localPhotoId = (ref: string) => ref.slice(LOCAL_PHOTO_PREFIX.length);
+export const localPhotoRef = (id: string) => `${LOCAL_PHOTO_PREFIX}${id}`;
+/** The gallery without the photos still waiting on this device (what the server accepts). */
+export const uploadedPhotos = (gallery: string[]) => gallery.filter((g) => !isLocalPhoto(g));

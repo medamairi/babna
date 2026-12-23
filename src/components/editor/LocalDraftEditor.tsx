@@ -2,10 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { createInvitation } from "@/lib/actions/invitations";
 import type { Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { LOCAL_DRAFT_KEY, type EditorDraft } from "@/lib/invitations/draft";
+import { importLocalDraft } from "@/lib/invitations/local-photos";
 import { DRAFT, moveWanted, writeWanted } from "@/lib/payments/wanted";
 import { getTemplate } from "@/lib/templates";
 import { InvitationEditor } from "./InvitationEditor";
@@ -42,7 +42,7 @@ export function LocalDraftEditor({ locale, t, tInvitation, tPricing, fallback, f
   useEffect(() => {
     const local = readLocal();
     if (autoImport && local) {
-      void createInvitation(local).then((res) => {
+      void importLocalDraft(local).then((res) => {
         if (res.ok) {
           try {
             localStorage.removeItem(LOCAL_DRAFT_KEY);

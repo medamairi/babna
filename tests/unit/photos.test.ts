@@ -40,3 +40,24 @@ describe("host photos", () => {
     expect(weddingContent.safeParse({ ...base, gallery: many }).success).toBe(false);
   });
 });
+
+describe("photos kept on the device before sign-in", () => {
+  it("are not sent to the server and are not a blocking issue", async () => {
+    const { isLocalPhoto, localPhotoRef, uploadedPhotos } = await import("@/lib/invitations/photos");
+    const { listIssues } = await import("@/lib/invitations/editor-logic");
+    const local = localPhotoRef("abc");
+    expect(isLocalPhoto(local)).toBe(true);
+    expect(isLocalPhoto(url())).toBe(false);
+    expect(uploadedPhotos([local, url()])).toEqual([url()]);
+    const content = {
+      eventType: "wedding" as const,
+      partnerA: { fr: "Amira" },
+      partnerB: { fr: "Youssef" },
+      ceremonies: [
+        { id: "c1", kind: "party" as const, title: { fr: "Fête" }, startsAt: "2027-06-12T20:00:00+01:00", venueName: "Salle", timezone: "Africa/Tunis" },
+      ],
+    };
+    const parsed = weddingContent.parse(content);
+    expect(listIssues({ ...parsed, gallery: [local] })).toEqual([]);
+  });
+});

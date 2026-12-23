@@ -3,7 +3,8 @@
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { createInvitation, publishChanges, saveDraft, type PublishState } from "@/lib/actions/invitations";
+import { publishChanges, saveDraft, type PublishState } from "@/lib/actions/invitations";
+import { importLocalDraft } from "@/lib/invitations/local-photos";
 import {
   CEREMONY_KINDS,
   EVENT_TYPES,
@@ -41,6 +42,7 @@ import { templateName } from "@/lib/templates/names";
 import { OpeningPicker } from "./OpeningPicker";
 import { PaidOptions } from "./PaidOptions";
 import { PhotoField } from "./PhotoField";
+import { shownPhotos, usePhotoResolver } from "./usePhotoUrls";
 
 // The invitation itself is heavy: a phone fetches it when the host asks for the preview.
 const InvitationView = dynamic(() => import("@/components/invitation/InvitationView").then((m) => m.InvitationView), {
@@ -135,6 +137,7 @@ export function InvitationEditor({ locale, t, tInvitation, tPricing, initial, mo
   const template = getTemplate(draft.templateCode) ?? TEMPLATES[0];
   const c = draft.content;
   const issues = useMemo(() => listIssues(c), [c]);
+  const resolvePhoto = usePhotoResolver(c.gallery);
 
   // Autosave: browser first, account when the invitation exists there.
   useEffect(() => {
@@ -164,11 +167,14 @@ export function InvitationEditor({ locale, t, tInvitation, tPricing, initial, mo
 
   async function moveToAccount() {
     setSave("saving");
-    const res = await createInvitation(draft);
+    const res = await importLocalDraft(draft);
     if (res.ok) {
       try {
         localStorage.removeItem(LOCAL_DRAFT_KEY);
       } catch {}
+      // The photos kept on this device are now uploaded: their URLs replace the local refs.
+      const gallery = res.data.draft.content.gallery;
+      setDraft((d) => ({ ...d, content: { ...d.content, gallery } }));
       moveWanted(DRAFT, res.data.id);
       setMode({ kind: "cloud", id: res.data.id });
       window.history.replaceState(null, "", `/${locale}/compte/invitations/${res.data.id}`);
@@ -212,7 +218,8 @@ export function InvitationEditor({ locale, t, tInvitation, tPricing, initial, mo
     paletteIndex: draft.paletteIndex,
     status: "draft" as const,
     version: 0,
-    content: c,
+    // Photos still on this device show through object URLs.
+    content: { ...c, gallery: shownPhotos(c.gallery, resolvePhoto) },
   };
   const previewLocale =
     previewLang && langs.includes(previewLang) ? previewLang : langs.includes(locale) ? locale : langs[0];
