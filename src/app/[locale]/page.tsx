@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PlayInView } from "@/components/site/PlayInView";
-import { StepDemo } from "@/components/site/StepDemos";
+import { StepDemo, type StepDemoTexts } from "@/components/site/StepDemos";
 import { StickyCta } from "@/components/site/StickyCta";
 import { TemplateCarousel, type CarouselItem } from "@/components/site/TemplateCarousel";
 import { formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
@@ -9,7 +9,7 @@ import { getDictionary } from "@/lib/i18n/dictionaries";
 import { formatTnd } from "@/lib/payments/order-state";
 import { ADDONS, PLAN } from "@/lib/payments/plans";
 import { fill } from "@/lib/site/url";
-import { getTemplate, type TemplateDefinition } from "@/lib/templates";
+import { getTemplate, isAvailable, TEMPLATES, type TemplateDefinition } from "@/lib/templates";
 import {
   CAROUSEL_CODES,
   cardPictures,
@@ -63,6 +63,9 @@ const Arrow = () => (
   </span>
 );
 
+/** Step card that lists the paid options (order and pay). */
+const ORDER_STEP = 2;
+
 export default async function Home({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
@@ -85,6 +88,31 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
       };
     });
   const price = formatTnd(PLAN.price, locale);
+  const sample = getTemplate("SG38")!;
+  const stepDemo: StepDemoTexts = {
+    sample: h.stepDemo,
+    template: templateName(sample, locale),
+    palettes: sample.palettes.map((p) => ({ light: p.light, accent: p.accent })),
+    tabs: t.editor.steps,
+    partnerA: t.editor.partnerA,
+    partnerB: t.editor.partnerB,
+    save: t.editor.saveToAccount,
+    price,
+    order: {
+      transfer: t.orders.methods.transfer,
+      toPay: t.orders.status.pending,
+      paid: t.orders.status.paid,
+      proof: t.orders.chat.proof,
+      confirmed: t.orders.chat.events.paid,
+    },
+    replies: { people: t.rsvps.people },
+  };
+  const stepVars = {
+    n: formatNumber(TEMPLATES.filter(isAvailable).length, locale),
+    create: t.catalogue.create,
+    getLink: t.editor.publish.getLink,
+    price,
+  };
 
   return (
     <>
@@ -232,10 +260,10 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
           {h.stepsEnd}
         </h2>
         <p className="mt-3 text-nuit/65 lg:hidden">{h.stepsHint}</p>
-        <PlayInView className="no-scrollbar -mx-4 mt-7 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pt-2 pb-14 lg:grid lg:grid-cols-4">
+        <PlayInView className="no-scrollbar -mx-4 mt-7 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pt-2 pb-14 lg:grid lg:grid-cols-6">
           {h.steps.map((s, i) => (
-            <li key={s.title} className="card-soft w-[82%] max-w-80 shrink-0 snap-start p-3 lg:w-auto">
-              <StepDemo step={i} t={h.stepDemo} />
+            <li key={s.title} className={`card-soft w-[82%] max-w-80 shrink-0 snap-start p-3 lg:w-auto lg:max-w-none ${i < 3 ? "lg:col-span-2" : "lg:col-span-3"}`}>
+              <StepDemo step={i} t={stepDemo} />
               <div className="px-3 pt-5 pb-4">
                 <h3 className="flex items-center gap-3 font-display text-xl font-semibold">
                   <span className="grid size-8 shrink-0 place-items-center rounded-full bg-ecume text-base text-lagune">
@@ -243,15 +271,9 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
                   </span>
                   {s.title}
                 </h3>
-                <p className="mt-3 leading-relaxed text-nuit/70">{fill(s.text, { price })}</p>
-                {i === h.steps.length - 1 && (
+                <p className="mt-3 leading-relaxed text-nuit/70">{fill(s.text, stepVars)}</p>
+                {i === ORDER_STEP && (
                   <ul className="mt-4 space-y-1.5 text-sm">
-                    <li className="flex gap-2">
-                      <span className="mt-0.5 text-lagune">
-                        <Check />
-                      </span>
-                      {h.stepsIncluded}
-                    </li>
                     {ADDONS.map((a) => (
                       <li key={a.key} className="flex gap-2 text-nuit/70">
                         <span aria-hidden className="w-[18px] text-center font-semibold text-lagune">
@@ -261,6 +283,14 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
                       </li>
                     ))}
                   </ul>
+                )}
+                {i === h.steps.length - 1 && (
+                  <p className="mt-4 flex gap-2 text-sm">
+                    <span className="mt-0.5 text-lagune">
+                      <Check />
+                    </span>
+                    {h.stepsIncluded}
+                  </p>
                 )}
               </div>
             </li>

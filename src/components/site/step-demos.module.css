@@ -21,6 +21,26 @@
 }
 
 /* 1. Choose */
+.catalogue {
+  display: grid;
+  justify-items: center;
+  gap: 0.9rem;
+}
+.chosen {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 600;
+}
+.chosen i {
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 99px;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--nuit) 20%, transparent);
+}
+.chosen i:first-of-type {
+  margin-inline-start: 0.35rem;
+}
 .choose {
   position: relative;
   display: flex;
@@ -65,20 +85,29 @@
   opacity: 0;
 }
 
-/* 2. Fill in, publish */
+/* 2. Fill in */
 .form {
   display: grid;
   width: min(86%, 16rem);
   gap: 0.3rem;
 }
+.tabs {
+  display: flex;
+  gap: 0.2rem;
+  margin-bottom: 0.15rem;
+  font-size: 0.7rem;
+}
+.tabs > * {
+  border-radius: 99px;
+  padding: 0.2rem 0.55rem;
+}
+.tabs b {
+  background: var(--nuit);
+  color: var(--on-accent);
+}
 .label {
   color: color-mix(in srgb, var(--nuit) 70%, transparent);
   font-size: 0.72rem;
-}
-.row {
-  display: grid;
-  grid-template-columns: 1fr 2.6rem;
-  gap: 0.5rem;
 }
 .input {
   display: flex;
@@ -90,39 +119,84 @@
   font-weight: 500;
   white-space: nowrap;
 }
-.photo {
-  height: 2.2rem;
-  overflow: hidden;
-  border-radius: 0.65rem;
-}
-.publish {
-  position: relative;
-  display: grid;
-  height: 2.5rem;
-  margin-top: 0.5rem;
-}
-.button,
-.link {
-  grid-area: 1 / 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
-  border-radius: 99px;
-  font-weight: 600;
-}
 .button {
+  display: grid;
+  height: 2.2rem;
+  margin-top: 0.4rem;
+  place-items: center;
+  border-radius: 99px;
   background: var(--bleu-bab);
   color: var(--on-accent);
-  opacity: 0;
-}
-.link {
-  background: var(--surface);
-  color: var(--bleu-bab);
-  font-size: 0.74rem;
+  font-weight: 600;
 }
 
-/* 3. WhatsApp */
+/* 3. Order and pay */
+.order {
+  display: grid;
+  width: min(88%, 17rem);
+  gap: 0.55rem;
+}
+.bill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border-radius: 0.9rem;
+  background: var(--surface);
+  padding: 0.55rem 0.8rem;
+}
+.bill > span:first-child {
+  display: grid;
+}
+.bill b {
+  font-size: 1.15rem;
+}
+.status {
+  display: grid;
+  justify-items: end;
+}
+.status em {
+  grid-area: 1 / 1;
+  border-radius: 99px;
+  padding: 0.15rem 0.6rem;
+  font-size: 0.72rem;
+  font-style: normal;
+  font-weight: 600;
+}
+.toPay {
+  background: #fdf0cf;
+  color: #6d4a06;
+  opacity: 0;
+}
+.paid {
+  background: #d5f2e3;
+  color: #0c5638;
+}
+.proof {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  justify-self: end;
+  border-radius: 1rem;
+  border-end-end-radius: 0.25rem;
+  background: var(--bleu-bab);
+  color: var(--on-accent);
+  padding: 0.5rem 0.8rem;
+}
+.confirmed {
+  display: grid;
+  justify-self: start;
+  border-radius: 1rem;
+  border-end-start-radius: 0.25rem;
+  background: var(--surface);
+  padding: 0.45rem 0.8rem;
+}
+.confirmed b {
+  color: var(--lagune);
+  font-size: 0.7rem;
+}
+
+/* 4. WhatsApp */
 .chat {
   display: grid;
   width: min(88%, 16.5rem);
@@ -176,7 +250,7 @@
   padding: 0.45rem 0.8rem;
 }
 
-/* 4. Replies */
+/* 5. Replies */
 .replies {
   display: grid;
   width: min(86%, 16rem);
@@ -184,12 +258,11 @@
 }
 .counts {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.5rem;
 }
 .counts > span {
   display: flex;
-  align-items: baseline;
+  align-items: center;
+  justify-content: space-between;
   gap: 0.4rem;
   border-radius: 0.8rem;
   background: var(--surface);
@@ -238,7 +311,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :global([data-play]) .stage :is(.ring, .tick, .finger, .type1, .type2, .photo, .button, .link, .sent, .reply, .answer, .count i) {
+  :global([data-play]) .stage :is(.ring, .tick, .finger, .type1, .type2, .button, .toPay, .paid, .proof, .confirmed, .sent, .reply, .answer, .count i) {
     animation-duration: 7s;
     animation-iteration-count: infinite;
     animation-timing-function: ease;
@@ -255,20 +328,26 @@
   }
   :global([data-play]) .stage .type1 {
     animation-name: type1;
-    animation-timing-function: steps(15);
+    animation-timing-function: steps(6);
   }
   :global([data-play]) .stage .type2 {
     animation-name: type2;
-    animation-timing-function: steps(12);
-  }
-  :global([data-play]) .photo {
-    animation-name: photo;
+    animation-timing-function: steps(7);
   }
   :global([data-play]) .button {
     animation-name: button;
   }
-  :global([data-play]) .link {
-    animation-name: link;
+  :global([data-play]) .stage .toPay {
+    animation-name: toPay;
+  }
+  :global([data-play]) .stage .paid {
+    animation-name: paid;
+  }
+  :global([data-play]) .proof {
+    animation-name: proof;
+  }
+  :global([data-play]) .confirmed {
+    animation-name: confirmed;
   }
   :global([data-play]) .sent {
     animation-name: sent;
@@ -374,43 +453,67 @@
     clip-path: inset(0);
   }
 }
-@keyframes photo {
-  0%,
-  44% {
-    opacity: 0;
-    transform: scale(0.6);
-  }
-  50%,
-  100% {
-    opacity: 1;
-    transform: none;
-  }
-}
 @keyframes button {
   0%,
-  55% {
-    opacity: 1;
+  56% {
     transform: none;
   }
   60% {
-    opacity: 1;
-    transform: scale(0.95);
+    transform: scale(0.94);
   }
-  66%,
+  65%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes toPay {
+  0%,
+  58% {
+    opacity: 1;
+  }
+  62%,
   100% {
     opacity: 0;
   }
 }
-@keyframes link {
+@keyframes paid {
   0%,
-  62% {
+  58% {
     opacity: 0;
-    transform: scale(0.94);
   }
-  70%,
+  62%,
   100% {
     opacity: 1;
+  }
+}
+@keyframes proof {
+  0%,
+  16% {
+    opacity: 0;
+    transform: translateY(0.8rem);
+  }
+  24%,
+  96% {
+    opacity: 1;
     transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes confirmed {
+  0%,
+  52% {
+    opacity: 0;
+    transform: translateY(0.8rem);
+  }
+  60%,
+  96% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
   }
 }
 @keyframes sent {

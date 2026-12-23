@@ -145,6 +145,6 @@ Mohamed asked for "very HQ" images and 3D, then approved the cinematic entrance 
 - `.btn` sets `display` outside Tailwind's layers: hide a button with `!hidden`, `hidden` alone does nothing.
 - Carousel (`TemplateCarousel`, codes in `CAROUSEL_CODES`): only the cards near the centre are in the page. It moves by itself only on screen, never with reduced motion, and a tap opens a preview with the live demo and the editor as next steps.
 - The nine opening tiles show openings of templates on offer (`OPENING_TILES`), not the older drawn openings, which only retired templates can use. Their pictures are small copies made by `scripts/thumbs/openings.mjs`.
-- The step demos are HTML and CSS (`StepDemos`), playing only on screen. Prices there and in the questions come from `PLAN` and `ADDONS`.
+- The five steps are Babna's own path (choose, fill in, order and pay by transfer, share, follow the replies; Mohamed: "they should be our steps, not the example"). Their demos are HTML and CSS (`StepDemos`), use the labels of the real screens and play only on screen. Prices there and in the questions come from `PLAN` and `ADDONS`.
 - The WhatsApp button links to `/api/contact`, which redirects to `ADMIN_WHATSAPP` when tapped: static pages are built without that setting. Without a number it falls back to Messenger, then e-mail.
 - A new template needs an Arabic name in `src/lib/templates/names.ts` (a unit test checks it).
