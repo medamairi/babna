@@ -39,6 +39,7 @@ import { slugify } from "@/lib/slug";
 import { songEmbed } from "@/lib/song";
 import { getTemplate, TEMPLATES } from "@/lib/templates";
 import { templateName } from "@/lib/templates/names";
+import { useScrollLock } from "@/lib/useScrollLock";
 import { OpeningPicker } from "./OpeningPicker";
 import { PaidOptions } from "./PaidOptions";
 import { PhotoField } from "./PhotoField";
@@ -103,17 +104,12 @@ export function InvitationEditor({ locale, t, tInvitation, tPricing, initial, mo
    * frame...), so they play here rather than inside the small phone frame. Bumped to replay; 0 = closed.
    */
   const [fullRun, setFullRun] = useState(0);
+  useScrollLock(fullRun > 0);
   useEffect(() => {
     if (!fullRun) return;
-    const html = document.documentElement;
-    const before = html.style.overflow;
-    html.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setFullRun(0);
     window.addEventListener("keydown", onKey);
-    return () => {
-      html.style.overflow = before;
-      window.removeEventListener("keydown", onKey);
-    };
+    return () => window.removeEventListener("keydown", onKey);
   }, [fullRun]);
   const [publishedKey, setPublishedKey] = useState(
     initialMode.kind === "cloud" ? (initialMode.publish?.publishedKey ?? null) : null,

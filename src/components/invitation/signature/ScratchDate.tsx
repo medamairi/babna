@@ -156,10 +156,13 @@ export function ScratchDate({ label, children, heart = false, forever, still = f
     cv.addEventListener("pointerdown", down);
     cv.addEventListener("pointermove", move);
     cv.addEventListener("pointerup", up);
+    // an up or down swipe that starts on the foil scrolls the page: the browser takes the finger over
+    cv.addEventListener("pointercancel", up);
     return () => {
       cv.removeEventListener("pointerdown", down);
       cv.removeEventListener("pointermove", move);
       cv.removeEventListener("pointerup", up);
+      cv.removeEventListener("pointercancel", up);
     };
   }, [state, label, heart]);
 
