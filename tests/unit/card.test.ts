@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { existsSync } from "node:fs";
+import { artLines } from "@/lib/cards/art-draw";
 import { cardColors, cardContent } from "@/lib/cards/layout";
 import { getDemoInvitation } from "@/lib/invitations/demo";
 import { TEMPLATES } from "@/lib/templates";
@@ -46,5 +48,32 @@ describe("printable card content", () => {
     expect(c.names.map((n) => n.text)).toEqual(["Forum Tunisie Digitale 2027", "منتدى تونس الرقمية 2027"]);
     expect(c.families.map((f) => f.text)).toEqual(["Médina Tech", "ميدينا تك"]);
     expect(c.ceremonies[0].when.text).toMatch(/2027/);
+  });
+});
+
+describe("gift card in the template's artwork", () => {
+  const wedding = getDemoInvitation("demo-brocart-dor")!.content;
+
+  it("reads like a traditional card: bismillah, families, couple, date, place, and no link", () => {
+    const lines = artLines(wedding, "fr", true);
+    expect(lines.map((l) => l.role)).toEqual(["verse", "hosts", "message", "names", "date", "place"]);
+    expect(lines[1].text).toBe("Les familles Ben\u00a0Salah et Trabelsi");
+    expect(lines[4].text).toContain("21:00");
+    expect(lines.some((l) => /babna|https?:/.test(l.text))).toBe(false);
+  });
+
+  it("prints both languages in the invitation's order, with Western digits and the place once", () => {
+    const lines = artLines(wedding, "both", true);
+    expect(lines.filter((l) => l.role === "names").map((l) => l.lang)).toEqual(["ar", "fr"]);
+    expect(lines.filter((l) => l.role === "place")).toHaveLength(1);
+    expect(lines.map((l) => l.text).join(" ")).not.toMatch(/[٠-٩۰-۹]/);
+  });
+
+  it("leaves the bismillah out when the host chose no verse", () => {
+    expect(artLines({ ...wedding, verse: "none" } as typeof wedding, "ar", true)[0].role).toBe("hosts");
+  });
+
+  it("has its paper on disk", () => {
+    for (const f of ["brocart-bordeaux", "rivage-matin", "bougies"]) expect(existsSync(`public/signature/card/${f}.webp`)).toBe(true);
   });
 });
