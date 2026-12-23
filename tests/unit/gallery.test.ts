@@ -1,21 +1,21 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { isAvailable, TEMPLATES } from "@/lib/templates";
-import { collectionOf, COLLECTIONS, occasionOf, FEATURED_CODES, thumbUrl, CAROUSEL_CODES, OPENING_TILES, paperCardUrl } from "@/lib/templates/gallery";
+import { collectionOf, COLLECTIONS, occasionOf, FEATURED_CODES, thumbUrl, CAROUSEL_CODES, paperCardUrl } from "@/lib/templates/gallery";
 
 const offered = TEMPLATES.filter(isAvailable);
 import { templateName } from "@/lib/templates/names";
 
 describe("home page", () => {
-  it("shows only offered templates in the carousel and the opening tiles, with their small pictures", () => {
+  it("shows only offered templates in the carousel", () => {
     const codes = offered.map((t) => t.code);
-    for (const code of [...CAROUSEL_CODES, ...OPENING_TILES.map((o) => o.code)]) expect(codes).toContain(code);
-    for (const { code } of OPENING_TILES) expect(existsSync(`public/thumbs/small/${code}.webp`)).toBe(true);
+    for (const code of CAROUSEL_CODES) expect(codes).toContain(code);
   });
 
-  it("has a paper card picture for every offered template", () => {
+  it("has a paper card picture for every palette of every offered template", () => {
     // run scripts/thumbs/cards.mjs for the templates listed here
-    expect(offered.filter((t) => !existsSync(`public${paperCardUrl(t.code)}`)).map((t) => t.code)).toEqual([]);
+    const urls = offered.flatMap((t) => t.palettes.map((_, i) => paperCardUrl(t.code, i)));
+    expect(urls.filter((url) => !existsSync(`public${url}`))).toEqual([]);
   });
 });
 

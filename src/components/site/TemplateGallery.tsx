@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { FavouriteButton } from "@/components/site/FavouriteButton";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import type { CollectionKey, Occasion as CardOccasion } from "@/lib/templates/gallery";
@@ -14,7 +14,7 @@ export interface GalleryCard {
   occasion: CardOccasion;
   isNew: boolean;
   opening?: string;
-  palettes: { name: string; light: string; accent: string; front: string; back: string }[];
+  palettes: { name: string; light: string; accent: string; front: string; back: string; card: string }[];
   favourite: boolean;
 }
 
@@ -30,6 +30,12 @@ export interface GalleryLabels {
   isNew: string;
   create: string;
   try: string;
+  card: string;
+  cardNote: string;
+  cardAlt: string;
+  close: string;
+  previous: string;
+  next: string;
   palettes: string;
   palette: string;
   favourite: string;
@@ -38,6 +44,12 @@ export interface GalleryLabels {
   empty: string;
   hoverHint: string;
 }
+
+/** The paper card on show: a template in the palette picked on its card. */
+type ShownCard = { card: GalleryCard; pal: number };
+
+const demoHref = (card: GalleryCard, pal: number) => `/demo-${card.slug}${pal ? `?palette=${pal + 1}` : ""}`;
+const createHref = (card: GalleryCard, locale: Locale) => `/${locale}/creer?modele=${card.code}`;
 
 type Occasion = "all" | CardOccasion;
 
@@ -62,6 +74,12 @@ export function TemplateGallery({
 }) {
   const [occasion, setOccasion] = useState<Occasion>("all");
   const [collection, setCollection] = useState<CollectionKey | "all">("all");
+  const [shown, setShown] = useState<ShownCard | null>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const showCard = (card: GalleryCard, pal: number) => {
+    setShown({ card, pal });
+    dialog.current?.showModal();
+  };
 
   const visible = useMemo(
     () =>
@@ -78,7 +96,7 @@ export function TemplateGallery({
   );
 
   const chip = (active: boolean) =>
-    `flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-sm font-medium transition-colors ${
+    `flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 lg:px-3 text-sm font-medium transition-colors ${
       active ? "bg-nuit text-on-accent" : "hover:bg-surface"
     }`;
 
@@ -113,7 +131,7 @@ export function TemplateGallery({
               </li>
             ))}
           </ul>
-          <ul className="no-scrollbar flex gap-1 overflow-x-auto border-t border-nuit/10 pt-1">
+          <ul className="no-scrollbar flex gap-1 overflow-x-auto border-t border-nuit/10 pt-1 lg:flex-wrap">
             <li>
               <button
                 type="button"
@@ -147,13 +165,13 @@ export function TemplateGallery({
               {labels.featured}
             </h2>
             <p className="mt-2 max-w-2xl text-nuit/65">{labels.featuredLead}</p>
-            <ul className="no-scrollbar -mx-4 mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 sm:gap-6">
+            <Row previous={labels.previous} next={labels.next}>
               {featuredCards.map((c, i) => (
                 <li key={c.code} className="w-64 shrink-0 snap-start sm:w-72">
-                  <Card card={c} locale={locale} labels={labels} signedIn={signedIn} eager={i < 2} />
+                  <Card card={c} locale={locale} labels={labels} signedIn={signedIn} onCard={showCard} eager={i < 2} />
                 </li>
               ))}
-            </ul>
+            </Row>
           </section>
         )}
 
@@ -163,7 +181,7 @@ export function TemplateGallery({
               {labels.count.replace("{n}", formatNumber(visible.length, locale))}
             </p>
             {visible.length ? (
-              <Grid cards={visible} locale={locale} labels={labels} signedIn={signedIn} />
+              <Grid cards={visible} locale={locale} labels={labels} signedIn={signedIn} onCard={showCard} />
             ) : (
               <p className="mt-6 text-nuit/60">{labels.empty}</p>
             )}
@@ -180,21 +198,137 @@ export function TemplateGallery({
                 locale={locale}
                 labels={labels}
                 signedIn={signedIn}
+                onCard={showCard}
               />
             </section>
           ))
         )}
       </div>
+
+      <dialog
+        ref={dialog}
+        aria-label={shown ? `${labels.card} : ${shown.card.name}` : undefined}
+        onClose={() => setShown(null)}
+        onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
+        className="m-auto max-h-[94dvh] w-[min(92vw,24rem)] overflow-y-auto overscroll-contain rounded-[1.75rem] bg-surface text-nuit shadow-[var(--shadow-lift)] backdrop:bg-black/60"
+      >
+        {shown && (
+          <div className="p-4">
+            <div className="flex items-center justify-between gap-3">
+              <p className="min-w-0">
+                <span className="block truncate font-display text-lg font-semibold">{shown.card.name}</span>
+                <span className="block text-sm text-nuit/65">{labels.cardNote}</span>
+              </p>
+              <button
+                type="button"
+                onClick={() => dialog.current?.close()}
+                aria-label={labels.close}
+                className="grid size-11 shrink-0 place-items-center rounded-full bg-ecume"
+              >
+                <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                  <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+              </button>
+            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element -- static 480 px wide A5 picture */}
+            <img
+              src={shown.card.palettes[shown.pal].card}
+              alt={labels.cardAlt}
+              className="mx-auto mt-3 aspect-[148/210] w-[min(100%,calc((94dvh-13.5rem)*148/210))] rounded-md bg-ecume shadow-[var(--shadow-soft)]"
+            />
+            <div className="mt-4 grid gap-2">
+              <Link href={demoHref(shown.card, shown.pal)} prefetch={false} className="btn btn-quiet">
+                {labels.try}
+              </Link>
+              <Link href={createHref(shown.card, locale)} prefetch={false} className="btn btn-primary">
+                {labels.create}
+              </Link>
+            </div>
+          </div>
+        )}
+      </dialog>
     </>
   );
 }
 
-function Grid(props: { cards: GalleryCard[]; locale: Locale; labels: GalleryLabels; signedIn: boolean }) {
+/** Cards in one sideways row: swiped by finger, with an arrow on each side for a mouse. */
+function Row({ previous, next, children }: { previous: string; next: string; children: ReactNode }) {
+  const list = useRef<HTMLUListElement>(null);
+  const [more, setMore] = useState({ before: false, after: true });
+  // scrollLeft counts down from 0 in Arabic
+  const look = () => {
+    const el = list.current!;
+    const at = Math.abs(el.scrollLeft);
+    const before = at > 8;
+    const after = at + el.clientWidth < el.scrollWidth - 8;
+    setMore((m) => (m.before === before && m.after === after ? m : { before, after }));
+  };
+  useEffect(() => {
+    const watch = new ResizeObserver(look);
+    watch.observe(list.current!);
+    return () => watch.disconnect();
+  }, []);
+  const go = (step: 1 | -1) => {
+    const el = list.current!;
+    const dir = getComputedStyle(el).direction === "rtl" ? -1 : 1;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollBy({ left: step * dir * el.clientWidth * 0.8, behavior: calm ? "auto" : "smooth" });
+  };
+  // aria-disabled, not disabled: a keyboard keeps its place at the end of the row
+  const arrow = (step: 1 | -1, label: string, on: boolean) => (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      aria-disabled={!on}
+      onClick={() => on && go(step)}
+      className={`absolute top-1/2 z-10 hidden size-12 -translate-y-1/2 place-items-center rounded-full border border-nuit/15 bg-surface text-nuit shadow-[var(--shadow-lift)] transition-opacity hover:border-bleu hover:text-bleu md:pointer-fine:grid ${
+        step === 1 ? "-end-3" : "-start-3"
+      } ${on ? "" : "pointer-events-none opacity-0"}`}
+    >
+      <svg
+        aria-hidden
+        width="22"
+        height="22"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="rtl:-scale-x-100"
+      >
+        <path d={step === 1 ? "M9 5l7 7-7 7" : "M15 5l-7 7 7 7"} />
+      </svg>
+    </button>
+  );
+  return (
+    <div className="relative mt-6">
+      {arrow(-1, previous, more.before)}
+      <ul
+        ref={list}
+        onScroll={look}
+        className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-4 sm:gap-6"
+      >
+        {children}
+      </ul>
+      {arrow(1, next, more.after)}
+    </div>
+  );
+}
+
+function Grid(props: {
+  cards: GalleryCard[];
+  locale: Locale;
+  labels: GalleryLabels;
+  signedIn: boolean;
+  onCard: (card: GalleryCard, pal: number) => void;
+}) {
   return (
     <ul className="mt-6 grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
       {props.cards.map((c) => (
         <li key={c.code}>
-          <Card card={c} locale={props.locale} labels={props.labels} signedIn={props.signedIn} />
+          <Card card={c} locale={props.locale} labels={props.labels} signedIn={props.signedIn} onCard={props.onCard} />
         </li>
       ))}
     </ul>
@@ -206,19 +340,22 @@ function Card({
   locale,
   labels,
   signedIn,
+  onCard,
   eager = false,
 }: {
   card: GalleryCard;
   locale: Locale;
   labels: GalleryLabels;
   signedIn: boolean;
+  onCard: (card: GalleryCard, pal: number) => void;
   eager?: boolean;
 }) {
   const [pal, setPal] = useState(0);
   // The opened invitation shows on hover or keyboard focus only, so it is fetched then: a phone never needs it.
   const [peek, setPeek] = useState(false);
   const p = card.palettes[pal];
-  const demo = `/demo-${card.slug}${pal ? `?palette=${pal + 1}` : ""}`;
+  const demo = demoHref(card, pal);
+  const small = "flex min-h-10 items-center rounded-full text-sm font-medium text-nuit/70 hover:text-bleu";
   return (
     <article
       className="card-soft lift group relative flex h-full flex-col p-2"
@@ -300,16 +437,18 @@ function Card({
           <div className="mt-1.5 h-7" aria-hidden />
         )}
         <div className="mt-auto flex flex-col gap-1.5 pt-3">
-          <Link href={`/${locale}/creer?modele=${card.code}`} prefetch={false} className="btn btn-primary !min-h-10 !py-2 text-sm">
+          <Link href={createHref(card, locale)} prefetch={false} className="btn btn-primary !min-h-10 !py-2 text-sm">
             {labels.create}
           </Link>
-          <Link
-            href={demo}
-            prefetch={false}
-            className="flex min-h-10 items-center justify-center rounded-full text-sm font-medium text-nuit/70 hover:text-bleu"
-          >
-            {labels.try}
-          </Link>
+          {/* side by side, one under the other where two columns leave no room (phones) */}
+          <div className="flex flex-wrap justify-center gap-x-5">
+            <Link href={demo} prefetch={false} className={small}>
+              {labels.try}
+            </Link>
+            <button type="button" onClick={() => onCard(card, pal)} aria-haspopup="dialog" className={small}>
+              {labels.card}
+            </button>
+          </div>
         </div>
       </div>
     </article>

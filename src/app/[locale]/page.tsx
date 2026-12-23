@@ -15,7 +15,6 @@ import {
   cardPictures,
   COLLECTIONS,
   collectionOf,
-  OPENING_TILES,
   openingLabel,
   PAPER_CARD_CODES,
   paperCardUrl,
@@ -225,34 +224,6 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
         <div className="-mx-4 mt-8">
           <TemplateCarousel locale={locale} items={carousel} labels={{ title: h.all, ...h.carousel }} />
         </div>
-      </section>
-
-      {/* Openings */}
-      <section className="mx-auto max-w-6xl px-4 py-10" aria-labelledby="ouvertures">
-        <h2 id="ouvertures" className="font-display text-3xl font-semibold tracking-tight sm:text-[2.6rem] sm:leading-tight">
-          {h.openingsStart}
-          <em className="accent-serif">{h.openingsAccent}</em>
-          {h.openingsEnd}
-        </h2>
-        <p className="mt-3 max-w-xl text-nuit/65">{h.openingsSub}</p>
-        <ul className="no-scrollbar -mx-4 mt-7 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pt-2 pb-8 lg:grid lg:grid-cols-9">
-          {OPENING_TILES.map(({ key, code }) => (
-            <li key={key} className="w-28 shrink-0 snap-start lg:w-auto">
-              <a href={`/demo-${getTemplate(code)!.slug}?lang=${locale}`} className="lift block rounded-2xl">
-                <span className="relative block aspect-[3/4] overflow-hidden rounded-2xl shadow-[var(--shadow-soft)]">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- static 264x352 picture */}
-                  <img src={`/thumbs/small/${code}.webp`} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
-                  <span aria-hidden className="absolute end-2 bottom-2 grid size-7 place-items-center rounded-full bg-black/55 text-white">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" className="rtl:-scale-x-100">
-                      <path d="M7 4v16l13-8z" />
-                    </svg>
-                  </span>
-                </span>
-                <span className="mt-2 block text-center text-sm font-medium">{h.openings[key]}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
       </section>
 
       {/* The free paper card */}

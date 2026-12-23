@@ -3,7 +3,7 @@ import { TemplateGallery, type GalleryCard } from "@/components/site/TemplateGal
 import { formatNumber, isLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { isAvailable, TEMPLATES } from "@/lib/templates";
-import { cardPictures, COLLECTIONS, collectionOf, FEATURED_CODES, featuredRank, isNew, occasionOf, openingLabel } from "@/lib/templates/gallery";
+import { cardPictures, COLLECTIONS, collectionOf, FEATURED_CODES, featuredRank, isNew, occasionOf, openingLabel, paperCardUrl } from "@/lib/templates/gallery";
 import { templateName } from "@/lib/templates/names";
 import { listFavourites } from "@/lib/actions/favourites";
 
@@ -26,6 +26,7 @@ export default async function Catalogue({ params }: PageProps<"/[locale]/modeles
       light: p.light,
       accent: p.accent,
       ...cardPictures(tpl, i, locale),
+      card: paperCardUrl(tpl.code, i),
     })),
     favourite: favourites.has(tpl.code),
   }));
@@ -72,6 +73,12 @@ export default async function Catalogue({ params }: PageProps<"/[locale]/modeles
           isNew: c.isNew,
           create: c.create,
           try: c.try,
+          card: c.card,
+          cardNote: t.home.carousel.cardNote,
+          cardAlt: t.card.alt,
+          close: t.home.carousel.close,
+          previous: t.home.carousel.previous,
+          next: t.home.carousel.next,
           palettes: c.palettes,
           palette: c.palette,
           favourite: c.favourite,

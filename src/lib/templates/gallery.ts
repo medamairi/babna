@@ -112,22 +112,6 @@ export function featuredRank(code: string): number {
 /** The home page carousel: the favourites, mixed so that every kind of event and opening shows. */
 export const CAROUSEL_CODES = ["SG38", "SG25", "SG42", "SG39", "SG14", "SG32", "SG41", "SG36", "SG13", "SG27"];
 
-/**
- * Openings shown on the home page, each with the template that plays it. Only openings a host can really get: the
- * older drawn ones (src/lib/openings.ts) belong to retired templates. Pictures: scripts/thumbs/openings.mjs.
- */
-export const OPENING_TILES = [
-  { key: "door", code: "SG14" },
-  { key: "envelope", code: "SG25" },
-  { key: "scratch", code: "SG42" },
-  { key: "veil", code: "SG4" },
-  { key: "balloons", code: "SG35" },
-  { key: "jasmine", code: "SG5" },
-  { key: "candles", code: "SG36" },
-  { key: "bottle", code: "SG37" },
-  { key: "ring", code: "SG22" },
-] as const;
-
 /** Templates added recently, marked "Nouveau". */
 const NEW_CODES = new Set(["SG22", "SG25", "SG26", "SG27", "SG28", "SG29", "SG30", "SG31", "SG32", "SG33", "SG34", "SG35", "SG36", "SG37", "SG38", "SG39", "SG40", "SG41", "SG42"]);
 
@@ -210,8 +194,9 @@ export function cardPictures(t: TemplateDefinition, paletteIndex: number, locale
   return insideFirst ? { front: inside, back: cover } : { front: cover, back: inside };
 }
 
-/** The free paper card of a template with sample names. Pictures: scripts/thumbs/cards.mjs. */
-export const paperCardUrl = (code: string) => `/thumbs/cards/${code}.webp`;
+/** The free paper card of a template in one of its palettes, with sample names. Pictures: scripts/thumbs/cards.mjs. */
+export const paperCardUrl = (code: string, paletteIndex = 0) =>
+  `/thumbs/cards/${code}${paletteIndex ? `-${paletteIndex + 1}` : ""}.webp`;
 
 /** Paper cards fanned out on the home page, the middle one in front. */
 export const PAPER_CARD_CODES = ["SG39", "SG38", "SG42"] as const;
