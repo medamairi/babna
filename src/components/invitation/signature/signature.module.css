@@ -3019,6 +3019,7 @@
 }
 .scratchFoil {
   position: absolute;
+  z-index: 3; /* over the year, which stands above the section's flowers */
   inset: -6px -8px;
   width: calc(100% + 16px);
   height: calc(100% + 12px);
@@ -3039,6 +3040,28 @@
   min-height: 44px;
   padding: 9px 16px;
   font-size: calc(13px * var(--sg-text, 1));
+}
+.scratchSection {
+  padding-top: 40px;
+  padding-bottom: 10px;
+}
+.song {
+  padding-top: 56px;
+  padding-bottom: 6px;
+}
+.songBox {
+  width: min(100%, 356px);
+  margin: 14px auto 0;
+}
+.songBox iframe {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 12px;
+}
+.contact {
+  padding-top: 56px;
+  padding-bottom: 6px;
 }
 .notice {
   padding-top: 56px;

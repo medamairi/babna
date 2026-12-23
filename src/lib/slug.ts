@@ -93,7 +93,7 @@ function cryptoRandom(n: number): number {
   return buf[0] % n;
 }
 
-/** Slug every invitation starts with: "amira-youssef-7k2". The paid option "Lien choisi" replaces it. */
+/** Slug every invitation starts with: "amira-youssef-7k2". The paid option "Nom de lien personnalisé" replaces it. */
 export function autoSlug(names: string, rand?: (n: number) => number): string {
   const base = slugify(names) || "invitation";
   return `${base}-${randomCode(3, rand)}`;
