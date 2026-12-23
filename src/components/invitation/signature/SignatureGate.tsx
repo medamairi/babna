@@ -1,6 +1,7 @@
 "use client";
 
 import type { SignatureStyle } from "@/lib/templates";
+import { useScrollLock } from "@/lib/useScrollLock";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { usePageLoaded } from "../usePageLoaded";
 import { REPLAY_EVENT } from "./ReplayOpening";
@@ -176,15 +177,7 @@ export function SignatureGate({
   }, [bypass]);
 
   // The page stays still under the closed card.
-  useEffect(() => {
-    if (contained || state === "open") return;
-    const html = document.documentElement;
-    const before = html.style.overflow;
-    html.style.overflow = "hidden";
-    return () => {
-      html.style.overflow = before;
-    };
-  }, [contained, state]);
+  useScrollLock(!contained && state !== "open");
 
   useEffect(() => {
     if (state !== "opening") return;

@@ -3024,7 +3024,8 @@
   width: calc(100% + 16px);
   height: calc(100% + 12px);
   border-radius: 14px;
-  touch-action: none;
+  /* rubbing sideways scratches, swiping up or down scrolls: with "none" the page did not move under the finger */
+  touch-action: pan-y;
   cursor: grab;
   box-shadow: 0 6px 16px -6px rgb(80 60 25 / 0.35);
   transition: opacity 0.8s ease;
