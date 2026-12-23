@@ -129,14 +129,21 @@ export function InvitationEditor({ locale, t, tInvitation, tPricing, initial, mo
   const [previewLang, setPreviewLang] = useState<"fr" | "ar" | null>(null);
   /** Link the host would like to buy (undefined = the free automatic one). */
   const [link, setLink] = useState<string>();
+  const [wantsVideo, setWantsVideo] = useState(false);
   const optionsId = mode.kind === "cloud" ? mode.id : DRAFT;
   useEffect(() => {
+    const wanted = readWanted(optionsId);
     // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage is only readable after mount
-    setLink(readWanted(optionsId).link);
+    setLink(wanted.link);
+    setWantsVideo(Boolean(wanted.video));
   }, [optionsId]);
   const chooseLink = (value: string | undefined) => {
     setLink(value);
-    writeWanted(optionsId, { link: value });
+    writeWanted(optionsId, { link: value, video: wantsVideo });
+  };
+  const chooseVideo = (value: boolean) => {
+    setWantsVideo(value);
+    writeWanted(optionsId, { link, video: value });
   };
 
   const template = getTemplate(draft.templateCode) ?? TEMPLATES[0];
@@ -714,6 +721,8 @@ export function InvitationEditor({ locale, t, tInvitation, tPricing, initial, mo
                   link={link}
                   suggestion={names}
                   onLink={chooseLink}
+                  video={wantsVideo}
+                  onVideo={chooseVideo}
                   owned={publishState?.addons ?? []}
                   ownLink={publishState?.slug}
                   live={Boolean(live)}

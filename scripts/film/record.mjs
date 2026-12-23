@@ -84,6 +84,8 @@ try {
   const rollFor = async (s) => {
     for (const end = seconds() + s; seconds() < end - 1e-6; ) await roll();
   };
+  // templates no longer sold open with another component: better no film than one where the envelope stays closed
+  if (!(await page.evaluate(() => Boolean(document.querySelector("[data-kind][data-state]"))))) throw new Error("this template has no opening to film");
   const gate = () => page.evaluate(() => document.querySelector("[data-kind][data-state]")?.getAttribute("data-state") ?? "open");
 
   await page.evaluate(() => window.__film.arm());
@@ -148,6 +150,7 @@ try {
   }
   console.log(JSON.stringify({ seconds: +seconds().toFixed(1), tap: +tapAt.toFixed(1), opened: +openedAt.toFixed(1) }));
 } finally {
+  if (encoder?.exitCode === null) encoder.kill("SIGKILL"); // after an error it would wait for pictures, and the job with it
   await browser.close();
   rmSync(work, { recursive: true, force: true });
 }

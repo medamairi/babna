@@ -158,7 +158,7 @@ Mohamed asked for "very HQ" images and 3D, then approved the cinematic entrance 
 - The nine opening tiles were removed the same day (Mohamed): the carousel and the catalogue already show the openings.
 - The five steps are Babna's own path (choose, fill in, order and pay by transfer, share, follow the replies; Mohamed: "they should be our steps, not the example"). Their demos are HTML and CSS (`StepDemos`), use the labels of the real screens and play only on screen. Prices there and in the questions come from `PLAN` and `ADDONS`.
 - The free paper card shows on the home page (`#carte`) and as a third view in the template preview. In the catalogue, "Voir la carte" next to "Voir la démo" opens it in the palette chosen on the template. The favourites row there has side arrows for a mouse only (`pointer-fine`); a finger swipes it. Its pictures come from the real card (`scripts/thumbs/cards.mjs`): run it for a new template or when a card changes.
-- The pricing page announces the opening video at 15 DT as "Bientôt" (`COMING_ADDONS`); checkout does not offer it before it works.
+- The opening video (15 DT) was announced as "Bientôt" until a real film was made on staging on 2026-12-23; it is on sale since the migration `20261223210000_sell_opening_video.sql`.
 - The WhatsApp button links to `/api/contact`, which redirects to `ADMIN_WHATSAPP` when tapped: static pages are built without that setting. Without a number it falls back to Messenger, then e-mail.
 - A new template needs an Arabic name in `src/lib/templates/names.ts` (a unit test checks it).
 

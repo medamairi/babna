@@ -14,12 +14,10 @@ export const PLAN = {
  * Paid options on sale. Everything listed here shows on the pricing page, so add an option only once it
  * works. Checkout also needs its `addons` row to be active, and its texts live in `pricing.addons`.
  */
-export const ADDONS = [{ key: "custom_link", price: 10000 }] as const satisfies readonly { key: string; price: number }[];
-/**
- * Decided but not on sale yet: the pricing page announces it, checkout does not know it. When the opening video works
- * (PR 55), move its line to ADDONS and its texts to `pricing.addons`.
- */
-export const COMING_ADDONS = [{ key: "opening_video", price: 15000 }] as const;
+export const ADDONS = [
+  { key: "custom_link", price: 10000 },
+  { key: "opening_video", price: 15000 },
+] as const satisfies readonly { key: string; price: number }[];
 
 export type AddonKey = (typeof ADDONS)[number]["key"];
 

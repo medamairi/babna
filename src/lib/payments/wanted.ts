@@ -5,6 +5,8 @@
 export interface Wanted {
   /** Chosen link, e.g. "sarra-ali". */
   link?: string;
+  /** The film of the opening. */
+  video?: boolean;
 }
 const KEY = "babna:options";
 export const DRAFT = "draft";
@@ -22,7 +24,7 @@ export const readWanted = (id: string): Wanted => all()[id] ?? {};
 
 export function writeWanted(id: string, wanted: Wanted) {
   const next = all();
-  if (wanted.link === undefined) delete next[id];
+  if (wanted.link === undefined && !wanted.video) delete next[id];
   else next[id] = wanted;
   try {
     localStorage.setItem(KEY, JSON.stringify(next));

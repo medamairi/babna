@@ -10,7 +10,7 @@ import { isLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getDemoInvitation } from "@/lib/invitations/demo";
 import { formatTnd } from "@/lib/payments/order-state";
-import { ADDONS, COMING_ADDONS, PLAN } from "@/lib/payments/plans";
+import { ADDONS, PLAN } from "@/lib/payments/plans";
 import { invitationUrl } from "@/lib/site/url";
 import { getTemplate } from "@/lib/templates";
 
@@ -64,18 +64,6 @@ export default async function PricingPage({ params }: PageProps<"/[locale]/tarif
                 <div>
                   <h3 className="font-medium">{tp.addons[a.key].name}</h3>
                   <p className="mt-1 text-sm text-nuit/70">{tp.addons[a.key].text}</p>
-                </div>
-                <p className="shrink-0 font-display text-xl font-semibold">+{formatTnd(a.price, locale)}</p>
-              </li>
-            ))}
-            {COMING_ADDONS.map((a) => (
-              <li key={a.key} className="card-soft flex items-start justify-between gap-6 p-5 sm:p-6">
-                <div>
-                  <h3 className="flex flex-wrap items-center gap-2 font-medium">
-                    {tp.coming[a.key].name}
-                    <span className="rounded-full bg-ecume px-2.5 py-0.5 text-xs font-semibold text-lagune">{tp.soon}</span>
-                  </h3>
-                  <p className="mt-1 text-sm text-nuit/70">{tp.coming[a.key].text}</p>
                 </div>
                 <p className="shrink-0 font-display text-xl font-semibold">+{formatTnd(a.price, locale)}</p>
               </li>

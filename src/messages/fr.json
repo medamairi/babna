@@ -671,8 +671,7 @@
       "linkLater": "Nous vérifions que ce lien est libre au moment de commander.",
       "owned": "Déjà ajouté",
       "total": "Total à la commande",
-      "order": "Commander cette option",
-      "videoSoon": "Pas encore en vente."
+      "order": "Commander cette option"
     }
   },
   "card": {
@@ -755,10 +754,7 @@
       "custom_link": {
         "name": "Nom de lien personnalisé",
         "text": "Un lien à vos prénoms, comme babna.tn/sarra-ali, à la place du lien automatique."
-      }
-    },
-    "soon": "Bientôt",
-    "coming": {
+      },
       "opening_video": {
         "name": "Vidéo de l'ouverture",
         "text": "Votre invitation qui s'ouvre, en vidéo MP4 pour votre statut WhatsApp ou Instagram."

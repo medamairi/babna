@@ -18,6 +18,12 @@ async function tell(event, more = {}) {
   return r.json();
 }
 
+// the tools could not be installed: without this the customer would wait 30 minutes for nothing
+if (process.argv[2] === "failed") {
+  await tell("failed", { error: "the filming machine did not start" }).catch((e) => console.log(e.message));
+  process.exit(0);
+}
+
 const { url, upload } = await tell("start");
 try {
   const film = () => execFileSync("node", [new URL("./record.mjs", import.meta.url).pathname, url, "film.mp4"], { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] });

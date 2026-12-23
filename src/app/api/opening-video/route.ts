@@ -47,7 +47,8 @@ export async function POST(req: Request) {
     .from("opening_videos")
     .select("id, invitation_id, invitations ( owner_id )")
     .eq("id", b.job)
-    .eq("status", "rendering")
+    // a job can fail before its start, while its tools are installed
+    .in("status", b.event === "failed" ? ["queued", "rendering"] : ["rendering"])
     .maybeSingle();
   if (!row) return no(409, "not_rendering");
   const finished_at = new Date().toISOString();

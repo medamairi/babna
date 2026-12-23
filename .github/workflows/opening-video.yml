@@ -25,9 +25,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Tools
+        # ffmpeg comes from npm (seconds): Ubuntu's package mirror sometimes stalls for minutes, so it is only the spare
         run: |
-          mkdir -p /tmp/pw && npm install --prefix /tmp/pw --no-audit --no-fund --silent playwright-core@1.63.0
-          command -v ffmpeg > /dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg > /dev/null)
+          mkdir -p /tmp/pw && npm install --prefix /tmp/pw --no-audit --no-fund --silent playwright-core@1.63.0 @ffmpeg-installer/linux-x64@4.1.0
+          FF=/tmp/pw/node_modules/@ffmpeg-installer/linux-x64
+          if "$FF/ffmpeg" -version > /dev/null; then echo "$FF" >> "$GITHUB_PATH"
+          else sudo apt-get update -qq && sudo timeout -k 5 300 apt-get install -y -qq --no-install-recommends ffmpeg > /dev/null; fi
       - name: Film the demo
         if: github.event_name == 'pull_request'
         run: node scripts/film/record.mjs "https://babna.contact-babna.workers.dev/demo-ecrin?lang=fr" film.mp4 && ls -l film.mp4
@@ -37,3 +40,6 @@ jobs:
       - name: Film the invitation
         if: github.event_name == 'workflow_dispatch'
         run: node scripts/film/job.mjs
+      - name: Tell the site when the machine could not start filming
+        if: failure() && github.event_name == 'workflow_dispatch'
+        run: node scripts/film/job.mjs failed
