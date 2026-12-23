@@ -1,0 +1,825 @@
+{
+ "SG1": [
+  {
+   "paper": "#F7F1E6",
+   "ribbon": "#EFE1D2",
+   "gold": [
+    "#7A5A2B",
+    "#B8914F",
+    "#E6C98C"
+   ],
+   "tone": "light"
+  },
+  {
+   "paper": "#F9EFEC",
+   "ribbon": "#F4E1DC",
+   "gold": [
+    "#7E4E43",
+    "#B98474",
+    "#EBC6B6"
+   ],
+   "tone": "light"
+  },
+  {
+   "paper": "#F3F4EC",
+   "ribbon": "#E4E9DC",
+   "gold": [
+    "#6E5A35",
+    "#A99064",
+    "#E3D3AE"
+   ],
+   "tone": "light"
+  }
+ ],
+ "SG2": [
+  {
+   "paper": "#F8F4EC",
+   "ribbon": "#ECE6DA",
+   "gold": [
+    "#6E5A35",
+    "#A99064",
+    "#E3D3AE"
+   ],
+   "tone": "light"
+  },
+  {
+   "paper": "#F1F4F7",
+   "ribbon": "#E3EAF1",
+   "gold": [
+    "#4F6278",
+    "#8DA0B6",
+    "#D5DFEA"
+   ],
+   "tone": "light"
+  },
+  {
+   "paper": "#F7F1E6",
+   "ribbon": "#EFE1D2",
+   "gold": [
+    "#7A5A2B",
+    "#B8914F",
+    "#E6C98C"
+   ],
+   "tone": "light"
+  }
+ ],
+ "SG3": [
+  {
+   "paper": "#FAF5EA",
+   "ribbon": "#E9EADC",
+   "gold": [
+    "#7A5A2B",
+    "#B8914F",
+    "#EBCF96"
+   ],
+   "tone": "light"
+  },
+  {
+   "paper": "#FBF1EA",
+   "ribbon": "#F6E2D6",
+   "gold": [
+    "#8A5A3C",
+    "#C48E6A",
+    "#F0CDB5"
+   ],
+   "tone": "light"
+  },
+  {
+   "paper": "#F0F5F2",
+   "ribbon": "#E2EEE9",
+   "gold": [
+    "#3F6B5E",
+    "#7FA89A",
+    "#C9DED5"
+   ],
+   "tone": "light"
+  }
+ ],
+ "SG4": [
+  {
+   "paper": "#FAF2EE",
+   "ribbon": "#F3DFD9",
+   "gold": [
+    "#7E4E43",
+    "#B98474",
+    "#EBC6B6"
+   ],
+   "tone": "light"
+  },
+  {
+   "paper": "#F7F1E6",
+   "ribbon": "#EFE1D2",
+   "gold": [
+    "#7A5A2B",
+    "#B8914F",
+    "#E6C98C"
+   ],
+   "tone": "light"
+  },
+  {
+   "paper": "#F8F1F1",
+   "ribbon": "#F0E4E6",
+   "gold": [
+    "#6F6A70",
+    "#A9A3AA",
+    "#DEDAE0"
+   ],
+   "tone": "light"
+  }
+ ],
+ "SG5": [
+  {
+   "paper": "#F6F4EC",
+   "ribbon": "#E4E9DC",
+   "gold": [
+    "#6E5A35",
+    "#A99064",
+    "#E3D3AE"
+   ],
+   "tone": "light"
+  },
+  {
+   "paper": "#F7F1E6",
+   "ribbon": "#EFE1D2",
+   "gold": [
+    "#7A5A2B",
+    "#B8914F",
+    "#E6C98C"
+   ],
+   "tone": "light"
+  },
+  {
+   "paper": "#F1F5F8",
+   "ribbon": "#E2EBF3",
+   "gold": [
+    "#3E5C7A",
+    "#7E9DBB",
+    "#CFDDEA"
+   ],
+   "tone": "light"
+  }
+ ],
+ "SG8": [
+  {
+   "paper": "#0F1C2E",
+   "ribbon": "#E9E4D8",
+   "gold": [
+    "#9A7B42",
+    "#D3B26C",
+    "#F1DEA9"
+   ],
+   "tone": "dark"
+  },
+  {
+   "paper": "#F7F3EA",
+   "ribbon": "#E9E4D8",
+   "gold": [
+    "#8A6A30",
+    "#B8924A",
+    "#E2C98F"
+   ],
+   "tone": "light"
+  },
+  {
+   "paper": "#FFFFFF",
+   "ribbon": "#EEF1F5",
+   "gold": [
+    "#1E3350",
+    "#33507A",
+    "#8FA6C6"
+   ],
+   "tone": "light"
+  },
+  {
+   "paper": "#EFE6D6",
+   "ribbon": "#F6F0E4",
+   "gold": [
+    "#86642B",
+    "#B48D45",
+    "#DCC28A"
+   ],
+   "tone": "light"
+  },
+  {
+   "paper": "#11303A",
+   "ribbon": "#E9E4D8",
+   "gold": [
+    "#9A7B42",
+    "#D3B26C",
+    "#F1DEA9"
+   ],
+   "tone": "dark"
+  }
+ ],
+ "SG9": [
+  {
+   "paper": "#17181C",
+   "ribbon": "#EDE5D5",
+   "gold": [
+    "#8E6B32",
+    "#CFA960",
+    "#F2DDA4"
+   ],
+   "tone": "dark"
+  },
+  {
+   "paper": "#F6F1E7",
+   "ribbon": "#EDE5D5",
+   "gold": [
+    "#86642B",
+    "#B48D45",
+    "#DCC28A"
+   ],
+   "tone": "light"
+  },
+  {
+   "paper": "#EFE4D0",
+   "ribbon": "#F4ECDD",
+   "gold": [
+    "#80602A",
+    "#AE8843",
+    "#D8BE85"
+   ],
+   "tone": "light"
+  },
+  {
+   "paper": "#FFFFFF",
+   "ribbon": "#F5F1E8",
+   "gold": [
+    "#8E6B32",
+    "#BE9850",
+    "#E6CF96"
+   ],
+   "tone": "light"
+  },
+  {
+   "paper": "#2A1218",
+   "ribbon": "#EDE5D5",
+   "gold": [
+    "#8E6B32",
+    "#CFA960",
+    "#F2DDA4"
+   ],
+   "tone": "dark"
+  }
+ ],
+ "SG10": [
+  {
+   "paper": "#103A2E",
+   "ribbon": "#EFE5D3",
+   "gold": [
+    "#9C7838",
+    "#D9B56E",
+    "#F6E3AE"
+   ],
+   "tone": "dark"
+  },
+  {
+   "paper": "#1F2321",
+   "ribbon": "#EFE5D3",
+   "gold": [
+    "#9C7838",
+    "#D9B56E",
+    "#F6E3AE"
+   ],
+   "tone": "dark"
+  },
+  {
+   "paper": "#2C3524",
+   "ribbon": "#EFE5D3",
+   "gold": [
+    "#9C7838",
+    "#D9B56E",
+    "#F6E3AE"
+   ],
+   "tone": "dark"
+  }
+ ],
+ "SG11": [
+  {
+   "paper": "#4B1420",
+   "ribbon": "#F1E6D6",
+   "gold": [
+    "#A07A3A",
+    "#DDB872",
+    "#F8E6B4"
+   ],
+   "tone": "dark"
+  }
+ ],
+ "SG12": [
+  {
+   "paper": "#F8F2E8",
+   "ribbon": "#F2E4D8",
+   "gold": [
+    "#8A6430",
+    "#C29A55",
+    "#EBCF92"
+   ],
+   "tone": "light"
+  }
+ ],
+ "SG13": [
+  {
+   "paper": "#F6F4EF",
+   "ribbon": "#F2EFE8",
+   "gold": [
+    "#6E6146",
+    "#B19E77",
+    "#E3D8BE"
+   ],
+   "tone": "light"
+  },
+  {
+   "paper": "#FAF7F0",
+   "ribbon": "#F6EEDC",
+   "gold": [
+    "#5E410F",
+    "#A97B2C",
+    "#DDBE82"
+   ],
+   "tone": "light"
+  },
+  {
+   "paper": "#F6EDD8",
+   "ribbon": "#FAF1D9",
+   "gold": [
+    "#A3740E",
+    "#E3BC48",
+    "#FFF0B2"
+   ],
+   "tone": "light"
+  }
+ ],
+ "SG14": [
+  {
+   "paper": "#F7F8F6",
+   "ribbon": "#EAF1F8",
+   "gold": [
+    "#1D4E89",
+    "#3C7BC0",
+    "#A9CBEA"
+   ],
+   "tone": "light"
+  }
+ ],
+ "SG15": [
+  {
+   "paper": "#F6F9F9",
+   "ribbon": "#E8F3F4",
+   "gold": [
+    "#17657A",
+    "#4FA3B5",
+    "#BFE3EA"
+   ],
+   "tone": "light"
+  }
+ ],
+ "SG16": [
+  {
+   "paper": "#F8F7F3",
+   "ribbon": "#EEF1EA",
+   "gold": [
+    "#2F5A4E",
+    "#5E8C7C",
+    "#A9C4B8"
+   ],
+   "tone": "light"
+  }
+ ],
+ "SG17": [
+  {
+   "paper": "#F3F5F4",
+   "ribbon": "#EEF1F0",
+   "gold": [
+    "#5F5A4A",
+    "#A0977F",
+    "#DCD6C6"
+   ],
+   "tone": "light"
+  }
+ ],
+ "SG20": [
+  {
+   "paper": "#FBF5EE",
+   "ribbon": "#F2E2D7",
+   "gold": [
+    "#7A5A2B",
+    "#B8914F",
+    "#E6C98C"
+   ],
+   "tone": "light"
+  },
+  {
+   "paper": "#F5F6EE",
+   "ribbon": "#E7ECD9",
+   "gold": [
+    "#6E5A35",
+    "#A99064",
+    "#E3D3AE"
+   ],
+   "tone": "light"
+  },
+  {
+   "paper": "#F7F1E6",
+   "ribbon": "#EFE1D2",
+   "gold": [
+    "#7A5A2B",
+    "#B8914F",
+    "#E6C98C"
+   ],
+   "tone": "light"
+  }
+ ],
+ "SG22": [
+  {
+   "paper": "#FBF4F1",
+   "ribbon": "#F6E4DE",
+   "gold": [
+    "#7E4E43",
+    "#B98474",
+    "#EBC6B6"
+   ],
+   "tone": "light"
+  },
+  {
+   "paper": "#F7F1E6",
+   "ribbon": "#EFE1D2",
+   "gold": [
+    "#7A5A2B",
+    "#B8914F",
+    "#E6C98C"
+   ],
+   "tone": "light"
+  },
+  {
+   "paper": "#F8F3EA",
+   "ribbon": "#F2E9DA",
+   "gold": [
+    "#85693F",
+    "#C2A574",
+    "#EEDDBA"
+   ],
+   "tone": "light"
+  }
+ ],
+ "SG25": [
+  {
+   "paper": "#F4EEE3",
+   "ribbon": "#EADBD2",
+   "gold": [
+    "#5A2E14",
+    "#9A7038",
+    "#D9B878"
+   ],
+   "tone": "light"
+  }
+ ],
+ "SG26": [
+  {
+   "paper": "#F5F1E8",
+   "ribbon": "#E9E1CF",
+   "gold": [
+    "#5C4310",
+    "#A47E2E",
+    "#E2C57A"
+   ],
+   "tone": "light"
+  }
+ ],
+ "SG27": [
+  {
+   "paper": "#F7F5F0",
+   "ribbon": "#ECE7DC",
+   "gold": [
+    "#6A4C12",
+    "#B08A35",
+    "#EBD18A"
+   ],
+   "tone": "light"
+  }
+ ],
+ "SG28": [
+  {
+   "paper": "#FAF6EC",
+   "ribbon": "#EFE6D3",
+   "gold": [
+    "#7A5A1C",
+    "#B98F3E",
+    "#EED69A"
+   ],
+   "tone": "light"
+  }
+ ],
+ "SG29": [
+  {
+   "paper": "#FAFAF7",
+   "ribbon": "#E8EDF5",
+   "gold": [
+    "#1E3A7A",
+    "#2F55A4",
+    "#A9BEE4"
+   ],
+   "tone": "light"
+  }
+ ],
+ "SG30": [
+  {
+   "paper": "#F6F1E8",
+   "ribbon": "#EDE3D2",
+   "gold": [
+    "#6E5236",
+    "#A68259",
+    "#E3CDAA"
+   ],
+   "tone": "light"
+  }
+ ],
+ "SG31": [
+  {
+   "paper": "#F8F7F3",
+   "ribbon": "#ECEBE4",
+   "gold": [
+    "#6A4C12",
+    "#B08A35",
+    "#EBD18A"
+   ],
+   "tone": "light"
+  }
+ ],
+ "SG32": [
+  {
+   "paper": "#FBF6F2",
+   "ribbon": "#F5E6E0",
+   "gold": [
+    "#7A5A2B",
+    "#B8914F",
+    "#EBCF96"
+   ],
+   "tone": "light"
+  },
+  {
+   "paper": "#F7F1E6",
+   "ribbon": "#EFE1D2",
+   "gold": [
+    "#7A5A2B",
+    "#B8914F",
+    "#E6C98C"
+   ],
+   "tone": "light"
+  },
+  {
+   "paper": "#F8F3EA",
+   "ribbon": "#F2E9DA",
+   "gold": [
+    "#85693F",
+    "#C2A574",
+    "#EEDDBA"
+   ],
+   "tone": "light"
+  }
+ ],
+ "SG33": [
+  {
+   "paper": "#FAF3E8",
+   "ribbon": "#F3E4CC",
+   "gold": [
+    "#7A5326",
+    "#B98A4E",
+    "#E8C892"
+   ],
+   "tone": "light"
+  },
+  {
+   "paper": "#F7F1E6",
+   "ribbon": "#EFE1D2",
+   "gold": [
+    "#7A5A2B",
+    "#B8914F",
+    "#E6C98C"
+   ],
+   "tone": "light"
+  },
+  {
+   "paper": "#F4F5EF",
+   "ribbon": "#E8ECE0",
+   "gold": [
+    "#6E5F32",
+    "#AC9A62",
+    "#E2D6A8"
+   ],
+   "tone": "light"
+  }
+ ],
+ "SG34": [
+  {
+   "paper": "#F6F6F0",
+   "ribbon": "#EAEEE4",
+   "gold": [
+    "#7A6A3A",
+    "#B4A26A",
+    "#E6D9A8"
+   ],
+   "tone": "light"
+  },
+  {
+   "paper": "#F7F1E6",
+   "ribbon": "#EFE1D2",
+   "gold": [
+    "#7A5A2B",
+    "#B8914F",
+    "#E6C98C"
+   ],
+   "tone": "light"
+  },
+  {
+   "paper": "#FBF5F5",
+   "ribbon": "#F5E4E8",
+   "gold": [
+    "#7E4E5C",
+    "#B98493",
+    "#EBC6CF"
+   ],
+   "tone": "light"
+  }
+ ],
+ "SG35": [
+  {
+   "paper": "#FBF8F3",
+   "ribbon": "#E5F2EC",
+   "gold": [
+    "#8A6A3A",
+    "#C39B5C",
+    "#EFD7A4"
+   ],
+   "tone": "light"
+  },
+  {
+   "paper": "#FCF6F6",
+   "ribbon": "#F8E6EA",
+   "gold": [
+    "#8A5A63",
+    "#C58E98",
+    "#F2CDD3"
+   ],
+   "tone": "light"
+  },
+  {
+   "paper": "#F6F9FB",
+   "ribbon": "#E6EFF6",
+   "gold": [
+    "#5C6E86",
+    "#93A8C2",
+    "#D2E0EF"
+   ],
+   "tone": "light"
+  }
+ ],
+ "SG36": [
+  {
+   "paper": "#FBF6F0",
+   "ribbon": "#F3E7DC",
+   "gold": [
+    "#7A5A2B",
+    "#B8914F",
+    "#EBCF96"
+   ],
+   "tone": "light"
+  },
+  {
+   "paper": "#F7F1E6",
+   "ribbon": "#EFE1D2",
+   "gold": [
+    "#7A5A2B",
+    "#B8914F",
+    "#E6C98C"
+   ],
+   "tone": "light"
+  },
+  {
+   "paper": "#F8F6FA",
+   "ribbon": "#EEE9F4",
+   "gold": [
+    "#6E5A86",
+    "#A592BE",
+    "#DCD0EC"
+   ],
+   "tone": "light"
+  }
+ ],
+ "SG37": [
+  {
+   "paper": "#F8F6F0",
+   "ribbon": "#E7F1EF",
+   "gold": [
+    "#2F6E73",
+    "#5FA6A8",
+    "#BFE3E0"
+   ],
+   "tone": "light"
+  },
+  {
+   "paper": "#F7F1E6",
+   "ribbon": "#EFE1D2",
+   "gold": [
+    "#7A5A2B",
+    "#B8914F",
+    "#E6C98C"
+   ],
+   "tone": "light"
+  },
+  {
+   "paper": "#FCF6F2",
+   "ribbon": "#F8E7E0",
+   "gold": [
+    "#9A5A48",
+    "#D08C76",
+    "#F4CDBF"
+   ],
+   "tone": "light"
+  }
+ ],
+ "SG38": [
+  {
+   "paper": "#4A1620",
+   "ribbon": "#5C1E2A",
+   "gold": [
+    "#B08A4A",
+    "#DDBB78",
+    "#F6E2AE"
+   ],
+   "tone": "dark",
+   "brocade": "brocade/bordeaux"
+  },
+  {
+   "paper": "#F8F2E7",
+   "ribbon": "#EFE3D0",
+   "gold": [
+    "#7A5A2B",
+    "#B8914F",
+    "#E9CD92"
+   ],
+   "tone": "light",
+   "brocade": "brocade/ivory"
+  },
+  {
+   "paper": "#F4F5EE",
+   "ribbon": "#E8ECE0",
+   "gold": [
+    "#6E5F32",
+    "#AC9A62",
+    "#E2D6A8"
+   ],
+   "tone": "light",
+   "brocade": "brocade/sage"
+  }
+ ],
+ "SG39": [
+  {
+   "paper": "#FAF7F0",
+   "ribbon": "#F3EEE3",
+   "gold": [
+    "#8A6A2E",
+    "#BF9A55",
+    "#EBD49A"
+   ],
+   "tone": "light"
+  }
+ ],
+ "SG40": [
+  {
+   "paper": "#FBF4EE",
+   "ribbon": "#F6EDE4",
+   "gold": [
+    "#8A5E3A",
+    "#C08F62",
+    "#EED2AE"
+   ],
+   "tone": "light"
+  }
+ ],
+ "SG41": [
+  {
+   "paper": "#1E2B29",
+   "ribbon": "#2A3A37",
+   "gold": [
+    "#B08A4A",
+    "#DDBB78",
+    "#F6E2AE"
+   ],
+   "tone": "dark"
+  }
+ ],
+ "SG42": [
+  {
+   "paper": "#142046",
+   "ribbon": "#1D2A55",
+   "gold": [
+    "#A8853F",
+    "#D9BE7E",
+    "#F3E2B0"
+   ],
+   "tone": "dark"
+  }
+ ]
+}

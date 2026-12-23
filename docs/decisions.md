@@ -135,3 +135,10 @@ Mohamed asked for "very HQ" images and 3D, then approved the cinematic entrance 
 - Dates of orders and messages are always shown in `SITE_TIME_ZONE` (Africa/Tunis): the server runs in UTC and the phone does not.
 - Sign-out closes the session of this device only.
 - Host photos on iPhones: no Safari version can write WebP from a canvas, so `PhotoField` falls back to `@jsquash/webp` (Apache-2.0, WebAssembly, fetched with the first photo on those browsers only). `next.config.ts` replaces it with a stub on the server, to keep it out of the Worker bundle.
+
+## Gift card in the template's artwork (2026-12-23)
+
+- Mohamed: the card must be related to the template, printable, like a traditional paper invitation, without a QR code. A5 at 300 dpi; the PDF carries 3 mm of bleed with trim and crop boxes, so home printers see A5 and print shops find the bleed.
+- The paper of each template and palette is a picture, `public/signature/card/<code>-<palette>.webp`, composed from the template's own art by `design/signature/_generator/card/paper_cards.py` (run `list.ts` first when palettes change). `src/lib/cards/art.ts` says where the words go, `art-draw.ts` draws them in the browser. A new Signature template needs an entry in both; a unit test lists what is missing. The retired templates keep the former plain card with its QR code.
+- The card shows the main event only (the last of the programme), as on the first screen of the invitation.
+- `next/font` puts a local fallback (Arial) in each family: `document.fonts.load` with the whole list fails at once where Arial is missing (Android), so the canvas loads fonts by their first family only.
