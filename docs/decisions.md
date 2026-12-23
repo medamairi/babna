@@ -155,9 +155,9 @@ Mohamed asked for "very HQ" images and 3D, then approved the cinematic entrance 
 - Dark mode follows the phone. `THEME_SCRIPT` sets `data-theme` before the first paint; the switch in the header stores a choice in `localStorage` only when it differs from the phone. The dark tokens apply on screen only, so printed orders stay dark on white.
 - `.btn` sets `display` outside Tailwind's layers: hide a button with `!hidden`, `hidden` alone does nothing.
 - Carousel (`TemplateCarousel`, codes in `CAROUSEL_CODES`): only the cards near the centre are in the page. It moves by itself only on screen, never with reduced motion, and a tap opens a preview with the live demo and the editor as next steps.
-- The nine opening tiles show openings of templates on offer (`OPENING_TILES`), not the older drawn openings, which only retired templates can use. Their pictures are small copies made by `scripts/thumbs/openings.mjs`.
+- The nine opening tiles were removed the same day (Mohamed): the carousel and the catalogue already show the openings.
 - The five steps are Babna's own path (choose, fill in, order and pay by transfer, share, follow the replies; Mohamed: "they should be our steps, not the example"). Their demos are HTML and CSS (`StepDemos`), use the labels of the real screens and play only on screen. Prices there and in the questions come from `PLAN` and `ADDONS`.
-- The free paper card shows on the home page (`#carte`) and as a third view in the template preview. Its pictures come from the real card (`scripts/thumbs/cards.mjs`): run it for a new template or when a card changes.
+- The free paper card shows on the home page (`#carte`) and as a third view in the template preview. In the catalogue, "Voir la carte" next to "Voir la démo" opens it in the palette chosen on the template. The favourites row there has side arrows for a mouse only (`pointer-fine`); a finger swipes it. Its pictures come from the real card (`scripts/thumbs/cards.mjs`): run it for a new template or when a card changes.
 - The opening video (15 DT) was announced as "Bientôt" until a real film was made on staging on 2026-12-23; it is on sale since the migration `20261223210000_sell_opening_video.sql`.
 - The WhatsApp button links to `/api/contact`, which redirects to `ADMIN_WHATSAPP` when tapped: static pages are built without that setting. Without a number it falls back to Messenger, then e-mail.
 - A new template needs an Arabic name in `src/lib/templates/names.ts` (a unit test checks it).
@@ -171,6 +171,7 @@ Mohamed asked for "very HQ" images and 3D, then approved the cinematic entrance 
 
 ## Every editor option shows in the preview (2026-12-23)
 
+- The editor's steps have "Précédent" and "Suivant": words under the form on computers, beside the floating preview button on tablets, arrows alone there on phones (`StepButton`).
 - Mohamed asked for a deep test of the options. `node scripts/e2e/options.mjs [base-url] [codes]` fills in every field and flips every section on each template on sale, in French and Arabic, and fails when the preview does not change. No account needed; run it after touching the editor or `SignatureView`.
 - It found six switches that changed nothing: song, dress code, gifts, contact, date to scratch and gallery. Dress code and gifts now have their own text (`content.dressCode`, `content.gifts`), filled with a first sentence when ticked. A section that still waits for something (number, photo, text) says so under its box.
 - Song by link: YouTube and SoundCloud do not allow a hidden player, so the invitation has a "Notre chanson" section whose player loads on the guest's tap (`src/lib/song.ts`). Music that starts with the opening needs an uploaded file, which is not built.

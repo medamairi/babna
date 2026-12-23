@@ -143,21 +143,6 @@
       "card": "Carte",
       "cardNote": "À imprimer, offerte avec votre lien"
     },
-    "openingsStart": "Comment s'ouvrira ",
-    "openingsAccent": "la vôtre",
-    "openingsEnd": " ?",
-    "openingsSub": "Touchez une ouverture pour la vivre comme vos invités.",
-    "openings": {
-      "door": "Porte",
-      "envelope": "Enveloppe",
-      "scratch": "Cœur à gratter",
-      "veil": "Voile",
-      "balloons": "Ballons",
-      "jasmine": "Jasmin",
-      "candles": "Bougies",
-      "bottle": "Bouteille à la mer",
-      "ring": "Écrin"
-    },
     "sticky": "Créer mon invitation",
     "faqStart": "Vos ",
     "faqAccent": "questions",
@@ -203,6 +188,7 @@
     "title": "Nos modèles",
     "lead": "Choisissez l'ouverture que vos invités vont découvrir : une porte de Sidi Bou Saïd, une enveloppe de velours, un cadre doré… Passez la souris sur une carte pour voir l'invitation ouverte, ou touchez-la pour vivre la démo.",
     "try": "Voir la démo",
+    "card": "Voir la carte",
     "palettes": "palettes",
     "create": "Créer avec ce modèle",
     "favourite": "Ajouter aux favoris",
@@ -460,6 +446,8 @@
       "design": "Design",
       "options": "Options"
     },
+    "previous": "Précédent",
+    "next": "Suivant",
     "eventType": "Type d'événement",
     "eventTypes": {
       "wedding": "Mariage",

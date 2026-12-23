@@ -89,6 +89,15 @@ export function InvitationEditor({ locale, t, tInvitation, tPricing, initial, mo
   const [draft, setDraft] = useState<EditorDraft>(initial);
   const [mode, setMode] = useState<Mode>(initialMode);
   const [step, setStep] = useState<Step>("details");
+  const stepBar = useRef<HTMLElement>(null);
+  const stepNo = STEPS.indexOf(step);
+  /** Previous and next: the new step starts at its top, with its name in sight in the bar. */
+  const goTo = (i: number) => {
+    setStep(STEPS[i]);
+    const tab = stepBar.current?.children[i] as HTMLElement | undefined;
+    tab?.focus({ preventScroll: true });
+    requestAnimationFrame(() => tab?.scrollIntoView({ block: "start", inline: "nearest" }));
+  };
   const [save, setSave] = useState<SaveState>("idle");
   const [showPreview, setShowPreview] = useState(false);
   const wide = useSyncExternalStore(
@@ -318,14 +327,14 @@ export function InvitationEditor({ locale, t, tInvitation, tPricing, initial, mo
       <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_380px]">
         {/* min-w-0: the scrolling step bar must not widen the grid column past the phone screen */}
         <div className={`min-w-0 ${showPreview ? "hidden lg:block" : ""}`}>
-          <nav className="no-scrollbar glass flex gap-1 overflow-x-auto rounded-full p-1.5" aria-label={t.title}>
+          <nav ref={stepBar} className="no-scrollbar glass flex gap-1 overflow-x-auto rounded-full p-1.5" aria-label={t.title}>
             {STEPS.map((s, i) => (
               <button
                 key={s}
                 type="button"
                 onClick={() => setStep(s)}
                 aria-current={step === s ? "step" : undefined}
-                className={`flex min-h-10 shrink-0 items-center gap-2 rounded-full ps-1.5 pe-4 text-sm font-medium transition-colors ${step === s ? "bg-nuit text-on-accent" : "text-nuit hover:bg-surface"}`}
+                className={`flex min-h-10 shrink-0 scroll-mt-28 items-center gap-2 rounded-full ps-1.5 pe-4 text-sm font-medium transition-colors ${step === s ? "bg-nuit text-on-accent" : "text-nuit hover:bg-surface"}`}
               >
                 <span
                   aria-hidden
@@ -723,6 +732,12 @@ export function InvitationEditor({ locale, t, tInvitation, tPricing, initial, mo
             )}
           </div>
 
+          {/* below lg the same two steps sit beside the floating preview button */}
+          <div className="mt-4 hidden justify-between lg:flex">
+            <StepButton back label={t.previous} onClick={() => goTo(stepNo - 1)} off={stepNo === 0} />
+            <StepButton label={t.next} onClick={() => goTo(stepNo + 1)} off={stepNo === STEPS.length - 1} />
+          </div>
+
           <div className="mt-4 rounded-2xl bg-ecume p-4 text-sm" role="status">
             {issues.length ? (
               <>
@@ -819,18 +834,66 @@ export function InvitationEditor({ locale, t, tInvitation, tPricing, initial, mo
         </div>
       )}
 
-      <button
-        type="button"
-        onClick={() => {
-          // on a phone the preview opens full screen on the closed opening, as a guest sees it
-          if (showPreview) setShowPreview(false);
-          else setFullRun((n) => n + 1);
-        }}
-        className="btn btn-primary fixed bottom-4 left-1/2 z-30 -translate-x-1/2 shadow-lg lg:!hidden"
-      >
-        {showPreview ? t.hidePreview : t.showPreview}
-      </button>
+      {/* pe-21 on phones: room for the round WhatsApp button in the corner */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-4 z-30 flex items-center justify-center gap-3 px-4 *:pointer-events-auto max-sm:justify-between max-sm:gap-2 max-sm:pe-21 lg:hidden">
+        {!showPreview && <StepButton back floating label={t.previous} onClick={() => goTo(stepNo - 1)} off={stepNo === 0} />}
+        <button
+          type="button"
+          onClick={() => {
+            // on a phone the preview opens full screen on the closed opening, as a guest sees it
+            if (showPreview) setShowPreview(false);
+            else setFullRun((n) => n + 1);
+          }}
+          className="btn btn-primary shadow-lg max-sm:!px-4"
+        >
+          {showPreview ? t.hidePreview : t.showPreview}
+        </button>
+        {!showPreview && (
+          <StepButton floating label={t.next} onClick={() => goTo(stepNo + 1)} off={stepNo === STEPS.length - 1} />
+        )}
+      </div>
     </div>
+  );
+}
+
+/** Previous or next step: the word and its arrow, or the arrow alone on phones, where the button floats. */
+function StepButton({
+  label,
+  onClick,
+  off,
+  back = false,
+  floating = false,
+}: {
+  label: string;
+  onClick: () => void;
+  /** No step on this side: the button keeps its place, unseen. */
+  off: boolean;
+  back?: boolean;
+  floating?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      title={label}
+      className={`btn btn-quiet ${off ? "invisible" : ""} ${floating ? "!bg-surface shadow-lg max-sm:!size-12 max-sm:!p-0" : ""} ${back ? "" : "flex-row-reverse"}`}
+    >
+      <svg
+        aria-hidden
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="shrink-0 rtl:-scale-x-100"
+      >
+        <path d={back ? "M19 12H5M11 6l-6 6 6 6" : "M5 12h14M13 6l6 6-6 6"} />
+      </svg>
+      <span className={floating ? "max-sm:sr-only" : ""}>{label}</span>
+    </button>
   );
 }
 
