@@ -51,7 +51,7 @@ export default async function SignInPage({ params, searchParams }: PageProps<"/[
         </div>
         <div aria-hidden className="relative mx-auto hidden h-[30rem] w-72 md:block">
           <div
-            className="arch absolute inset-0 border-[8px] border-white shadow-[var(--shadow-lift)]"
+            className="arch absolute inset-0 border-[8px] border-surface shadow-[var(--shadow-lift)]"
             style={{ background: art?.light }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element -- animated SVG scene */}

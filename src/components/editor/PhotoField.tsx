@@ -118,7 +118,7 @@ export function PhotoField({ photos, invitationId, t, onChange }: Props) {
               {/* eslint-disable-next-line @next/next/no-img-element -- the host's own photo */}
               <img src={url} alt="" className="aspect-[4/5] w-full rounded-lg object-cover shadow-sm" />
               {i === 0 && (
-                <span className="absolute start-1 top-1 rounded-full bg-white/90 px-2 py-0.5 text-[0.65rem] font-medium">
+                <span className="absolute start-1 top-1 rounded-full bg-surface/90 px-2 py-0.5 text-[0.65rem] font-medium">
                   {t.photosCouple}
                 </span>
               )}

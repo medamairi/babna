@@ -78,7 +78,7 @@ export default async function RsvpPage({ params }: PageProps<"/[locale]/compte/i
           <h3 className="text-sm font-semibold text-nuit/70">{t.perCeremony}</h3>
           <ul className="mt-3 flex flex-wrap gap-2">
             {ceremonies.map((c) => (
-              <li key={c.id} className="rounded-full bg-white/80 px-4 py-2 text-sm shadow-sm">
+              <li key={c.id} className="rounded-full bg-surface/80 px-4 py-2 text-sm shadow-sm">
                 {pickText(c.title, locale)}{" "}
                 <span className="text-nuit/50">
                   {formatDate(new Date(c.startsAt), locale, { day: "numeric", month: "short", timeZone: c.timezone })}

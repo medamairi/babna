@@ -6,6 +6,7 @@ import { isLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getTemplate } from "@/lib/templates";
 import { cardImage } from "@/lib/templates/gallery";
+import { templateName } from "@/lib/templates/names";
 
 export default async function Favourites({ params }: PageProps<"/[locale]/compte/favoris">) {
   const { locale } = await params;
@@ -28,7 +29,7 @@ export default async function Favourites({ params }: PageProps<"/[locale]/compte
               }}
             />
             <div className="flex items-center justify-between gap-2 px-2 pt-3">
-              <p className="font-semibold">{tpl.name}</p>
+              <p className="font-semibold">{templateName(tpl, locale)}</p>
               <FavouriteButton
                 code={tpl.code}
                 initial

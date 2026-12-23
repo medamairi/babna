@@ -79,7 +79,7 @@ export function TemplateGallery({
 
   const chip = (active: boolean) =>
     `flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-sm font-medium transition-colors ${
-      active ? "bg-nuit text-white" : "hover:bg-white"
+      active ? "bg-nuit text-on-accent" : "hover:bg-surface"
     }`;
 
   return (
@@ -106,7 +106,7 @@ export function TemplateGallery({
                   className={chip(occasion === key)}
                 >
                   {label}
-                  <span className={`text-xs ${occasion === key ? "text-white/70" : "text-nuit/50"}`}>
+                  <span className={`text-xs ${occasion === key ? "text-on-accent/70" : "text-nuit/50"}`}>
                     {formatNumber(count(key), locale)}
                   </span>
                 </button>
@@ -252,13 +252,13 @@ function Card({
         )}
         <span className="absolute start-2.5 top-2.5 flex flex-wrap gap-1.5">
           {card.isNew && (
-            <span className="rounded-full bg-[#0b7d72] px-2.5 py-1 text-xs font-semibold text-white shadow-sm">
+            <span className="rounded-full bg-lagune px-2.5 py-1 text-xs font-semibold text-on-accent shadow-sm">
               {labels.isNew}
             </span>
           )}
         </span>
         {card.opening && (
-          <span className="absolute start-2.5 bottom-2.5 rounded-full bg-white/90 px-2.5 py-1 text-xs font-medium text-nuit shadow-sm backdrop-blur">
+          <span className="absolute start-2.5 bottom-2.5 rounded-full bg-surface/90 px-2.5 py-1 text-xs font-medium text-nuit shadow-sm backdrop-blur">
             {card.opening}
           </span>
         )}

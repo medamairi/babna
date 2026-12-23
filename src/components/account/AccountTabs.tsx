@@ -20,7 +20,7 @@ export function AccountTabs({ tabs, label }: { tabs: { href: string; label: stri
               <Link
                 href={tab.href}
                 aria-current={on ? "page" : undefined}
-                className={`flex min-h-10 items-center rounded-full px-4 text-sm font-medium transition-colors ${on ? "bg-nuit text-white" : "hover:bg-white"}`}
+                className={`flex min-h-10 items-center rounded-full px-4 text-sm font-medium transition-colors ${on ? "bg-nuit text-on-accent" : "hover:bg-surface"}`}
               >
                 {tab.label}
               </Link>

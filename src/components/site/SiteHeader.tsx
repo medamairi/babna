@@ -1,13 +1,12 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
+import { SiteLogo } from "./SiteLogo";
+import { ThemeToggle } from "./ThemeToggle";
 
 /** Floating glass header. On phones the links fold into a native <details> menu (no client JS). */
 export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary["nav"] }) {
   const other = locale === "fr" ? "ar" : "fr";
-  const logo =
-    locale === "ar" ? "/brand/babna-logo-horizontal-arabe-dabord-light.svg" : "/brand/babna-logo-horizontal-light.svg";
   const links = [
     { href: `/${locale}/modeles`, label: t.templates },
     { href: `/${locale}#comment`, label: t.howItWorks },
@@ -18,7 +17,7 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary["nav"]
     <header className="sticky top-3 z-30 px-4 pt-3">
       <nav className="glass mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-full py-2 ps-5 pe-2">
         <Link href={`/${locale}`} aria-label="Babna" className="shrink-0">
-          <Image src={logo} alt="Babna · بابنا" width={124} height={34} priority />
+          <SiteLogo locale={locale} priority />
         </Link>
         <ul className="hidden items-center gap-7 text-[15px] font-medium text-nuit/80 md:flex">
           {links.map((l) => (
@@ -30,6 +29,7 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary["nav"]
           ))}
         </ul>
         <div className="flex items-center gap-2">
+          <ThemeToggle label={t.theme} />
           <Link
             href={`/${other}`}
             hrefLang={other}
@@ -38,13 +38,13 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary["nav"]
           >
             {t.switchLang}
           </Link>
-          <Link href={`/${locale}/modeles`} className="btn btn-primary hidden sm:inline-flex">
+          <Link href={`/${locale}/modeles`} className="btn btn-primary max-[385px]:!hidden">
             {t.create}
           </Link>
           <details className="group relative md:hidden">
             <summary
               aria-label={t.menu}
-              className="flex size-11 cursor-pointer list-none items-center justify-center rounded-full bg-nuit text-white [&::-webkit-details-marker]:hidden"
+              className="flex size-11 cursor-pointer list-none items-center justify-center rounded-full bg-nuit text-on-accent [&::-webkit-details-marker]:hidden"
             >
               <svg
                 aria-hidden

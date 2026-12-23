@@ -13,7 +13,10 @@
     "admin": "Admin",
     "howItWorks": "Comment ça marche",
     "menu": "Menu",
-    "close": "Fermer"
+    "close": "Fermer",
+    "theme": "Mode clair ou sombre",
+    "whatsapp": "Une question ? Écrivez-nous sur WhatsApp",
+    "whatsappText": "Bonjour Babna, j'ai une question."
   },
   "home": {
     "tagline": "L'invitation qu'on ouvre",
@@ -63,23 +66,31 @@
     "galleryStart": "Un modèle pour chaque ",
     "galleryAccent": "porte",
     "galleryEnd": " qui s'ouvre",
-    "gallerySub": "Clairs, élégants et animés. Inspirés de la Tunisie d'aujourd'hui.",
+    "gallerySub": "Clairs ou profonds, de la porte de Sidi Bou Saïd à l'enveloppe de velours. Touchez un modèle pour l'essayer.",
     "all": "Tous les modèles",
     "stepsStart": "Prête en ",
-    "stepsAccent": "trois",
+    "stepsAccent": "cinq",
     "stepsEnd": " étapes",
     "steps": [
       {
-        "title": "Choisissez",
-        "text": "Un modèle et sa palette. Gardez vos favoris pour plus tard."
+        "title": "Choisissez votre modèle",
+        "text": "{n} modèles à essayer en démo, avec leur ouverture. Quand l'un vous plaît, touchez « {create} »."
       },
       {
-        "title": "Personnalisez",
-        "text": "Noms, date, lieu, programme. L'aperçu suit chaque mot que vous tapez."
+        "title": "Remplissez votre invitation",
+        "text": "Prénoms, programme, photos, chanson : l'aperçu suit chaque mot. C'est gratuit, et sans compte pour commencer."
       },
       {
-        "title": "Partagez",
-        "text": "Payez par virement, puis envoyez votre lien sur WhatsApp."
+        "title": "Commandez et payez",
+        "text": "Enregistrez dans votre espace, touchez « {getLink} » et réglez {price} par virement. Envoyez la preuve dans le chat de la commande."
+      },
+      {
+        "title": "Partagez votre lien",
+        "text": "Dès que nous confirmons le virement, votre lien est en ligne. Envoyez-le sur WhatsApp : vos invités touchent, l'invitation s'ouvre."
+      },
+      {
+        "title": "Suivez les réponses",
+        "text": "Chaque réponse arrive dans votre espace, avec le total des personnes attendues. Un changement ? Modifiez, le lien reste le même."
       }
     ],
     "featuresStart": "Tout ce qu'une invitation ",
@@ -89,7 +100,105 @@
     "bandAccent": "gratuit",
     "bandEnd": ".",
     "bandText": "Vous ne payez que pour publier le lien. {price}, quel que soit le modèle.",
-    "bandCta": "Commencer maintenant"
+    "bandCta": "Commencer maintenant",
+    "stepsHint": "Faites glisser pour voir les étapes",
+    "stepsIncluded": "Réponses des invités : incluses",
+    "stepsOption": "{name} : +{price}, en option",
+    "stepDemo": {
+      "couple": "Amira & Youssef",
+      "bride": "Amira",
+      "groom": "Youssef",
+      "guest": "Tata Salma",
+      "guestInitial": "S",
+      "reply": "Mabrouk ! On sera là 🎉",
+      "replies": [
+        {
+          "name": "Salma",
+          "text": "2 personnes",
+          "yes": true
+        },
+        {
+          "name": "Karim",
+          "text": "4 personnes",
+          "yes": true
+        },
+        {
+          "name": "Inès",
+          "text": "ne vient pas",
+          "yes": false
+        }
+      ]
+    },
+    "carousel": {
+      "previous": "Modèle précédent",
+      "next": "Modèle suivant",
+      "play": "Lancer le défilement",
+      "pause": "Arrêter le défilement",
+      "preview": "Aperçu",
+      "choose": "Choisir ce modèle",
+      "goTo": "Aller au modèle",
+      "closed": "Fermée",
+      "open": "Ouverte",
+      "demo": "Vivre l'ouverture en vrai",
+      "close": "Fermer",
+      "card": "Carte",
+      "cardNote": "À imprimer, offerte avec votre lien"
+    },
+    "openingsStart": "Comment s'ouvrira ",
+    "openingsAccent": "la vôtre",
+    "openingsEnd": " ?",
+    "openingsSub": "Touchez une ouverture pour la vivre comme vos invités.",
+    "openings": {
+      "door": "Porte",
+      "envelope": "Enveloppe",
+      "scratch": "Cœur à gratter",
+      "veil": "Voile",
+      "balloons": "Ballons",
+      "jasmine": "Jasmin",
+      "candles": "Bougies",
+      "bottle": "Bouteille à la mer",
+      "ring": "Écrin"
+    },
+    "sticky": "Créer mon invitation",
+    "faqStart": "Vos ",
+    "faqAccent": "questions",
+    "faqEnd": "",
+    "faq": [
+      {
+        "q": "Mes invités doivent-ils installer une application ?",
+        "a": "Non. Ils touchent le lien et l'invitation s'ouvre dans leur téléphone. Ils répondent sans créer de compte."
+      },
+      {
+        "q": "Puis-je modifier l'invitation après l'avoir envoyée ?",
+        "a": "Oui, autant de fois que vous voulez. Le lien reste le même et vos invités voient le changement en quelques secondes."
+      },
+      {
+        "q": "Comment payer ?",
+        "a": "Par virement bancaire. À la commande, nous affichons notre RIB ; vous envoyez la capture du virement dans le chat de la commande. Nous confirmons dès que le virement arrive, parfois 1 à 2 jours ouvrables entre banques, et votre lien passe en ligne."
+      },
+      {
+        "q": "Qu'est-ce qui est gratuit ?",
+        "a": "Créer votre invitation, la personnaliser et voir l'aperçu : gratuit, même sans compte. Vous payez {price} seulement pour publier le lien. La carte à imprimer est offerte avec."
+      },
+      {
+        "q": "Combien d'invités puis-je inviter ?",
+        "a": "Autant que vous voulez. Le nombre d'invités et de réponses n'est pas limité, et vous pouvez exporter les réponses vers Excel."
+      },
+      {
+        "q": "Que se passe-t-il après l'événement ?",
+        "a": "Votre lien reste en ligne et vous pouvez toujours le modifier. Les réponses des invités sont gardées 12 mois après la date, puis supprimées. Pensez à les exporter si vous voulez les garder."
+      }
+    ],
+    "cardBadge": "Offerte avec chaque commande",
+    "cardStart": "Et la carte ",
+    "cardAccent": "à imprimer",
+    "cardEnd": " est offerte",
+    "cardText": "Pour les parents et les grands-parents, ou en souvenir : un faire-part dans le style de votre modèle, avec vos familles, vos noms, la date et le lieu.",
+    "cardPoints": [
+      "À imprimer en A5, chez vous ou chez l'imprimeur",
+      "PDF et image, à télécharger dans votre espace",
+      "En français, en arabe ou dans les deux langues"
+    ]
   },
   "catalogue": {
     "title": "Nos modèles",
@@ -589,6 +698,13 @@
       "custom_link": {
         "name": "Lien choisi",
         "text": "Un lien à vos prénoms, comme babna.tn/sarra-ali, à la place du lien automatique."
+      }
+    },
+    "soon": "Bientôt",
+    "coming": {
+      "opening_video": {
+        "name": "Vidéo de l'ouverture",
+        "text": "Votre invitation qui s'ouvre, en vidéo MP4 pour votre statut WhatsApp ou Instagram."
       }
     }
   },

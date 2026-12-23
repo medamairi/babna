@@ -80,11 +80,11 @@ export function OrderChat({ reference, amount, liveUrl, messages, canPay, method
           rows={2}
           maxLength={2000}
           placeholder={c.placeholder}
-          className="block w-full resize-y rounded-xl border border-nuit/15 bg-white px-3 py-2"
+          className="block w-full resize-y rounded-xl border border-nuit/15 bg-surface px-3 py-2"
         />
 
         {canPay && !file && (
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-nuit/15 bg-white px-4 py-2 text-sm font-medium hover:border-bleu">
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-nuit/15 bg-surface px-4 py-2 text-sm font-medium hover:border-bleu">
             {c.attach}
             <input
               type="file"
@@ -97,7 +97,7 @@ export function OrderChat({ reference, amount, liveUrl, messages, canPay, method
         {canPay && !file && <p className="text-xs text-nuit/60">{c.attachHint}</p>}
 
         {canPay && file && (
-          <div className="space-y-3 rounded-xl bg-white p-3">
+          <div className="space-y-3 rounded-xl bg-surface p-3">
             <div className="flex items-center justify-between gap-3 text-sm">
               <span className="min-w-0 truncate" dir="ltr">
                 {file.name}
@@ -147,7 +147,7 @@ export function OrderChat({ reference, amount, liveUrl, messages, canPay, method
         )}
         <button
           disabled={pending}
-          className="rounded-full bg-bleu px-6 py-2.5 font-medium text-white hover:bg-nuit disabled:opacity-60"
+          className="rounded-full bg-bleu px-6 py-2.5 font-medium text-on-accent hover:bg-nuit disabled:opacity-60"
         >
           {c.send}
         </button>
@@ -162,7 +162,7 @@ export function OrderChat({ reference, amount, liveUrl, messages, canPay, method
                 href={contact.whatsapp}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-full border border-nuit/15 bg-white px-4 py-2 text-sm font-medium"
+                className="rounded-full border border-nuit/15 bg-surface px-4 py-2 text-sm font-medium"
               >
                 {c.whatsapp}
               </a>
@@ -172,7 +172,7 @@ export function OrderChat({ reference, amount, liveUrl, messages, canPay, method
                 href={contact.messenger}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-full border border-nuit/15 bg-white px-4 py-2 text-sm font-medium"
+                className="rounded-full border border-nuit/15 bg-surface px-4 py-2 text-sm font-medium"
               >
                 {c.messenger}
               </a>

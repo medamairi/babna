@@ -41,7 +41,7 @@ export default async function CardPage({ params }: PageProps<"/[locale]/compte/i
         />
       </div>
       {!live && (
-        <Link href={`/${locale}/compte/invitations/${id}/paiement`} className="mt-8 inline-block rounded-full bg-bleu px-6 py-3 font-medium text-white">
+        <Link href={`/${locale}/compte/invitations/${id}/paiement`} className="mt-8 inline-block rounded-full bg-bleu px-6 py-3 font-medium text-on-accent">
           {t.account.pay}
         </Link>
       )}

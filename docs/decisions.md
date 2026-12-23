@@ -136,6 +136,21 @@ Mohamed asked for "very HQ" images and 3D, then approved the cinematic entrance 
 - Sign-out closes the session of this device only.
 - Host photos on iPhones: no Safari version can write WebP from a canvas, so `PhotoField` falls back to `@jsquash/webp` (Apache-2.0, WebAssembly, fetched with the first photo on those browsers only). `next.config.ts` replaces it with a stub on the server, to keep it out of the Worker bundle.
 
+## Home page and site theme (2026-12-23)
+
+- Mohamed asked for eight changes after looking at another invitation site (ideas only: no text, picture or layout was copied), plus burgundy and gold accents and a dark mode.
+- Colours: the site's `<html>` has the class `site`, which redefines the brand tokens in `globals.css` (`--nuit` is the text colour, `--bleu-bab` the main accent, `--lagune` the second one, and so on). Invitations do not have the class, so their pages are unchanged; the editor preview is wrapped in `.guest-tokens`, which puts the original values back.
+- In site components, use `bg-surface` and `text-on-accent` instead of `bg-white` and `text-white`: they follow the mode. The logo keeps its own colours, in its light and dark versions (`SiteLogo`).
+- Dark mode follows the phone. `THEME_SCRIPT` sets `data-theme` before the first paint; the switch in the header stores a choice in `localStorage` only when it differs from the phone. The dark tokens apply on screen only, so printed orders stay dark on white.
+- `.btn` sets `display` outside Tailwind's layers: hide a button with `!hidden`, `hidden` alone does nothing.
+- Carousel (`TemplateCarousel`, codes in `CAROUSEL_CODES`): only the cards near the centre are in the page. It moves by itself only on screen, never with reduced motion, and a tap opens a preview with the live demo and the editor as next steps.
+- The nine opening tiles show openings of templates on offer (`OPENING_TILES`), not the older drawn openings, which only retired templates can use. Their pictures are small copies made by `scripts/thumbs/openings.mjs`.
+- The five steps are Babna's own path (choose, fill in, order and pay by transfer, share, follow the replies; Mohamed: "they should be our steps, not the example"). Their demos are HTML and CSS (`StepDemos`), use the labels of the real screens and play only on screen. Prices there and in the questions come from `PLAN` and `ADDONS`.
+- The free paper card shows on the home page (`#carte`) and as a third view in the template preview. Its pictures come from the real card (`scripts/thumbs/cards.mjs`): run it for a new template or when a card changes.
+- The pricing page announces the opening video at 15 DT as "Bientôt" (`COMING_ADDONS`); checkout does not offer it before it works.
+- The WhatsApp button links to `/api/contact`, which redirects to `ADMIN_WHATSAPP` when tapped: static pages are built without that setting. Without a number it falls back to Messenger, then e-mail.
+- A new template needs an Arabic name in `src/lib/templates/names.ts` (a unit test checks it).
+
 ## Gift card in the template's artwork (2026-12-23)
 
 - Mohamed: the card must be related to the template, printable, like a traditional paper invitation, without a QR code. A5 at 300 dpi; the PDF carries 3 mm of bleed with trim and crop boxes, so home printers see A5 and print shops find the bleed.
