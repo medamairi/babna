@@ -27,7 +27,12 @@ jobs:
       - name: Tools
         run: |
           mkdir -p /tmp/pw && npm install --prefix /tmp/pw --no-audit --no-fund --silent playwright-core@1.63.0
-          command -v ffmpeg > /dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg > /dev/null)
+          # a package mirror sometimes stalls for minutes: give up quickly and ask again
+          for try in 1 2 3 4; do
+            command -v ffmpeg > /dev/null && break
+            sudo timeout -k 5 75 sh -c 'dpkg --configure -a; apt-get update -qq && apt-get install -y -qq --no-install-recommends ffmpeg > /dev/null' || echo "try $try failed"
+          done
+          command -v ffmpeg
       - name: Film the demo
         if: github.event_name == 'pull_request'
         run: node scripts/film/record.mjs "https://babna.contact-babna.workers.dev/demo-ecrin?lang=fr" film.mp4 && ls -l film.mp4
@@ -37,3 +42,6 @@ jobs:
       - name: Film the invitation
         if: github.event_name == 'workflow_dispatch'
         run: node scripts/film/job.mjs
+      - name: Tell the site when the machine could not start filming
+        if: failure() && github.event_name == 'workflow_dispatch'
+        run: node scripts/film/job.mjs failed
