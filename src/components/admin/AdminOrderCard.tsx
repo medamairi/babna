@@ -66,7 +66,7 @@ export function AdminOrderCard({ order: o, locale, liveUrl, items, t, tOrders }:
   }
 
   return (
-    <article className={`grid gap-5 rounded-2xl bg-white p-5 md:grid-cols-[200px_1fr] ${late ? "ring-2 ring-amber-400" : ""}`}>
+    <article className={`grid gap-5 rounded-2xl bg-surface p-5 md:grid-cols-[200px_1fr] ${late ? "ring-2 ring-amber-400" : ""}`}>
       <div>
         <p className="text-xs font-medium text-nuit/60">{t.proof}</p>
         {o.payment?.proofUrl ? (
@@ -149,7 +149,7 @@ export function AdminOrderCard({ order: o, locale, liveUrl, items, t, tOrders }:
               <span className="text-nuit/60">{t.note}</span>
               <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} className="mt-1 block w-full rounded-xl border border-nuit/15 px-3 py-2" />
             </label>
-            <button type="button" disabled={pending} onClick={() => act("confirm")} className="rounded-full bg-emerald-700 px-5 py-2.5 text-sm font-medium text-white disabled:opacity-60">
+            <button type="button" disabled={pending} onClick={() => act("confirm")} className="rounded-full bg-emerald-700 px-5 py-2.5 text-sm font-medium text-on-accent disabled:opacity-60">
               {t.confirm}
             </button>
             {rejectable && (
@@ -164,7 +164,7 @@ export function AdminOrderCard({ order: o, locale, liveUrl, items, t, tOrders }:
             href={`https://wa.me/${normalisePhone(phone)}?text=${encodeURIComponent(whatsappText(o, liveUrl, t.chat))}`}
             target="_blank"
             rel="noopener noreferrer"
-            className={`inline-block rounded-full px-4 py-2.5 text-sm ${o.status === "paid" ? "bg-emerald-700 font-medium text-white" : "border border-nuit/15"}`}
+            className={`inline-block rounded-full px-4 py-2.5 text-sm ${o.status === "paid" ? "bg-emerald-700 font-medium text-on-accent" : "border border-nuit/15"}`}
           >
             {waLabel}
           </a>
@@ -193,10 +193,10 @@ export function AdminOrderCard({ order: o, locale, liveUrl, items, t, tOrders }:
                 maxLength={2000}
                 rows={2}
                 placeholder={t.chat.reply}
-                className="block w-full rounded-xl border border-nuit/15 bg-white px-3 py-2"
+                className="block w-full rounded-xl border border-nuit/15 bg-surface px-3 py-2"
               />
             </label>
-            <button type="button" disabled={pending || !reply.trim()} onClick={send} className="rounded-full bg-bleu px-5 py-2.5 text-sm font-medium text-white disabled:opacity-50">
+            <button type="button" disabled={pending || !reply.trim()} onClick={send} className="rounded-full bg-bleu px-5 py-2.5 text-sm font-medium text-on-accent disabled:opacity-50">
               {t.chat.send}
             </button>
           </div>

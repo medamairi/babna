@@ -148,7 +148,7 @@ export function ProfileForm({ locale, email, initial, t }: Props) {
         />
         <button
           disabled={pending || !["SUPPRIMER", "حذف"].includes(confirm.trim().toUpperCase())}
-          className="rounded-full bg-red-700 px-5 py-2.5 font-medium text-white disabled:opacity-40"
+          className="rounded-full bg-red-700 px-5 py-2.5 font-medium text-on-accent disabled:opacity-40"
         >
           {t.deleteButton}
         </button>

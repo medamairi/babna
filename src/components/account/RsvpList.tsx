@@ -40,7 +40,7 @@ export function RsvpList(props: {
         <li key={r.id} className="card-soft flex flex-wrap items-start gap-x-4 gap-y-2 p-5">
           <span
             aria-hidden
-            className={`mt-1.5 size-2.5 shrink-0 rounded-full ${r.status === "yes" ? "bg-[#2ec4b6]" : "bg-nuit/25"}`}
+            className={`mt-1.5 size-2.5 shrink-0 rounded-full ${r.status === "yes" ? "bg-[var(--lagune)]" : "bg-nuit/25"}`}
           />
           <div className="min-w-0 flex-1">
             <p className="font-medium">

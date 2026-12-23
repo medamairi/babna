@@ -181,7 +181,7 @@ export function SignInForm({
               role="tab"
               aria-selected={mode === m}
               onClick={() => switchTo(m)}
-              className={`min-h-10 rounded-full transition-colors ${mode === m ? "bg-white text-nuit shadow-sm" : "text-nuit/60 hover:text-nuit"}`}
+              className={`min-h-10 rounded-full transition-colors ${mode === m ? "bg-surface text-nuit shadow-sm" : "text-nuit/60 hover:text-nuit"}`}
             >
               {m === "signin" ? t.tabSignIn : t.tabSignUp}
             </button>

@@ -84,7 +84,7 @@ export function CardStudio({ content, palette, fontVars, url, fileName, t, water
     setTimeout(() => setCopied(false), 2000);
   }
 
-  const btn = "rounded-full border border-nuit/15 bg-white px-4 py-2 text-sm font-medium hover:border-bleu disabled:opacity-50";
+  const btn = "rounded-full border border-nuit/15 bg-surface px-4 py-2 text-sm font-medium hover:border-bleu disabled:opacity-50";
   return (
     <div className={compact ? "" : "grid gap-8 md:grid-cols-[minmax(0,420px)_1fr]"}>
       <div aria-hidden className="pointer-events-none absolute h-0 w-0 overflow-hidden opacity-0">
@@ -98,7 +98,7 @@ export function CardStudio({ content, palette, fontVars, url, fileName, t, water
         height={CARD_HEIGHT}
         role="img"
         aria-label={t.alt}
-        className={`w-full rounded-xl bg-white shadow-xl shadow-nuit/10 transition-opacity ${ready ? "opacity-100" : "opacity-0"}`}
+        className={`w-full rounded-xl bg-surface shadow-xl shadow-nuit/10 transition-opacity ${ready ? "opacity-100" : "opacity-0"}`}
         style={{ aspectRatio: `${CARD_WIDTH} / ${CARD_HEIGHT}` }}
       />
       {!compact && (
@@ -113,7 +113,7 @@ export function CardStudio({ content, palette, fontVars, url, fileName, t, water
                     type="button"
                     onClick={() => setLang(l)}
                     aria-pressed={lang === l}
-                    className={`rounded-full px-4 py-2 text-sm ${lang === l ? "bg-nuit text-white" : "border border-nuit/15 bg-white"}`}
+                    className={`rounded-full px-4 py-2 text-sm ${lang === l ? "bg-nuit text-on-accent" : "border border-nuit/15 bg-surface"}`}
                   >
                     {t.languages[l]}
                   </button>

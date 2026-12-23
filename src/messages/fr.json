@@ -13,7 +13,10 @@
     "admin": "Admin",
     "howItWorks": "Comment ça marche",
     "menu": "Menu",
-    "close": "Fermer"
+    "close": "Fermer",
+    "theme": "Mode clair ou sombre",
+    "whatsapp": "Une question ? Écrivez-nous sur WhatsApp",
+    "whatsappText": "Bonjour Babna, j'ai une question."
   },
   "home": {
     "tagline": "L'invitation qu'on ouvre",
@@ -63,23 +66,27 @@
     "galleryStart": "Un modèle pour chaque ",
     "galleryAccent": "porte",
     "galleryEnd": " qui s'ouvre",
-    "gallerySub": "Clairs, élégants et animés. Inspirés de la Tunisie d'aujourd'hui.",
+    "gallerySub": "Clairs ou profonds, de la porte de Sidi Bou Saïd à l'enveloppe de velours. Touchez un modèle pour l'essayer.",
     "all": "Tous les modèles",
     "stepsStart": "Prête en ",
-    "stepsAccent": "trois",
+    "stepsAccent": "quatre",
     "stepsEnd": " étapes",
     "steps": [
       {
         "title": "Choisissez",
-        "text": "Un modèle et sa palette. Gardez vos favoris pour plus tard."
+        "text": "Un modèle, son ouverture et ses couleurs. Essayez-le en vrai avant de vous décider."
       },
       {
         "title": "Personnalisez",
-        "text": "Noms, date, lieu, programme. L'aperçu suit chaque mot que vous tapez."
+        "text": "Vos noms, la date, une photo, votre chanson. L'aperçu suit chaque mot. Réglez {price} par virement et votre lien est en ligne."
       },
       {
-        "title": "Partagez",
-        "text": "Payez par virement, puis envoyez votre lien sur WhatsApp."
+        "title": "Envoyez",
+        "text": "Un seul lien à partager sur WhatsApp. Vos invités touchent, l'invitation s'ouvre."
+      },
+      {
+        "title": "Suivez les réponses",
+        "text": "Qui vient, à combien : tout arrive dans votre espace."
       }
     ],
     "featuresStart": "Tout ce qu'une invitation ",
@@ -89,7 +96,97 @@
     "bandAccent": "gratuit",
     "bandEnd": ".",
     "bandText": "Vous ne payez que pour publier le lien. {price}, quel que soit le modèle.",
-    "bandCta": "Commencer maintenant"
+    "bandCta": "Commencer maintenant",
+    "stepsHint": "Faites glisser pour voir les étapes",
+    "stepsIncluded": "Réponses des invités : incluses",
+    "stepsOption": "{name} : +{price}, en option",
+    "stepDemo": {
+      "names": "Vos noms",
+      "couple": "Amira & Youssef",
+      "date": "La date",
+      "day": "10 juillet 2027",
+      "publish": "Publier",
+      "guest": "Tata Salma",
+      "guestInitial": "S",
+      "reply": "Mabrouk ! On sera là 🎉",
+      "coming": "viennent",
+      "notComing": "absent",
+      "replies": [
+        {
+          "name": "Salma",
+          "text": "2 personnes",
+          "yes": true
+        },
+        {
+          "name": "Karim",
+          "text": "4 personnes",
+          "yes": true
+        },
+        {
+          "name": "Inès",
+          "text": "ne peut pas venir",
+          "yes": false
+        }
+      ]
+    },
+    "carousel": {
+      "previous": "Modèle précédent",
+      "next": "Modèle suivant",
+      "play": "Lancer le défilement",
+      "pause": "Arrêter le défilement",
+      "preview": "Aperçu",
+      "choose": "Choisir ce modèle",
+      "goTo": "Aller au modèle",
+      "closed": "Fermée",
+      "open": "Ouverte",
+      "demo": "Vivre l'ouverture en vrai",
+      "close": "Fermer"
+    },
+    "openingsStart": "Comment s'ouvrira ",
+    "openingsAccent": "la vôtre",
+    "openingsEnd": " ?",
+    "openingsSub": "Touchez une ouverture pour la vivre comme vos invités.",
+    "openings": {
+      "door": "Porte",
+      "envelope": "Enveloppe",
+      "scratch": "Cœur à gratter",
+      "veil": "Voile",
+      "balloons": "Ballons",
+      "jasmine": "Jasmin",
+      "candles": "Bougies",
+      "bottle": "Bouteille à la mer",
+      "ring": "Écrin"
+    },
+    "sticky": "Créer mon invitation",
+    "faqStart": "Vos ",
+    "faqAccent": "questions",
+    "faqEnd": "",
+    "faq": [
+      {
+        "q": "Mes invités doivent-ils installer une application ?",
+        "a": "Non. Ils touchent le lien et l'invitation s'ouvre dans leur téléphone. Ils répondent sans créer de compte."
+      },
+      {
+        "q": "Puis-je modifier l'invitation après l'avoir envoyée ?",
+        "a": "Oui, autant de fois que vous voulez. Le lien reste le même et vos invités voient le changement en quelques secondes."
+      },
+      {
+        "q": "Comment payer ?",
+        "a": "Par virement bancaire. À la commande, nous affichons notre RIB ; vous envoyez la capture du virement dans le chat de la commande. Nous confirmons dès que le virement arrive, parfois 1 à 2 jours ouvrables entre banques, et votre lien passe en ligne."
+      },
+      {
+        "q": "Qu'est-ce qui est gratuit ?",
+        "a": "Créer votre invitation, la personnaliser et voir l'aperçu : gratuit, même sans compte. Vous payez {price} seulement pour publier le lien. La carte à imprimer est offerte avec."
+      },
+      {
+        "q": "Combien d'invités puis-je inviter ?",
+        "a": "Autant que vous voulez. Le nombre d'invités et de réponses n'est pas limité, et vous pouvez exporter les réponses vers Excel."
+      },
+      {
+        "q": "Que se passe-t-il après l'événement ?",
+        "a": "Votre lien reste en ligne et vous pouvez toujours le modifier. Les réponses des invités sont gardées 12 mois après la date, puis supprimées. Pensez à les exporter si vous voulez les garder."
+      }
+    ]
   },
   "catalogue": {
     "title": "Nos modèles",

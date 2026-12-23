@@ -6,6 +6,7 @@ import { formatDate, isLocale, SITE_TIME_ZONE } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getTemplate } from "@/lib/templates";
 import { cardImage } from "@/lib/templates/gallery";
+import { templateName } from "@/lib/templates/names";
 
 export default async function MyInvitations({ params }: PageProps<"/[locale]/compte">) {
   const { locale } = await params;
@@ -22,9 +23,9 @@ export default async function MyInvitations({ params }: PageProps<"/[locale]/com
       </div>
       {items.length === 0 ? (
         <div className="card-soft mt-8 flex flex-col items-center gap-4 p-10 text-center">
-          <svg aria-hidden width="56" height="64" viewBox="0 0 56 64" fill="none" stroke="#2ec4b6" strokeWidth="3">
+          <svg aria-hidden width="56" height="64" viewBox="0 0 56 64" fill="none" stroke="var(--lagune)" strokeWidth="3">
             <path d="M6 62V28a22 22 0 0 1 44 0v34M6 62h44" />
-            <circle cx="28" cy="40" r="4" fill="#2ec4b6" stroke="none" />
+            <circle cx="28" cy="40" r="4" fill="var(--lagune)" stroke="none" />
           </svg>
           <p className="text-nuit/70">{t.account.empty}</p>
           <Link href={`/${locale}/modeles`} className="btn btn-primary">
@@ -50,7 +51,7 @@ export default async function MyInvitations({ params }: PageProps<"/[locale]/com
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium">{inv.title || t.account.untitled}</p>
                   <p className="text-sm text-nuit/60">
-                    {t.account.status[inv.status]} · {tpl?.name}
+                    {t.account.status[inv.status]} · {tpl && templateName(tpl, locale)}
                   </p>
                   <p className="text-xs text-nuit/50">
                     {t.account.updated} {formatDate(new Date(inv.updatedAt), locale, { dateStyle: "medium", timeZone: SITE_TIME_ZONE })}

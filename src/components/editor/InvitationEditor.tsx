@@ -31,6 +31,7 @@ import {
 import { publishKey } from "@/lib/invitations/publish-key";
 import { defaultOpening, resolveOpening } from "@/lib/openings";
 import { getTemplate, TEMPLATES } from "@/lib/templates";
+import { templateName } from "@/lib/templates/names";
 import { OpeningPicker } from "./OpeningPicker";
 import { PhotoField } from "./PhotoField";
 
@@ -185,7 +186,7 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
   };
   const previewLocale = langs.includes(locale) ? locale : langs[0];
   const preview = (
-    <div className="mx-auto h-[720px] w-[360px] max-w-full overflow-y-auto rounded-[2.6rem] border-[10px] border-white shadow-[0_40px_80px_rgb(14_27_51/0.2)] ring-1 ring-nuit/5 [transform:translateZ(0)]">
+    <div className="guest-tokens mx-auto h-[720px] w-[360px] max-w-full overflow-y-auto rounded-[2.6rem] border-[10px] border-surface shadow-[0_40px_80px_rgb(14_27_51/0.2)] ring-1 ring-nuit/5 [transform:translateZ(0)]">
       <InvitationView
         key={openingRun}
         preview
@@ -215,7 +216,7 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
           {mode.kind === "cloud" && !live && mode.publish && (
             <Link
               href={`/${locale}/compte/invitations/${mode.id}/paiement`}
-              className="rounded-full bg-bleu px-4 py-2 text-white"
+              className="rounded-full bg-bleu px-4 py-2 text-on-accent"
             >
               {t.publish.getLink}
             </Link>
@@ -229,7 +230,7 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
                 type="button"
                 onClick={publish}
                 disabled={!unpublished || publishUi === "publishing"}
-                className="rounded-full bg-bleu px-4 py-2 text-white disabled:bg-nuit/20 disabled:text-nuit/60"
+                className="rounded-full bg-bleu px-4 py-2 text-on-accent disabled:bg-nuit/20 disabled:text-nuit/60"
               >
                 {publishUi === "publishing"
                   ? t.publish.publishing
@@ -278,11 +279,11 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
                 type="button"
                 onClick={() => setStep(s)}
                 aria-current={step === s ? "step" : undefined}
-                className={`flex min-h-10 shrink-0 items-center gap-2 rounded-full ps-1.5 pe-4 text-sm font-medium transition-colors ${step === s ? "bg-nuit text-white" : "text-nuit hover:bg-white"}`}
+                className={`flex min-h-10 shrink-0 items-center gap-2 rounded-full ps-1.5 pe-4 text-sm font-medium transition-colors ${step === s ? "bg-nuit text-on-accent" : "text-nuit hover:bg-surface"}`}
               >
                 <span
                   aria-hidden
-                  className={`grid size-7 place-items-center rounded-full text-xs ${step === s ? "bg-lagune text-white" : "bg-ecume text-[#0b7d72]"}`}
+                  className={`grid size-7 place-items-center rounded-full text-xs ${step === s ? "bg-lagune text-on-accent" : "bg-ecume text-lagune"}`}
                 >
                   {i + 1}
                 </span>
@@ -519,7 +520,7 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
                   >
                     {TEMPLATES.filter((tp) => tp.eventTypes.includes(c.eventType)).map((tp) => (
                       <option key={tp.code} value={tp.code}>
-                        {tp.name}
+                        {templateName(tp, locale)}
                       </option>
                     ))}
                   </select>
@@ -534,7 +535,7 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
                         onClick={() => setDraft((d) => ({ ...d, paletteIndex: i }))}
                         aria-pressed={draft.paletteIndex === i}
                         title={p.name}
-                        className={`h-12 w-12 rounded-full border-4 ${draft.paletteIndex === i ? "border-bleu" : "border-white"} shadow`}
+                        className={`h-12 w-12 rounded-full border-4 ${draft.paletteIndex === i ? "border-bleu" : "border-surface"} shadow`}
                         style={{ background: `linear-gradient(135deg, ${p.sky}, ${p.mid}, ${p.deep})` }}
                       >
                         <span className="sr-only">{p.name}</span>
@@ -629,7 +630,7 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
             <button
               type="button"
               onClick={() => setFullRun((n) => n + 1)}
-              className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-nuit shadow-sm ring-1 ring-nuit/10 hover:text-bleu"
+              className="rounded-full bg-surface px-3 py-1.5 text-xs font-semibold text-nuit shadow-sm ring-1 ring-nuit/10 hover:text-bleu"
             >
               {t.playOpening}
             </button>
@@ -643,7 +644,7 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
           role="dialog"
           aria-modal="true"
           aria-label={t.preview}
-          className="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-white"
+          className="guest-tokens fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-surface"
         >
           <InvitationView
             key={fullRun}
@@ -662,7 +663,7 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
               onClick={() => setFullRun(0)}
               aria-label={t.hidePreview}
               title={t.hidePreview}
-              className="pointer-events-auto grid size-11 place-items-center rounded-full bg-nuit text-white shadow-lg ring-2 ring-white/85"
+              className="pointer-events-auto grid size-11 place-items-center rounded-full bg-nuit text-on-accent shadow-lg ring-2 ring-surface/85"
             >
               <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
                 <path d="M6 6l12 12M18 6L6 18" />
@@ -673,7 +674,7 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
               onClick={() => setFullRun((n) => n + 1)}
               aria-label={t.replayOpening}
               title={t.replayOpening}
-              className="pointer-events-auto grid size-11 place-items-center rounded-full bg-white/90 text-nuit shadow-lg ring-1 ring-nuit/10 backdrop-blur"
+              className="pointer-events-auto grid size-11 place-items-center rounded-full bg-surface/90 text-nuit shadow-lg ring-1 ring-nuit/10 backdrop-blur"
             >
               <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
                 <path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v5h5" />
@@ -690,7 +691,7 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
           if (showPreview) setShowPreview(false);
           else setFullRun((n) => n + 1);
         }}
-        className="btn btn-primary fixed bottom-4 left-1/2 z-30 -translate-x-1/2 shadow-lg lg:hidden"
+        className="btn btn-primary fixed bottom-4 left-1/2 z-30 -translate-x-1/2 shadow-lg lg:!hidden"
       >
         {showPreview ? t.hidePreview : t.showPreview}
       </button>
@@ -1026,7 +1027,7 @@ function LogoField({
           <img
             src={value}
             alt=""
-            className="h-16 w-auto max-w-40 rounded-lg border border-nuit/10 bg-white object-contain p-1"
+            className="h-16 w-auto max-w-40 rounded-lg border border-nuit/10 bg-surface object-contain p-1"
           />
         )}
         <input

@@ -100,8 +100,33 @@ const COLLECTION_OF: Record<string, CollectionKey> = {
   SG42: "photo",
 };
 
-/** "Nos coups de cœur": the strongest templates, shown first. Order matters. */
-export const FEATURED_CODES = ["SG42", "SG39", "SG41", "SG40", "SG38", "SG25", "SG32", "SG14", "SG13", "SG27", "SG28", "SG17", "SG26", "SG1"];
+/** "Nos coups de cœur": the strongest templates, the newest first (Mohamed, Dec 23: Brocart d'or and Velours lead). */
+export const FEATURED_CODES = ["SG38", "SG25", "SG42", "SG39", "SG41", "SG40", "SG32", "SG14", "SG13", "SG27", "SG28", "SG17", "SG26", "SG1"];
+
+/** Place of a template in the favourites; templates outside them share the last place. */
+export function featuredRank(code: string): number {
+  const i = FEATURED_CODES.indexOf(code);
+  return i === -1 ? FEATURED_CODES.length : i;
+}
+
+/** The home page carousel: the favourites, mixed so that every kind of event and opening shows. */
+export const CAROUSEL_CODES = ["SG38", "SG25", "SG42", "SG39", "SG14", "SG32", "SG41", "SG36", "SG13", "SG27"];
+
+/**
+ * Openings shown on the home page, each with the template that plays it. Only openings a host can really get: the
+ * older drawn ones (src/lib/openings.ts) belong to retired templates. Pictures: scripts/thumbs/openings.mjs.
+ */
+export const OPENING_TILES = [
+  { key: "door", code: "SG14" },
+  { key: "envelope", code: "SG25" },
+  { key: "scratch", code: "SG42" },
+  { key: "veil", code: "SG4" },
+  { key: "balloons", code: "SG35" },
+  { key: "jasmine", code: "SG5" },
+  { key: "candles", code: "SG36" },
+  { key: "bottle", code: "SG37" },
+  { key: "ring", code: "SG22" },
+] as const;
 
 /** Templates added recently, marked "Nouveau". */
 const NEW_CODES = new Set(["SG22", "SG25", "SG26", "SG27", "SG28", "SG29", "SG30", "SG31", "SG32", "SG33", "SG34", "SG35", "SG36", "SG37", "SG38", "SG39", "SG40", "SG41", "SG42"]);

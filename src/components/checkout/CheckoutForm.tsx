@@ -95,7 +95,7 @@ export function CheckoutForm({ locale, invitationId, live, addons, suggestedSlug
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
       <div className="min-w-0 space-y-6">
         {!live && (
-          <section className="rounded-2xl bg-white p-6">
+          <section className="rounded-2xl bg-surface p-6">
             <div className="flex flex-wrap items-baseline justify-between gap-3">
               <h3 className="font-display text-xl font-semibold">{tPricing.planName}</h3>
               <span className="text-2xl font-semibold">{money(PLAN.price)}</span>
@@ -113,7 +113,7 @@ export function CheckoutForm({ locale, invitationId, live, addons, suggestedSlug
                 return (
                   <div
                     key={k}
-                    className={`rounded-2xl border-2 bg-white transition ${on ? "border-bleu" : "border-transparent hover:border-nuit/15"}`}
+                    className={`rounded-2xl border-2 bg-surface transition ${on ? "border-bleu" : "border-transparent hover:border-nuit/15"}`}
                   >
                     <label className="flex cursor-pointer items-start gap-3 p-5">
                       <input type="checkbox" checked={on} onChange={() => toggle(k)} className="mt-1 size-5 shrink-0 accent-bleu" />
@@ -164,7 +164,7 @@ export function CheckoutForm({ locale, invitationId, live, addons, suggestedSlug
         )}
       </div>
 
-      <aside className="h-fit rounded-2xl bg-white p-6 lg:sticky lg:top-20">
+      <aside className="h-fit rounded-2xl bg-surface p-6 lg:sticky lg:top-20">
         <h3 className="font-display text-lg font-semibold">{t.summary}</h3>
         <dl className="mt-4 space-y-2 text-sm">
           {!live && (
@@ -223,7 +223,7 @@ export function CheckoutForm({ locale, invitationId, live, addons, suggestedSlug
             {error}
           </p>
         )}
-        <button type="button" onClick={submit} disabled={pending || blocked} className="mt-6 w-full rounded-full bg-bleu px-6 py-3 font-medium text-white hover:bg-nuit disabled:opacity-60">
+        <button type="button" onClick={submit} disabled={pending || blocked} className="mt-6 w-full rounded-full bg-bleu px-6 py-3 font-medium text-on-accent hover:bg-nuit disabled:opacity-60">
           {t.submit}
         </button>
         <p className="mt-3 text-xs text-nuit/60">{live ? t.optionsNotLive : t.notLive}</p>

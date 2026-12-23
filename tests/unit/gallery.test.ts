@@ -1,11 +1,27 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { isAvailable, TEMPLATES } from "@/lib/templates";
-import { collectionOf, COLLECTIONS, occasionOf, FEATURED_CODES, thumbUrl } from "@/lib/templates/gallery";
+import { collectionOf, COLLECTIONS, occasionOf, FEATURED_CODES, thumbUrl, CAROUSEL_CODES, OPENING_TILES } from "@/lib/templates/gallery";
 
 const offered = TEMPLATES.filter(isAvailable);
+import { templateName } from "@/lib/templates/names";
+
+describe("home page", () => {
+  it("shows only offered templates in the carousel and the opening tiles, with their small pictures", () => {
+    const codes = offered.map((t) => t.code);
+    for (const code of [...CAROUSEL_CODES, ...OPENING_TILES.map((o) => o.code)]) expect(codes).toContain(code);
+    for (const { code } of OPENING_TILES) expect(existsSync(`public/thumbs/small/${code}.webp`)).toBe(true);
+  });
+});
 
 describe("template gallery", () => {
+  it("names every offered template in Arabic on the Arabic site", () => {
+    for (const t of offered) {
+      expect(templateName(t, "ar"), t.code).toMatch(/^[\u0600-\u06FF ]+$/);
+      expect(templateName(t, "fr")).toBe(t.name);
+    }
+  });
+
   it("has a cover and an opened picture in both languages for every palette of every offered template", () => {
     const missing: string[] = [];
     for (const t of offered)
