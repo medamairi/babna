@@ -45,7 +45,8 @@ export function PaidOptions({
   const on = !ownsLink && link !== undefined;
   const valid = on && checkSlug(link).ok;
   return (
-    <fieldset className="space-y-3">
+    // min-w-0: a fieldset is otherwise as wide as its longest line, wider than a phone
+    <fieldset className="min-w-0 space-y-3">
       <legend className="text-sm font-medium">{t.title}</legend>
       <p className="!mt-1 text-xs text-nuit/60">{t.text}</p>
       <div className={`rounded-2xl border-2 bg-surface ${on || ownsLink ? "border-bleu" : "border-nuit/10"}`}>
@@ -85,7 +86,7 @@ export function PaidOptions({
                 autoCapitalize="none"
                 spellCheck={false}
                 aria-describedby="wanted-link-state"
-                className="min-w-0 flex-1 bg-transparent py-2.5 pe-3 font-medium outline-none"
+                className="min-w-0 flex-1 bg-transparent py-2.5 pe-3 font-medium !outline-none"
               />
             </div>
             <p id="wanted-link-state" role="status" className={`mt-2 text-xs ${valid ? "text-nuit/60" : "text-red-700"}`}>

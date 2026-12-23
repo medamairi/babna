@@ -151,6 +151,12 @@ async function check(code, locale) {
     note("paid link in the preview", (await page.locator("[data-address]").innerText()).endsWith("/sarra-ali"));
     note("paid total", /69/.test(await page.locator("[data-total]").innerText()));
 
+    // the same tab on a phone: nothing wider than the screen
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.waitForTimeout(80);
+    note("fits a phone", await page.evaluate(() => document.documentElement.scrollWidth <= 360));
+    await page.setViewportSize({ width: 1280, height: 900 });
+
     // photos need an account, so they are put in the saved draft
     await page.waitForFunction(() => localStorage.getItem("babna:draft")?.includes("+216"), null, { timeout: 4000 });
     await page.waitForTimeout(1300);
