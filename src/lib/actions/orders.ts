@@ -62,7 +62,7 @@ export interface OrderView {
   kind: "purchase" | "upgrade";
   /** Paid options bought with this order. */
   addons: AddonKey[];
-  /** Link asked for with the option "Lien choisi" (the one given, once paid). */
+  /** Link asked for with the option "Nom de lien personnalisé" (the one given, once paid). */
   requestedSlug: string | null;
   amount: number;
   listPrice: number;

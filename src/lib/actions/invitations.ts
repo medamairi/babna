@@ -134,6 +134,8 @@ export async function listMyInvitations(): Promise<ActionResult<InvitationSummar
 export interface PublishState {
   status: InvitationSummary["status"];
   slug: string;
+  /** Paid options this invitation already has. */
+  addons: AddonKey[];
   /** `publishKey` of what guests see now; null until the first publication. */
   publishedKey: string | null;
 }
@@ -146,7 +148,7 @@ export async function getMyInvitation(
   if (!a.ok) return a.error;
   const { data, error } = await a.supabase
     .from("invitations")
-    .select("id, slug, status, published_version, template_code, palette_index, content_draft, updated_at")
+    .select("*") // stays readable while the database still misses a new column
     .eq("id", id)
     .maybeSingle();
   if (error) return fail("server", error.message);
@@ -171,6 +173,7 @@ export async function getMyInvitation(
     publish: {
       status: data.status as InvitationSummary["status"],
       slug: data.slug as string,
+      addons: knownAddons(data.addon_keys as string[] | null),
       publishedKey,
     },
     id: data.id as string,

@@ -9,11 +9,13 @@
     "signIn": "Se connecter",
     "switchLang": "العربية",
     "account": "Mon espace",
-    "create": "Créer",
     "admin": "Admin",
     "howItWorks": "Comment ça marche",
     "menu": "Menu",
-    "close": "Fermer"
+    "close": "Fermer",
+    "theme": "Mode clair ou sombre",
+    "whatsapp": "Une question ? Écrivez-nous sur WhatsApp",
+    "whatsappText": "Bonjour Babna, j'ai une question."
   },
   "home": {
     "tagline": "L'invitation qu'on ouvre",
@@ -39,7 +41,7 @@
       },
       {
         "title": "Carte offerte",
-        "text": "Une carte imprimable avec QR code offerte avec chaque lien payé."
+        "text": "Une carte à imprimer, aux couleurs de votre modèle, offerte avec chaque lien payé."
       },
       {
         "title": "Paiement simple",
@@ -63,23 +65,31 @@
     "galleryStart": "Un modèle pour chaque ",
     "galleryAccent": "porte",
     "galleryEnd": " qui s'ouvre",
-    "gallerySub": "Clairs, élégants et animés. Inspirés de la Tunisie d'aujourd'hui.",
+    "gallerySub": "Clairs ou profonds, de la porte de Sidi Bou Saïd à l'enveloppe de velours. Touchez un modèle pour l'essayer.",
     "all": "Tous les modèles",
     "stepsStart": "Prête en ",
-    "stepsAccent": "trois",
+    "stepsAccent": "cinq",
     "stepsEnd": " étapes",
     "steps": [
       {
-        "title": "Choisissez",
-        "text": "Un modèle et sa palette. Gardez vos favoris pour plus tard."
+        "title": "Choisissez votre modèle",
+        "text": "{n} modèles à essayer en démo, avec leur ouverture. Quand l'un vous plaît, touchez « {create} »."
       },
       {
-        "title": "Personnalisez",
-        "text": "Noms, date, lieu, programme. L'aperçu suit chaque mot que vous tapez."
+        "title": "Remplissez votre invitation",
+        "text": "Prénoms, programme, photos, chanson : l'aperçu suit chaque mot. C'est gratuit, et sans compte pour commencer."
       },
       {
-        "title": "Partagez",
-        "text": "Payez par virement, puis envoyez votre lien sur WhatsApp."
+        "title": "Commandez et payez",
+        "text": "Enregistrez dans votre espace, touchez « {getLink} » et réglez {price} par virement. Envoyez la preuve dans le chat de la commande."
+      },
+      {
+        "title": "Partagez votre lien",
+        "text": "Dès que nous confirmons le virement, votre lien est en ligne. Envoyez-le sur WhatsApp : vos invités touchent, l'invitation s'ouvre."
+      },
+      {
+        "title": "Suivez les réponses",
+        "text": "Chaque réponse arrive dans votre espace, avec le total des personnes attendues. Un changement ? Modifiez, le lien reste le même."
       }
     ],
     "featuresStart": "Tout ce qu'une invitation ",
@@ -89,7 +99,105 @@
     "bandAccent": "gratuit",
     "bandEnd": ".",
     "bandText": "Vous ne payez que pour publier le lien. {price}, quel que soit le modèle.",
-    "bandCta": "Commencer maintenant"
+    "bandCta": "Commencer maintenant",
+    "stepsHint": "Faites glisser pour voir les étapes",
+    "stepsIncluded": "Réponses des invités : incluses",
+    "stepsOption": "{name} : +{price}, en option",
+    "stepDemo": {
+      "couple": "Amira & Youssef",
+      "bride": "Amira",
+      "groom": "Youssef",
+      "guest": "Tata Salma",
+      "guestInitial": "S",
+      "reply": "Mabrouk ! On sera là 🎉",
+      "replies": [
+        {
+          "name": "Salma",
+          "text": "2 personnes",
+          "yes": true
+        },
+        {
+          "name": "Karim",
+          "text": "4 personnes",
+          "yes": true
+        },
+        {
+          "name": "Inès",
+          "text": "ne vient pas",
+          "yes": false
+        }
+      ]
+    },
+    "carousel": {
+      "previous": "Modèle précédent",
+      "next": "Modèle suivant",
+      "play": "Lancer le défilement",
+      "pause": "Arrêter le défilement",
+      "preview": "Aperçu",
+      "choose": "Choisir ce modèle",
+      "goTo": "Aller au modèle",
+      "closed": "Fermée",
+      "open": "Ouverte",
+      "demo": "Vivre l'ouverture en vrai",
+      "close": "Fermer",
+      "card": "Carte",
+      "cardNote": "À imprimer, offerte avec votre lien"
+    },
+    "openingsStart": "Comment s'ouvrira ",
+    "openingsAccent": "la vôtre",
+    "openingsEnd": " ?",
+    "openingsSub": "Touchez une ouverture pour la vivre comme vos invités.",
+    "openings": {
+      "door": "Porte",
+      "envelope": "Enveloppe",
+      "scratch": "Cœur à gratter",
+      "veil": "Voile",
+      "balloons": "Ballons",
+      "jasmine": "Jasmin",
+      "candles": "Bougies",
+      "bottle": "Bouteille à la mer",
+      "ring": "Écrin"
+    },
+    "sticky": "Créer mon invitation",
+    "faqStart": "Vos ",
+    "faqAccent": "questions",
+    "faqEnd": "",
+    "faq": [
+      {
+        "q": "Mes invités doivent-ils installer une application ?",
+        "a": "Non. Ils touchent le lien et l'invitation s'ouvre dans leur téléphone. Ils répondent sans créer de compte."
+      },
+      {
+        "q": "Puis-je modifier l'invitation après l'avoir envoyée ?",
+        "a": "Oui, autant de fois que vous voulez. Le lien reste le même et vos invités voient le changement en quelques secondes."
+      },
+      {
+        "q": "Comment payer ?",
+        "a": "Par virement bancaire. À la commande, nous affichons notre RIB ; vous envoyez la capture du virement dans le chat de la commande. Nous confirmons dès que le virement arrive, parfois 1 à 2 jours ouvrables entre banques, et votre lien passe en ligne."
+      },
+      {
+        "q": "Qu'est-ce qui est gratuit ?",
+        "a": "Créer votre invitation, la personnaliser et voir l'aperçu : gratuit, même sans compte. Vous payez {price} seulement pour publier le lien. La carte à imprimer est offerte avec."
+      },
+      {
+        "q": "Combien d'invités puis-je inviter ?",
+        "a": "Autant que vous voulez. Le nombre d'invités et de réponses n'est pas limité, et vous pouvez exporter les réponses vers Excel."
+      },
+      {
+        "q": "Que se passe-t-il après l'événement ?",
+        "a": "Votre lien reste en ligne et vous pouvez toujours le modifier. Les réponses des invités sont gardées 12 mois après la date, puis supprimées. Pensez à les exporter si vous voulez les garder."
+      }
+    ],
+    "cardBadge": "Offerte avec chaque commande",
+    "cardStart": "Et la carte ",
+    "cardAccent": "à imprimer",
+    "cardEnd": " est offerte",
+    "cardText": "Pour les parents et les grands-parents, ou en souvenir : un faire-part dans le style de votre modèle, avec vos familles, vos noms, la date et le lieu.",
+    "cardPoints": [
+      "À imprimer en A5, chez vous ou chez l'imprimeur",
+      "PDF et image, à télécharger dans votre espace",
+      "En français, en arabe ou dans les deux langues"
+    ]
   },
   "catalogue": {
     "title": "Nos modèles",
@@ -210,6 +318,8 @@
       "touchBottle": "Touchez la bouteille pour l'ouvrir",
       "touchBow": "Touchez le nœud pour ouvrir",
       "family": "Famille",
+      "momentsEyebrow": "En images",
+      "moments": "Nos moments",
       "saveDate": "Réservez la date",
       "weMeet": "Rendez-vous le",
       "programmeEyebrow": "Le programme",
@@ -233,7 +343,13 @@
       "registerEyebrow": "Inscription",
       "registerTitle": "Réservez votre place",
       "register": "S'inscrire",
-      "closingConference": "Au plaisir de vous accueillir"
+      "closingConference": "Au plaisir de vous accueillir",
+      "songEyebrow": "Notre chanson",
+      "songPlay": "Écouter la chanson",
+      "giftsEyebrow": "Cadeaux",
+      "contactEyebrow": "Contact",
+      "contact": "Une question ?",
+      "call": "Appeler"
     },
     "rsvpPrivacy": "Votre réponse est transmise uniquement aux hôtes.",
     "rsvpPrivacyLink": "Confidentialité"
@@ -320,6 +436,7 @@
       "deleteTitle": "Supprimer mon compte",
       "deleteText": "Toutes vos invitations, réponses et données seront supprimées définitivement. Tapez SUPPRIMER pour confirmer.",
       "deleteButton": "Supprimer définitivement",
+      "deleteError": "La suppression n'a pas abouti. Réessayez, ou écrivez-nous et nous le ferons pour vous.",
       "passwordTitle": "Mot de passe",
       "passwordLead": "Choisissez un nouveau mot de passe pour vous connecter avec votre e-mail.",
       "newPassword": "Nouveau mot de passe",
@@ -377,6 +494,15 @@
         "arrival": "Heure d'arrivée",
         "parking": "Parking",
         "gift": "Cadeau"
+      },
+      "dressCode": {
+        "evening": "Soirée",
+        "traditional": "Traditionnelle",
+        "light": "Couleurs claires"
+      },
+      "gifts": {
+        "presence": "Votre présence",
+        "envelope": "Urne"
       }
     },
     "inFrench": "en français",
@@ -404,7 +530,7 @@
     "address": "Adresse ou ville",
     "template": "Modèle",
     "palette": "Couleurs",
-    "hostWhatsapp": "Votre numéro WhatsApp (pour les Mabrouk)",
+    "hostWhatsapp": "Votre numéro WhatsApp (réponses, Mabrouk et contact)",
     "hostWhatsappConference": "Numéro WhatsApp de contact (facultatif)",
     "songLink": "Votre chanson (lien YouTube ou SoundCloud)",
     "songRights": "Je confirme avoir le droit d'utiliser cette musique.",
@@ -415,9 +541,9 @@
       "programme": "Programme",
       "map": "Plan",
       "gallery": "Galerie",
-      "dressCode": "Tenue",
+      "dressCode": "Tenue (dress code)",
       "gifts": "Cadeaux",
-      "contact": "Contact",
+      "contact": "Contact (WhatsApp et appel)",
       "rsvp": "Réponse (RSVP)",
       "mabrouk": "Mabrouk sur WhatsApp",
       "scratchDate": "Date à gratter"
@@ -438,7 +564,7 @@
       "names": "les prénoms",
       "venue": "le lieu de chaque cérémonie",
       "date": "la date de chaque cérémonie",
-      "song": "la confirmation des droits de la chanson",
+      "song": "un lien de chanson valide et la confirmation des droits",
       "phone": "un numéro WhatsApp valide",
       "other": "quelques champs",
       "agenda": "l'heure et le titre de chaque point du programme",
@@ -453,6 +579,16 @@
     "logoHint": "PNG, JPG ou WebP. Il est réduit sur votre appareil.",
     "logoRemove": "Retirer le logo",
     "logoError": "Ce fichier n'est pas une image utilisable.",
+    "photos": "Vos photos",
+    "photosHint": "Une photo du couple, puis jusqu'à {n} photos pour la galerie. Elles sont réduites sur votre appareil.",
+    "photosLocal": "Une photo du couple, puis jusqu'à {n} photos pour la galerie. Elles restent sur cet appareil et s'envoient quand vous enregistrez votre invitation dans votre espace.",
+    "photosAdd": "Ajouter des photos",
+    "photosUploading": "Envoi des photos…",
+    "photosError": "Une photo n'a pas pu être ajoutée. Essayez une autre image (JPG, PNG ou WebP).",
+    "photosFull": "Vous avez atteint {n} photos.",
+    "photosCouple": "Photo du couple",
+    "photosMakeCouple": "Mettre en premier",
+    "photosRemove": "Retirer",
     "registrationUrl": "Lien d'inscription (facultatif, sinon réponse RSVP)",
     "agenda": "Programme détaillé",
     "agendaTime": "Heure",
@@ -522,6 +658,33 @@
         "bismillah": "Bismillah seule",
         "none": "Aucun verset"
       }
+    },
+    "previewLanguage": "Langue de l'aperçu",
+    "sectionsHint": "Cochez ou décochez : l'aperçu change tout de suite.",
+    "sectionTexts": {
+      "dressCode": "Texte de la tenue",
+      "gifts": "Texte pour les cadeaux"
+    },
+    "sectionHints": {
+      "phone": "Ajoutez votre numéro WhatsApp plus haut pour l'afficher.",
+      "gallery": "Ajoutez vos photos dans l'onglet Design pour l'afficher.",
+      "gallerySpot": "Votre première photo est dans le décor du modèle. Ajoutez-en une autre pour la galerie.",
+      "text": "Écrivez le texte plus bas pour l'afficher.",
+      "registration": "Votre lien d'inscription remplace la réponse RSVP."
+    },
+    "songHint": "Un bouton « Écouter la chanson » apparaît dans l'invitation. Le lecteur s'ouvre quand l'invité le touche.",
+    "songInvalid": "Ce lien ne mène pas à une chanson. Copiez le lien complet d'une vidéo YouTube ou d'un titre SoundCloud.",
+    "paid": {
+      "title": "Options payantes",
+      "text": "Rien à payer maintenant : vous confirmez ces options au moment de commander.",
+      "freeLink": "Lien automatique, gratuit",
+      "linkLabel": "Votre lien",
+      "linkInvalid": "Au moins 3 caractères : lettres sans accent, chiffres et tirets. Certains mots sont réservés.",
+      "linkLater": "Nous vérifions que ce lien est libre au moment de commander.",
+      "owned": "Déjà ajouté",
+      "total": "Total à la commande",
+      "order": "Commander cette option",
+      "videoSoon": "Pas encore en vente."
     }
   },
   "card": {
@@ -537,7 +700,7 @@
     "download": "Télécharger",
     "pdf": "PDF (impression A5)",
     "png": "Image PNG",
-    "printHint": "Format A5 (14,8 × 21 cm), 300 dpi. Imprimez sans marges pour un meilleur résultat.",
+    "printHint": "Format A5 (14,8 × 21 cm), 300 dpi. Le PDF contient 3 mm de fond perdu pour l'imprimeur. Chez vous, imprimez sans marges.",
     "share": "Partager le lien",
     "copy": "Copier le lien",
     "copied": "Lien copié",
@@ -586,14 +749,15 @@
       "opening": "Ouverture animée : porte, enveloppe, rideau…",
       "ceremonies": "Jusqu'à {n} cérémonies",
       "languages": "Français et arabe",
+      "photos": "Vos photos : une photo du couple + 6 photos",
       "song": "Votre chanson, carte Google Maps, compte à rebours",
       "rsvp": "Réponses des invités sans limite, avec export Excel",
       "edits": "Modifications illimitées sur le même lien",
       "removeFooter": "Sans mention « Créé avec Babna »",
-      "card": "Carte imprimable offerte (PDF + image avec QR code)"
+      "card": "Carte imprimable offerte, au design de votre modèle (PDF + image)"
     },
     "cardTitle": "La carte offerte",
-    "cardText": "Avec chaque commande, nous vous offrons une carte au même design, avec un QR code vers votre invitation. Imprimez-la ou envoyez-la en image.",
+    "cardText": "Avec chaque commande, nous vous offrons un faire-part à imprimer, dans le style de votre modèle : vos familles, vos noms, la date et le lieu, en français, en arabe ou dans les deux langues. Format A5, en PDF pour l'imprimeur et en image.",
     "payTitle": "Comment payer",
     "payText": "Par virement bancaire. Envoyez la capture du paiement, nous confirmons et votre lien passe en ligne.",
     "planName": "Invitation Babna",
@@ -601,8 +765,15 @@
     "addonsText": "À ajouter au moment de commander, ou plus tard depuis votre espace.",
     "addons": {
       "custom_link": {
-        "name": "Lien choisi",
+        "name": "Nom de lien personnalisé",
         "text": "Un lien à vos prénoms, comme babna.tn/sarra-ali, à la place du lien automatique."
+      }
+    },
+    "soon": "Bientôt",
+    "coming": {
+      "opening_video": {
+        "name": "Vidéo de l'ouverture",
+        "text": "Votre invitation qui s'ouvre, en vidéo MP4 pour votre statut WhatsApp ou Instagram."
       }
     }
   },
@@ -743,7 +914,7 @@
       "whatsapp": "WhatsApp",
       "messenger": "Messenger"
     },
-    "requestedLink": "Lien demandé :"
+    "requestedLink": "Nom de lien personnalisé"
   },
   "admin": {
     "title": "Administration",
@@ -791,8 +962,8 @@
       "waRejectedText": "Bonjour, nous n'avons pas pu valider le paiement de votre commande Babna {ref} : {reason} Vous pouvez envoyer une nouvelle preuve dans la discussion de votre commande, sur votre compte Babna.",
       "waOtherText": "Bonjour, au sujet de votre commande Babna {ref} : "
     },
-    "requestedLink": "Lien choisi",
-    "requestedLinkHint": "Lien choisi par le client (à changer seulement avec son accord)"
+    "requestedLink": "Nom de lien personnalisé",
+    "requestedLinkHint": "Nom demandé par le client (à changer seulement avec son accord)"
   },
   "rsvps": {
     "title": "Réponses des invités",

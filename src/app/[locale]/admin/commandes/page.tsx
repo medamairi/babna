@@ -24,7 +24,7 @@ export default async function AdminOrders({ params, searchParams }: PageProps<"/
             key={k}
             href={`/${locale}/admin/commandes?f=${k}`}
             aria-current={k === filter ? "page" : undefined}
-            className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium ${k === filter ? "bg-nuit text-white" : "hover:bg-white"}`}
+            className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium ${k === filter ? "bg-nuit text-on-accent" : "hover:bg-surface"}`}
           >
             {t.admin.filters[k]}
           </Link>

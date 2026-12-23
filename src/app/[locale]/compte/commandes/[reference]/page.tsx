@@ -5,7 +5,7 @@ import { PrintButton } from "@/components/checkout/PrintButton";
 import { OrderChat } from "@/components/checkout/OrderChat";
 import { StatusPill } from "@/components/checkout/StatusPill";
 import { getMyOrder, getMyOrderChat, paymentMethods } from "@/lib/actions/orders";
-import { formatDate, isLocale } from "@/lib/i18n/config";
+import { formatDate, isLocale, SITE_TIME_ZONE } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { orderItems } from "@/lib/payments/order-items";
 import { formatTnd } from "@/lib/payments/order-state";
@@ -60,7 +60,7 @@ export default async function OrderPage({ params }: PageProps<"/[locale]/compte/
 
       {canPay && (
         <section>
-          <div className="rounded-2xl bg-white p-6">
+          <div className="rounded-2xl bg-surface p-6">
             <h3 className="font-display text-xl font-semibold">{fill(to.payTitle, { amount, ref: o.reference })}</h3>
             <p className="mt-2 text-sm text-nuit/70">{fill(to.payIntro, { ref: o.reference })}</p>
             {methods.length === 0 ? (
@@ -101,22 +101,22 @@ export default async function OrderPage({ params }: PageProps<"/[locale]/compte/
             {to.paid}
           </p>
           <div className="flex flex-wrap gap-3 print:hidden">
-            <a href={invitationUrl(o.invitation.slug)} target="_blank" rel="noopener" className="rounded-full bg-bleu px-5 py-2.5 text-sm font-medium text-white">
+            <a href={invitationUrl(o.invitation.slug)} target="_blank" rel="noopener" className="rounded-full bg-bleu px-5 py-2.5 text-sm font-medium text-on-accent">
               {to.seeInvitation}
             </a>
-            <Link href={`/${locale}/compte/invitations/${o.invitation.id}/carte`} className="rounded-full border border-nuit/15 bg-white px-5 py-2.5 text-sm font-medium">
+            <Link href={`/${locale}/compte/invitations/${o.invitation.id}/carte`} className="rounded-full border border-nuit/15 bg-surface px-5 py-2.5 text-sm font-medium">
               {to.seeCard}
             </Link>
             <PrintButton label={to.printReceipt} />
           </div>
-          <section className="rounded-2xl bg-white p-6 print:p-0">
+          <section className="rounded-2xl bg-surface p-6 print:p-0">
             <h3 className="font-display text-xl font-semibold">{to.receiptTitle}</h3>
             <p className="text-sm text-nuit/60">{to.receiptSeller}</p>
             <dl className="mt-4 grid max-w-md grid-cols-2 gap-y-2 text-sm">
               <dt>{to.reference}</dt>
               <dd dir="ltr" className="text-end font-mono">{o.reference}</dd>
               <dt>{to.paidOn}</dt>
-              <dd className="text-end">{o.paidAt && formatDate(new Date(o.paidAt), locale, { dateStyle: "long" })}</dd>
+              <dd className="text-end">{o.paidAt && formatDate(new Date(o.paidAt), locale, { dateStyle: "long", timeZone: SITE_TIME_ZONE })}</dd>
               <dt>{to.plan}</dt>
               <dd className="text-end">
                 {items.map((i) => (

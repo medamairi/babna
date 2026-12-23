@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { templateFontVars } from "@/app/i/fonts";
 import { CardStudio } from "@/components/card/CardStudio";
 import { getMyInvitationMeta } from "@/lib/actions/invitations";
+import { cardArt } from "@/lib/cards/art";
 import { cardFontVars } from "@/lib/cards/fonts";
 import { isLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
@@ -31,6 +32,7 @@ export default async function CardPage({ params }: PageProps<"/[locale]/compte/i
           content={live ? inv.published! : inv.draft}
           palette={template.palettes[inv.paletteIndex] ?? template.palettes[0]}
           fontVars={cardFontVars(template)}
+          art={cardArt(template, inv.paletteIndex)}
           url={invitationUrl(inv.slug)}
           fileName={`babna-${inv.slug}`}
           t={t.card}
@@ -39,7 +41,7 @@ export default async function CardPage({ params }: PageProps<"/[locale]/compte/i
         />
       </div>
       {!live && (
-        <Link href={`/${locale}/compte/invitations/${id}/paiement`} className="mt-8 inline-block rounded-full bg-bleu px-6 py-3 font-medium text-white">
+        <Link href={`/${locale}/compte/invitations/${id}/paiement`} className="mt-8 inline-block rounded-full bg-bleu px-6 py-3 font-medium text-on-accent">
           {t.account.pay}
         </Link>
       )}

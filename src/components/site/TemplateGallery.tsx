@@ -79,7 +79,7 @@ export function TemplateGallery({
 
   const chip = (active: boolean) =>
     `flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-sm font-medium transition-colors ${
-      active ? "bg-nuit text-white" : "hover:bg-white"
+      active ? "bg-nuit text-on-accent" : "hover:bg-surface"
     }`;
 
   return (
@@ -106,7 +106,7 @@ export function TemplateGallery({
                   className={chip(occasion === key)}
                 >
                   {label}
-                  <span className={`text-xs ${occasion === key ? "text-white/70" : "text-nuit/50"}`}>
+                  <span className={`text-xs ${occasion === key ? "text-on-accent/70" : "text-nuit/50"}`}>
                     {formatNumber(count(key), locale)}
                   </span>
                 </button>
@@ -148,9 +148,9 @@ export function TemplateGallery({
             </h2>
             <p className="mt-2 max-w-2xl text-nuit/65">{labels.featuredLead}</p>
             <ul className="no-scrollbar -mx-4 mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 sm:gap-6">
-              {featuredCards.map((c) => (
+              {featuredCards.map((c, i) => (
                 <li key={c.code} className="w-64 shrink-0 snap-start sm:w-72">
-                  <Card card={c} locale={locale} labels={labels} signedIn={signedIn} big />
+                  <Card card={c} locale={locale} labels={labels} signedIn={signedIn} eager={i < 2} />
                 </li>
               ))}
             </ul>
@@ -206,21 +206,28 @@ function Card({
   locale,
   labels,
   signedIn,
-  big = false,
+  eager = false,
 }: {
   card: GalleryCard;
   locale: Locale;
   labels: GalleryLabels;
   signedIn: boolean;
-  big?: boolean;
+  eager?: boolean;
 }) {
   const [pal, setPal] = useState(0);
+  // The opened invitation shows on hover or keyboard focus only, so it is fetched then: a phone never needs it.
+  const [peek, setPeek] = useState(false);
   const p = card.palettes[pal];
   const demo = `/demo-${card.slug}${pal ? `?palette=${pal + 1}` : ""}`;
   return (
-    <article className="card-soft lift group relative flex h-full flex-col p-2">
+    <article
+      className="card-soft lift group relative flex h-full flex-col p-2"
+      onPointerEnter={(e) => e.pointerType === "mouse" && setPeek(true)}
+      onFocus={(e) => e.target.matches(":focus-visible") && setPeek(true)}
+    >
       <Link
         href={demo}
+        prefetch={false}
         className="relative block aspect-[3/4] overflow-hidden rounded-[1.1rem]"
         style={{ background: p.light }}
         aria-label={`${labels.try} : ${card.name}`}
@@ -230,27 +237,28 @@ function Card({
         <img
           src={p.front}
           alt=""
-          loading={big ? "eager" : "lazy"}
+          loading={eager ? "eager" : "lazy"}
           decoding="async"
           className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
         />
-        {/* eslint-disable-next-line @next/next/no-img-element -- static thumbnails, already sized 600x800 */}
-        <img
-          src={p.back}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-700 group-focus-within:opacity-100 group-hover:opacity-100"
-        />
+        {peek && (
+          // eslint-disable-next-line @next/next/no-img-element -- static thumbnails, already sized 600x800
+          <img
+            src={p.back}
+            alt=""
+            decoding="async"
+            className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-700 group-focus-within:opacity-100 group-hover:opacity-100"
+          />
+        )}
         <span className="absolute start-2.5 top-2.5 flex flex-wrap gap-1.5">
           {card.isNew && (
-            <span className="rounded-full bg-[#0b7d72] px-2.5 py-1 text-xs font-semibold text-white shadow-sm">
+            <span className="rounded-full bg-lagune px-2.5 py-1 text-xs font-semibold text-on-accent shadow-sm">
               {labels.isNew}
             </span>
           )}
         </span>
         {card.opening && (
-          <span className="absolute start-2.5 bottom-2.5 rounded-full bg-white/90 px-2.5 py-1 text-xs font-medium text-nuit shadow-sm backdrop-blur">
+          <span className="absolute start-2.5 bottom-2.5 rounded-full bg-surface/90 px-2.5 py-1 text-xs font-medium text-nuit shadow-sm backdrop-blur">
             {card.opening}
           </span>
         )}
@@ -292,11 +300,12 @@ function Card({
           <div className="mt-1.5 h-7" aria-hidden />
         )}
         <div className="mt-auto flex flex-col gap-1.5 pt-3">
-          <Link href={`/${locale}/creer?modele=${card.code}`} className="btn btn-primary !min-h-10 !py-2 text-sm">
+          <Link href={`/${locale}/creer?modele=${card.code}`} prefetch={false} className="btn btn-primary !min-h-10 !py-2 text-sm">
             {labels.create}
           </Link>
           <Link
             href={demo}
+            prefetch={false}
             className="flex min-h-10 items-center justify-center rounded-full text-sm font-medium text-nuit/70 hover:text-bleu"
           >
             {labels.try}

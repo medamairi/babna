@@ -9,7 +9,7 @@ export interface LiveInvitation {
 }
 
 /**
- * A live invitation by its link, or by a link it had before the host bought "Lien choisi"
+ * A live invitation by its link, or by a link it had before the host bought "Nom de lien personnalisé"
  * (`slug_aliases`), so links and QR codes already sent keep working.
  */
 export async function findLiveInvitation(db: ServiceDb, slug: string): Promise<LiveInvitation | undefined> {

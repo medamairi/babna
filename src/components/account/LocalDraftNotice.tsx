@@ -18,7 +18,7 @@ export function LocalDraftNotice({ locale, text, action }: { locale: Locale; tex
   return (
     <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-ecume p-4 text-sm">
       <span>{text}</span>
-      <Link href={`/${locale}/creer?import=1`} className="rounded-full bg-bleu px-4 py-2 font-medium text-white">
+      <Link href={`/${locale}/creer?import=1`} className="rounded-full bg-bleu px-4 py-2 font-medium text-on-accent">
         {action}
       </Link>
     </div>

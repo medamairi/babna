@@ -28,7 +28,7 @@ export function OpeningPicker({ value, recommended, t, onChange, onPlay }: Props
               aria-pressed={on}
               onClick={() => onChange(key)}
               title={t.descriptions[key]}
-              className={`flex flex-col items-start gap-1.5 rounded-2xl border p-3 text-start transition ${on ? "border-bleu bg-ciel/25 ring-2 ring-bleu/30" : "border-nuit/10 bg-white hover:border-nuit/25"}`}
+              className={`flex flex-col items-start gap-1.5 rounded-2xl border p-3 text-start transition ${on ? "border-bleu bg-ciel/25 ring-2 ring-bleu/30" : "border-nuit/10 bg-surface hover:border-nuit/25"}`}
             >
               <span className="flex w-full items-center justify-between gap-2">
                 <span className={on ? "text-bleu" : "text-nuit/60"}>{GLYPHS[key]}</span>
@@ -47,7 +47,7 @@ export function OpeningPicker({ value, recommended, t, onChange, onPlay }: Props
       <button
         type="button"
         onClick={onPlay}
-        className="mt-3 inline-flex items-center gap-2 rounded-full border border-bleu px-4 py-2 text-sm font-medium text-bleu hover:bg-bleu hover:text-white"
+        className="mt-3 inline-flex items-center gap-2 rounded-full border border-bleu px-4 py-2 text-sm font-medium text-bleu hover:bg-bleu hover:text-on-accent"
       >
         <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden className="rtl:-scale-x-100">
           <path d="M4 2.5v11l9-5.5z" fill="currentColor" />

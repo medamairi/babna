@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { InvitationView } from "@/components/invitation/InvitationView";
-import { createInvitation, publishChanges, saveDraft, type PublishState } from "@/lib/actions/invitations";
+import dynamic from "next/dynamic";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { publishChanges, saveDraft, type PublishState } from "@/lib/actions/invitations";
+import { importLocalDraft } from "@/lib/invitations/local-photos";
 import {
   CEREMONY_KINDS,
   EVENT_TYPES,
@@ -11,12 +12,13 @@ import {
   VERSE_CHOICES,
   type Ceremony,
   type EventTypeKey,
+  invitationTitle,
   type InvitationContent,
   type VerseChoice,
   SECTION_KEYS,
 } from "@/lib/content/schemas";
 import type { Locale } from "@/lib/i18n/config";
-import { MESSAGE_PRESETS, NOTICE_PRESETS, type Preset } from "@/lib/presets";
+import { DRESS_PRESETS, GIFT_PRESETS, MESSAGE_PRESETS, NOTICE_PRESETS, type Preset } from "@/lib/presets";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { listIssues, maxCeremonies, switchEventType } from "@/lib/invitations/editor-logic";
 import {
@@ -29,9 +31,32 @@ import {
   type EditorDraft,
 } from "@/lib/invitations/draft";
 import { publishKey } from "@/lib/invitations/publish-key";
+import { galleryPhotos } from "@/lib/invitations/photos";
 import { defaultOpening, resolveOpening } from "@/lib/openings";
+import { DRAFT, moveWanted, readWanted, writeWanted } from "@/lib/payments/wanted";
+import { siteUrl } from "@/lib/site/url";
+import { slugify } from "@/lib/slug";
+import { songEmbed } from "@/lib/song";
 import { getTemplate, TEMPLATES } from "@/lib/templates";
+import { templateName } from "@/lib/templates/names";
+import { useScrollLock } from "@/lib/useScrollLock";
 import { OpeningPicker } from "./OpeningPicker";
+import { PaidOptions } from "./PaidOptions";
+import { PhotoField } from "./PhotoField";
+import { shownPhotos, usePhotoResolver } from "./usePhotoUrls";
+
+// The invitation itself is heavy: a phone fetches it when the host asks for the preview.
+const InvitationView = dynamic(() => import("@/components/invitation/InvitationView").then((m) => m.InvitationView), {
+  ssr: false,
+});
+
+/** Tailwind's `lg`: the preview stands beside the form. Smaller screens show it on demand. */
+const WIDE = "(min-width: 64rem)";
+const watchWide = (onChange: () => void) => {
+  const mq = window.matchMedia(WIDE);
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+};
 
 type Mode = { kind: "local" } | { kind: "cloud"; id: string; publish?: PublishState };
 type PublishUi = "idle" | "publishing" | "published" | "error" | "incomplete" | "plan_limit";
@@ -46,6 +71,7 @@ interface Props {
   locale: Locale;
   t: Dictionary["editor"];
   tInvitation: Dictionary["invitation"];
+  tPricing: Dictionary["pricing"];
   initial: EditorDraft;
   mode: Mode;
   signedIn: boolean;
@@ -59,12 +85,17 @@ const SAVE_DELAY_MS = 1200;
  * real invitation component. Before sign-in the draft lives in this browser (localStorage); once
  * the invitation exists in the account it autosaves to Supabase.
  */
-export function InvitationEditor({ locale, t, tInvitation, initial, mode: initialMode, signedIn }: Props) {
+export function InvitationEditor({ locale, t, tInvitation, tPricing, initial, mode: initialMode, signedIn }: Props) {
   const [draft, setDraft] = useState<EditorDraft>(initial);
   const [mode, setMode] = useState<Mode>(initialMode);
   const [step, setStep] = useState<Step>("details");
   const [save, setSave] = useState<SaveState>("idle");
   const [showPreview, setShowPreview] = useState(false);
+  const wide = useSyncExternalStore(
+    watchWide,
+    () => window.matchMedia(WIDE).matches,
+    () => false,
+  );
   /** Bumped to replay the opening in the phone preview (0 = show the open invitation). */
   const [openingRun, setOpeningRun] = useState(0);
   /**
@@ -73,27 +104,36 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
    * frame...), so they play here rather than inside the small phone frame. Bumped to replay; 0 = closed.
    */
   const [fullRun, setFullRun] = useState(0);
+  useScrollLock(fullRun > 0);
   useEffect(() => {
     if (!fullRun) return;
-    const html = document.documentElement;
-    const before = html.style.overflow;
-    html.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setFullRun(0);
     window.addEventListener("keydown", onKey);
-    return () => {
-      html.style.overflow = before;
-      window.removeEventListener("keydown", onKey);
-    };
+    return () => window.removeEventListener("keydown", onKey);
   }, [fullRun]);
   const [publishedKey, setPublishedKey] = useState(
     initialMode.kind === "cloud" ? (initialMode.publish?.publishedKey ?? null) : null,
   );
   const [publishUi, setPublishUi] = useState<PublishUi>("idle");
   const first = useRef(true);
+  /** Language shown in the preview once the host picked one; until then the site's own language. */
+  const [previewLang, setPreviewLang] = useState<"fr" | "ar" | null>(null);
+  /** Link the host would like to buy (undefined = the free automatic one). */
+  const [link, setLink] = useState<string>();
+  const optionsId = mode.kind === "cloud" ? mode.id : DRAFT;
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage is only readable after mount
+    setLink(readWanted(optionsId).link);
+  }, [optionsId]);
+  const chooseLink = (value: string | undefined) => {
+    setLink(value);
+    writeWanted(optionsId, { link: value });
+  };
 
   const template = getTemplate(draft.templateCode) ?? TEMPLATES[0];
   const c = draft.content;
   const issues = useMemo(() => listIssues(c), [c]);
+  const resolvePhoto = usePhotoResolver(c.gallery);
 
   // Autosave: browser first, account when the invitation exists there.
   useEffect(() => {
@@ -123,11 +163,15 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
 
   async function moveToAccount() {
     setSave("saving");
-    const res = await createInvitation(draft);
+    const res = await importLocalDraft(draft);
     if (res.ok) {
       try {
         localStorage.removeItem(LOCAL_DRAFT_KEY);
       } catch {}
+      // The photos kept on this device are now uploaded: their URLs replace the local refs.
+      const gallery = res.data.draft.content.gallery;
+      setDraft((d) => ({ ...d, content: { ...d.content, gallery } }));
+      moveWanted(DRAFT, res.data.id);
       setMode({ kind: "cloud", id: res.data.id });
       window.history.replaceState(null, "", `/${locale}/compte/invitations/${res.data.id}`);
       setSave("savedCloud");
@@ -156,35 +200,50 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
   }
 
   const langs = c.languages;
+  const photoSpot = Boolean(template.signature?.real);
+  // The address guests will see: the chosen link, else the one made when the invitation is saved.
+  const names = slugify(invitationTitle(c, "fr")) || slugify(invitationTitle(c, "ar"));
+  const publishState = mode.kind === "cloud" ? mode.publish : undefined;
+  const ownsLink = Boolean(publishState?.addons.includes("custom_link"));
+  const wantsLink = !ownsLink && link !== undefined;
+  const address = wantsLink ? slugify(link) || "…" : (publishState?.slug ?? `${names || "invitation"}-…`);
+  const host = siteUrl().replace(/^https?:\/\//, "");
   const draftInvitation = {
     slug: "preview",
     templateCode: template.code,
     paletteIndex: draft.paletteIndex,
     status: "draft" as const,
     version: 0,
-    content: c,
+    // Photos still on this device show through object URLs.
+    content: { ...c, gallery: shownPhotos(c.gallery, resolvePhoto) },
   };
-  const previewLocale = langs.includes(locale) ? locale : langs[0];
+  const previewLocale =
+    previewLang && langs.includes(previewLang) ? previewLang : langs.includes(locale) ? locale : langs[0];
   const preview = (
-    <div className="mx-auto h-[720px] w-[360px] max-w-full overflow-y-auto rounded-[2.6rem] border-[10px] border-white shadow-[0_40px_80px_rgb(14_27_51/0.2)] ring-1 ring-nuit/5 [transform:translateZ(0)]">
+    <div className="guest-tokens mx-auto h-[720px] w-[360px] max-w-full overflow-y-auto rounded-[2.6rem] border-[10px] border-surface shadow-[0_40px_80px_rgb(14_27_51/0.2)] ring-1 ring-nuit/5 [transform:translateZ(0)]">
       <InvitationView
         key={openingRun}
         preview
         showOpening={openingRun > 0}
-        invitation={{
-          slug: "preview",
-          templateCode: template.code,
-          paletteIndex: draft.paletteIndex,
-          status: "draft",
-          version: 0,
-          content: c,
-        }}
+        invitation={draftInvitation}
         template={template}
-        locale={langs.includes(locale) ? locale : langs[0]}
+        locale={previewLocale}
         t={tInvitation}
       />
     </div>
   );
+
+  const sectionOn = (key: (typeof SECTION_KEYS)[number]) =>
+    key === "scratchDate" ? (c.sections.scratchDate ?? Boolean(template.signature?.heartDate)) : Boolean(c.sections[key]);
+  /** Why a ticked section does not show yet. */
+  const sectionHint = (key: (typeof SECTION_KEYS)[number]): string | undefined => {
+    if ((key === "mabrouk" || key === "contact") && !c.hostWhatsapp) return t.sectionHints.phone;
+    if (key === "gallery" && !galleryPhotos(c.gallery, photoSpot).length)
+      return c.gallery.length ? t.sectionHints.gallerySpot : t.sectionHints.gallery;
+    if ((key === "dressCode" || key === "gifts") && !hasText(c[key])) return t.sectionHints.text;
+    if (key === "rsvp" && c.eventType === "conference" && c.registrationUrl) return t.sectionHints.registration;
+    return undefined;
+  };
 
   return (
     // pb-28 below lg: the floating "Voir l'aperçu" button must never sit on the last field
@@ -196,7 +255,7 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
           {mode.kind === "cloud" && !live && mode.publish && (
             <Link
               href={`/${locale}/compte/invitations/${mode.id}/paiement`}
-              className="rounded-full bg-bleu px-4 py-2 text-white"
+              className="rounded-full bg-bleu px-4 py-2 text-on-accent"
             >
               {t.publish.getLink}
             </Link>
@@ -210,7 +269,7 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
                 type="button"
                 onClick={publish}
                 disabled={!unpublished || publishUi === "publishing"}
-                className="rounded-full bg-bleu px-4 py-2 text-white disabled:bg-nuit/20 disabled:text-nuit/60"
+                className="rounded-full bg-bleu px-4 py-2 text-on-accent disabled:bg-nuit/20 disabled:text-nuit/60"
               >
                 {publishUi === "publishing"
                   ? t.publish.publishing
@@ -259,11 +318,11 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
                 type="button"
                 onClick={() => setStep(s)}
                 aria-current={step === s ? "step" : undefined}
-                className={`flex min-h-10 shrink-0 items-center gap-2 rounded-full ps-1.5 pe-4 text-sm font-medium transition-colors ${step === s ? "bg-nuit text-white" : "text-nuit hover:bg-white"}`}
+                className={`flex min-h-10 shrink-0 items-center gap-2 rounded-full ps-1.5 pe-4 text-sm font-medium transition-colors ${step === s ? "bg-nuit text-on-accent" : "text-nuit hover:bg-surface"}`}
               >
                 <span
                   aria-hidden
-                  className={`grid size-7 place-items-center rounded-full text-xs ${step === s ? "bg-lagune text-white" : "bg-ecume text-[#0b7d72]"}`}
+                  className={`grid size-7 place-items-center rounded-full text-xs ${step === s ? "bg-lagune text-on-accent" : "bg-ecume text-lagune"}`}
                 >
                   {i + 1}
                 </span>
@@ -292,9 +351,11 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
                   <select
                     className={inputCls}
                     value={langs.join(",")}
-                    onChange={(e) =>
-                      update((old) => ({ ...old, languages: e.target.value.split(",") as ("fr" | "ar")[] }))
-                    }
+                    onChange={(e) => {
+                      const next = e.target.value.split(",") as ("fr" | "ar")[];
+                      update((old) => ({ ...old, languages: next }));
+                      setPreviewLang(next[0]); // the language guests get first
+                    }}
                   >
                     <option value="fr,ar">{t.bothFrFirst}</option>
                     <option value="ar,fr">{t.bothArFirst}</option>
@@ -496,11 +557,26 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
                   <select
                     className={inputCls}
                     value={draft.templateCode}
-                    onChange={(e) => setDraft((d) => ({ ...d, templateCode: e.target.value, paletteIndex: 0 }))}
+                    onChange={(e) => {
+                      const code = e.target.value;
+                      const hasSpot = Boolean(getTemplate(code)?.signature?.real);
+                      setDraft((d) => ({
+                        ...d,
+                        templateCode: code,
+                        paletteIndex: 0,
+                        // The couple photo moves to the gallery of a template without a photo spot: show it there.
+                        content: {
+                          ...d.content,
+                          sections: showsNewPhotos(d.content.gallery, photoSpot, d.content.gallery, hasSpot)
+                            ? { ...d.content.sections, gallery: true }
+                            : d.content.sections,
+                        },
+                      }));
+                    }}
                   >
                     {TEMPLATES.filter((tp) => tp.eventTypes.includes(c.eventType)).map((tp) => (
                       <option key={tp.code} value={tp.code}>
-                        {tp.name}
+                        {templateName(tp, locale)}
                       </option>
                     ))}
                   </select>
@@ -515,7 +591,7 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
                         onClick={() => setDraft((d) => ({ ...d, paletteIndex: i }))}
                         aria-pressed={draft.paletteIndex === i}
                         title={p.name}
-                        className={`h-12 w-12 rounded-full border-4 ${draft.paletteIndex === i ? "border-bleu" : "border-white"} shadow`}
+                        className={`h-12 w-12 rounded-full border-4 ${draft.paletteIndex === i ? "border-bleu" : "border-surface"} shadow`}
                         style={{ background: `linear-gradient(135deg, ${p.sky}, ${p.mid}, ${p.deep})` }}
                       >
                         <span className="sr-only">{p.name}</span>
@@ -523,6 +599,21 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
                     ))}
                   </div>
                 </fieldset>
+                <PhotoField
+                  photos={c.gallery}
+                  invitationId={mode.kind === "cloud" ? mode.id : undefined}
+                  t={t}
+                  onChange={(photos) =>
+                    update((o) => ({
+                      ...o,
+                      gallery: photos,
+                      // A photo with no other place on the page: the gallery section comes on by itself.
+                      sections: showsNewPhotos(o.gallery, photoSpot, photos, photoSpot)
+                        ? { ...o.sections, gallery: true }
+                        : o.sections,
+                    }))
+                  }
+                />
                 {template.layout !== "signature" && (
                   <OpeningPicker
                     value={resolveOpening(template, c.opening)}
@@ -558,21 +649,67 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
                 <SongFields content={c} t={t} update={update} />
                 <fieldset>
                   <legend className="text-sm font-medium">{t.sections}</legend>
-                  <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                  <p className="mt-1 text-xs text-nuit/60">{t.sectionsHint}</p>
+                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
                     {SECTION_KEYS.filter((key) => c.eventType !== "conference" || !WEDDING_ONLY_SECTIONS.has(key)).map((key) => (
-                      <label key={key} className="flex items-center gap-2 text-sm">
-                        <input
-                          type="checkbox"
-                          checked={Boolean(c.sections[key])}
-                          onChange={(e) =>
-                            update((o) => ({ ...o, sections: { ...o.sections, [key]: e.target.checked } }))
-                          }
-                        />
-                        {t.sectionNames[key]}
-                      </label>
+                      <div key={key} className="text-sm">
+                        <label className="flex items-center gap-2">
+                          <input
+                            type="checkbox"
+                            checked={sectionOn(key)}
+                            onChange={(e) => {
+                              const on = e.target.checked;
+                              update((o) => ({
+                                ...o,
+                                sections: { ...o.sections, [key]: on },
+                                // these two need words: start with a sentence, so the section shows at once
+                                ...(on && key === "dressCode" && !hasText(o.dressCode) ? { dressCode: words(DRESS_PRESETS[0]) } : {}),
+                                ...(on && key === "gifts" && !hasText(o.gifts) ? { gifts: words(GIFT_PRESETS[0]) } : {}),
+                              }));
+                            }}
+                          />
+                          {t.sectionNames[key]}
+                        </label>
+                        {sectionOn(key) && sectionHint(key) && (
+                          <p className="ms-6 mt-0.5 text-xs text-amber-800">{sectionHint(key)}</p>
+                        )}
+                      </div>
                     ))}
                   </div>
                 </fieldset>
+                {(["dressCode", "gifts"] as const)
+                  .filter((key) => c.sections[key] && !(key === "gifts" && c.eventType === "conference"))
+                  .map((key) => (
+                    <div key={key} className="space-y-3">
+                      <BiText
+                        label={t.sectionTexts[key]}
+                        value={c[key] ?? {}}
+                        langs={langs}
+                        t={t}
+                        multiline
+                        onChange={(v) => update((o) => ({ ...o, [key]: hasText(v) ? v : undefined }))}
+                      />
+                      <Presets
+                        label={t.presets.title}
+                        names={t.presets[key]}
+                        presets={key === "gifts" ? GIFT_PRESETS : DRESS_PRESETS}
+                        onPick={(p) => update((o) => ({ ...o, [key]: words(p) }))}
+                      />
+                    </div>
+                  ))}
+                <PaidOptions
+                  locale={locale}
+                  t={t.paid}
+                  tPricing={tPricing}
+                  host={host}
+                  link={link}
+                  suggestion={names}
+                  onLink={chooseLink}
+                  owned={publishState?.addons ?? []}
+                  ownLink={publishState?.slug}
+                  live={Boolean(live)}
+                  checkoutHref={mode.kind === "cloud" ? `/${locale}/compte/invitations/${mode.id}/paiement` : undefined}
+                />
               </>
             )}
           </div>
@@ -594,15 +731,37 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
         >
           <div className="mb-3 flex items-center justify-center gap-3">
             <p className="text-sm font-medium text-nuit/70">{t.preview}</p>
+            {langs.length > 1 && (
+              <div role="group" aria-label={t.previewLanguage} className="flex rounded-full bg-surface p-0.5 ring-1 ring-nuit/10">
+                {langs.map((l) => (
+                  <button
+                    key={l}
+                    type="button"
+                    lang={l}
+                    aria-pressed={previewLocale === l}
+                    onClick={() => setPreviewLang(l)}
+                    className={`rounded-full px-2.5 py-1 text-xs font-semibold ${previewLocale === l ? "bg-nuit text-on-accent" : "text-nuit"}`}
+                  >
+                    {l === "ar" ? "عربي" : "FR"}
+                  </button>
+                ))}
+              </div>
+            )}
             <button
               type="button"
               onClick={() => setFullRun((n) => n + 1)}
-              className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-nuit shadow-sm ring-1 ring-nuit/10 hover:text-bleu"
+              className="rounded-full bg-surface px-3 py-1.5 text-xs font-semibold text-nuit shadow-sm ring-1 ring-nuit/10 hover:text-bleu"
             >
               {t.playOpening}
             </button>
           </div>
-          {preview}
+          <p className="mx-auto mb-3 max-w-[360px] text-center text-xs text-nuit/70">
+            <bdi dir="ltr" data-address className="block truncate text-sm font-medium text-nuit">
+              {host}/{address}
+            </bdi>
+            {ownsLink || wantsLink ? tPricing.addons.custom_link.name : t.paid.freeLink}
+          </p>
+          {(wide || showPreview) && preview}
         </aside>
       </div>
 
@@ -611,7 +770,7 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
           role="dialog"
           aria-modal="true"
           aria-label={t.preview}
-          className="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-white"
+          className="guest-tokens fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-surface"
         >
           <InvitationView
             key={fullRun}
@@ -630,7 +789,7 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
               onClick={() => setFullRun(0)}
               aria-label={t.hidePreview}
               title={t.hidePreview}
-              className="pointer-events-auto grid size-11 place-items-center rounded-full bg-nuit text-white shadow-lg ring-2 ring-white/85"
+              className="pointer-events-auto grid size-11 place-items-center rounded-full bg-nuit text-on-accent shadow-lg ring-2 ring-surface/85"
             >
               <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
                 <path d="M6 6l12 12M18 6L6 18" />
@@ -641,7 +800,7 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
               onClick={() => setFullRun((n) => n + 1)}
               aria-label={t.replayOpening}
               title={t.replayOpening}
-              className="pointer-events-auto grid size-11 place-items-center rounded-full bg-white/90 text-nuit shadow-lg ring-1 ring-nuit/10 backdrop-blur"
+              className="pointer-events-auto grid size-11 place-items-center rounded-full bg-surface/90 text-nuit shadow-lg ring-1 ring-nuit/10 backdrop-blur"
             >
               <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
                 <path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v5h5" />
@@ -658,7 +817,7 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
           if (showPreview) setShowPreview(false);
           else setFullRun((n) => n + 1);
         }}
-        className="btn btn-primary fixed bottom-4 left-1/2 z-30 -translate-x-1/2 shadow-lg lg:hidden"
+        className="btn btn-primary fixed bottom-4 left-1/2 z-30 -translate-x-1/2 shadow-lg lg:!hidden"
       >
         {showPreview ? t.hidePreview : t.showPreview}
       </button>
@@ -667,6 +826,13 @@ export function InvitationEditor({ locale, t, tInvitation, initial, mode: initia
 }
 
 const inputCls = "field";
+
+const hasText = (v: I18n | undefined) => Boolean(v?.fr?.trim() || v?.ar?.trim());
+const words = (p: Preset): I18n => ({ fr: p.fr, ar: p.ar });
+
+/** True when a change (photos added, or another template) gives the gallery section its first or more photos. */
+const showsNewPhotos = (before: string[], spotBefore: boolean, after: string[], spotAfter: boolean) =>
+  galleryPhotos(after, spotAfter).length > galleryPhotos(before, spotBefore).length;
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -851,6 +1017,7 @@ function SongFields({
   update: (fn: (c: InvitationContent) => InvitationContent) => void;
 }) {
   const song = c.song?.kind === "link" ? c.song : undefined;
+  const embed = song && songEmbed(song.url);
   const set = (patch: Partial<{ url: string; startAt: number; rightsConfirmed: boolean }>) =>
     update((o) => {
       const cur =
@@ -868,9 +1035,12 @@ function SongFields({
           placeholder="https://youtu.be/…"
           className={inputCls}
           value={song?.url ?? ""}
-          onChange={(e) => set({ url: e.target.value })}
+          onChange={(e) => set({ url: e.target.value.trim() })}
         />
       </Field>
+      <p className={`-mt-2 text-xs ${song && !embed ? "text-red-700" : "text-nuit/60"}`} role="status">
+        {song && !embed ? t.songInvalid : t.songHint}
+      </p>
       {song && (
         <div className="flex flex-wrap items-center gap-4">
           <label className="flex items-center gap-2 text-sm">
@@ -881,17 +1051,19 @@ function SongFields({
             />
             {t.songRights}
           </label>
-          <label className="flex items-center gap-2 text-sm">
-            {t.songStart}
-            <input
-              type="number"
-              min={0}
-              inputMode="numeric"
-              className="w-20 rounded-lg border border-nuit/15 px-2 py-1"
-              value={song.startAt ?? 0}
-              onChange={(e) => set({ startAt: Math.max(0, Number(e.target.value) || 0) })}
-            />
-          </label>
+          {embed?.kind !== "soundcloud" && (
+            <label className="flex items-center gap-2 text-sm">
+              {t.songStart}
+              <input
+                type="number"
+                min={0}
+                inputMode="numeric"
+                className="w-20 rounded-lg border border-nuit/15 px-2 py-1"
+                value={song.startAt ?? 0}
+                onChange={(e) => set({ startAt: Math.max(0, Number(e.target.value) || 0) })}
+              />
+            </label>
+          )}
         </div>
       )}
     </div>
@@ -994,7 +1166,7 @@ function LogoField({
           <img
             src={value}
             alt=""
-            className="h-16 w-auto max-w-40 rounded-lg border border-nuit/10 bg-white object-contain p-1"
+            className="h-16 w-auto max-w-40 rounded-lg border border-nuit/10 bg-surface object-contain p-1"
           />
         )}
         <input

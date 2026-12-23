@@ -134,3 +134,48 @@ Mohamed asked for "very HQ" images and 3D, then approved the cinematic entrance 
 - Secret: `GITHUB_VIDEO_TOKEN` on each Worker (docs/production.md). Without it the page says that the option is not available yet.
 
 - The Worker is minified by Wrangler (`"minify": true`): the bundle had reached 2,805 KiB gzip, over our 2,800 KiB CI guard (free limit 3 MiB); minified it is 2,475 KiB.
+
+## Speed on phones and full journey test (2026-12-22)
+
+- `node scripts/perf/speed.mjs [base-url] /fr /demo-<slug> ...` (or `--demos`) loads pages as an iPhone 13 on slow 4G with an empty cache and prints one line per page. `node scripts/e2e/journeys.mjs [base-url]` plays a whole order (visitor, sign-up, payment proof, admin, guests, edits, card, account deletion) with a throw-away account; it needs an admin account in `E2E_ADMIN_EMAIL` / `E2E_ADMIN_PASSWORD` and refuses babna.tn.
+- While an opening loads, the page under it is `display: none` (`data-cold`), so its pictures, papers and fonts are fetched only after the page's `load` event. They used to compete with the code that answers the tap. A component under the opening therefore has no size when it mounts: wait for one with a ResizeObserver (see `ScratchDate`).
+- Invitations have their own `src/app/i/globals.css` (an import of the site's): with a shared file, Next preloaded the site's seven font files on every invitation. On the site, the Arabic text font is not preloaded; the title font is, in both scripts, or the Arabic home page jumps.
+- `public/_headers`: hashed build files are cached for a year, artwork for a day. When a picture changes under the same name, phones may show the old one for up to a day.
+- The catalogue fetches the opened picture of a card on hover only, and the editor fetches the preview on phones only when it is asked for.
+- Deleting an account: orders do not cascade from `auth.users`, so `deleteAccount` removes files and orders itself. Paid orders first leave a line in `audit_log` (`order.archive`: reference, amount, date, nothing about the person) for the accounts.
+- Dates of orders and messages are always shown in `SITE_TIME_ZONE` (Africa/Tunis): the server runs in UTC and the phone does not.
+- Sign-out closes the session of this device only.
+- Host photos on iPhones: no Safari version can write WebP from a canvas, so `PhotoField` falls back to `@jsquash/webp` (Apache-2.0, WebAssembly, fetched with the first photo on those browsers only). `next.config.ts` replaces it with a stub on the server, to keep it out of the Worker bundle.
+
+## Home page and site theme (2026-12-23)
+
+- Mohamed asked for eight changes after looking at another invitation site (ideas only: no text, picture or layout was copied), plus burgundy and gold accents and a dark mode.
+- Colours: the site's `<html>` has the class `site`, which redefines the brand tokens in `globals.css` (`--nuit` is the text colour, `--bleu-bab` the main accent, `--lagune` the second one, and so on). Invitations do not have the class, so their pages are unchanged; the editor preview is wrapped in `.guest-tokens`, which puts the original values back.
+- In site components, use `bg-surface` and `text-on-accent` instead of `bg-white` and `text-white`: they follow the mode. The logo keeps its own colours, in its light and dark versions (`SiteLogo`).
+- Dark mode follows the phone. `THEME_SCRIPT` sets `data-theme` before the first paint; the switch in the header stores a choice in `localStorage` only when it differs from the phone. The dark tokens apply on screen only, so printed orders stay dark on white.
+- `.btn` sets `display` outside Tailwind's layers: hide a button with `!hidden`, `hidden` alone does nothing.
+- Carousel (`TemplateCarousel`, codes in `CAROUSEL_CODES`): only the cards near the centre are in the page. It moves by itself only on screen, never with reduced motion, and a tap opens a preview with the live demo and the editor as next steps.
+- The nine opening tiles show openings of templates on offer (`OPENING_TILES`), not the older drawn openings, which only retired templates can use. Their pictures are small copies made by `scripts/thumbs/openings.mjs`.
+- The five steps are Babna's own path (choose, fill in, order and pay by transfer, share, follow the replies; Mohamed: "they should be our steps, not the example"). Their demos are HTML and CSS (`StepDemos`), use the labels of the real screens and play only on screen. Prices there and in the questions come from `PLAN` and `ADDONS`.
+- The free paper card shows on the home page (`#carte`) and as a third view in the template preview. Its pictures come from the real card (`scripts/thumbs/cards.mjs`): run it for a new template or when a card changes.
+- The pricing page announces the opening video at 15 DT as "Bientôt" (`COMING_ADDONS`); checkout does not offer it before it works.
+- The WhatsApp button links to `/api/contact`, which redirects to `ADMIN_WHATSAPP` when tapped: static pages are built without that setting. Without a number it falls back to Messenger, then e-mail.
+- A new template needs an Arabic name in `src/lib/templates/names.ts` (a unit test checks it).
+
+## Gift card in the template's artwork (2026-12-23)
+
+- Mohamed: the card must be related to the template, printable, like a traditional paper invitation, without a QR code. A5 at 300 dpi; the PDF carries 3 mm of bleed with trim and crop boxes, so home printers see A5 and print shops find the bleed.
+- The paper of each template and palette is a picture, `public/signature/card/<code>-<palette>.webp`, composed from the template's own art by `design/signature/_generator/card/paper_cards.py` (run `list.ts` first when palettes change). `src/lib/cards/art.ts` says where the words go, `art-draw.ts` draws them in the browser. A new Signature template needs an entry in both; a unit test lists what is missing. The retired templates keep the former plain card with its QR code.
+- The card shows the main event only (the last of the programme), as on the first screen of the invitation.
+- `next/font` puts a local fallback (Arial) in each family: `document.fonts.load` with the whole list fails at once where Arial is missing (Android), so the canvas loads fonts by their first family only.
+
+## Every editor option shows in the preview (2026-12-23)
+
+- Mohamed asked for a deep test of the options. `node scripts/e2e/options.mjs [base-url] [codes]` fills in every field and flips every section on each template on sale, in French and Arabic, and fails when the preview does not change. No account needed; run it after touching the editor or `SignatureView`.
+- It found six switches that changed nothing: song, dress code, gifts, contact, date to scratch and gallery. Dress code and gifts now have their own text (`content.dressCode`, `content.gifts`), filled with a first sentence when ticked. A section that still waits for something (number, photo, text) says so under its box.
+- Song by link: YouTube and SoundCloud do not allow a hidden player, so the invitation has a "Notre chanson" section whose player loads on the guest's tap (`src/lib/song.ts`). Music that starts with the opening needs an uploaded file, which is not built.
+- Date to scratch: the templates whose opening prints the date on its card leave it out and show the foil just under the first screen. On Sceau de minuit the foil is on unless the host switches it off.
+- `familyA` is the groom's family and `familyB` the bride's: Sceau de minuit prints each under the right name.
+- Photos: the first is the couple photo, just above the calendar, on the templates with a photo spot (`signature.real`); the others are in "Nos moments", between the venue and the song or dress code. Without a photo spot (L'écrin, Sceau de minuit, Horizon, Gala) all of them are in the gallery.
+- Paid options: the editor's Options tab lists them with their price. What the host ticks stays on the device (`babna:options`, `src/lib/payments/wanted.ts`), never in the invitation's content, and checkout opens with it ticked. Only the order charges it.
+- The option is called "Nom de lien personnalisé" (Mohamed, was "Lien choisi"). The key stays `custom_link`.

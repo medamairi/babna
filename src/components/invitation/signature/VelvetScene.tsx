@@ -14,12 +14,15 @@ export function VelvetScene({
   phase,
   card,
   eager = true,
+  inside = true,
 }: {
   folder: string;
   phase: "closed" | "opening" | "open";
   /** What is printed on the card: names, date, place. */
   card: ReactNode;
   eager?: boolean;
+  /** False while the closed envelope is still loading: the open one waits its turn. */
+  inside?: boolean;
 }) {
   const load = eager ? "eager" : "lazy";
   return (
@@ -34,12 +37,12 @@ export function VelvetScene({
           </div>
         )}
         <div className={s.velOpen}>
-          <img src={`${folder}/open.webp`} alt="" loading={load} />
+          {inside && <img src={`${folder}/open.webp`} alt="" loading={load} />}
           <div className={s.velCard}>
-            <img src={`${folder}/card.webp`} alt="" loading={load} />
+            {inside && <img src={`${folder}/card.webp`} alt="" loading={load} />}
             <div className={s.velPrint}>{card}</div>
           </div>
-          <img className={s.velPocket} src={`${folder}/pocket.webp`} alt="" loading={load} />
+          {inside && <img className={s.velPocket} src={`${folder}/pocket.webp`} alt="" loading={load} />}
         </div>
         {/* eslint-enable @next/next/no-img-element */}
       </div>

@@ -1,7 +1,9 @@
 "use client";
 
 import type { SignatureStyle } from "@/lib/templates";
+import { useScrollLock } from "@/lib/useScrollLock";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { usePageLoaded } from "../usePageLoaded";
 import { REPLAY_EVENT } from "./ReplayOpening";
 import { RitualStage } from "./RitualGates";
 import { VelvetScene } from "./VelvetScene";
@@ -125,6 +127,7 @@ export function SignatureGate({
   children,
 }: Props) {
   const [state, setState] = useState<State>(bypass ? "open" : "closed");
+  const loaded = usePageLoaded();
   // The film templates (L'écrin) open on a Blender film, played like the palace one.
   const film = kind === "palace" || kind === "film";
   const ritual = kind === "trace";
@@ -174,15 +177,7 @@ export function SignatureGate({
   }, [bypass]);
 
   // The page stays still under the closed card.
-  useEffect(() => {
-    if (contained || state === "open") return;
-    const html = document.documentElement;
-    const before = html.style.overflow;
-    html.style.overflow = "hidden";
-    return () => {
-      html.style.overflow = before;
-    };
-  }, [contained, state]);
+  useScrollLock(!contained && state !== "open");
 
   useEffect(() => {
     if (state !== "opening") return;
@@ -238,6 +233,9 @@ export function SignatureGate({
             ? ""
             : undefined
         }
+        // Until the opening itself has loaded, nothing of the page under it is fetched (its pictures, papers and fonts
+        // used to delay the code that answers the tap by several seconds on a phone).
+        data-cold={!loaded && state === "closed" && !contained && !bypass ? "" : undefined}
       >
         {children}
       </div>
@@ -556,9 +554,10 @@ function Velvet({
     const id = window.setTimeout(onEnd, 8200);
     return () => window.clearTimeout(id);
   }, [playing, onEnd]);
+  const loaded = usePageLoaded();
   return (
     <div className={s.velGate} onClick={playing ? undefined : onTap}>
-      <VelvetScene folder={folder} phase={playing ? "opening" : "closed"} card={card} />
+      <VelvetScene folder={folder} phase={playing ? "opening" : "closed"} card={card} inside={loaded || playing} />
     </div>
   );
 }
@@ -795,10 +794,11 @@ function Portal({
     const id = window.setTimeout(onEnd, reduced ? 50 : light ? 8000 : 5500);
     return () => window.clearTimeout(id);
   }, [playing, onEnd, light]);
+  const loaded = usePageLoaded();
   /* eslint-disable @next/next/no-img-element -- pre-rendered stills of the door, above the fold */
   return (
     <div className={s.portalStage} aria-hidden>
-      <img className={s.portalView} src={`${folder}/view.webp`} alt="" />
+      {(loaded || playing) && <img className={s.portalView} src={`${folder}/view.webp`} alt="" />}
       <div className={s.portalMove}>
         <img className={s.portalFacade} src={`${folder}/facade.webp`} alt="" fetchPriority="high" />
         <img className={`${s.portalLeaf} ${s.portalLeafL}`} src={`${folder}/door-l.webp`} alt="" fetchPriority="high" />

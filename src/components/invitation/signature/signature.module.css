@@ -89,6 +89,10 @@
 .under[data-asleep] {
   visibility: hidden;
 }
+/* until the opening has loaded, the page under it is not laid out, so the browser fetches none of its pictures or fonts */
+.under[data-cold] > * {
+  display: none;
+}
 .under[data-asleep] *,
 .under[data-asleep] *::before,
 .under[data-asleep] *::after,
@@ -3015,11 +3019,13 @@
 }
 .scratchFoil {
   position: absolute;
+  z-index: 3; /* over the year, which stands above the section's flowers */
   inset: -6px -8px;
   width: calc(100% + 16px);
   height: calc(100% + 12px);
   border-radius: 14px;
-  touch-action: none;
+  /* rubbing sideways scratches, swiping up or down scrolls: with "none" the page did not move under the finger */
+  touch-action: pan-y;
   cursor: grab;
   box-shadow: 0 6px 16px -6px rgb(80 60 25 / 0.35);
   transition: opacity 0.8s ease;
@@ -3035,6 +3041,28 @@
   min-height: 44px;
   padding: 9px 16px;
   font-size: calc(13px * var(--sg-text, 1));
+}
+.scratchSection {
+  padding-top: 40px;
+  padding-bottom: 10px;
+}
+.song {
+  padding-top: 56px;
+  padding-bottom: 6px;
+}
+.songBox {
+  width: min(100%, 356px);
+  margin: 14px auto 0;
+}
+.songBox iframe {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 12px;
+}
+.contact {
+  padding-top: 56px;
+  padding-bottom: 6px;
 }
 .notice {
   padding-top: 56px;
@@ -5259,4 +5287,47 @@
 }
 .root[data-sealed][data-lang="fr"] .count small {
   letter-spacing: 0.1em;
+}
+
+/* ---- The host's photos (Dec 22 2026): small prints with a cream border, alternately tilted ---- */
+.moments {
+  padding-bottom: 36px;
+}
+.momentsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 18px;
+  width: min(88%, 520px);
+  margin: 22px auto 0;
+  padding: 0;
+  list-style: none;
+}
+.momentsGrid[data-count="1"] {
+  grid-template-columns: minmax(0, 70%);
+  justify-content: center;
+}
+/* an odd count: the last print sits alone in the middle */
+.momentsGrid:is([data-count="3"], [data-count="5"]) > .momentPrint:last-child {
+  grid-column: 1 / -1;
+  width: calc(50% - 9px);
+  justify-self: center;
+}
+.momentPrint {
+  padding: 7px 7px 22px;
+  background: #f7f2e9 var(--real-paper, none);
+  background-size: 380px auto;
+  rotate: -2deg;
+  box-shadow:
+    0 1px 1px rgb(0 0 0 / 0.08),
+    4px 8px 16px rgb(50 26 20 / 0.26);
+}
+.momentPrint:nth-child(even) {
+  rotate: 2.5deg;
+}
+.momentPrint img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  filter: contrast(1.02) saturate(0.95) sepia(0.04);
 }

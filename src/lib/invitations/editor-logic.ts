@@ -1,4 +1,5 @@
 import { invitationContent, type EventTypeKey, type InvitationContent } from "@/lib/content/schemas";
+import { uploadedPhotos } from "@/lib/invitations/photos";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { newContent } from "./draft";
 
@@ -17,6 +18,9 @@ export function switchEventType(old: InvitationContent, type: EventTypeKey): Inv
     song: old.song,
     sections: old.sections,
     gallery: old.gallery,
+    notice: old.notice,
+    dressCode: old.dressCode,
+    gifts: old.gifts,
     ceremonies: old.ceremonies.slice(0, maxCeremonies(type)),
   };
   if (type === "conference") {
@@ -33,7 +37,14 @@ export function switchEventType(old: InvitationContent, type: EventTypeKey): Inv
       ? { partnerA: old.celebrant, partnerB: {} }
       : old.eventType === "conference"
         ? { partnerA: {}, partnerB: {} }
-        : { partnerA: old.partnerA, partnerB: old.partnerB, families: old.families };
+        : {
+            partnerA: old.partnerA,
+            partnerB: old.partnerB,
+            families: old.families,
+            familyA: old.familyA,
+            familyB: old.familyB,
+            verse: old.verse,
+          };
   return { ...fresh, ...keep, ...partners } as InvitationContent;
 }
 
@@ -41,7 +52,8 @@ export type IssueKey = keyof Dictionary["editor"]["issues"];
 
 /** Human-sized list of what still blocks checkout, from the Zod errors. */
 export function listIssues(content: InvitationContent): IssueKey[] {
-  const res = invitationContent.safeParse(content);
+  // Photos still waiting on this device are uploaded when the draft moves to the account: not an issue.
+  const res = invitationContent.safeParse({ ...content, gallery: uploadedPhotos(content.gallery) });
   if (res.success) return [];
   const found = new Set<IssueKey>();
   for (const issue of res.error.issues) {

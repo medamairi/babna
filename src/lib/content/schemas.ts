@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { OPENING_KEYS } from "@/lib/openings";
+import { songEmbed } from "@/lib/song";
+import { isPhotoUrl, MAX_PHOTOS } from "@/lib/invitations/photos";
 import { VERSE_KEYS } from "@/lib/verses";
 
 /** Bilingual text: French, Arabic or both (F-EDT-03). At least one language is required. */
@@ -52,7 +54,7 @@ export const song = z.discriminatedUnion("kind", [
   }),
   z.object({
     kind: z.literal("link"),
-    url: z.url().refine((u) => /(youtube\.com|youtu\.be|soundcloud\.com)/.test(u), "unsupported_audio_link"),
+    url: z.url().refine((u) => songEmbed(u) !== null, "unsupported_audio_link"),
     startAt: z.number().min(0).default(0),
     rightsConfirmed: z.literal(true),
   }),
@@ -97,8 +99,11 @@ const common = {
     .regex(/^\+?[0-9 ]{8,16}$/, "invalid_phone")
     .optional(),
   coverPhotoUrl: z.url().optional(),
-  gallery: z.array(z.url()).max(30).default([]),
+  /** The host's photos (src/lib/invitations/photos.ts): the first is the couple photo, the others the gallery. */
+  gallery: z.array(z.url().refine(isPhotoUrl, "invalid_photo")).max(MAX_PHOTOS).default([]),
   song: song.optional(),
+  /** What to wear, for the whole event (a ceremony may also have its own `dressCode`). */
+  dressCode: optionalI18nText,
   gifts: optionalI18nText,
   sections,
   /** Opening animation chosen by the host; absent = the template's default (src/lib/openings.ts). */
