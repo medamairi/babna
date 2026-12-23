@@ -344,7 +344,13 @@
       "registerEyebrow": "Inscription",
       "registerTitle": "Réservez votre place",
       "register": "S'inscrire",
-      "closingConference": "Au plaisir de vous accueillir"
+      "closingConference": "Au plaisir de vous accueillir",
+      "songEyebrow": "Notre chanson",
+      "songPlay": "Écouter la chanson",
+      "giftsEyebrow": "Cadeaux",
+      "contactEyebrow": "Contact",
+      "contact": "Une question ?",
+      "call": "Appeler"
     },
     "rsvpPrivacy": "Votre réponse est transmise uniquement aux hôtes.",
     "rsvpPrivacyLink": "Confidentialité"
@@ -488,6 +494,15 @@
         "arrival": "Heure d'arrivée",
         "parking": "Parking",
         "gift": "Cadeau"
+      },
+      "dressCode": {
+        "evening": "Soirée",
+        "traditional": "Traditionnelle",
+        "light": "Couleurs claires"
+      },
+      "gifts": {
+        "presence": "Votre présence",
+        "envelope": "Urne"
       }
     },
     "inFrench": "en français",
@@ -515,7 +530,7 @@
     "address": "Adresse ou ville",
     "template": "Modèle",
     "palette": "Couleurs",
-    "hostWhatsapp": "Votre numéro WhatsApp (pour les Mabrouk)",
+    "hostWhatsapp": "Votre numéro WhatsApp (réponses, Mabrouk et contact)",
     "hostWhatsappConference": "Numéro WhatsApp de contact (facultatif)",
     "songLink": "Votre chanson (lien YouTube ou SoundCloud)",
     "songRights": "Je confirme avoir le droit d'utiliser cette musique.",
@@ -526,9 +541,9 @@
       "programme": "Programme",
       "map": "Plan",
       "gallery": "Galerie",
-      "dressCode": "Tenue",
+      "dressCode": "Tenue (dress code)",
       "gifts": "Cadeaux",
-      "contact": "Contact",
+      "contact": "Contact (WhatsApp et appel)",
       "rsvp": "Réponse (RSVP)",
       "mabrouk": "Mabrouk sur WhatsApp",
       "scratchDate": "Date à gratter"
@@ -549,7 +564,7 @@
       "names": "les prénoms",
       "venue": "le lieu de chaque cérémonie",
       "date": "la date de chaque cérémonie",
-      "song": "la confirmation des droits de la chanson",
+      "song": "un lien de chanson valide et la confirmation des droits",
       "phone": "un numéro WhatsApp valide",
       "other": "quelques champs",
       "agenda": "l'heure et le titre de chaque point du programme",
@@ -643,6 +658,33 @@
         "bismillah": "Bismillah seule",
         "none": "Aucun verset"
       }
+    },
+    "previewLanguage": "Langue de l'aperçu",
+    "sectionsHint": "Cochez ou décochez : l'aperçu change tout de suite.",
+    "sectionTexts": {
+      "dressCode": "Texte de la tenue",
+      "gifts": "Texte pour les cadeaux"
+    },
+    "sectionHints": {
+      "phone": "Ajoutez votre numéro WhatsApp plus haut pour l'afficher.",
+      "gallery": "Ajoutez vos photos dans l'onglet Design pour l'afficher.",
+      "gallerySpot": "Votre première photo est dans le décor du modèle. Ajoutez-en une autre pour la galerie.",
+      "text": "Écrivez le texte plus bas pour l'afficher.",
+      "registration": "Votre lien d'inscription remplace la réponse RSVP."
+    },
+    "songHint": "Un bouton « Écouter la chanson » apparaît dans l'invitation. Le lecteur s'ouvre quand l'invité le touche.",
+    "songInvalid": "Ce lien ne mène pas à une chanson. Copiez le lien complet d'une vidéo YouTube ou d'un titre SoundCloud.",
+    "paid": {
+      "title": "Options payantes",
+      "text": "Rien à payer maintenant : vous confirmez ces options au moment de commander.",
+      "freeLink": "Lien automatique, gratuit",
+      "linkLabel": "Votre lien",
+      "linkInvalid": "Au moins 3 caractères : lettres sans accent, chiffres et tirets. Certains mots sont réservés.",
+      "linkLater": "Nous vérifions que ce lien est libre au moment de commander.",
+      "owned": "Déjà ajouté",
+      "total": "Total à la commande",
+      "order": "Commander cette option",
+      "videoSoon": "Pas encore en vente."
     }
   },
   "card": {
@@ -696,7 +738,7 @@
     "addonsText": "À ajouter au moment de commander, ou plus tard depuis votre espace.",
     "addons": {
       "custom_link": {
-        "name": "Lien choisi",
+        "name": "Nom de lien personnalisé",
         "text": "Un lien à vos prénoms, comme babna.tn/sarra-ali, à la place du lien automatique."
       }
     },
@@ -845,7 +887,7 @@
       "whatsapp": "WhatsApp",
       "messenger": "Messenger"
     },
-    "requestedLink": "Lien demandé :"
+    "requestedLink": "Nom de lien personnalisé"
   },
   "admin": {
     "title": "Administration",
@@ -893,8 +935,8 @@
       "waRejectedText": "Bonjour, nous n'avons pas pu valider le paiement de votre commande Babna {ref} : {reason} Vous pouvez envoyer une nouvelle preuve dans la discussion de votre commande, sur votre compte Babna.",
       "waOtherText": "Bonjour, au sujet de votre commande Babna {ref} : "
     },
-    "requestedLink": "Lien choisi",
-    "requestedLinkHint": "Lien choisi par le client (à changer seulement avec son accord)"
+    "requestedLink": "Nom de lien personnalisé",
+    "requestedLinkHint": "Nom demandé par le client (à changer seulement avec son accord)"
   },
   "rsvps": {
     "title": "Réponses des invités",

@@ -22,6 +22,7 @@ export default async function EditInvitationPage({ params }: PageProps<"/[locale
         locale={locale}
         t={t.editor}
         tInvitation={t.invitation}
+        tPricing={t.pricing}
         initial={draft}
         mode={{ kind: "cloud", id: invitationId, publish }}
         signedIn

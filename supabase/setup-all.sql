@@ -399,7 +399,7 @@ insert into public.plans (key, name, prices, limits, sort) values
 on conflict (key) do nothing;
 
 insert into public.addons (key, name, prices, active) values
-  ('custom_link', '{"fr":"Lien choisi","ar":"رابط من اختيارك"}', '{"TND":10000}', true),
+  ('custom_link', '{"fr":"Nom de lien personnalisé","ar":"اسم رابط مخصّص"}', '{"TND":10000}', true),
   ('opening_video', '{"fr":"Vidéo de l''ouverture","ar":"فيديو الافتتاح"}', '{"TND":15000}', false)
 on conflict (key) do nothing;
 

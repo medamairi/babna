@@ -17,6 +17,9 @@ export function switchEventType(old: InvitationContent, type: EventTypeKey): Inv
     song: old.song,
     sections: old.sections,
     gallery: old.gallery,
+    notice: old.notice,
+    dressCode: old.dressCode,
+    gifts: old.gifts,
     ceremonies: old.ceremonies.slice(0, maxCeremonies(type)),
   };
   if (type === "conference") {
@@ -33,7 +36,14 @@ export function switchEventType(old: InvitationContent, type: EventTypeKey): Inv
       ? { partnerA: old.celebrant, partnerB: {} }
       : old.eventType === "conference"
         ? { partnerA: {}, partnerB: {} }
-        : { partnerA: old.partnerA, partnerB: old.partnerB, families: old.families };
+        : {
+            partnerA: old.partnerA,
+            partnerB: old.partnerB,
+            families: old.families,
+            familyA: old.familyA,
+            familyB: old.familyB,
+            verse: old.verse,
+          };
   return { ...fresh, ...keep, ...partners } as InvitationContent;
 }
 

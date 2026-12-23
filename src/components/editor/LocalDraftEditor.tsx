@@ -6,6 +6,7 @@ import { createInvitation } from "@/lib/actions/invitations";
 import type { Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { LOCAL_DRAFT_KEY, type EditorDraft } from "@/lib/invitations/draft";
+import { DRAFT, moveWanted, writeWanted } from "@/lib/payments/wanted";
 import { getTemplate } from "@/lib/templates";
 import { InvitationEditor } from "./InvitationEditor";
 
@@ -13,6 +14,7 @@ interface Props {
   locale: Locale;
   t: Dictionary["editor"];
   tInvitation: Dictionary["invitation"];
+  tPricing: Dictionary["pricing"];
   fallback: EditorDraft;
   /** The visitor picked a template in the catalogue: start fresh instead of resuming. */
   fresh: boolean;
@@ -33,7 +35,7 @@ function readLocal(): EditorDraft | null {
 }
 
 /** Editor before an account exists: resume the draft kept in this browser. */
-export function LocalDraftEditor({ locale, t, tInvitation, fallback, fresh, autoImport, signedIn }: Props) {
+export function LocalDraftEditor({ locale, t, tInvitation, tPricing, fallback, fresh, autoImport, signedIn }: Props) {
   const router = useRouter();
   const [draft, setDraft] = useState<EditorDraft | null>(null);
 
@@ -45,6 +47,7 @@ export function LocalDraftEditor({ locale, t, tInvitation, fallback, fresh, auto
           try {
             localStorage.removeItem(LOCAL_DRAFT_KEY);
           } catch {}
+          moveWanted(DRAFT, res.data.id);
           router.replace(`/${locale}/compte/invitations/${res.data.id}`);
         } else setDraft(local);
       });
@@ -52,6 +55,7 @@ export function LocalDraftEditor({ locale, t, tInvitation, fallback, fresh, auto
     }
     // Resume an unfinished draft unless the visitor just chose another template.
     const resume = local && (!fresh || local.templateCode === fallback.templateCode);
+    if (!resume) writeWanted(DRAFT, {}); // another couple's link must not follow a new invitation
     // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage is only readable after mount
     setDraft(resume ? local : fallback);
   }, [autoImport, fallback, fresh, locale, router]);
@@ -62,6 +66,7 @@ export function LocalDraftEditor({ locale, t, tInvitation, fallback, fresh, auto
       locale={locale}
       t={t}
       tInvitation={tInvitation}
+      tPricing={tPricing}
       initial={draft}
       mode={{ kind: "local" }}
       signedIn={signedIn}

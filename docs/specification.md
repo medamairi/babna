@@ -163,7 +163,7 @@ Priority: **M** = MVP (launch), **V2** = before summer 2027, **V3** = later.
 | Item | TND | Includes |
 |---|---|---|
 | Invitation, any template | 59 | Everything built: all openings (3D door on capable phones), up to 10 ceremonies, FR + AR, song, map, countdown, unlimited RSVPs with Excel export, unlimited edits, no "Créé avec Babna" line, free printable card (PDF + PNG) |
-| Option: chosen link | 10 | `babna.tn/<names>` instead of the automatic link |
+| Option: customized link name | 10 | `babna.tn/<names>` instead of the automatic link |
 | Option: opening video | 15 | MP4 of the opening for WhatsApp and Instagram status; on sale only once it works |
 | Option: personal links (V2) | to decide | One link per guest or family |
 | Option: door QR (V2) | to decide | QR per guest + usher app |

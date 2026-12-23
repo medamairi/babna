@@ -5,6 +5,7 @@ import { useEffect, useState, useTransition } from "react";
 import { checkCustomLink, createOrder, previewPromo } from "@/lib/actions/orders";
 import { formatTnd } from "@/lib/payments/order-state";
 import { PLAN, addonPrice, quote, type AddonKey, type PromoPreview } from "@/lib/payments/plans";
+import { readWanted, writeWanted } from "@/lib/payments/wanted";
 import type { Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { checkSlug, slugify } from "@/lib/slug";
@@ -39,6 +40,16 @@ export function CheckoutForm({ locale, invitationId, live, addons, suggestedSlug
   const q = quote({ addons: chosen, promo, live });
   const money = (m: number) => formatTnd(m, locale);
   const err = (k: string) => (t.errors as Record<string, string>)[k] ?? t.errors.server;
+
+  // The link the host asked for in the editor comes already ticked; it can still be changed or dropped here.
+  useEffect(() => {
+    const wanted = readWanted(invitationId).link;
+    if (wanted === undefined || !addons.includes("custom_link")) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage is only readable after mount
+    setChosen((c) => (c.includes("custom_link") ? c : [...c, "custom_link"]));
+    if (wanted) setSlug(slugify(wanted));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the page opens
+  }, []);
 
   const wantsLink = chosen.includes("custom_link");
   const valid = checkSlug(slug).ok;
@@ -81,8 +92,10 @@ export function CheckoutForm({ locale, invitationId, live, addons, suggestedSlug
         slug: wantsLink ? slug : undefined,
         promo: promo ? code : undefined,
       });
-      if (r.ok) router.push(`/${locale}/compte/commandes/${r.data.reference}`);
-      else {
+      if (r.ok) {
+        writeWanted(invitationId, {});
+        router.push(`/${locale}/compte/commandes/${r.data.reference}`);
+      } else {
         if (r.error === "slug_taken") setChecked({ slug, state: "taken" });
         setError(err(r.error));
       }

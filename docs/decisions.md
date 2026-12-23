@@ -157,3 +157,14 @@ Mohamed asked for "very HQ" images and 3D, then approved the cinematic entrance 
 - The paper of each template and palette is a picture, `public/signature/card/<code>-<palette>.webp`, composed from the template's own art by `design/signature/_generator/card/paper_cards.py` (run `list.ts` first when palettes change). `src/lib/cards/art.ts` says where the words go, `art-draw.ts` draws them in the browser. A new Signature template needs an entry in both; a unit test lists what is missing. The retired templates keep the former plain card with its QR code.
 - The card shows the main event only (the last of the programme), as on the first screen of the invitation.
 - `next/font` puts a local fallback (Arial) in each family: `document.fonts.load` with the whole list fails at once where Arial is missing (Android), so the canvas loads fonts by their first family only.
+
+## Every editor option shows in the preview (2026-12-23)
+
+- Mohamed asked for a deep test of the options. `node scripts/e2e/options.mjs [base-url] [codes]` fills in every field and flips every section on each template on sale, in French and Arabic, and fails when the preview does not change. No account needed; run it after touching the editor or `SignatureView`.
+- It found six switches that changed nothing: song, dress code, gifts, contact, date to scratch and gallery. Dress code and gifts now have their own text (`content.dressCode`, `content.gifts`), filled with a first sentence when ticked. A section that still waits for something (number, photo, text) says so under its box.
+- Song by link: YouTube and SoundCloud do not allow a hidden player, so the invitation has a "Notre chanson" section whose player loads on the guest's tap (`src/lib/song.ts`). Music that starts with the opening needs an uploaded file, which is not built.
+- Date to scratch: the templates whose opening prints the date on its card leave it out and show the foil just under the first screen. On Sceau de minuit the foil is on unless the host switches it off.
+- `familyA` is the groom's family and `familyB` the bride's: Sceau de minuit prints each under the right name.
+- Photos: the first is the couple photo, just above the calendar, on the templates with a photo spot (`signature.real`); the others are in "Nos moments", between the venue and the song or dress code. Without a photo spot (L'écrin, Sceau de minuit, Horizon, Gala) all of them are in the gallery.
+- Paid options: the editor's Options tab lists them with their price. What the host ticks stays on the device (`babna:options`, `src/lib/payments/wanted.ts`), never in the invitation's content, and checkout opens with it ticked. Only the order charges it.
+- The option is called "Nom de lien personnalisé" (Mohamed, was "Lien choisi"). The key stays `custom_link`.

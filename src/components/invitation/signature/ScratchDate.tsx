@@ -13,7 +13,7 @@ interface Props {
    */
   heart?: boolean;
   forever?: string;
-  /** Editor preview: no foil, the date shown. */
+  /** The host switched the foil off: the date is simply shown. */
   still?: boolean;
 }
 
