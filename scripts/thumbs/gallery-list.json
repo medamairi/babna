@@ -173,5 +173,11 @@
     "code": "SG42",
     "slug": "sceau-de-minuit",
     "palettes": 1
+  },
+  {
+    "code": "SG43",
+    "slug": "point-de-coeur",
+    "palettes": 1,
+    "openWait": 13000
   }
 ]

@@ -170,6 +170,7 @@ export interface SignatureStyle {
     | "brocade"
     | "painted"
     | "sealed"
+    | "stitched"
     | "none";
   /** Rendered entrance (public/signature/<folder>/hall, door-l, door-r, frame .webp) for the palace gate. */
   palace?: string;

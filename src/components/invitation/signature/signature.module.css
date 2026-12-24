@@ -152,7 +152,8 @@
     [data-kind="vellum"],
     [data-kind="brocade"],
     [data-kind="painted"],
-    [data-kind="sealed"]
+    [data-kind="sealed"],
+    [data-kind="stitched"]
   )
   .gateInner {
   /* no delay and a curve that already moves on the first frame: the step forward starts with the opening */
@@ -5330,4 +5331,428 @@
   aspect-ratio: 4 / 5;
   object-fit: cover;
   filter: contrast(1.02) saturate(0.95) sepia(0.04);
+}
+
+/* ---------- Point de coeur (SG43, Dec 24 2026, after a save-the-date video Mohamed made): a gold needle sews the date
+   on cream linen, then the camera steps back to the whole embroidered card (StitchedGate.tsx). The stage is one canvas
+   and the card in HTML moved by the same camera; the card is hidden until the camera steps back (iPhone memory). ---- */
+.gate[data-kind="stitched"][data-state="opening"] {
+  animation: none;
+}
+.gate[data-kind="stitched"] .seal {
+  inset: 0;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  z-index: 4;
+  border-radius: 0;
+}
+.gate[data-kind="stitched"] .seal::after {
+  display: none;
+}
+.gate[data-kind="stitched"] .gateHint {
+  top: auto;
+  bottom: 17%;
+  z-index: 5;
+  width: fit-content;
+  margin-inline: auto;
+  padding: 0;
+  background: none;
+  color: #5a1526;
+  font-family: var(--sg-fr-text);
+  font-size: calc(17px * var(--sg-text, 1));
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-shadow: 0 0 8px #f6eedf, 0 0 14px #f6eedf, 0 0 3px #f6eedf;
+  pointer-events: none;
+}
+.root[data-lang="ar"] .gate[data-kind="stitched"] .gateHint {
+  letter-spacing: 0;
+  font-family: var(--sg-ar-text);
+}
+.gate[data-kind="stitched"][data-state="opening"] .gateHint {
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.gate[data-kind="stitched"] .portalTop {
+  display: none;
+}
+.gate[data-kind="stitched"] .langs {
+  z-index: 6;
+}
+.gate[data-kind="stitched"] .skip {
+  z-index: 6;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgb(251 246 236 / 0.88);
+  color: #5a1526;
+  text-decoration: none;
+  box-shadow: 0 2px 10px rgb(80 50 20 / 0.2);
+}
+/* gone before the card is whole: it would cover the village */
+.gate[data-kind="stitched"][data-state="opening"] .skip {
+  animation: stcHide 0.5s linear 8.3s both;
+}
+@keyframes stcHide {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+.gate[data-kind="stitched"] .gateInner {
+  max-width: none;
+}
+.stcStage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #eee2cb url(/signature/stitch/linen-s.webp) 50% 50% / 400px;
+}
+.stcCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* the light of a window at the upper left; the corners fall into shade while the camera is close */
+.stcLight,
+.stcShade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.stcLight {
+  background:
+    radial-gradient(90% 55% at 22% 8%, rgb(255 250 236 / 0.2), transparent 70%),
+    linear-gradient(155deg, transparent 55%, rgb(96 62 24 / 0.13));
+}
+.stcShade {
+  background: radial-gradient(85% 62% at 50% 46%, transparent 45%, rgb(70 42 14 / 0.34));
+}
+.stcFlying {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  width: 100%;
+  max-width: 480px;
+  height: 100%;
+  margin-inline: auto;
+  direction: inherit;
+  visibility: hidden;
+  transform-origin: 0 0;
+}
+/* ---- the card ---- */
+.stcCard {
+  position: relative;
+  container-type: inline-size;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  min-height: 620px;
+  max-height: 940px;
+  padding: 34px 30px 30px;
+  text-align: center;
+}
+.stcBorder {
+  position: absolute;
+  inset: 14px;
+  border: 1.5px solid #7b1c32;
+  outline: 0.75px solid rgb(181 131 47 / 0.8);
+  outline-offset: -6px;
+  box-shadow: 0 1px 1px rgb(58 36 8 / 0.28);
+  /* the corners are left to their gold sprays */
+  --cut: 60px;
+  mask:
+    linear-gradient(#000, #000) 50% 0 / calc(100% - 2 * var(--cut)) 100% no-repeat,
+    linear-gradient(#000, #000) 0 50% / 100% calc(100% - 2 * var(--cut)) no-repeat;
+}
+.stcCorner {
+  position: absolute;
+  width: 68px;
+  height: 68px;
+  left: 5px;
+  top: 5px;
+}
+.stcCorner:is([data-c="tr"], [data-c="br"]) {
+  left: auto;
+  right: 5px;
+  transform: scaleX(-1);
+}
+.stcCorner:is([data-c="bl"], [data-c="br"]) {
+  top: auto;
+  bottom: 5px;
+}
+.stcCorner[data-c="bl"] {
+  transform: scaleY(-1);
+}
+.stcCorner[data-c="br"] {
+  transform: scale(-1);
+}
+.stcWreath {
+  position: relative;
+  flex: none;
+  width: clamp(104px, 17svh, 142px);
+  aspect-ratio: 1;
+}
+.stcWreath img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.stcMono {
+  position: absolute;
+  inset: 0 0 3%;
+  display: grid;
+  place-items: center;
+  direction: ltr;
+}
+/* words sewn in silk: the letters are cut out of a satin-stitch texture, with the shadow of the thread on the cloth */
+.stcMono > span,
+.stcSilk {
+  padding: 0.12em 0.16em 0.24em;
+  background: url(/signature/stitch/silk-gold.webp) 0 0 / 84px;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0.6px 0 rgb(84 50 8 / 0.95)) drop-shadow(0.7px 1.6px 1px rgb(58 36 8 / 0.5));
+}
+.stcMono > span,
+.stcAnd {
+  background-image: url(/signature/stitch/silk-burgundy.webp);
+}
+.stcMono > span {
+  font-family: var(--sg-fr-text);
+  font-size: clamp(24px, 3.7svh, 31px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+.root[data-lang="ar"] .stcMono > span {
+  direction: rtl;
+  font-family: var(--sg-ar-display);
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.5;
+}
+.stcSave {
+  margin-top: clamp(4px, 1.4svh, 14px);
+  color: #7b1c32;
+  font-family: var(--sg-fr-text);
+  font-size: calc(17px * var(--sg-text, 1));
+  font-weight: 600;
+  letter-spacing: 0.34em;
+  text-indent: 0.34em;
+  text-transform: uppercase;
+}
+.root[data-lang="ar"] .stcSave {
+  font-family: var(--sg-ar-text);
+  font-size: calc(21px * var(--sg-text, 1));
+  font-weight: 700;
+  letter-spacing: 0;
+  text-indent: 0;
+}
+.stcNames {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 2px;
+  width: 100%;
+  margin-block: auto;
+  font-family: var(--sg-fr-display);
+  font-size: calc(min(52px, (100cqi - 60px) / var(--n) / 0.55) * var(--sg-text, 1));
+  line-height: 1.12;
+}
+.stcNames[data-lines="3"] {
+  flex-direction: column;
+  padding-block: 6px;
+}
+.stcNames[data-lines="3"] .stcAnd {
+  margin-block: -0.35em;
+}
+.stcSilk {
+  white-space: nowrap;
+}
+.stcAnd {
+  font-size: 0.72em;
+}
+.root[data-lang="ar"] .stcNames {
+  font-family: var(--sg-ar-display);
+  font-weight: 700;
+  font-size: calc(min(48px, (100cqi - 60px) / var(--n) / 0.48) * var(--sg-text, 1));
+  line-height: 1.5;
+}
+.stcDate {
+  position: relative;
+  flex: none;
+  width: min(80%, 290px);
+  aspect-ratio: 232 / 72;
+}
+.stcSewn {
+  position: absolute;
+  /* the embroidery has 4 of its 232 units of room on each side */
+  left: calc(-4 / 232 * 100%);
+  top: calc(-4 / 72 * 100%);
+  width: calc(240 / 232 * 100%);
+  height: calc(80 / 72 * 100%);
+}
+.stcStar {
+  flex: none;
+  width: 160px;
+  height: 16px;
+  margin-top: 6px;
+}
+.stcTagline {
+  margin-top: 4px;
+  color: #5a3a1c;
+  font-family: var(--sg-fr-text);
+  font-size: calc(19px * var(--sg-text, 1));
+  font-style: italic;
+  font-weight: 500;
+}
+.root[data-lang="ar"] .stcTagline {
+  font-family: var(--sg-ar-text);
+  font-size: calc(20px * var(--sg-text, 1));
+  font-style: normal;
+}
+.stcVillage {
+  flex: 0 1 auto;
+  width: min(100%, 340px);
+  min-height: 0;
+  margin-top: auto;
+  object-fit: contain;
+}
+/* as the camera steps back each part is sewn on its turn, in the direction of reading */
+.stcStage .stcCard > * {
+  --from: 0 100% 0 0;
+}
+.root[data-lang="ar"] .stcStage .stcCard > * {
+  --from: 0 0 0 100%;
+}
+.stcStage[data-playing] .stcCard > :is(.stcStar, .stcTagline, .stcNames, .stcSave, .stcVillage) {
+  animation: stcSew 1.1s cubic-bezier(0.4, 0, 0.5, 1) both;
+}
+.stcStage[data-playing] .stcCard > :is(.stcCorner, .stcBorder, .stcWreath) {
+  animation: stcShow 1s ease-out both;
+}
+.stcStage[data-playing] .stcStar {
+  animation-delay: 7s !important;
+}
+.stcStage[data-playing] .stcTagline {
+  animation-delay: 7.25s !important;
+}
+.stcStage[data-playing] .stcNames {
+  animation-delay: 7.6s !important;
+}
+.stcStage[data-playing] .stcSave {
+  animation-delay: 7.9s !important;
+}
+.stcStage[data-playing] .stcWreath {
+  animation-delay: 8.1s !important;
+}
+.stcStage[data-playing] .stcVillage {
+  animation-delay: 8s !important;
+  animation-duration: 1.7s !important;
+}
+.stcStage[data-playing] :is(.stcCorner, .stcBorder) {
+  animation-delay: 8.6s !important;
+}
+@keyframes stcSew {
+  from {
+    clip-path: inset(var(--from));
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes stcShow {
+  from {
+    opacity: 0;
+  }
+}
+/* ---- the page: linen, with panels of finer cloth held by a burgundy running stitch ---- */
+.root[data-stitched] {
+  background: #eee2cb url(/signature/stitch/linen-s.webp) 50% 0 / 210px;
+  background-blend-mode: normal;
+}
+.stcHero {
+  position: relative;
+  height: 100svh;
+  min-height: 620px;
+  max-height: 940px;
+  background: url(/signature/stitch/linen-s.webp) 0 0 / 210px;
+}
+.stcScene {
+  position: absolute;
+  inset: 0;
+}
+.stcHero .brcCue {
+  display: none;
+}
+/* the language sits on the bottom of the border, between the two corners */
+.stcHero .langSwitch.langSwitch {
+  inset: auto auto 3px 50%;
+  translate: -50% 0;
+  background: #f6eedf;
+  color: #5a1526;
+}
+.root[data-stitched] .page {
+  padding: 0 8px 20px;
+}
+.root[data-stitched] .page > .stcHero {
+  margin-inline: -8px;
+}
+:is(.root[data-stitched] .page > :is(.section, section:not(.section)), .root[data-stitched] .page > .answer > section) {
+  position: relative;
+  max-width: 520px;
+  min-height: 0;
+  margin: 16px auto 0;
+  padding: 58px 30px 52px;
+  border: 0;
+  border-radius: 3px;
+  background: linear-gradient(rgb(253 249 240 / 0.86), rgb(253 249 240 / 0.86)), url(/signature/stitch/linen-s.webp) 0 0 / 150px;
+  box-shadow:
+    0 0 0 0.5px rgb(120 86 40 / 0.3),
+    0 2px 3px rgb(80 50 20 / 0.2),
+    0 8px 18px rgb(80 50 20 / 0.14);
+}
+.root[data-stitched] .page > .answer {
+  margin: 0;
+  padding: 0;
+}
+:is(.root[data-stitched] .page > :is(.section, section:not(.section)), .root[data-stitched] .page > .answer > section)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-style: solid;
+  border-width: 24px;
+  border-image: url(/signature/stitch/seam.webp) 72 / 24px / 0 round;
+  background: none;
+  pointer-events: none;
+}
+:is(.root[data-stitched] .page > :is(.section, section:not(.section)), .root[data-stitched] .page > .answer > section) > * {
+  position: relative;
+  z-index: 1;
+  max-width: none;
+}
+.root[data-stitched] .count {
+  gap: 12px;
+}
+.root[data-stitched][data-lang="fr"] .count small {
+  letter-spacing: 0.1em;
+}
+.root[data-stitched] .page > .section > .flora {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .stcStage[data-playing] .stcCard > * {
+    animation: none !important;
+  }
 }
