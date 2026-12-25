@@ -62,6 +62,7 @@ const ART: Record<string, ArtSpec> = {
   SG40: { text: [385, 300, 1050, 1290], bottomWidth: 700 },
   SG41: { text: [500, 570, 820, 1200], bottomWidth: 680, ink: "#1E3230" },
   SG42: { text: [330, 380, 1160, 1800] },
+  SG44: { text: [260, 330, 1300, 1330], topWidth: 900 },
 };
 
 /** Gold ink that reads on ivory, for the sheets of the dark palettes. */

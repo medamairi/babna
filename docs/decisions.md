@@ -180,3 +180,15 @@ Mohamed asked for "very HQ" images and 3D, then approved the cinematic entrance 
 - Photos: the first is the couple photo, just above the calendar, on the templates with a photo spot (`signature.real`); the others are in "Nos moments", between the venue and the song or dress code. Without a photo spot (L'écrin, Sceau de minuit, Horizon, Gala) all of them are in the gallery.
 - Paid options: the editor's Options tab lists them with their price. What the host ticks stays on the device (`babna:options`, `src/lib/payments/wanted.ts`), never in the invitation's content, and checkout opens with it ticked. Only the order charges it.
 - The option is called "Nom de lien personnalisé" (Mohamed, was "Lien choisi"). The key stays `custom_link`.
+
+## À la plume, the invitation written by a pen (2026-12-25)
+
+- SG44 `a-la-plume`: Mohamed asked for "another template but with a traditional pen writing the invitation". A goose quill writes in French, a reed pen (qalam) in Arabic: each script with its own traditional pen.
+- The names are the host's own, so nothing is filmed and no letter is prepared. `penmanship.ts` finds the way of the pen from the picture of the text in the template's font: thin each letter (a joined word in Arabic) to its middle line, walk it from the side one reads from, straight on at crossings, short branches first, dots last; each pixel of ink takes the moment the pen passes closest. It works on plain arrays, without a library, and is unit tested.
+- One canvas draws the paper, the objects, the ink and the pen; the first screen of the page is the same drawing, finished. A screen reader gets the words from its label and from the hidden `h1`.
+- Only the first family of the CSS font list is waited for: next/font adds a local stand-in (Arial, Times) that Android does not have, and its failure would let the pen write before the script arrives.
+- The movement of the pen took three versions. Every letter of the five lines in 9 s turned the pen some 45 times a second ("shaking too much"); a pen gliding over the lines was calm but did not write ("should be more real and smooth"). Now the pen writes the names, the "&" and the flourish only, at the pace of a hand: the nib is always on its ink, quick on long strokes and slow in tight turns (speed with the cube root of the radius), with a short hop between strokes; the fingers move the nib and the arm follows the line, so the feather stays calm. The small lines come up by themselves in the way one reads: by hand they would take half a minute.
+- The camera only goes down the card, never sideways.
+- The opening lasts 12 to 15 s depending on the names, longer than the usual 8 to 10 s; "Passer l'animation" stays on screen while the pen writes.
+- Three inks (sepia, garnet, blue) on the same ivory paper. Quill: Canva AI photo; inkwell: Blender; qalam and paper: computed (`design/signature/_generator/plume`); jasmine: the photo of SG5.
+- With the date under a foil to scratch, the pen does not write it.

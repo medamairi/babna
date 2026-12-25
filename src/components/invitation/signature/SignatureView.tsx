@@ -28,6 +28,7 @@ import { VellumScene } from "./VellumScene";
 import { BrocadeScene } from "./BrocadeGate";
 import { PaintedScene } from "./PaintedGate";
 import { SealedScene } from "./SealedGate";
+import { PenScene } from "./PenGate";
 import { SongPlayer } from "./SongPlayer";
 import s from "./signature.module.css";
 import d from "./doors.module.css";
@@ -264,35 +265,51 @@ export function SignatureView({
       </p>
     </>
   ) : undefined;
-  const intro = !!obj || !!brocade || !!painted || !!sealed;
+  // À la plume (Dec 25 2026): a quill, or a reed pen in Arabic, writes the whole invitation
+  const penWords =
+    sg.gate === "pen"
+      ? {
+          lead: L.penLead,
+          nameA,
+          nameB,
+          and: locale === "ar" ? "و" : "&",
+          event: only ? L.penJoy : c.eventType === "engagement" ? L.penEngagement : L.penWedding,
+          date: cardDate,
+          arabic: locale === "ar",
+          ink: sg.penInk ?? sg.ink,
+        }
+      : undefined;
+  const intro = !!obj || !!brocade || !!painted || !!sealed || !!penWords;
   const painting = sg.painting;
 
   // The visible tap hint doubles as the accessible name of the tap target: a door or a badge has no seal to touch.
   const gateHint =
-    sg.gate === "sealed"
-      ? L.tapOpen
-      : sg.tapHint === "envelope"
-        ? L.touchEnvelope
-        : sg.gate === "candles"
-          ? L.touchCandles
-          : sg.gate === "bottle"
-            ? L.touchBottle
-            : sg.gate === "badge"
-              ? L.touchBadge
-              : sg.gate === "film"
-                ? L.touchBox
-                : sg.gate === "frame"
-                  ? L.touchFrame
-                  : sg.gate === "vellum"
-                    ? L.touchCard
-                    : sg.gate === "portal" ||
-                        sg.gate === "slide" ||
-                        sg.gate === "trace" ||
-                        ((sg.gate === "palace" || sg.gate === "door") && sg.bareDoor)
-                      ? L.touchDoor
-                      : sg.gate === "door" || sg.gate === "palace"
-                        ? L.touchBow
-                        : L.touchSeal;
+    sg.gate === "pen"
+      ? L.touchPen
+      : sg.gate === "sealed"
+        ? L.tapOpen
+        : sg.tapHint === "envelope"
+          ? L.touchEnvelope
+          : sg.gate === "candles"
+            ? L.touchCandles
+            : sg.gate === "bottle"
+              ? L.touchBottle
+              : sg.gate === "badge"
+                ? L.touchBadge
+                : sg.gate === "film"
+                  ? L.touchBox
+                  : sg.gate === "frame"
+                    ? L.touchFrame
+                    : sg.gate === "vellum"
+                      ? L.touchCard
+                      : sg.gate === "portal" ||
+                          sg.gate === "slide" ||
+                          sg.gate === "trace" ||
+                          ((sg.gate === "palace" || sg.gate === "door") && sg.bareDoor)
+                        ? L.touchDoor
+                        : sg.gate === "door" || sg.gate === "palace"
+                          ? L.touchBow
+                          : L.touchSeal;
 
   return (
     <div
@@ -306,6 +323,7 @@ export function SignatureView({
       data-real={real ? (obj ? "photo" : "drawn") : undefined}
       data-painted={painting ? (sg.painted?.split("/").pop() ?? "") : undefined}
       data-sealed={sealed ? "" : undefined}
+      data-pen={penWords ? "" : undefined}
       className={s.root}
       style={sealed ? ({ ...style, "--sld-card": `url(${sealed}/card.webp)` } as CSSProperties) : style}
     >
@@ -364,6 +382,7 @@ export function SignatureView({
         painted={painted}
         paintedInside={sg.paintedInside}
         sealed={sealed}
+        pen={penWords}
         sealSrc={`/signature/seal-${sg.seal}.webp`}
         sealLabel={gateHint}
         hint={gateHint}
@@ -433,6 +452,21 @@ export function SignatureView({
             <header className={s.sldHero}>
               <SealedScene folder={sealed} card={sealedCard} />
               <span className={s.brcCue} aria-hidden />
+              {other && !preview && (
+                <a
+                  href={`?lang=${other}`}
+                  hrefLang={other}
+                  className={`${s.btn} ${s.langSwitch} absolute end-4 top-4 z-10 !px-3 !py-1.5 !text-xs`}
+                >
+                  {other === "ar" ? "العربية" : "Français"}
+                </a>
+              )}
+            </header>
+          )}
+          {/* 0e. À la plume: the sheet the pen has just written */}
+          {penWords && (
+            <header className={s.penHero}>
+              <PenScene words={penWords} />
               {other && !preview && (
                 <a
                   href={`?lang=${other}`}
