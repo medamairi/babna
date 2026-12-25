@@ -5395,7 +5395,7 @@
 }
 /* gone before the camera is back: it would cover the inkwell */
 .gate[data-kind="pen"][data-state="opening"] .skip {
-  animation: penHide 0.5s linear 11.6s both;
+  animation: penHide 0.5s linear var(--pen-away, 11.6s) both;
 }
 @keyframes penHide {
   to {

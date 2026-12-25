@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { penAt, thin, write, type Glyph } from "@/components/invitation/signature/penmanship";
+import { pace, penAt, thin, write, type Glyph } from "@/components/invitation/signature/penmanship";
 
 /** A glyph from a drawing: "#" is ink. */
 function glyph(rows: string[], way: 1 | -1, scale = 1): Glyph {
@@ -78,5 +78,46 @@ describe("penAt", () => {
     expect(penAt(path, -5).x).toBe(0);
     expect(penAt(path, 4).x).toBeCloseTo(4);
     expect(penAt(path, 99).x).toBe(10);
+  });
+});
+
+describe("pace", () => {
+  const line = (points: [number, number][]) => {
+    let t = 0;
+    return points.map(([x, y], i) => {
+      if (i) t += Math.hypot(x - points[i - 1][0], y - points[i - 1][1]);
+      return { x, y, t, down: true };
+    });
+  };
+
+  it("goes from the first to the last place, never back", () => {
+    const g = glyph(DOTTED, 1, 4);
+    const w = write([g], g.w, g.h);
+    const hand = pace(w, 24);
+    let before = 0;
+    for (let ms = 0; ms <= hand.total; ms += 5) {
+      expect(hand.at(ms)).toBeGreaterThanOrEqual(before);
+      before = hand.at(ms);
+    }
+    expect(hand.at(hand.total)).toBeCloseTo(w.total);
+  });
+
+  it("slows down in a tight turn", () => {
+    const straight = line(Array.from({ length: 101 }, (_, i) => [i, 0]));
+    const bent = line(Array.from({ length: 101 }, (_, i) => (i <= 50 ? [i, 0] : [50, i - 50])));
+    expect(pace({ path: bent }, 80).total).toBeGreaterThan(pace({ path: straight }, 80).total);
+  });
+
+  it("lifts the pen only between two strokes", () => {
+    const g = glyph(DOTTED, 1, 4);
+    const w = write([g], g.w, g.h);
+    const hand = pace(w, 24);
+    const hop = w.path.findIndex((p) => !p.down);
+    expect(hand.up(w.path[1].t)).toBe(0);
+    expect(hand.up((w.path[hop - 1].t + w.path[hop].t) / 2)).toBeGreaterThan(0);
+  });
+
+  it("survives an empty line", () => {
+    expect(pace({ path: [] }, 24).at(10)).toBe(0);
   });
 });

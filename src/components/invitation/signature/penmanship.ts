@@ -333,3 +333,79 @@ export function penAt(path: PenPoint[], t: number): PenPoint {
   const k = (t - a.t) / Math.max(1e-6, b.t - a.t);
   return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, t, down: b.down };
 }
+
+/** From rest to rest, as an arm moves from one place to another. */
+export const glide = (x: number) => {
+  const t = Math.min(1, Math.max(0, x));
+  return t * t * t * (10 - 15 * t + 6 * t * t);
+};
+
+export interface Pace {
+  /** Time the line takes at an easy pace, in ms. */
+  total: number;
+  /** Where on the path the pen is after `ms`. */
+  at: (ms: number) => number;
+  /** Height of the pen over the paper at a place of the path, in px of the path. */
+  up: (t: number) => number;
+}
+
+/**
+ * The rhythm of a hand along a path: quick on the long strokes, slower the tighter the turn (the speed goes with the
+ * cube root of the radius, as in real handwriting), soft where a stroke begins and ends, a short hop to the next one.
+ * `size` is the size of the letters in px of the path.
+ */
+export function pace({ path }: Pick<Written, "path">, size: number): Pace {
+  const n = path.length;
+  if (n < 2) return { total: n * 60, at: () => path[0]?.t ?? 0, up: () => 0 };
+  const speed = size * 0.0042;
+  const ms = new Float32Array(n);
+  const hops: { from: number; to: number; rise: number }[] = [];
+  // the strokes: from one hop to the next
+  let from = 0;
+  for (let i = 1; i <= n; i++) {
+    if (i < n && path[i].down) continue;
+    const reach = size * 0.05;
+    let [a, b] = [from, from];
+    for (let j = from + 1; j < i; j++) {
+      while (a < j && path[j].t - path[a + 1].t > reach) a++;
+      while (b < i - 1 && path[b].t - path[j].t < reach) b++;
+      // the turn between the way in and the way out gives the radius
+      const [p, o, q] = [path[a], path[j], path[b]];
+      const [ux, uy, vx, vy] = [o.x - p.x, o.y - p.y, q.x - o.x, q.y - o.y];
+      const turn = Math.abs(Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy));
+      const radius = (Math.hypot(ux, uy) + Math.hypot(vx, vy)) / 2 / Math.max(0.02, turn);
+      const bend = Math.min(1.35, Math.max(0.3, Math.cbrt(radius / (size * 0.3))));
+      const edge = Math.min(o.t - path[from].t, path[i - 1].t - o.t) / (size * 0.12);
+      ms[j] = (o.t - path[j - 1].t) / (speed * bend * (0.4 + 0.6 * glide(edge)));
+    }
+    if (i < n) {
+      const d = Math.hypot(path[i].x - path[i - 1].x, path[i].y - path[i - 1].y);
+      ms[i] = 50 + 130 * Math.sqrt(d / size);
+      // back over the letter itself the pen hardly leaves the paper
+      hops.push({ from: path[i - 1].t, to: path[i].t, rise: Math.min(size * 0.1, d * 0.16) });
+    }
+    from = i;
+  }
+  const clock = new Float32Array(n);
+  for (let i = 1; i < n; i++) clock[i] = clock[i - 1] + ms[i];
+  const total = clock[n - 1];
+  return {
+    total,
+    at: (now) => {
+      let lo = 0;
+      let hi = n - 1;
+      if (now >= total) return path[hi].t;
+      while (hi - lo > 1) {
+        const mid = (lo + hi) >> 1;
+        if (clock[mid] <= now) lo = mid;
+        else hi = mid;
+      }
+      const f = Math.min(1, Math.max(0, (now - clock[lo]) / Math.max(1e-6, clock[hi] - clock[lo])));
+      return path[lo].t + (path[hi].t - path[lo].t) * (path[hi].down ? f : glide(f));
+    },
+    up: (t) => {
+      const hop = hops.find((o) => t > o.from && t < o.to);
+      return hop ? hop.rise * Math.sin(((t - hop.from) / (hop.to - hop.from)) * Math.PI) : 0;
+    },
+  };
+}
