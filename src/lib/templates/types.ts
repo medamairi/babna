@@ -172,6 +172,7 @@ export interface SignatureStyle {
     | "brocade"
     | "painted"
     | "sealed"
+    | "stitched"
     | "pen"
     | "none";
   /** Pen gate (À la plume, Dec 25 2026): colour of the ink the invitation is written in. */

@@ -175,6 +175,12 @@
     "palettes": 1
   },
   {
+    "code": "SG43",
+    "slug": "point-de-coeur",
+    "palettes": 1,
+    "openWait": 13000
+  },
+  {
     "code": "SG44",
     "slug": "a-la-plume",
     "palettes": 3,

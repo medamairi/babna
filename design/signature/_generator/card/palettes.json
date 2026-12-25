@@ -822,6 +822,18 @@
    "tone": "dark"
   }
  ],
+ "SG43": [
+  {
+   "paper": "#F6EEDF",
+   "ribbon": "#7B1C32",
+   "gold": [
+    "#8A5F1E",
+    "#B5832F",
+    "#D9B05C"
+    ],
+    "tone": "light"
+   }
+  ],
  "SG44": [
   {
    "paper": "#FFFCF5",

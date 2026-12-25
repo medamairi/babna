@@ -5,6 +5,7 @@ import { DOOR_TEMPLATES } from "./signature-doors";
 import { BROCADE_TEMPLATES } from "./signature-brocade";
 import { PAINTED_TEMPLATES } from "./signature-painted";
 import { SEALED_TEMPLATES } from "./signature-sealed";
+import { STITCHED_TEMPLATES } from "./signature-stitched";
 import { PEN_TEMPLATES } from "./signature-pen";
 
 /** Two flower plates at the bottom corners of the calendar frame, the right one mirrored (as ChungDoi's Qasr). */
@@ -2015,6 +2016,7 @@ export const SIGNATURE_TEMPLATES: TemplateDefinition[] = [
   ...BROCADE_TEMPLATES,
   ...PAINTED_TEMPLATES,
   ...SEALED_TEMPLATES,
+  ...STITCHED_TEMPLATES,
   ...PEN_TEMPLATES,
 ].map(withVariantPalettes);
 

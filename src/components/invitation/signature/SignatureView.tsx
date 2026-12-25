@@ -28,6 +28,7 @@ import { VellumScene } from "./VellumScene";
 import { BrocadeScene } from "./BrocadeGate";
 import { PaintedScene } from "./PaintedGate";
 import { SealedScene } from "./SealedGate";
+import { StitchedScene } from "./StitchedGate";
 import { PenScene } from "./PenGate";
 import { SongPlayer } from "./SongPlayer";
 import s from "./signature.module.css";
@@ -265,6 +266,20 @@ export function SignatureView({
       </p>
     </>
   ) : undefined;
+  // Point de coeur (Dec 24 2026): the embroidered save-the-date; the date is sewn on the phone, stitch by stitch
+  const stitched =
+    sg.gate === "stitched"
+      ? {
+          mono,
+          save: L.stitchSave,
+          nameA,
+          nameB,
+          and: locale === "ar" ? "و" : "&",
+          tagline: L.stitchTagline,
+          date: cardDate && dp?.numeric,
+          dateLabel: cardDate,
+        }
+      : undefined;
   // À la plume (Dec 25 2026): a quill, or a reed pen in Arabic, writes the whole invitation
   const penWords =
     sg.gate === "pen"
@@ -279,13 +294,15 @@ export function SignatureView({
           ink: sg.penInk ?? sg.ink,
         }
       : undefined;
-  const intro = !!obj || !!brocade || !!painted || !!sealed || !!penWords;
+  const intro = !!obj || !!brocade || !!painted || !!sealed || !!stitched || !!penWords;
   const painting = sg.painting;
 
   // The visible tap hint doubles as the accessible name of the tap target: a door or a badge has no seal to touch.
   const gateHint =
-    sg.gate === "pen"
-      ? L.touchPen
+    sg.gate === "stitched"
+      ? L.touchNeedle
+      : sg.gate === "pen"
+        ? L.touchPen
       : sg.gate === "sealed"
         ? L.tapOpen
         : sg.tapHint === "envelope"
@@ -323,6 +340,7 @@ export function SignatureView({
       data-real={real ? (obj ? "photo" : "drawn") : undefined}
       data-painted={painting ? (sg.painted?.split("/").pop() ?? "") : undefined}
       data-sealed={sealed ? "" : undefined}
+      data-stitched={stitched ? "" : undefined}
       data-pen={penWords ? "" : undefined}
       className={s.root}
       style={sealed ? ({ ...style, "--sld-card": `url(${sealed}/card.webp)` } as CSSProperties) : style}
@@ -382,6 +400,7 @@ export function SignatureView({
         painted={painted}
         paintedInside={sg.paintedInside}
         sealed={sealed}
+        stitched={stitched}
         pen={penWords}
         sealSrc={`/signature/seal-${sg.seal}.webp`}
         sealLabel={gateHint}
@@ -463,7 +482,23 @@ export function SignatureView({
               )}
             </header>
           )}
-          {/* 0e. À la plume: the sheet the pen has just written */}
+          {/* 0e. Point de coeur: the embroidered card the camera stepped back from */}
+          {stitched && (
+            <header className={s.stcHero}>
+              <StitchedScene words={stitched} />
+              <span className={s.brcCue} aria-hidden />
+              {other && !preview && (
+                <a
+                  href={`?lang=${other}`}
+                  hrefLang={other}
+                  className={`${s.btn} ${s.langSwitch} absolute end-4 top-4 z-10 !px-3 !py-1.5 !text-xs`}
+                >
+                  {other === "ar" ? "العربية" : "Français"}
+                </a>
+              )}
+            </header>
+          )}
+          {/* 0f. À la plume: the sheet the pen has just written */}
           {penWords && (
             <header className={s.penHero}>
               <PenScene words={penWords} />

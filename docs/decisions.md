@@ -181,6 +181,16 @@ Mohamed asked for "very HQ" images and 3D, then approved the cinematic entrance 
 - Paid options: the editor's Options tab lists them with their price. What the host ticks stays on the device (`babna:options`, `src/lib/payments/wanted.ts`), never in the invitation's content, and checkout opens with it ticked. Only the order charges it.
 - The option is called "Nom de lien personnalisé" (Mohamed, was "Lien choisi"). The key stays `custom_link`.
 
+## Point de cœur, the date sewn on the phone (2026-12-24)
+
+- SG43 `point-de-coeur` follows the save-the-date video Mohamed made in another chat. The brief also came with another designer's video as inspiration: none of its names, monogram or skyline is used.
+- The date is the host's own, so it cannot be a film: `stitch.ts` turns the figures 0-9 into satin stitches and draws them one by one on a canvas; `StitchedGate.tsx` moves the needle, the thread and the camera. The page prints the same stitches (`SewnDate`), so the opening ends exactly on the first screen. No library, no 3D.
+- The fixed ornaments (wreath, corners, Sidi Bou Saïd, star, panel seam) are sewn by the same code offline (`design/signature/_generator/stitch/render.mjs`); linen, needle and silk are computed by `cloth.py`. No photo and no licence to keep.
+- Names and initials are ordinary text filled with a silk texture (`background-clip: text`), so any name works in both scripts. Up to 18 letters in all they share a line, otherwise each takes its own.
+- The opening lasts 10.3 s and its clock starts when the pictures are ready. The card in HTML stays hidden until the camera steps back, so that Safari does not keep it enlarged in memory.
+- With the date under a foil to scratch, the needle sews a large heart instead and the card shows no date.
+- Weddings and engagements only. The MP4 of the opening is the existing paid option, nothing specific to this template.
+
 ## À la plume, the invitation written by a pen (2026-12-25)
 
 - SG44 `a-la-plume`: Mohamed asked for "another template but with a traditional pen writing the invitation". A goose quill writes in French, a reed pen (qalam) in Arabic: each script with its own traditional pen.

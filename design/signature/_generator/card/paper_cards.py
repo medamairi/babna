@@ -525,6 +525,29 @@ def gala(p, i):
     return card
 
 
+def embroidered(p, i):
+    """Point de coeur: pale linen, the thin burgundy border, gold sprays in the corners, Sidi Bou Said at the foot."""
+    cloth = mirror_tile(load("stitch/linen", "RGB").resize((840, 840), Image.LANCZOS), W, H)
+    # paler than on the screen, so that small words read once printed
+    card = Image.blend(cloth, Image.new("RGB", (W, H), (255, 250, 240)), 0.42)
+    a, cut = 100, 330
+    for more, w, tone in ((0, 6, "#7B1C32"), (24, 3, "#B5832F")):
+        d, k = ImageDraw.Draw(card), a + more
+        for box in ((cut, k, W - cut, k + w), (cut, H - k - w, W - cut, H - k), (k, cut, k + w, H - cut), (W - k - w, cut, W - k, H - cut)):
+            d.rectangle(box, fill=rgb(tone))
+    sew = lambda name: Image.open(f"design/signature/stitch/{name}.webp").convert("RGBA")
+    spray = sew("corner").resize((300, 300), Image.LANCZOS)
+    for right in (0, 1):
+        for low in (0, 1):
+            art = spray.transpose(Image.FLIP_LEFT_RIGHT) if right else spray
+            art = art.transpose(Image.FLIP_TOP_BOTTOM) if low else art
+            card.paste(art, (W - 60 - 300 if right else 60, H - 60 - 300 if low else 60), art)
+    town = sew("village")
+    town = town.resize((1400, round(town.height * 1400 / town.width)), Image.LANCZOS)
+    card.paste(town, ((W - 1400) // 2, H - 175 - town.height), town)
+    return card
+
+
 def penned(p, i):
     """A la plume: the writing table of the opening, quill laid down by its inkwell, jasmine across from it."""
     card = paper((250, 243, 229))
@@ -586,6 +609,7 @@ CARDS = {
     "SG40": rivage("soleil"),
     "SG41": rivage("nuit", 760, 60),
     "SG42": night_frame,
+    "SG43": embroidered,
     "SG44": penned,
 }
 
