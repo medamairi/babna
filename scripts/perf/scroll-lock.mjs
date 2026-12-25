@@ -13,7 +13,7 @@ const CODES = process.argv.length > 2 ? process.argv.slice(2) : ["SG1", "SG13", 
 const PORT = 4690;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const PREVIEW = `document.querySelector("button.fixed.bottom-4").click()`;
+const PREVIEW = `document.querySelector("div.fixed.bottom-4 > .btn-primary").click()`;
 const control = (i) => `document.querySelectorAll("[role=dialog] button.size-11")[${i}].click()`;
 const CLOSE = control(0);
 const REPLAY = control(1);

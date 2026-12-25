@@ -53,6 +53,8 @@ for (const t of TEMPLATES.filter((x) => !ONLY.length || ONLY.includes(x.code))) 
       await page.mouse.click(VW / 2, VH / 2);
       await page.waitForTimeout(t.openWait ?? 10000);
       const y = await page.evaluate(() => {
+        // À la plume writes its words on a canvas: its first screen is the picture
+        if (document.querySelector("[class*='penHero']")) return 0;
         let best = null;
         let size = 0;
         for (const el of document.querySelectorAll("h1,h2,h3,p,span,div")) {
