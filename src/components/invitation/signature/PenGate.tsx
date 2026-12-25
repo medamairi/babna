@@ -329,8 +329,10 @@ function reveal(it: Inked, t: number) {
 /* ---------- the scene ---------- */
 
 /** Milliseconds: the pen leaves its place, dips, starts to write, has written, the camera is back, the end. */
-const T = { lift: 750, dip: 1500, write: 2350, written: 11150, back: 12500, end: 12900 };
-const PAUSE = 190;
+const T = { lift: 750, dip: 1500, write: 2350, written: 12200, back: 13600, end: 13900 };
+const PAUSE = 430;
+/** The movement of the hand is worked out every STEP ms. */
+const STEP = 10;
 
 interface Scene {
   draw: (t: number) => void;
@@ -416,7 +418,7 @@ async function makeScene(
   if (live) {
     const cost = inked.map((it) => {
       const len = it.written!.total / it.written!.q;
-      return Math.max(1, len ** 0.82) * (it.line.size > 40 * k ? 1.35 : 1);
+      return Math.max(1, len ** 0.82) * (it.line.size > 40 * k ? 1.8 : 1);
     });
     const sum = cost.reduce((a, b) => a + b, 0);
     const time = T.written - T.write - PAUSE * (inked.length - 1);
@@ -434,15 +436,54 @@ async function makeScene(
     const e = p < soft ? (p * p) / (2 * soft) : p > 1 - soft ? 1 - soft - (1 - p) ** 2 / (2 * soft) : p - soft / 2;
     return (e / (1 - soft)) * inked[i].written!.total;
   };
-  const nibOn = (i: number, t: number): { p: Pt; up: number } => {
-    const it = inked[i];
-    const { path, q, total } = it.written!;
-    if (!path.length) return { p: [it.line.x, it.line.base], up: 0 };
-    const m = inLine(i, t);
-    const a = penAt(path, m);
-    let lifted = 0;
-    for (const o of [-14, -7, 0, 7, 14]) if (!penAt(path, clamp(m + o, 0, total)).down) lifted += 0.2;
-    return { p: [it.left + a.x / q, it.top + a.y / q], up: lifted * 5 };
+  /**
+   * The hand while it writes. The way through the letters turns up to forty times a second, and a pen that follows it
+   * to the letter shakes (Mohamed, Dec 25). So the nib glides along the line, close to the ink in the big names and
+   * looser in the small lines, and the top of the pen follows the arm, which only goes forward.
+   */
+  const track = (() => {
+    const n = Math.ceil((T.written - T.write) / STEP) + 1;
+    const [nx, ny, up, loose, look] = Array.from({ length: 5 }, () => new Float32Array(n));
+    if (!live) return null;
+    const at = (i: number, t: number) => {
+      const it = inked[i];
+      const { path, q } = it.written!;
+      if (!path.length) return { p: [it.line.x, it.line.base] as Pt, down: false };
+      const a = penAt(path, inLine(i, t));
+      return { p: [it.left + a.x / q, it.top + a.y / q] as Pt, down: a.down };
+    };
+    const slack = (i: number) => (inked[i].line.size > 40 * k ? 95 : 190);
+    const middle = (i: number) => inked[i].line.base - inked[i].line.size * 0.2;
+    let i = 0;
+    for (let j = 0; j < n; j++) {
+      const t = Math.min(T.write + j * STEP, T.written);
+      while (i < spans.length - 1 && t >= spans[i + 1].from) i++;
+      if (t <= spans[i].to || i === spans.length - 1) {
+        const { p, down } = at(i, t);
+        [nx[j], ny[j], up[j], loose[j], look[j]] = [p[0], p[1], down ? 0 : 1, slack(i), middle(i)];
+      } else {
+        // over to the next line
+        const e = ease((t - spans[i].to) / PAUSE);
+        const p = mixPt(at(i, spans[i].to).p, at(i + 1, spans[i + 1].from).p, e);
+        [nx[j], ny[j], up[j]] = [p[0], p[1], 1 + 3 * Math.sin(e * Math.PI)];
+        [loose[j], look[j]] = [mix(slack(i), slack(i + 1), e), mix(middle(i), middle(i + 1), e)];
+      }
+    }
+    const arm = 380;
+    const near = (j: number) => loose[j];
+    return {
+      x: smooth(nx, near),
+      y: smooth(ny, near),
+      up: smooth(up, () => 130),
+      armX: smooth(nx, () => arm),
+      armY: smooth(ny, () => arm),
+      look: smooth(look, () => 520),
+    };
+  })();
+  const read = (a: Float32Array, t: number) => {
+    const j = clamp((t - T.write) / STEP, 0, a.length - 1);
+    const lo = Math.min(Math.floor(j), a.length - 2);
+    return mix(a[lo], a[lo + 1], j - lo);
   };
 
   interface Hand {
@@ -469,31 +510,25 @@ async function makeScene(
     const over: Hand = { tip: [inkAt[0] + 3 * k, inkAt[1] + 2 * k], angle: hold - 0.12, up: 12, under: 0 };
     if (t < T.lift) return blend(laid, over, t / T.lift, 34 * k);
     if (t < T.dip) {
-      // down into the ink, a short wait, and out with a little shake
+      // down into the ink, a short wait, and out
       const p = (t - T.lift) / (T.dip - T.lift);
       const deep = ease(p / 0.35) * (1 - ease((p - 0.6) / 0.4));
       return {
         ...over,
         up: 12 * (1 - deep),
         under: 26 * k * deep,
-        angle: over.angle + 0.03 * Math.sin(p * 16) * (1 - deep),
       };
     }
-    const wrote = (i: number, tt: number): Hand => {
-      const { p, up } = nibOn(i, tt);
-      // the fingers bend a little with the letters
-      const sway =
-        0.05 * Math.sin((p[1] - inked[i].line.base) / (inked[i].line.size * 0.35 + 1)) + 0.02 * Math.sin(tt / 330);
-      return { tip: p, angle: hold + sway + ((p[0] - w / 2) / w) * 0.16, up, under: 0 };
+    const wrote = (tt: number): Hand => {
+      const tip: Pt = [read(track!.x, tt), read(track!.y, tt)];
+      const arm: Pt = [read(track!.armX, tt), read(track!.armY, tt)];
+      const held = hold + ((arm[0] - w / 2) / w) * 0.16;
+      const top: Pt = [arm[0] + Math.cos(held) * size, arm[1] + Math.sin(held) * size];
+      return { tip, angle: Math.atan2(top[1] - tip[1], top[0] - tip[0]), up: read(track!.up, tt) * 5, under: 0 };
     };
-    if (t < T.write) return blend(over, wrote(0, T.write), (t - T.dip) / (T.write - T.dip), 30 * k);
-    for (let i = 0; i < spans.length; i++) {
-      if (t <= spans[i].to) return wrote(i, t);
-      const next = spans[i + 1];
-      if (next && t < next.from)
-        return blend(wrote(i, spans[i].to), wrote(i + 1, next.from), (t - spans[i].to) / (next.from - spans[i].to), 4);
-    }
-    return blend(wrote(spans.length - 1, T.written), laid, (t - T.written) / (T.back - T.written), 20 * k);
+    if (t < T.write) return blend(over, wrote(T.write), (t - T.dip) / (T.write - T.dip), 30 * k);
+    if (t <= T.written) return wrote(t);
+    return blend(wrote(T.written), laid, (t - T.written) / (T.back - T.written), 20 * k);
   };
 
   const drawPen = (g: Hand, shadow: boolean) => {
@@ -556,25 +591,16 @@ async function makeScene(
   const camera = (t: number): { c: Pt; z: number } => {
     const whole = { c: [w / 2, vh / 2] as Pt, z: 1 };
     if (!live || t >= T.back) return whole;
+    const near = clamp((Math.min(vw, w) - 26) / Math.max(...lines.map((l) => l.width)), 1, 1.4);
     const start = { c: [w * 0.47, h - 176 * k] as Pt, z: 1.1 };
     if (t <= 0) return start;
     // on the ink while the pen dips
-    const dip = { c: [mix(inkAt[0], w / 2, 0.45), inkAt[1] - 46 * k] as Pt, z: 1.72 };
+    const dip = { c: [mix(inkAt[0], w / 2, 0.45), inkAt[1] - 46 * k] as Pt, z: near * 1.12 };
     const a = ease(t / (T.lift + 250));
     let c = mixPt(start.c, dip.c, a);
     let z = mix(start.z, dip.z, a);
-    // then with the hand, smoothly
-    let [px, py] = [0, 0];
-    const looks = [-520, -390, -260, -130, 0, 130, 260, 390, 520];
-    for (const o of looks) {
-      const p = hand(clamp(t + o, T.write, T.written)).tip;
-      px += p[0] / looks.length;
-      py += p[1] / looks.length;
-    }
-    const near = 1.62;
-    const half = vw / 2 / near;
-    // the paper goes on at the sides, but the words stay in the picture
-    const follow: Pt = [clamp(px, Math.min(half - 14, w / 2), Math.max(w - half + 14, w / 2)), py - 6 * k];
+    // then down the card with the lines: the widest one fits, so the picture never goes sideways
+    const follow: Pt = [w / 2, read(track!.look, t)];
     const b = ease((t - T.dip + 120) / (T.write - T.dip + 250));
     c = mixPt(c, follow, b);
     z = mix(z, near, b);
@@ -668,6 +694,27 @@ function light(x: CanvasRenderingContext2D, w: number, h: number, dpr: number) {
   glow.addColorStop(0.7, "rgb(255 252 240 / 0)");
   x.fillStyle = glow;
   x.fillRect(-1, -1, 2, 3);
+}
+
+/** Rounds off a movement: each moment becomes the mean of those around it, `wide(j)` ms on each side, twice. */
+function smooth(a: Float32Array, wide: (j: number) => number): Float32Array {
+  let from = a;
+  for (let pass = 0; pass < 2; pass++) {
+    const sum = new Float64Array(from.length + 1);
+    from.forEach((v, j) => (sum[j + 1] = sum[j] + v));
+    // the first and the last moment go on, so that the hand sets off and stops where the ink does
+    const upTo = (j: number) =>
+      j < 0 ? j * from[0] : j > from.length ? sum[from.length] + (j - from.length) * from[from.length - 1] : sum[j];
+    const area = (j: number) => {
+      const lo = Math.floor(j);
+      return mix(upTo(lo), upTo(lo + 1), j - lo);
+    };
+    from = from.map((_, j) => {
+      const r = wide(j) / STEP + 0.5;
+      return (area(j + 0.5 + r) - area(j + 0.5 - r)) / (2 * r);
+    });
+  }
+  return from;
 }
 
 /** Families of the two scripts as the browser names them (next/font renames the faces). */
