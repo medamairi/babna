@@ -179,5 +179,11 @@
     "slug": "point-de-coeur",
     "palettes": 1,
     "openWait": 13000
+  },
+  {
+    "code": "SG44",
+    "slug": "a-la-plume",
+    "palettes": 3,
+    "openWait": 15000
   }
 ]

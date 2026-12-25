@@ -64,6 +64,7 @@ const TEMPLATE_OPENING: Record<string, OpeningKey> = {
   SG41: "seal", // Rivage de nuit: the same painted envelope on a summer night
   SG42: "seal", // Sceau de minuit: ivory envelope, navy wax seal, navy card in a baroque gold frame
   SG43: "seal", // Point de cœur: a gold needle sews the date on linen, then the whole card appears
+  SG44: "seal", // À la plume: a quill (or a reed pen in Arabic) dips into the ink and writes the invitation
   W1: "envelope", // Champagne: gold wax seal
   W2: "door", // Arche ivoire: the Babna arch
   W3: "veil", // Lune dorée

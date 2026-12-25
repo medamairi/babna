@@ -39,6 +39,7 @@ const ARABIC_NAMES: Record<string, string> = {
   SG41: "شاطئ الليل",
   SG42: "ختم منتصف الليل",
   SG43: "غرزة القلب",
+  SG44: "بخطّ القلم",
 };
 
 /** Name of a template in the visitor's language. */

@@ -548,6 +548,31 @@ def embroidered(p, i):
     return card
 
 
+def penned(p, i):
+    """A la plume: the writing table of the opening, quill laid down by its inkwell, jasmine across from it."""
+    card = paper((250, 243, 229))
+    frame(card, foil_of(p), lines=((0, 1.0), (22, 0.45)))
+
+    def lay(art, x, y, off, dark):
+        mask = Image.new("L", (W, H))
+        mask.paste(art.getchannel("A"), (x + off[0], y + off[1]))
+        soft = blur(mask, 16).point(lambda v: int(v * dark))
+        card.paste(Image.new("RGB", (W, H), (84, 58, 34)), (0, 0), soft)
+        card.paste(art, (x, y), art)
+
+    sprig = load("flora/ph-jasmine")
+    sprig = sprig.resize((560, round(sprig.height * 560 / sprig.width)), Image.LANCZOS)
+    top = sprig.rotate(143, expand=True, resample=Image.BICUBIC)
+    lay(top, W - round(top.width * 0.64), -round(top.height * 0.32), (12, 18), 0.34)
+    low = sprig.transpose(Image.FLIP_LEFT_RIGHT).rotate(-29, expand=True, resample=Image.BICUBIC)
+    lay(low, -round(low.width * 0.44), H - round(low.height * 0.72), (12, 18), 0.34)
+    well = load("plume/inkwell")
+    card.paste(well, (70, H - 850), well)
+    quill = load("plume/quill").rotate(23, expand=True, resample=Image.BICUBIC)
+    lay(quill, 640, H - 215 - quill.height, (14, 22), 0.4)
+    return card
+
+
 CARDS = {
     "SG1": floral(["ph-rose-white", "ph-rose-blush"], ("tl", "br"), 560),
     "SG2": floral(["ph-magnolia", "ph-lily"], ("bl", "br"), 560, 40),
@@ -585,6 +610,7 @@ CARDS = {
     "SG41": rivage("nuit", 760, 60),
     "SG42": night_frame,
     "SG43": embroidered,
+    "SG44": penned,
 }
 
 

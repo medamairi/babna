@@ -14,6 +14,7 @@ import { Brocade } from "./BrocadeGate";
 import { Painted } from "./PaintedGate";
 import { Sealed } from "./SealedGate";
 import { Stitched, type StitchedWords } from "./StitchedGate";
+import { Pen, type PenWords } from "./PenGate";
 import { Ambient } from "./Ambient";
 import s from "./signature.module.css";
 
@@ -64,6 +65,8 @@ interface Props {
   sealed?: string;
   /** Stitched gate (Point de coeur): the words of the embroidered card. */
   stitched?: StitchedWords;
+  /** Pen gate (À la plume): the words the pen writes. */
+  pen?: PenWords;
   sealSrc: string;
   sealLabel: string;
   hint: string;
@@ -117,6 +120,7 @@ export function SignatureGate({
   paintedInside,
   sealed,
   stitched,
+  pen,
   sealSrc,
   sealLabel,
   hint,
@@ -148,7 +152,8 @@ export function SignatureGate({
     kind === "brocade" ||
     kind === "painted" ||
     kind === "sealed" ||
-    kind === "stitched";
+    kind === "stitched" ||
+    kind === "pen";
   const audio = useRef<HTMLAudioElement>(null);
   const [fading, setFading] = useState(false);
   // The photo openings (velvet, frame, vellum) end on the page's first screen: nothing left to fade, open at once.
@@ -162,7 +167,8 @@ export function SignatureGate({
       kind === "brocade" ||
       kind === "painted" ||
       kind === "sealed" ||
-      kind === "stitched"
+      kind === "stitched" ||
+      kind === "pen"
     ) {
       setState("open");
       return;
@@ -234,7 +240,7 @@ export function SignatureGate({
         data-asleep={
           (state === "closed" ||
             (state === "opening" &&
-              (kind === "brocade" || kind === "painted" || kind === "sealed" || kind === "stitched"))) &&
+              (kind === "brocade" || kind === "painted" || kind === "sealed" || kind === "stitched" || kind === "pen"))) &&
           !contained &&
           !bypass
             ? ""
@@ -324,6 +330,8 @@ export function SignatureGate({
               <Sealed folder={sealed} playing={state === "opening"} onEnd={finish} card={brocadeCard} />
             ) : kind === "stitched" && stitched ? (
               <Stitched words={stitched} playing={state === "opening"} onEnd={finish} />
+            ) : kind === "pen" && pen ? (
+              <Pen words={pen} playing={state === "opening"} onEnd={finish} />
             ) : kind === "candles" && portal ? (
               <Candles folder={portal} flames={flames ?? []} playing={state === "opening"} onEnd={finish} />
             ) : kind === "bottle" && portal ? (
@@ -476,7 +484,8 @@ export function SignatureGate({
               kind === "brocade" ||
               kind === "painted" ||
               kind === "sealed" ||
-              kind === "stitched" ? (
+              kind === "stitched" ||
+              kind === "pen" ? (
               <div className={`${s.gateTop} ${s.portalTop}`}>{top}</div>
             ) : (
               <div className={s.gateTop}>{top}</div>
@@ -500,6 +509,7 @@ export function SignatureGate({
                 kind === "painted" ||
                 kind === "sealed" ||
                 kind === "stitched" ||
+                kind === "pen" ||
                 ((film || kind === "door") && bare) ? null : kind === "door" || film ? (
                   <Bow />
                 ) : (

@@ -830,6 +830,38 @@
     "#8A5F1E",
     "#B5832F",
     "#D9B05C"
+    ],
+    "tone": "light"
+   }
+  ],
+ "SG44": [
+  {
+   "paper": "#FFFCF5",
+   "ribbon": "#EADCC2",
+   "gold": [
+    "#7E5A24",
+    "#A97F3C",
+    "#D6B26E"
+   ],
+   "tone": "light"
+  },
+  {
+   "paper": "#FFFCF5",
+   "ribbon": "#EED9D3",
+   "gold": [
+    "#7E5A24",
+    "#A97F3C",
+    "#D6B26E"
+   ],
+   "tone": "light"
+  },
+  {
+   "paper": "#FFFCF5",
+   "ribbon": "#DCE2EA",
+   "gold": [
+    "#7E5A24",
+    "#A97F3C",
+    "#D6B26E"
    ],
    "tone": "light"
   }

@@ -47,6 +47,8 @@ export interface SignatureVariant {
   ribbonEdge: string;
   seal: SignatureStyle["seal"];
   sealInk: string;
+  /** Colour of the ink the pen writes in (À la plume). */
+  penInk?: string;
   heart?: string;
   petals?: string[];
   /** Dec 16 2026 (Mohamed: event clients choose dark or light): a light palette on a dark template, or the reverse. */
@@ -171,7 +173,10 @@ export interface SignatureStyle {
     | "painted"
     | "sealed"
     | "stitched"
+    | "pen"
     | "none";
+  /** Pen gate (À la plume, Dec 25 2026): colour of the ink the invitation is written in. */
+  penInk?: string;
   /** Rendered entrance (public/signature/<folder>/hall, door-l, door-r, frame .webp) for the palace gate. */
   palace?: string;
   /**

@@ -7,7 +7,7 @@ const COVER_CENTRE: Record<string, number> = {};
 /** Templates whose cover needs longer to settle (films, text fading in). */
 const COVER_WAIT: Record<string, number> = {};
 /** Templates whose opening lasts longer than the ten seconds gallery.mjs waits for. */
-const OPEN_WAIT: Record<string, number> = { SG43: 13000 };
+const OPEN_WAIT: Record<string, number> = { SG43: 13000, SG44: 15000 };
 
 const list = TEMPLATES.filter((t) => t.code.startsWith("SG")).map((t) => ({
   code: t.code,

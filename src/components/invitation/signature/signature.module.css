@@ -153,7 +153,8 @@
     [data-kind="brocade"],
     [data-kind="painted"],
     [data-kind="sealed"],
-    [data-kind="stitched"]
+    [data-kind="stitched"],
+    [data-kind="pen"]
   )
   .gateInner {
   /* no delay and a curve that already moves on the first frame: the step forward starts with the opening */
@@ -5755,4 +5756,117 @@
   .stcStage[data-playing] .stcCard > * {
     animation: none !important;
   }
+}
+
+/* ---------- À la plume (SG44, Dec 25 2026, Mohamed: "a traditional pen writing the invitation"): a quill, or a reed pen
+   in Arabic, writes the invitation on cotton paper (PenGate.tsx, penmanship.ts). The opening and the first screen of the
+   page are the same drawing on a canvas; the rest of the page is sheets of the same paper. ---------- */
+.gate[data-kind="pen"][data-state="opening"] {
+  animation: none;
+}
+.gate[data-kind="pen"] .gateInner {
+  max-width: none;
+}
+.gate[data-kind="pen"] .seal {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  z-index: 4;
+  border-radius: 0;
+}
+.gate[data-kind="pen"] .seal::after {
+  display: none;
+}
+.gate[data-kind="pen"] .gateHint {
+  top: 27%;
+  bottom: auto;
+  z-index: 5;
+  width: fit-content;
+  margin-inline: auto;
+  padding: 0;
+  background: none;
+  color: var(--sg-ink);
+  font-family: var(--sg-fr-text);
+  font-size: calc(19px * var(--sg-text, 1));
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-shadow: none;
+  pointer-events: none;
+}
+.root[data-lang="ar"] .gate[data-kind="pen"] .gateHint {
+  letter-spacing: 0;
+  font-family: var(--sg-ar-text);
+  font-style: normal;
+}
+.gate[data-kind="pen"][data-state="opening"] .gateHint {
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.gate[data-kind="pen"] .portalTop {
+  display: none;
+}
+.gate[data-kind="pen"] :is(.langs, .skip) {
+  z-index: 6;
+}
+.gate[data-kind="pen"] .skip {
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgb(253 249 240 / 0.88);
+  color: var(--sg-ink);
+  text-decoration: none;
+  box-shadow: 0 2px 10px rgb(80 50 20 / 0.2);
+}
+/* gone before the camera is back: it would cover the inkwell */
+.gate[data-kind="pen"][data-state="opening"] .skip {
+  animation: penHide 0.5s linear var(--pen-away, 11.6s) both;
+}
+@keyframes penHide {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+.penStage,
+.penHero,
+.root[data-pen] {
+  background: #f9efdd url(/signature/plume/paper.webp) 0 0 / 300px;
+}
+.root[data-pen] {
+  background-blend-mode: normal;
+}
+.penStage,
+.penScene,
+.penCanvas,
+.penLight {
+  position: absolute;
+  inset: 0;
+}
+.penStage {
+  overflow: hidden;
+}
+.penCanvas {
+  width: 100%;
+  height: 100%;
+}
+/* the window is at the upper left, as on the crystal and the pens */
+.penLight {
+  pointer-events: none;
+  background:
+    radial-gradient(90% 55% at 18% 6%, rgb(255 252 240 / 0.1), transparent 70%),
+    linear-gradient(155deg, transparent 52%, rgb(112 74 30 / 0.15));
+}
+.penHero {
+  position: relative;
+  height: 100svh;
+  min-height: 620px;
+}
+/* the jasmine has the other corner */
+.penHero .langSwitch.langSwitch {
+  inset: 16px auto auto 16px;
+}
+/* under the sheets, a desk covered with the same paper, in the shade */
+.root[data-pen] .realBg {
+  background-image: linear-gradient(165deg, #efe2ca, #d9c6a5);
 }
