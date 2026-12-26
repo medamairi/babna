@@ -88,8 +88,8 @@
         "text": "Dès que nous confirmons le virement, votre lien est en ligne. Envoyez-le sur WhatsApp : vos invités touchent, l'invitation s'ouvre."
       },
       {
-        "title": "Suivez les réponses",
-        "text": "Chaque réponse arrive dans votre espace, avec le total des personnes attendues. Un changement ? Modifiez, le lien reste le même."
+        "title": "Recevez les Mabrouk",
+        "text": "Vos invités écrivent leurs vœux dans l'invitation et vous les envoient sur WhatsApp. Un changement ? Modifiez, le lien reste le même."
       }
     ],
     "featuresStart": "Tout ce qu'une invitation ",
@@ -101,7 +101,7 @@
     "bandText": "Vous ne payez que pour publier le lien. {price}, quel que soit le modèle.",
     "bandCta": "Commencer maintenant",
     "stepsHint": "Faites glisser pour voir les étapes",
-    "stepsIncluded": "Réponses des invités : incluses",
+    "stepsIncluded": "Messages Mabrouk : inclus",
     "stepsOption": "{name} : +{price}, en option",
     "stepDemo": {
       "couple": "Amira & Youssef",
@@ -109,22 +109,19 @@
       "groom": "Youssef",
       "guest": "Tata Salma",
       "guestInitial": "S",
-      "reply": "Mabrouk ! On sera là 🎉",
-      "replies": [
+      "reply": "Trop belle, votre invitation ! 😍",
+      "wishes": [
         {
           "name": "Salma",
-          "text": "2 personnes",
-          "yes": true
+          "text": "Mabrouk les amoureux ! ❤️"
         },
         {
           "name": "Karim",
-          "text": "4 personnes",
-          "yes": true
+          "text": "Mille mabrouk à vous deux 🎉"
         },
         {
           "name": "Inès",
-          "text": "ne vient pas",
-          "yes": false
+          "text": "Beaucoup de bonheur ! 🌸"
         }
       ]
     },

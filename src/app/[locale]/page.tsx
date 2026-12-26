@@ -107,7 +107,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
       proof: t.orders.chat.proof,
       confirmed: t.orders.chat.events.paid,
     },
-    replies: { people: t.rsvps.people },
+    mabroukBox: t.invitation.mabroukEyebrow,
   };
   const stepVars = {
     n: formatNumber(TEMPLATES.filter(isAvailable).length, locale),
