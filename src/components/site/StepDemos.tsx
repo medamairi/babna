@@ -2,7 +2,7 @@ import type { Dictionary } from "@/lib/i18n/dictionaries";
 import s from "./step-demos.module.css";
 
 /**
- * Texts of the demos. Labels and buttons are the site's own strings (editor, orders, replies), so the scenes always say
+ * Texts of the demos. Labels and buttons are the site's own strings (editor, orders, invitation), so the scenes always say
  * what the customer will really see; only the sample names and messages belong to the home page.
  */
 export interface StepDemoTexts {
@@ -15,16 +15,16 @@ export interface StepDemoTexts {
   save: string;
   price: string;
   order: { transfer: string; toPay: string; paid: string; proof: string; confirmed: string };
-  replies: { people: string };
+  mabroukBox: string;
 }
 
 /**
  * The small moving scenes of the five steps to a Babna link (home page), one per real step: choose, fill in, order and
- * pay, share, follow the replies. HTML and CSS only, no video and no script. Without motion (reduced motion, off screen,
+ * pay, share, receive the Mabrouk messages. HTML and CSS only, no video and no script. Without motion (reduced motion, off screen,
  * no JavaScript) each one shows its last picture. Decorative: the text beside it says the same.
  */
 export function StepDemo({ step, t }: { step: number; t: StepDemoTexts }) {
-  const Scene = [Choose, Fill, Order, Message, Replies][step];
+  const Scene = [Choose, Fill, Order, Message, Wishes][step];
   return (
     <div aria-hidden className={s.stage}>
       <Scene t={t} />
@@ -137,25 +137,14 @@ function Message({ t: { sample: t } }: { t: StepDemoTexts }) {
   );
 }
 
-function Replies({ t }: { t: StepDemoTexts }) {
+function Wishes({ t }: { t: StepDemoTexts }) {
   return (
-    <div className={s.replies}>
-      <span className={s.counts}>
-        <span>
-          {t.replies.people}
-          <b className={s.count}>
-            {/* the number climbs as the answers arrive */}
-            <i>0</i>
-            <i>2</i>
-            <i>6</i>
-          </b>
-        </span>
-      </span>
-      {t.sample.replies.map((r) => (
-        <span key={r.name} className={s.answer} data-no={r.yes ? undefined : ""}>
-          <i />
-          {r.name}
-          <em>{r.text}</em>
+    <div className={s.wishes}>
+      <span className={s.box}>{t.mabroukBox}</span>
+      {t.sample.wishes.map((w) => (
+        <span key={w.name} className={s.wish}>
+          <b>{w.name}</b>
+          {w.text}
         </span>
       ))}
     </div>
