@@ -109,8 +109,11 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
     },
     mabroukBox: t.invitation.mabroukEyebrow,
   };
+  const offered = TEMPLATES.filter(isAvailable).length;
+  /** "+35 modèles": the count rounded down to 5, so it stays true as templates are added. */
+  const more = formatNumber(Math.floor(offered / 5) * 5, locale);
   const stepVars = {
-    n: formatNumber(TEMPLATES.filter(isAvailable).length, locale),
+    n: formatNumber(offered, locale),
     create: t.catalogue.create,
     getLink: t.editor.publish.getLink,
     price,
@@ -148,13 +151,13 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
                 {h.demo}
               </Link>
             </div>
-            <ul className="mt-9 flex flex-wrap gap-x-6 gap-y-2 text-sm text-nuit/65">
+            <ul className="mt-9 flex flex-wrap gap-x-6 gap-y-2 text-sm text-nuit/65 lg:gap-x-3.5">
               {h.trust.map((item) => (
-                <li key={item} className="flex items-center gap-2">
+                <li key={item} className="flex items-center gap-2 lg:gap-1.5">
                   <span className="text-lagune">
                     <Check />
                   </span>
-                  {item}
+                  {fill(item, { more })}
                 </li>
               ))}
             </ul>
