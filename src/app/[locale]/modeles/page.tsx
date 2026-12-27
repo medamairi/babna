@@ -3,7 +3,8 @@ import { TemplateGallery, type GalleryCard } from "@/components/site/TemplateGal
 import { formatNumber, isLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { isAvailable, TEMPLATES } from "@/lib/templates";
-import { cardPictures, COLLECTIONS, collectionOf, FEATURED_CODES, isNew, occasionOf, openingLabel } from "@/lib/templates/gallery";
+import { cardPictures, COLLECTIONS, collectionOf, FEATURED_CODES, featuredRank, isNew, occasionOf, openingLabel, paperCardUrl } from "@/lib/templates/gallery";
+import { templateName } from "@/lib/templates/names";
 import { listFavourites } from "@/lib/actions/favourites";
 
 export default async function Catalogue({ params }: PageProps<"/[locale]/modeles">) {
@@ -15,7 +16,7 @@ export default async function Catalogue({ params }: PageProps<"/[locale]/modeles
   const cards: GalleryCard[] = TEMPLATES.filter(isAvailable).map((tpl) => ({
     code: tpl.code,
     slug: tpl.slug,
-    name: tpl.name,
+    name: templateName(tpl, locale),
     collection: collectionOf(tpl),
     occasion: occasionOf(tpl),
     isNew: isNew(tpl),
@@ -25,12 +26,13 @@ export default async function Catalogue({ params }: PageProps<"/[locale]/modeles
       light: p.light,
       accent: p.accent,
       ...cardPictures(tpl, i, locale),
+      card: paperCardUrl(tpl.code, i),
     })),
     favourite: favourites.has(tpl.code),
   }));
-  // Collections in page order; inside each, the order of the template registry.
+  // Collections in page order; inside each, the favourites first (newest on top), then the order of the registry.
   const order = COLLECTIONS.map((col) => col.key);
-  cards.sort((a, b) => order.indexOf(a.collection) - order.indexOf(b.collection));
+  cards.sort((a, b) => order.indexOf(a.collection) - order.indexOf(b.collection) || featuredRank(a.code) - featuredRank(b.code));
 
   return (
     <>
@@ -41,7 +43,7 @@ export default async function Catalogue({ params }: PageProps<"/[locale]/modeles
           <i />
         </div>
         <div className="reveal relative mx-auto max-w-6xl px-4 pt-12 pb-8 sm:pt-16">
-          <p className="text-sm font-semibold tracking-wide text-[#0b7d72]">
+          <p className="text-sm font-semibold tracking-wide text-lagune">
             {c.kicker.replace("{n}", formatNumber(cards.length, locale))}
           </p>
           <h1 className="mt-2 font-display text-4xl font-semibold tracking-tight sm:text-6xl">{c.title}</h1>
@@ -71,6 +73,12 @@ export default async function Catalogue({ params }: PageProps<"/[locale]/modeles
           isNew: c.isNew,
           create: c.create,
           try: c.try,
+          card: c.card,
+          cardNote: t.home.carousel.cardNote,
+          cardAlt: t.card.alt,
+          close: t.home.carousel.close,
+          previous: t.home.carousel.previous,
+          next: t.home.carousel.next,
           palettes: c.palettes,
           palette: c.palette,
           favourite: c.favourite,

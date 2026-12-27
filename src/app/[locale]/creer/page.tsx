@@ -23,6 +23,7 @@ export default async function CreatePage({ params, searchParams }: PageProps<"/[
         locale={locale}
         t={t.editor}
         tInvitation={t.invitation}
+        tPricing={t.pricing}
         fallback={newDraft(template, type)}
         fresh={typeof sp.modele === "string"}
         autoImport={sp.import === "1" && Boolean(user)}

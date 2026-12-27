@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { InvitationView } from "@/components/invitation/InvitationView";
 import { invitationTitle } from "@/lib/content/schemas";
 import { isLocale, type Locale } from "@/lib/i18n/config";
@@ -12,9 +12,15 @@ type Props = PageProps<"/i/[slug]">;
 
 async function load({ params, searchParams }: Props) {
   const { slug } = await params;
-  const { lang, opening, to, gate, palette, real } = await searchParams;
+  const query = await searchParams;
+  const { lang, opening, to, gate, palette, real } = query;
   const found = await getPublishedInvitation(slug);
   if (!found) notFound();
+  // A former link (before the host chose babna.tn/<names>): go to the current one, keeping ?to= and ?lang=.
+  if (found.slug !== slug) {
+    const kept = new URLSearchParams(Object.entries(query).flatMap(([k, v]) => (typeof v === "string" ? [[k, v]] : [])));
+    redirect(`/${found.slug}${kept.size ? `?${kept}` : ""}`);
+  }
   // Demo links can show any palette (/demo-magnolia?palette=2) for the catalogue.
   const paletteNo = slug.startsWith("demo-") && typeof palette === "string" ? Number.parseInt(palette, 10) : NaN;
   const invitation = Number.isInteger(paletteNo) && paletteNo >= 1 ? { ...found, paletteIndex: paletteNo - 1 } : found;

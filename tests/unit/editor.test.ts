@@ -24,4 +24,21 @@ describe("editor logic", () => {
     expect(back.partnerA.fr).toBe("Amira");
     expect(back.message).toEqual(wedding.message);
   });
+  it("keeps the families, the verse and the host's own words between a wedding and an engagement", () => {
+    const wedding = {
+      ...getDemoInvitation("demo-roses-blanches")!.content,
+      verse: "naba-8",
+      notice: { fr: "Parking" },
+      dressCode: { fr: "Soirée" },
+      gifts: { fr: "Urne" },
+    } as never;
+    expect(switchEventType(wedding, "engagement")).toMatchObject({
+      familyA: { fr: "Ben Salah" },
+      familyB: { fr: "Trabelsi" },
+      verse: "naba-8",
+      notice: { fr: "Parking" },
+      dressCode: { fr: "Soirée" },
+      gifts: { fr: "Urne" },
+    });
+  });
 });

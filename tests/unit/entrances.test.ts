@@ -20,19 +20,18 @@ describe("cinematic entrances", () => {
     expect(entranceFiles("W1", 3)).toBeUndefined();
   });
 
-  it("plays for its matching opening on every plan, and for Prestige in place of the template's own opening", () => {
+  it("plays for its matching opening and in place of the template's own opening", () => {
     const j1 = getTemplate("J1")!; // envelope entrance, own opening is not the envelope
     const own = defaultOpening(j1);
     expect(ENTRANCE_KIND.J1).toBe("envelope");
     expect(own).not.toBe("envelope");
-    expect(entranceFor(j1, 0, "envelope", "essentiel")?.kind).toBe("envelope");
-    expect(entranceFor(j1, 0, "door", "essentiel")).toBeUndefined();
-    expect(entranceFor(j1, 0, own, "prestige")).toBeDefined();
-    expect(entranceFor(j1, 0, own, "premium")).toBeUndefined();
+    expect(entranceFor(j1, 0, "envelope")?.kind).toBe("envelope");
+    expect(entranceFor(j1, 0, "door")).toBeUndefined();
+    expect(entranceFor(j1, 0, own)).toBeDefined();
     // A host who picked another opening keeps it.
-    expect(entranceFor(j1, 0, "veil", "prestige")).toBeUndefined();
+    expect(entranceFor(j1, 0, "veil")).toBeUndefined();
     // Conference glass doors stand for the door opening.
-    expect(entranceFor(getTemplate("C1")!, 1, "door", "premium")?.kind).toBe("sliding");
+    expect(entranceFor(getTemplate("C1")!, 1, "door")?.kind).toBe("sliding");
   });
 
   it("varies the entrance across the launch templates", () => {

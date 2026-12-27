@@ -3,7 +3,7 @@
 import { ArchOpening2D } from "@/scenes/fallback-2d/ArchOpening2D";
 import type { OpeningSceneProps } from "./shared";
 
-/** "Bab": the Babna arch door (2D). On Prestige the gate swaps in the 3D door after the tap. */
+/** "Bab": the Babna arch door (2D). On capable devices the gate swaps in the 3D door after the tap. */
 export default function Door({ state, onOpen, onDone, title }: OpeningSceneProps) {
   return (
     <>

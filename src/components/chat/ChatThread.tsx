@@ -1,4 +1,4 @@
-import { formatDate, type Locale } from "@/lib/i18n/config";
+import { formatDate, type Locale, SITE_TIME_ZONE } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { ChatMessage } from "@/lib/actions/orders";
 import { fill } from "@/lib/site/url";
@@ -17,7 +17,7 @@ interface Props {
 /** The messages of one order, oldest first. Site lines are centred, people's messages are bubbles. */
 export function ChatThread({ messages, viewer, reference, amount, liveUrl, locale, t }: Props) {
   const time = (iso: string) =>
-    formatDate(new Date(iso), locale, { dateStyle: "short", timeStyle: "short", hourCycle: "h23" });
+    formatDate(new Date(iso), locale, { dateStyle: "short", timeStyle: "short", hourCycle: "h23", timeZone: SITE_TIME_ZONE });
   return (
     <ol className="space-y-3">
       {messages.map((m) => {
@@ -46,8 +46,8 @@ export function ChatThread({ messages, viewer, reference, amount, liveUrl, local
         const who = mine ? t.you : m.sender === "admin" ? t.babna : t.customer;
         return (
           <li key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
-            <div className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm ${mine ? "rounded-ee-sm bg-bleu text-white" : "rounded-es-sm bg-white text-nuit"}`}>
-              <p className={`text-[11px] font-medium ${mine ? "text-white/70" : "text-nuit/50"}`}>
+            <div className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm ${mine ? "rounded-ee-sm bg-bleu text-on-accent" : "rounded-es-sm bg-surface text-nuit"}`}>
+              <p className={`text-[11px] font-medium ${mine ? "text-on-accent/70" : "text-nuit/50"}`}>
                 {who} · {time(m.createdAt)}
               </p>
               {m.event === "proof" && <p className="mt-1 font-medium">{t.proof}</p>}

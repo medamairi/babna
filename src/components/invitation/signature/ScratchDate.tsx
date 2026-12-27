@@ -13,7 +13,7 @@ interface Props {
    */
   heart?: boolean;
   forever?: string;
-  /** Editor preview: no foil, the date shown. */
+  /** The host switched the foil off: the date is simply shown. */
   still?: boolean;
 }
 
@@ -38,8 +38,16 @@ export function ScratchDate({ label, children, heart = false, forever, still = f
 
   useEffect(() => {
     if (still || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const id = window.setTimeout(() => setState("foil"), 0);
-    return () => window.clearTimeout(id);
+    const el = box.current;
+    if (!el) return;
+    // the foil is drawn to the size of the box, which has none until the page under the opening is laid out
+    const ro = new ResizeObserver(() => {
+      if (!el.offsetWidth) return;
+      ro.disconnect();
+      setState("foil");
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
   }, [still]);
 
   useEffect(() => {
@@ -148,10 +156,13 @@ export function ScratchDate({ label, children, heart = false, forever, still = f
     cv.addEventListener("pointerdown", down);
     cv.addEventListener("pointermove", move);
     cv.addEventListener("pointerup", up);
+    // an up or down swipe that starts on the foil scrolls the page: the browser takes the finger over
+    cv.addEventListener("pointercancel", up);
     return () => {
       cv.removeEventListener("pointerdown", down);
       cv.removeEventListener("pointermove", move);
       cv.removeEventListener("pointerup", up);
+      cv.removeEventListener("pointercancel", up);
     };
   }, [state, label, heart]);
 

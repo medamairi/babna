@@ -12,7 +12,93 @@
   --ciel: #cfe6f5;
   --ecume: #e6f5f3;
   --soleil: #ffb86b; /* decoration only, never text */
+  --surface: #ffffff;
+  --on-accent: #ffffff;
+  --shade: 14 27 51; /* shadows */
   --gradient-signature: linear-gradient(135deg, var(--ciel), var(--lagune) 55%, var(--bleu-bab));
+}
+
+/*
+ * The site itself (Dec 23 2026, Mohamed: burgundy and gold accents, light base, dark mode). The token names keep their
+ * first meaning: nuit = text, bleu = main accent, lagune = second accent, ciel and ecume = tints. Invitations do not
+ * have the `site` class and keep the values above, and so does anything a host previews inside the site (.guest-tokens).
+ */
+html.site {
+  --nuit: #2b141a;
+  --chaux: #fbf8f3;
+  --bleu-bab: #7d1f36;
+  --lagune: #86621f;
+  --ciel: #efd9d3;
+  --ecume: #f6ecdb;
+  --soleil: #d9a94f;
+  --shade: 58 22 32;
+  --glow-1: #f3d9d2;
+  --glow-2: #f1dfb6;
+  --glow-3: #e9c3c6;
+  --band: linear-gradient(135deg, #f8e6df, #f8ecd3 55%, #f3dcdc);
+  color-scheme: light;
+}
+/* Set before the first paint by the script in app/[locale]/layout.tsx: the visitor's choice, else the phone's mode. */
+@media screen {
+  html.site[data-theme="dark"] {
+    --nuit: #f8ece4;
+    --chaux: #170b0f;
+    --bleu-bab: #e9c587;
+    --lagune: #e2a3ae;
+    --ciel: #5a2b37;
+    --ecume: #38202a;
+    --soleil: #e9c587;
+    --surface: #26141a;
+    --on-accent: #1f0d12;
+    --shade: 0 0 0;
+    --glow-1: #5c1a2c;
+    --glow-2: #4d3617;
+    --glow-3: #431425;
+    --band: linear-gradient(135deg, #471726, #3c2a16 60%, #3a1522);
+    color-scheme: dark;
+    /* Messages (errors, success, waiting): same classes, readable on dark. */
+    --color-red-50: #40161c;
+    --color-red-200: #7c2d38;
+    --color-red-300: #93404b;
+    --color-red-700: #ff9ba3;
+    --color-red-800: #ffb9be;
+    --color-red-900: #ffd3d6;
+    --color-emerald-50: #10332a;
+    --color-emerald-700: #6fd3ac;
+    --color-emerald-800: #93e2c3;
+    --color-emerald-900: #b9f0da;
+    --color-amber-50: #3c2a0f;
+    --color-amber-100: #4c3614;
+    --color-amber-800: #f4cd84;
+    --color-amber-900: #f9deab;
+  }
+}
+/* The invitation shown inside the site (editor preview) looks exactly as guests will see it. */
+.guest-tokens {
+  --nuit: #0e1b33;
+  --chaux: #f7f9fb;
+  --bleu-bab: #1f5fd6;
+  --lagune: #2ec4b6;
+  --ciel: #cfe6f5;
+  --ecume: #e6f5f3;
+  --soleil: #ffb86b;
+  --surface: #ffffff;
+  --on-accent: #ffffff;
+  --shade: 14 27 51;
+  color: var(--nuit);
+  color-scheme: light;
+}
+/* Two logos in the page, the one for the current mode shows. */
+.dark-only {
+  display: none;
+}
+@media screen {
+  html.site[data-theme="dark"] .light-only {
+    display: none;
+  }
+  html.site[data-theme="dark"] .dark-only {
+    display: revert;
+  }
 }
 
 @theme inline {
@@ -23,6 +109,8 @@
   --color-ciel: var(--ciel);
   --color-ecume: var(--ecume);
   --color-soleil: var(--soleil);
+  --color-surface: var(--surface);
+  --color-on-accent: var(--on-accent);
   --font-sans: var(--font-plex), var(--font-plex-ar), system-ui, sans-serif;
   --font-display: var(--font-readex), system-ui, sans-serif;
   --font-accent: var(--font-instrument), serif;
@@ -270,14 +358,14 @@ body {
 
 /* ------------------------------------------------------------------
  * Site look v2 "Aurora lagune" (UI UX Pro Max: Soft UI Evolution + Aurora UI,
- * recommended for wedding and event products). Light, soft depth, glass.
+ * recommended for wedding and event products). Soft depth, glass.
+ * Colours come from the tokens above: burgundy and gold on the site (html.site), light or dark.
  * ------------------------------------------------------------------ */
 :root {
-  --surface: #ffffff;
-  --ink-soft: rgb(14 27 51 / 0.68);
-  --line: rgb(14 27 51 / 0.08);
-  --shadow-soft: 0 1px 0 rgb(14 27 51 / 0.04), 0 18px 40px rgb(14 27 51 / 0.07);
-  --shadow-lift: 0 30px 60px rgb(14 27 51 / 0.16);
+  --ink-soft: color-mix(in srgb, var(--nuit) 68%, transparent);
+  --line: color-mix(in srgb, var(--nuit) 8%, transparent);
+  --shadow-soft: 0 1px 0 rgb(var(--shade) / 0.04), 0 18px 40px rgb(var(--shade) / 0.07);
+  --shadow-lift: 0 30px 60px rgb(var(--shade) / 0.16);
 }
 
 /* Soft moving blobs behind heroes. Decorative, hidden from assistive tech. */
@@ -299,21 +387,21 @@ body {
 .aurora > i:nth-child(1) {
   width: 38rem;
   height: 38rem;
-  background: var(--ciel);
+  background: var(--glow-1);
   top: -11rem;
   inset-inline-start: -8rem;
 }
 .aurora > i:nth-child(2) {
   width: 32rem;
   height: 32rem;
-  background: #a6e6de;
+  background: var(--glow-2);
   top: 4rem;
   inset-inline-end: -6rem;
 }
 .aurora > i:nth-child(3) {
   width: 26rem;
   height: 26rem;
-  background: #ffe0bd;
+  background: var(--glow-3);
   bottom: -10rem;
   inset-inline-start: 35%;
   opacity: 0.5;
@@ -339,11 +427,11 @@ body {
 }
 
 .glass {
-  background: rgb(255 255 255 / 0.66);
-  border: 1px solid rgb(255 255 255 / 0.85);
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  border: 1px solid color-mix(in srgb, var(--surface) 85%, transparent);
   backdrop-filter: blur(18px) saturate(1.2);
   -webkit-backdrop-filter: blur(18px) saturate(1.2);
-  box-shadow: 0 10px 30px rgb(14 27 51 / 0.07);
+  box-shadow: 0 10px 30px rgb(var(--shade) / 0.07);
 }
 
 .card-soft {
@@ -373,18 +461,18 @@ body {
   transform: translateY(1px);
 }
 .btn-primary {
-  background: var(--nuit);
-  color: #fff;
-  box-shadow: 0 10px 24px rgb(14 27 51 / 0.22);
+  background: var(--bleu-bab);
+  color: var(--on-accent);
+  box-shadow: 0 10px 24px rgb(var(--shade) / 0.22);
 }
 .btn-primary:hover {
-  background: var(--bleu-bab);
-  box-shadow: 0 12px 28px rgb(31 95 214 / 0.3);
+  background: color-mix(in srgb, var(--bleu-bab) 86%, var(--nuit));
+  box-shadow: 0 12px 28px color-mix(in srgb, var(--bleu-bab) 30%, transparent);
 }
 .btn-quiet {
-  background: rgb(255 255 255 / 0.75);
+  background: color-mix(in srgb, var(--surface) 75%, transparent);
   color: var(--nuit);
-  border: 1px solid rgb(14 27 51 / 0.12);
+  border: 1px solid color-mix(in srgb, var(--nuit) 14%, transparent);
 }
 .btn-quiet:hover {
   border-color: var(--bleu-bab);
@@ -418,8 +506,8 @@ body {
 .lift:hover {
   transform: translateY(-6px);
   box-shadow:
-    0 1px 0 rgb(14 27 51 / 0.04),
-    0 26px 50px rgb(14 27 51 / 0.12);
+    0 1px 0 rgb(var(--shade) / 0.04),
+    0 26px 50px rgb(var(--shade) / 0.12);
 }
 
 .no-scrollbar {
@@ -435,8 +523,8 @@ body {
   width: 100%;
   min-height: 3rem;
   border-radius: 0.9rem;
-  border: 1px solid rgb(14 27 51 / 0.12);
-  background: #fff;
+  border: 1px solid color-mix(in srgb, var(--nuit) 14%, transparent);
+  background: var(--surface);
   padding: 0.7rem 0.9rem;
   font-size: 1rem;
   transition:
@@ -446,5 +534,5 @@ body {
 .field:focus {
   outline: none;
   border-color: var(--bleu-bab);
-  box-shadow: 0 0 0 4px rgb(31 95 214 / 0.14);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--bleu-bab) 14%, transparent);
 }

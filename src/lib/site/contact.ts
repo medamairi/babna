@@ -18,3 +18,12 @@ function messengerLink(page: string): string | null {
   const name = page.replace(/^https?:\/\/(www\.)?(m\.me|facebook\.com|fb\.com)\//i, "").replace(/[/?#].*$/, "");
   return /^[A-Za-z0-9.\-]{2,80}$/.test(name) ? `https://m.me/${name}` : null;
 }
+
+const CONTACT_EMAIL = "contact.babna@gmail.com";
+
+/** Where the site's contact button leads: WhatsApp with a first line ready, else Messenger, else an e-mail. */
+export function contactTarget(text: string, env: Record<string, string | undefined> = process.env): string {
+  const { whatsapp, messenger } = babnaContact(env);
+  if (whatsapp) return `${whatsapp}?text=${encodeURIComponent(text)}`;
+  return messenger ?? `mailto:${CONTACT_EMAIL}`;
+}

@@ -215,8 +215,14 @@ function layout(ctx: CanvasRenderingContext2D, c: CardContent, colors: CardColor
   return { archBottom: fixedArchBottom || archBottom, end: y };
 }
 
-/** A5 PDF with the card image on the full page (pdf-lib loaded only when asked). */
-export async function cardPdf(canvas: HTMLCanvasElement, title: string): Promise<Blob> {
+/** Millimetres to PDF points. */
+const MM = 72 / 25.4;
+
+/**
+ * A5 PDF with the card image on the full page (pdf-lib loaded only when asked). With `bleed`, the picture runs 3 mm
+ * past the cut on every side: readers and home printers show the A5 card, print shops find the bleed.
+ */
+export async function cardPdf(canvas: HTMLCanvasElement, title: string, bleed = false): Promise<Blob> {
   const { PDFDocument } = await import("pdf-lib");
   const { A5_POINTS } = await import("./layout");
   const pdf = await PDFDocument.create();
@@ -224,8 +230,16 @@ export async function cardPdf(canvas: HTMLCanvasElement, title: string): Promise
   pdf.setCreator("Babna");
   const jpg = await new Promise<Blob>((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error("toBlob"))), "image/jpeg", 0.92));
   const img = await pdf.embedJpg(await jpg.arrayBuffer());
-  const page = pdf.addPage([A5_POINTS.width, A5_POINTS.height]);
-  page.drawImage(img, { x: 0, y: 0, width: A5_POINTS.width, height: A5_POINTS.height });
+  const m = bleed ? 3 * MM : 0;
+  const width = A5_POINTS.width + m * 2;
+  const height = A5_POINTS.height + m * 2;
+  const page = pdf.addPage([width, height]);
+  page.drawImage(img, { x: 0, y: 0, width, height });
+  if (bleed) {
+    page.setBleedBox(0, 0, width, height);
+    page.setTrimBox(m, m, A5_POINTS.width, A5_POINTS.height);
+    page.setCropBox(m, m, A5_POINTS.width, A5_POINTS.height);
+  }
   const bytes = await pdf.save();
   return new Blob([bytes as BlobPart], { type: "application/pdf" });
 }

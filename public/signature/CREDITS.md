@@ -94,3 +94,5 @@ Cut out (door leaves separated so they swing), placed on the page, some repainte
 - real/cote, real/porcelaine, real/boheme, real/jardin (flat lays with a blank deckled card) and flora/ci-*, po-*, bo-*, ja-hydra (cut out of those photos with rembg BiRefNet): Canva AI photos generated for Babna on Mohamed's Canva team account, Dec 14-15 2026; design/signature/_generator/real/flatlay_assets.py.
 - flora/ph-*.webp (16 flowers: roses, jasmine, peonies, magnolia, lily, orange, olive; Dec 16 2026): generated with Canva AI (Mohamed's Canva account, Canva's AI terms), cut out with rembg BiRefNet (MIT) by design/signature/_generator/real/photo_flora.py.
 - flora/ph-scene-*, ph-strip-*, ph-palm, ph-grove, ph-flamingos, ph-boat, ph-bougain, ph-doorflowers (Djerba, Sahara, Sidi Bou scenes and props; Dec 16 2026): generated with Canva AI (Mohamed's Canva account, Canva's AI terms); props cut out with rembg BiRefNet (MIT) by design/signature/_generator/real/photo_flora.py, scenes feathered to soft edges.
+
+`plume/` (À la plume): quill = Canva AI photo; inkwell = own Blender render; reed pen and paper = computed by our own scripts.

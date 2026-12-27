@@ -26,7 +26,7 @@ export const ENTRANCE_KIND: Record<string, EntranceKind> = {
   C3: "sliding",
 };
 
-/** The host's opening choice that this entrance replaces with its HQ version, on any plan. */
+/** The host's opening choice that this entrance replaces with its HQ version. */
 const MATCHING_OPENING: Record<EntranceKind, OpeningKey> = {
   door: "door",
   sliding: "door",
@@ -49,17 +49,14 @@ export function entranceFiles(code: string, paletteIndex: number): Entrance | un
 
 /**
  * Which entrance a guest gets: a host who picked the opening this entrance stands for (door, envelope,
- * veil for the curtain) gets the HQ version on any plan; Prestige invitations also get it in place of the
- * template's own opening. A host who picked another opening keeps it.
+ * veil for the curtain) gets the HQ version; it also plays in place of the template's own opening. A host who picked another opening keeps it.
  */
 export function entranceFor(
   template: Pick<TemplateDefinition, "code" | "theme">,
   paletteIndex: number,
   opening: OpeningKey,
-  plan: "essentiel" | "premium" | "prestige",
 ): Entrance | undefined {
   const files = entranceFiles(template.code, paletteIndex);
   if (!files) return undefined;
-  if (opening === MATCHING_OPENING[files.kind]) return files;
-  return plan === "prestige" && opening === defaultOpening(template) ? files : undefined;
+  return opening === MATCHING_OPENING[files.kind] || opening === defaultOpening(template) ? files : undefined;
 }

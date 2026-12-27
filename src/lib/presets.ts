@@ -55,6 +55,21 @@ export const MESSAGE_PRESETS: Partial<Record<EventTypeKey, Preset[]>> = {
   ],
 };
 
+export const DRESS_PRESETS: Preset[] = [
+  { key: "evening", fr: "Tenue de soirée", ar: "لباس سهرة" },
+  { key: "traditional", fr: "Tenue traditionnelle tunisienne bienvenue", ar: "اللباس التقليدي التونسي مرحّب به" },
+  { key: "light", fr: "Couleurs claires : ivoire, beige, doré", ar: "ألوان فاتحة: عاجي، بيج، ذهبي" },
+];
+
+export const GIFT_PRESETS: Preset[] = [
+  { key: "presence", fr: "Votre présence est notre plus beau cadeau.", ar: "حضوركم هو أحلى هدية لينا." },
+  {
+    key: "envelope",
+    fr: "Une urne sera à votre disposition dans la salle.",
+    ar: "سيكون في القاعة صندوق مخصّص للهدايا.",
+  },
+];
+
 export const NOTICE_PRESETS: Preset[] = [
   {
     key: "noKids",

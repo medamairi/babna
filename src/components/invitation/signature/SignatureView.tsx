@@ -4,10 +4,13 @@ import { invitationTitle, type Ceremony, type VerseChoice } from "@/lib/content/
 import { dirFor, formatDate, formatNumber, pickText, type Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { PublishedInvitation } from "@/lib/invitations/demo";
+import { buildIcs } from "@/lib/ics";
+import { couplePhoto, galleryPhotos } from "@/lib/invitations/photos";
 import { monogramOf } from "@/lib/openings";
 import { paletteVars, type FloraPiece, type SignatureStyle, type TemplateDefinition } from "@/lib/templates";
 import { BISMILLAH, VERSES, verseReference } from "@/lib/verses";
-import { mabroukLink } from "@/lib/whatsapp";
+import { songEmbed } from "@/lib/song";
+import { mabroukLink, normalisePhone } from "@/lib/whatsapp";
 import { MabroukBox } from "../MabroukBox";
 import { RsvpForm } from "../RsvpForm";
 import { StoryMotion } from "../StoryMotion";
@@ -25,6 +28,9 @@ import { VellumScene } from "./VellumScene";
 import { BrocadeScene } from "./BrocadeGate";
 import { PaintedScene } from "./PaintedGate";
 import { SealedScene } from "./SealedGate";
+import { StitchedScene } from "./StitchedGate";
+import { PenScene } from "./PenGate";
+import { SongPlayer } from "./SongPlayer";
 import s from "./signature.module.css";
 import d from "./doors.module.css";
 
@@ -94,8 +100,7 @@ export function SignatureView({
   const nameB = couple ? pickText(couple.partnerB, locale) : "";
   const title = invitationTitle(c, locale);
   const conf = c.eventType === "conference" ? c : undefined;
-  // Personal per-guest links are a Prestige extra (business study v3).
-  const guest = invitation.plan === "prestige" ? guestName : undefined;
+  const guest = guestName;
   const age = c.eventType === "birthday" ? c.age : undefined;
   // One small ceremony of the wedding week (henna, hammam, outiya) names itself on the cover.
   const only = c.ceremonies.length === 1 ? c.ceremonies[0].kind : undefined;
@@ -124,12 +129,22 @@ export function SignatureView({
   const message = c.message && pickText(c.message, locale);
   const notice = c.notice && pickText(c.notice, locale);
   const dressCodes = c.sections.dressCode
-    ? ceremonies.map((cer) => pickText(cer.dressCode, locale)).filter(Boolean)
+    ? [pickText(c.dressCode, locale), ...ceremonies.map((cer) => pickText(cer.dressCode, locale))].filter(Boolean)
     : [];
+  const gifts = c.sections.gifts && c.eventType !== "conference" ? pickText(c.gifts, locale) : "";
+  // A YouTube or SoundCloud link gets its own player: those sites do not allow a hidden one behind the opening.
+  const songSrc = c.song?.kind === "link" ? songEmbed(c.song.url, c.song.startAt) : null;
   // Conferences answer through the organiser's registration link when there is one, otherwise with the RSVP form.
   const rsvpOn = c.sections.rsvp && !(c.eventType === "conference" && c.registrationUrl);
   const whatsappHref =
     rsvpOn && c.hostWhatsapp ? mabroukLink(c.hostWhatsapp, t.confirmText.replace("{title}", title)) : undefined;
+  const phone = c.hostWhatsapp ? normalisePhone(c.hostWhatsapp) : "";
+  // The editor preview has no address yet: its calendar file is made on the spot.
+  const icsHref = preview
+    ? `data:text/calendar;charset=utf-8,${encodeURIComponent(
+        buildIcs({ slug: "preview", title, ceremonies, pick: (x) => pickText(x, locale), url: "" }),
+      )}`
+    : `/api/ics/${invitation.slug}?lang=${locale}`;
   const mono = monogramOf([nameA, nameB].filter(Boolean)).replace(" & ", locale === "ar" ? " " : "&");
   const other = c.languages.find((l) => l !== locale);
   const languages =
@@ -142,15 +157,30 @@ export function SignatureView({
         }))
       : undefined;
   const dp = big ? dateParts(big, locale) : undefined;
+  // The heart of Sceau de minuit is part of its design: its foil is on until the host switches it off.
+  const scratch = c.sections.scratchDate ?? Boolean(sg.heartDate);
+  // the foil is drawn once, so the editor preview needs a new one when the date, language or colours change
+  const scratchKey = `${template.code}-${invitation.paletteIndex}-${locale}-${dp?.numeric}`;
+  const dateLine = dp && (
+    <div className={s.dateline}>
+      <span className={s.side}>{dp.weekday}</span>
+      <span className={s.day}>{dp.day}</span>
+      <span className={s.side}>{dp.month}</span>
+    </div>
+  );
   // Photographic templates (Dec 13 2026): the names and the date are printed on the object's card.
   const real = sg.real;
   const obj = real?.object;
-  const print = c.gallery[0] ?? real?.photo;
+  const print = (real ? couplePhoto(c.gallery) : undefined) ?? real?.photo;
+  // The host's other photos (all of them when the template has no photo spot), in the gallery section.
+  const moments = c.sections.gallery ? galleryPhotos(c.gallery, Boolean(real)) : [];
   const framed = sg.gate === "frame";
+  // These openings print the date on their card: with a date to scratch, it waits under the foil of section 1a instead.
+  const cardDate = dp && !(scratch && !sg.heartDate) ? `${dp.weekday} ${dp.day} ${dp.month} ${dp.year}` : undefined;
   const objectPlaque =
     framed && dp ? (
       <>
-        <p className={s.frmPlaqueDate}>{`${dp.weekday} ${dp.day} ${dp.month} ${dp.year}`}</p>
+        {cardDate && <p className={s.frmPlaqueDate}>{cardDate}</p>}
         <p className={s.frmPlaquePlace}>{big!.venueName}</p>
       </>
     ) : undefined;
@@ -168,7 +198,7 @@ export function SignatureView({
       </p>
       {dp && !framed && (
         <>
-          <p className={s.velDate}>{`${dp.weekday} ${dp.day} ${dp.month} ${dp.year}`}</p>
+          {cardDate && <p className={s.velDate}>{cardDate}</p>}
           <p className={s.velPlace}>{big!.venueName}</p>
         </>
       )}
@@ -195,14 +225,14 @@ export function SignatureView({
         </p>
         {dp && (
           <>
-            <p className={s.brcDate}>{`${dp.weekday} ${dp.day} ${dp.month} ${dp.year}`}</p>
+            {cardDate && <p className={s.brcDate}>{cardDate}</p>}
             <p className={s.brcPlace}>{big!.venueName}</p>
           </>
         )}
       </>
     ) : undefined;
   // Sceau de minuit (Dec 20 2026): the navy card in its baroque frame, as in Mohamed's Zareqia reel: a heart, the
-  // kicker, each name with the parents' line under it; the date waits under a gold heart further down
+  // kicker, each name with its own family under it (familyA is the groom's, nameA the bride's); the date waits under a gold heart further down
   const sealed = sg.gate === "sealed" ? sg.sealed : undefined;
   const heart = (
     <svg className={s.sldHeart} viewBox="0 0 24 22" aria-hidden>
@@ -222,49 +252,81 @@ export function SignatureView({
       <p className={s.brcNames}>
         <span>
           <span className={s.foil}>{nameA}</span>
-          {famA && <small className={s.sldFamily}>{famA}</small>}
+          {famB && <small className={s.sldFamily}>{famB}</small>}
         </span>
         {nameB && (
           <>
             <span className={s.brcAmp}>{locale === "ar" ? "و" : "&"}</span>
             <span>
               <span className={s.foil}>{nameB}</span>
-              {famB && <small className={s.sldFamily}>{famB}</small>}
+              {famA && <small className={s.sldFamily}>{famA}</small>}
             </span>
           </>
         )}
       </p>
     </>
   ) : undefined;
-  const intro = !!obj || !!brocade || !!painted || !!sealed;
+  // Point de coeur (Dec 24 2026): the embroidered save-the-date; the date is sewn on the phone, stitch by stitch
+  const stitched =
+    sg.gate === "stitched"
+      ? {
+          mono,
+          save: L.stitchSave,
+          nameA,
+          nameB,
+          and: locale === "ar" ? "و" : "&",
+          tagline: L.stitchTagline,
+          date: cardDate && dp?.numeric,
+          dateLabel: cardDate,
+        }
+      : undefined;
+  // À la plume (Dec 25 2026): a quill, or a reed pen in Arabic, writes the whole invitation
+  const penWords =
+    sg.gate === "pen"
+      ? {
+          lead: L.penLead,
+          nameA,
+          nameB,
+          and: locale === "ar" ? "و" : "&",
+          event: only ? L.penJoy : c.eventType === "engagement" ? L.penEngagement : L.penWedding,
+          date: cardDate,
+          arabic: locale === "ar",
+          ink: sg.penInk ?? sg.ink,
+        }
+      : undefined;
+  const intro = !!obj || !!brocade || !!painted || !!sealed || !!stitched || !!penWords;
   const painting = sg.painting;
 
   // The visible tap hint doubles as the accessible name of the tap target: a door or a badge has no seal to touch.
   const gateHint =
-    sg.gate === "sealed"
-      ? L.tapOpen
-      : sg.tapHint === "envelope"
-        ? L.touchEnvelope
-        : sg.gate === "candles"
-          ? L.touchCandles
-          : sg.gate === "bottle"
-            ? L.touchBottle
-            : sg.gate === "badge"
-              ? L.touchBadge
-              : sg.gate === "film"
-                ? L.touchBox
-                : sg.gate === "frame"
-                  ? L.touchFrame
-                  : sg.gate === "vellum"
-                    ? L.touchCard
-                    : sg.gate === "portal" ||
-                        sg.gate === "slide" ||
-                        sg.gate === "trace" ||
-                        ((sg.gate === "palace" || sg.gate === "door") && sg.bareDoor)
-                      ? L.touchDoor
-                      : sg.gate === "door" || sg.gate === "palace"
-                        ? L.touchBow
-                        : L.touchSeal;
+    sg.gate === "stitched"
+      ? L.touchNeedle
+      : sg.gate === "pen"
+        ? L.touchPen
+      : sg.gate === "sealed"
+        ? L.tapOpen
+        : sg.tapHint === "envelope"
+          ? L.touchEnvelope
+          : sg.gate === "candles"
+            ? L.touchCandles
+            : sg.gate === "bottle"
+              ? L.touchBottle
+              : sg.gate === "badge"
+                ? L.touchBadge
+                : sg.gate === "film"
+                  ? L.touchBox
+                  : sg.gate === "frame"
+                    ? L.touchFrame
+                    : sg.gate === "vellum"
+                      ? L.touchCard
+                      : sg.gate === "portal" ||
+                          sg.gate === "slide" ||
+                          sg.gate === "trace" ||
+                          ((sg.gate === "palace" || sg.gate === "door") && sg.bareDoor)
+                        ? L.touchDoor
+                        : sg.gate === "door" || sg.gate === "palace"
+                          ? L.touchBow
+                          : L.touchSeal;
 
   return (
     <div
@@ -278,6 +340,8 @@ export function SignatureView({
       data-real={real ? (obj ? "photo" : "drawn") : undefined}
       data-painted={painting ? (sg.painted?.split("/").pop() ?? "") : undefined}
       data-sealed={sealed ? "" : undefined}
+      data-stitched={stitched ? "" : undefined}
+      data-pen={penWords ? "" : undefined}
       className={s.root}
       style={sealed ? ({ ...style, "--sld-card": `url(${sealed}/card.webp)` } as CSSProperties) : style}
     >
@@ -336,6 +400,8 @@ export function SignatureView({
         painted={painted}
         paintedInside={sg.paintedInside}
         sealed={sealed}
+        stitched={stitched}
+        pen={penWords}
         sealSrc={`/signature/seal-${sg.seal}.webp`}
         sealLabel={gateHint}
         hint={gateHint}
@@ -405,6 +471,37 @@ export function SignatureView({
             <header className={s.sldHero}>
               <SealedScene folder={sealed} card={sealedCard} />
               <span className={s.brcCue} aria-hidden />
+              {other && !preview && (
+                <a
+                  href={`?lang=${other}`}
+                  hrefLang={other}
+                  className={`${s.btn} ${s.langSwitch} absolute end-4 top-4 z-10 !px-3 !py-1.5 !text-xs`}
+                >
+                  {other === "ar" ? "العربية" : "Français"}
+                </a>
+              )}
+            </header>
+          )}
+          {/* 0e. Point de coeur: the embroidered card the camera stepped back from */}
+          {stitched && (
+            <header className={s.stcHero}>
+              <StitchedScene words={stitched} />
+              <span className={s.brcCue} aria-hidden />
+              {other && !preview && (
+                <a
+                  href={`?lang=${other}`}
+                  hrefLang={other}
+                  className={`${s.btn} ${s.langSwitch} absolute end-4 top-4 z-10 !px-3 !py-1.5 !text-xs`}
+                >
+                  {other === "ar" ? "العربية" : "Français"}
+                </a>
+              )}
+            </header>
+          )}
+          {/* 0f. À la plume: the sheet the pen has just written */}
+          {penWords && (
+            <header className={s.penHero}>
+              <PenScene words={penWords} />
               {other && !preview && (
                 <a
                   href={`?lang=${other}`}
@@ -488,14 +585,10 @@ export function SignatureView({
                   )}
                   {dp && (
                     <>
-                      {c.sections.scratchDate && !preview ? (
+                      {scratch ? (
                         <div data-rv>
-                          <ScratchDate label={L.scratch}>
-                            <div className={s.dateline}>
-                              <span className={s.side}>{dp.weekday}</span>
-                              <span className={s.day}>{dp.day}</span>
-                              <span className={s.side}>{dp.month}</span>
-                            </div>
+                          <ScratchDate key={scratchKey} label={L.scratch}>
+                            {dateLine}
                             <p className={s.year}>{dp.year}</p>
                           </ScratchDate>
                         </div>
@@ -647,14 +740,10 @@ export function SignatureView({
               )}
               {dp && !intro && (
                 <>
-                  {c.sections.scratchDate && !preview ? (
+                  {scratch ? (
                     <div data-rv>
-                      <ScratchDate label={L.scratch}>
-                        <div className={s.dateline}>
-                          <span className={s.side}>{dp.weekday}</span>
-                          <span className={s.day}>{dp.day}</span>
-                          <span className={s.side}>{dp.month}</span>
-                        </div>
+                      <ScratchDate key={scratchKey} label={L.scratch}>
+                        {dateLine}
                         <p className={s.year}>{dp.year}</p>
                       </ScratchDate>
                     </div>
@@ -678,16 +767,22 @@ export function SignatureView({
               <Flora pieces={sg.flora.heroBottom} eager />
             </header>
           )}
+          {/* 1a. The date to scratch, on the openings whose card would have shown it */}
+          {intro && !sg.heartDate && scratch && dp && (
+            <section data-rv className={`${s.section} ${s.scratchSection}`}>
+              <p className={s.eyebrow}>{L.saveDate}</p>
+              <ScratchDate key={scratchKey} label={L.scratch}>
+                {dateLine}
+                <p className={s.year}>{dp.year}</p>
+              </ScratchDate>
+            </section>
+          )}
           {/* 1a. Sceau de minuit: the date under a gold heart to scratch, then confetti */}
           {sg.heartDate && dp && (
             <section data-rv className={`${s.section} ${s.sldDate}`}>
-              <h2 className={s.sldForever}>{L.scratchHeart}</h2>
-              <ScratchDate label={L.scratch} heart forever={L.forever} still={preview}>
-                <div className={s.dateline}>
-                  <span className={s.side}>{dp.weekday}</span>
-                  <span className={s.day}>{dp.day}</span>
-                  <span className={s.side}>{dp.month}</span>
-                </div>
+              <h2 className={s.sldForever}>{scratch ? L.scratchHeart : L.saveDate}</h2>
+              <ScratchDate key={scratchKey} label={L.scratch} heart forever={L.forever} still={!scratch}>
+                {dateLine}
                 <p className={s.year}>{dp.year}</p>
               </ScratchDate>
               <p className={s.place}>
@@ -736,7 +831,7 @@ export function SignatureView({
                   <CalendarIcon />
                   {L.calendarGoogle}
                 </a>
-                <a className={s.btn} href={`/api/ics/${invitation.slug}?lang=${locale}`} download>
+                <a className={s.btn} href={icsHref} download="invitation.ics">
                   <CalendarIcon />
                   {L.calendarApple}
                 </a>
@@ -804,7 +899,7 @@ export function SignatureView({
           )}
 
           {/* 4b. Conference: agenda, speakers, registration */}
-          {conf && conf.agenda.length > 0 && (
+          {conf && c.sections.programme && conf.agenda.length > 0 && (
             <section data-rv className={`${s.section} ${s.programme}`}>
               <Flora pieces={sg.flora.programme} />
               <p className={s.eyebrow}>{L.agendaEyebrow}</p>
@@ -857,6 +952,30 @@ export function SignatureView({
             </section>
           )}
 
+          {/* 4c. The host's photos, as small prints */}
+          {moments.length > 0 && (
+            <section data-rv className={`${s.section} ${s.moments}`}>
+              <p className={s.eyebrow}>{L.momentsEyebrow}</p>
+              <h2 className={s.title}>{L.moments}</h2>
+              <ul className={s.momentsGrid} data-count={moments.length}>
+                {moments.map((url) => (
+                  <li key={url} className={s.momentPrint}>
+                    {/* eslint-disable-next-line @next/next/no-img-element -- the host's own photo */}
+                    <img src={url} alt="" loading="lazy" decoding="async" />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {/* 4d. The host's song, from YouTube or SoundCloud */}
+          {songSrc && (
+            <section data-rv className={`${s.section} ${s.song}`}>
+              <p className={s.eyebrow}>{L.songEyebrow}</p>
+              <SongPlayer key={songSrc.src} {...songSrc} playLabel={L.songPlay} title={L.songEyebrow} />
+            </section>
+          )}
+
           {/* 5. Dress code */}
           {dressCodes.length > 0 && (
             <section data-rv className={`${s.section} ${s.dress}`}>
@@ -874,6 +993,14 @@ export function SignatureView({
             <section data-rv className={`${s.section} ${s.notice}`}>
               <p className={s.eyebrow}>{L.noticeEyebrow}</p>
               <p className={s.noticeText}>{notice}</p>
+            </section>
+          )}
+
+          {/* 5c. Gifts: the host's own words */}
+          {gifts && (
+            <section data-rv className={`${s.section} ${s.notice}`}>
+              <p className={s.eyebrow}>{L.giftsEyebrow}</p>
+              <p className={s.noticeText}>{gifts}</p>
             </section>
           )}
 
@@ -909,6 +1036,22 @@ export function SignatureView({
             />
           )}
 
+          {/* 6b. Contact: the host's number, to write or to call */}
+          {c.sections.contact && phone && (
+            <section data-rv className={`${s.section} ${s.contact}`}>
+              <p className={s.eyebrow}>{L.contactEyebrow}</p>
+              <h2 className={s.title}>{L.contact}</h2>
+              <div className={s.buttons}>
+                <a className={s.btn} href={`https://wa.me/${phone}`} target="_blank" rel="noopener noreferrer">
+                  WhatsApp
+                </a>
+                <a className={s.btn} href={`tel:+${phone}`}>
+                  {L.call}
+                </a>
+              </div>
+            </section>
+          )}
+
           {/* 7. Closing */}
           {sg.strip && <Strip name={sg.strip} flip soft={sg.stripSoft} />}
           <footer className={`${s.section} ${s.closing}`}>
@@ -927,11 +1070,6 @@ export function SignatureView({
               )}
             </p>
             {!preview && sg.gate !== "none" && <ReplayOpening label={L.replay} />}
-            {invitation.plan !== "prestige" && (
-              <a href={`/${locale}`} className={s.made}>
-                {t.madeWith}
-              </a>
-            )}
             <Flora pieces={sg.flora.closing} />
           </footer>
         </StoryMotion>

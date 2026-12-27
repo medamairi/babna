@@ -393,18 +393,14 @@ insert into public.themes (key, name, sort) values
   ('lieux', '{"fr":"Lieux de Tunisie","ar":"أماكن تونسية"}', 6)
 on conflict (key) do nothing;
 
--- Prices in millimes (TND) and cents (EUR). Estimates from the business study, to test.
+-- Prices in millimes (TND). One price for every template, plus paid options (2026-12-22).
 insert into public.plans (key, name, prices, limits, sort) values
-  ('essentiel', '{"fr":"Essentiel","ar":"أساسي"}', '{"TND":59000,"EUR":2900}', '{"ceremonies":1,"guests":200,"gallery":false,"opening3d":false,"customSlug":false}', 1),
-  ('premium', '{"fr":"Premium","ar":"بريميوم"}', '{"TND":129000,"EUR":5900}', '{"ceremonies":5,"guests":600,"gallery":true,"opening3d":false,"customSlug":false}', 2),
-  ('prestige', '{"fr":"Prestige","ar":"بريستيج"}', '{"TND":249000,"EUR":9900}', '{"ceremonies":10,"guests":null,"gallery":true,"opening3d":true,"customSlug":true,"removeFooter":true}', 3)
+  ('essentiel', '{"fr":"Invitation Babna","ar":"دعوة بابنا"}', '{"TND":59000}', '{"ceremonies":10,"guests":null}', 1)
 on conflict (key) do nothing;
 
-insert into public.addons (key, name, prices) values
-  ('personal_links_150', '{"fr":"Invitations personnelles (150)","ar":"دعوات شخصية (150)"}', '{"TND":49000}'),
-  ('personal_links_400', '{"fr":"Invitations personnelles (400)","ar":"دعوات شخصية (400)"}', '{"TND":89000}'),
-  ('personal_links_unlimited', '{"fr":"Invitations personnelles (illimité)","ar":"دعوات شخصية (غير محدود)"}', '{"TND":129000}'),
-  ('door_qr', '{"fr":"QR à l''entrée","ar":"QR عند المدخل"}', '{"TND":79000}')
+insert into public.addons (key, name, prices, active) values
+  ('custom_link', '{"fr":"Nom de lien personnalisé","ar":"اسم رابط مخصّص"}', '{"TND":10000}', true),
+  ('opening_video', '{"fr":"Vidéo de l''ouverture","ar":"فيديو الافتتاح"}', '{"TND":15000}', false)
 on conflict (key) do nothing;
 
 
@@ -1016,6 +1012,394 @@ do $$ begin
 end $$;
 
 
+-- ===== migrations/20261222000000_invitation_photos.sql =====
+
+-- The host's own photos (couple photo + up to 6 gallery photos), Dec 22 2026.
+-- Photos are reduced to WebP (max 1600 px) on the host's device and uploaded straight to this public bucket,
+-- under <user id>/<invitation id>/<file>.webp. Guests read them through the public URL; only the owner of the
+-- first folder can add or remove files. The invitation content only accepts URLs of this bucket.
+
+do $$ begin
+  if exists (select 1 from pg_namespace where nspname = 'storage') then
+    insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+    values ('invitation-photos', 'invitation-photos', true, 3145728, array['image/webp'])
+    on conflict (id) do nothing;
+
+    drop policy if exists invitation_photos_insert on storage.objects;
+    execute $p$
+      create policy invitation_photos_insert on storage.objects for insert to authenticated
+      with check (
+        bucket_id = 'invitation-photos'
+        and (storage.foldername(name))[1] = auth.uid()::text
+        and exists (
+          select 1 from public.invitations i
+          where i.id::text = (storage.foldername(name))[2] and i.owner_id = auth.uid()
+        )
+      )
+    $p$;
+    drop policy if exists invitation_photos_owner_select on storage.objects;
+    execute $p$
+      create policy invitation_photos_owner_select on storage.objects for select to authenticated
+      using (bucket_id = 'invitation-photos' and (storage.foldername(name))[1] = auth.uid()::text)
+    $p$;
+    drop policy if exists invitation_photos_delete on storage.objects;
+    execute $p$
+      create policy invitation_photos_delete on storage.objects for delete to authenticated
+      using (bucket_id = 'invitation-photos' and (storage.foldername(name))[1] = auth.uid()::text)
+    $p$;
+  end if;
+end $$;
+
+
+-- ===== migrations/20261222000000_one_price.sql =====
+
+-- One price for every template (59 TND) and paid options (Mohamed, 2026-12-22).
+-- The Essentiel / Premium / Prestige plans and the launch offer stop; the remaining plan row keeps
+-- the key 'essentiel' and includes everything. Options live in `addons`: an order lists them in
+-- orders.addon_keys, and admin_confirm_order adds them to invitations.addon_keys once paid.
+-- First option: the chosen link babna.tn/<names>. Safe to run twice.
+
+-- ---------------------------------------------------------------------------
+-- Prices
+-- ---------------------------------------------------------------------------
+insert into public.plans (key, name, prices, limits, sort) values
+  ('essentiel', '{"fr":"Invitation Babna","ar":"دعوة بابنا"}', '{"TND":59000}', '{"ceremonies":10,"guests":null}', 1)
+on conflict (key) do update set name = excluded.name, prices = excluded.prices, limits = excluded.limits, active = true;
+-- Old plans stay as rows because past orders point to them; invitations on them get the same content.
+update public.plans set active = false, limits = '{"ceremonies":10,"guests":null}' where key in ('premium', 'prestige');
+update public.app_settings set value = jsonb_set(value, '{active}', 'false') where key = 'launch_offer';
+
+insert into public.addons (key, name, prices, active) values
+  ('custom_link', '{"fr":"Lien choisi","ar":"رابط من اختيارك"}', '{"TND":10000}', true),
+  -- Hidden until the video itself is ready.
+  ('opening_video', '{"fr":"Vidéo de l''ouverture","ar":"فيديو الافتتاح"}', '{"TND":15000}', false)
+on conflict (key) do nothing;
+-- Never built: they must not be orderable.
+update public.addons set active = false where key like 'personal_links_%' or key = 'door_qr';
+
+-- ---------------------------------------------------------------------------
+-- Paid options of an invitation, link asked for in an order, former links
+-- ---------------------------------------------------------------------------
+alter table public.invitations add column if not exists addon_keys text[] not null default '{}';
+alter table public.orders add column if not exists requested_slug text;
+alter table public.orders drop constraint if exists orders_requested_slug_format;
+alter table public.orders add constraint orders_requested_slug_format
+  check (requested_slug ~ '^[a-z0-9](?:[a-z0-9-]{1,46}[a-z0-9])$');
+
+-- When a live invitation changes link, the one already sent to guests keeps working.
+create table if not exists public.slug_aliases (
+  slug text primary key,
+  invitation_id uuid not null references public.invitations (id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+-- No policy: only the server (service role) and the functions below read it.
+alter table public.slug_aliases enable row level security;
+
+-- Hosts cannot give themselves a link or an option through the API.
+drop policy if exists invitations_insert on public.invitations;
+create policy invitations_insert on public.invitations for insert
+  with check (owner_id = auth.uid() and status = 'draft' and published_version = 0
+              and plan_key is null and addon_keys = '{}');
+
+create or replace function public.guard_invitation_update() returns trigger
+language plpgsql as $$
+begin
+  if auth.role() = 'authenticated' and not public.is_admin()
+     and coalesce(current_setting('babna.trusted', true), '') <> 'on' then
+    if new.status is distinct from old.status
+       or new.published_version is distinct from old.published_version
+       or new.plan_key is distinct from old.plan_key
+       or new.addon_keys is distinct from old.addon_keys
+       or new.slug is distinct from old.slug
+       or new.owner_id is distinct from old.owner_id
+       or new.draft_token is distinct from old.draft_token then
+      raise exception 'protected invitation fields can only change server-side';
+    end if;
+  end if;
+  return new;
+end $$;
+
+-- ---------------------------------------------------------------------------
+-- Is a chosen link free for this invitation? An open order holds its link: as long as the payment is
+-- being checked, or 7 days when nothing has been paid yet.
+-- ---------------------------------------------------------------------------
+create or replace function public.slug_is_free(p_slug text, p_invitation uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select not exists (select 1 from public.invitations where slug = p_slug and id <> p_invitation)
+     and not exists (select 1 from public.slug_aliases where slug = p_slug and invitation_id <> p_invitation)
+     and not exists (
+       select 1 from public.orders
+       where requested_slug = p_slug and invitation_id <> p_invitation
+         and (status = 'awaiting_confirmation'
+              or (status in ('pending', 'rejected') and updated_at > now() - interval '7 days')));
+$$;
+
+-- ---------------------------------------------------------------------------
+-- Host: create an order (price computed here, never sent by the browser).
+-- First order: the invitation plus the chosen options. Live invitation: options only.
+-- ---------------------------------------------------------------------------
+drop function if exists public.create_order(uuid, text, text);
+create or replace function public.create_order(
+  p_invitation uuid, p_plan text, p_promo text default null, p_addons text[] default '{}', p_slug text default null)
+returns public.orders
+language plpgsql security definer set search_path = public as $$
+declare
+  inv public.invitations;
+  pl public.plans;
+  promo public.promo_codes;
+  v_addons text[];
+  v_found int;
+  v_slug text;
+  v_kind text := 'purchase';
+  v_plan text;
+  v_price int := 0;
+  v_options int;
+  v_discount int := 0;
+  o public.orders;
+begin
+  if auth.uid() is null then raise exception 'unauthenticated'; end if;
+
+  select * into inv from public.invitations where id = p_invitation and owner_id = auth.uid() for update;
+  if not found then raise exception 'not_found'; end if;
+  if inv.status = 'archived' then raise exception 'archived'; end if;
+  if exists (select 1 from public.orders where invitation_id = inv.id and status = 'awaiting_confirmation') then
+    raise exception 'in_review';
+  end if;
+
+  select coalesce(array_agg(distinct k order by k), '{}') into v_addons from unnest(coalesce(p_addons, '{}')) as k;
+  if v_addons && inv.addon_keys then raise exception 'already_owned'; end if;
+
+  if inv.status = 'live' then
+    if cardinality(v_addons) = 0 then raise exception 'nothing_to_buy'; end if;
+    v_kind := 'upgrade';
+    v_plan := coalesce(inv.plan_key, p_plan);
+  else
+    select * into pl from public.plans where key = p_plan and active;
+    if not found then raise exception 'invalid_plan'; end if;
+    v_plan := pl.key;
+    v_price := (pl.prices ->> 'TND')::int;
+  end if;
+
+  select count(*), coalesce(sum((prices ->> 'TND')::int), 0) into v_found, v_options
+  from public.addons where key = any (v_addons) and active and prices ? 'TND';
+  if v_found <> cardinality(v_addons) then raise exception 'invalid_option'; end if;
+  v_price := v_price + v_options;
+
+  if 'custom_link' = any (v_addons) then
+    v_slug := lower(trim(coalesce(p_slug, '')));
+    if v_slug !~ '^[a-z0-9](?:[a-z0-9-]{1,46}[a-z0-9])$' then raise exception 'invalid_slug'; end if;
+    perform pg_advisory_xact_lock(hashtext('slug:' || v_slug)); -- two hosts asking for the same link at once
+    if not public.slug_is_free(v_slug, inv.id) then raise exception 'slug_taken'; end if;
+  end if;
+
+  if p_promo is not null and length(trim(p_promo)) > 0 then
+    select * into promo from public.promo_codes p
+    where upper(p.code) = upper(trim(p_promo))
+      and p.kind in ('percent', 'amount')
+      and (p.valid_from is null or p.valid_from <= now())
+      and (p.valid_to is null or p.valid_to > now())
+      and (p.max_uses is null or p.used_count < p.max_uses);
+    if not found then raise exception 'invalid_promo'; end if;
+    v_discount := case promo.kind
+      when 'percent' then (v_price * least(greatest(promo.value, 0), 100)) / 100
+      else least(greatest(promo.value, 0), v_price)
+    end;
+  end if;
+
+  -- One open order per invitation: older unpaid ones are cancelled.
+  update public.orders set status = 'cancelled'
+  where invitation_id = inv.id and status in ('pending', 'rejected');
+
+  insert into public.orders (user_id, invitation_id, plan_key, addon_keys, requested_slug, amount, list_price, discount, promo_code_id, kind)
+  values (auth.uid(), inv.id, v_plan, v_addons, v_slug, v_price - v_discount, v_price, v_discount, promo.id, v_kind)
+  returning * into o;
+
+  if inv.status = 'draft' then
+    perform set_config('babna.trusted', 'on', true);
+    update public.invitations set status = 'awaiting_payment' where id = inv.id;
+    perform set_config('babna.trusted', '', true);
+  end if;
+
+  insert into public.audit_log (actor_id, action, entity, entity_id, data)
+  values (auth.uid(), 'order.create', 'orders', o.id::text, jsonb_build_object('reference', o.reference, 'amount', o.amount));
+  return o;
+end $$;
+
+-- ---------------------------------------------------------------------------
+-- Admin: confirm. Publishes a first order; adds the options; gives the chosen link.
+-- p_slug lets the admin agree another link with the customer when theirs was taken meanwhile.
+-- ---------------------------------------------------------------------------
+drop function if exists public.admin_confirm_order(uuid, text);
+create or replace function public.admin_confirm_order(p_order uuid, p_note text default null, p_slug text default null)
+returns public.invitations
+language plpgsql security definer set search_path = public as $$
+declare
+  o public.orders;
+  inv public.invitations;
+  v int;
+  v_slug text;
+begin
+  if not public.is_admin() then raise exception 'forbidden'; end if;
+  select * into o from public.orders where id = p_order for update;
+  if not found then raise exception 'not_found'; end if;
+  if o.status not in ('pending', 'awaiting_confirmation') then raise exception 'invalid_status'; end if;
+  select * into inv from public.invitations where id = o.invitation_id for update;
+
+  v_slug := inv.slug;
+  if 'custom_link' = any (o.addon_keys) then
+    v_slug := coalesce(nullif(lower(trim(p_slug)), ''), o.requested_slug);
+    if v_slug !~ '^[a-z0-9](?:[a-z0-9-]{1,46}[a-z0-9])$' then raise exception 'invalid_slug'; end if;
+    perform pg_advisory_xact_lock(hashtext('slug:' || v_slug));
+    if not public.slug_is_free(v_slug, inv.id) then raise exception 'slug_taken'; end if;
+  end if;
+
+  update public.orders
+  set status = 'paid', paid_at = now(), admin_note = p_note,
+      requested_slug = case when requested_slug is null then null else v_slug end
+  where id = o.id;
+  update public.payments set status = 'verified', verified_at = now(), verified_by = auth.uid()
+  where order_id = o.id and status = 'pending';
+  if o.promo_code_id is not null then
+    update public.promo_codes set used_count = used_count + 1 where id = o.promo_code_id;
+  end if;
+
+  if v_slug <> inv.slug then
+    delete from public.slug_aliases where slug = v_slug;
+    if inv.published_version > 0 then
+      insert into public.slug_aliases (slug, invitation_id) values (inv.slug, inv.id) on conflict (slug) do nothing;
+    end if;
+  end if;
+
+  if o.kind = 'purchase' then
+    -- Publish: the renderer reads only invitation_versions, never content_draft.
+    v := inv.published_version + 1;
+    insert into public.invitation_versions (invitation_id, version, content, theme, published_by)
+    values (inv.id, v, inv.content_draft,
+            jsonb_build_object('templateCode', inv.template_code, 'paletteIndex', inv.palette_index), auth.uid());
+  end if;
+  update public.invitations
+  set status = 'live',
+      plan_key = o.plan_key,
+      published_version = coalesce(v, published_version),
+      slug = v_slug,
+      addon_keys = (select coalesce(array_agg(distinct k order by k), '{}') from unnest(inv.addon_keys || o.addon_keys) as k)
+  where id = inv.id returning * into inv;
+
+  insert into public.audit_log (actor_id, action, entity, entity_id, data)
+  values (auth.uid(), 'order.confirm', 'orders', o.id::text, jsonb_build_object('reference', o.reference, 'note', p_note));
+  return inv;
+end $$;
+
+-- Only signed-in users may call these; the functions check ownership or admin role themselves.
+do $$
+declare f text;
+begin
+  foreach f in array array[
+    'public.create_order(uuid, text, text, text[], text)', 'public.admin_confirm_order(uuid, text, text)',
+    'public.slug_is_free(text, uuid)'
+  ] loop
+    execute format('revoke execute on function %s from public', f);
+    if exists (select 1 from pg_roles where rolname = 'anon') then
+      execute format('revoke execute on function %s from anon', f);
+    end if;
+    if exists (select 1 from pg_roles where rolname = 'authenticated') then
+      execute format('grant execute on function %s to authenticated', f);
+    end if;
+    if exists (select 1 from pg_roles where rolname = 'service_role') then
+      execute format('grant execute on function %s to service_role', f);
+    end if;
+  end loop;
+end $$;
+
+-- The API sees the new functions at once.
+notify pgrst, 'reload schema';
+
+
+-- ===== migrations/20261222200000_opening_video.sql =====
+
+-- Paid option "Version vidéo de l'ouverture" (key opening_video, spec: decisions.md 2026-12-22).
+-- One row per film asked for. Only the server writes here (service role): the customer asks through a server action,
+-- a GitHub Actions job films the live invitation, and the MP4 lands in the private bucket opening-videos.
+-- Needs invitations.addon_keys (paid options, 59 DT migration).
+
+create table public.opening_videos (
+  id uuid primary key default gen_random_uuid(),
+  invitation_id uuid not null references public.invitations (id) on delete cascade,
+  lang text not null check (lang in ('fr', 'ar')),
+  -- Version of the invitation that was filmed: the page tells the customer when it has changed since.
+  version int not null,
+  status text not null default 'queued' check (status in ('queued', 'rendering', 'ready', 'failed')),
+  storage_key text,
+  seconds numeric(5, 1),
+  error text check (char_length(error) <= 500),
+  created_at timestamptz not null default now(),
+  finished_at timestamptz
+);
+create index opening_videos_invitation_idx on public.opening_videos (invitation_id, created_at desc);
+
+alter table public.opening_videos enable row level security;
+create policy opening_videos_select on public.opening_videos for select
+  using (public.owns_invitation(invitation_id) or public.is_admin());
+
+-- Asks for a film. The server has already checked who is asking; this checks that it is allowed, one at a time.
+create or replace function public.request_opening_video(p_invitation uuid, p_lang text)
+returns public.opening_videos
+language plpgsql security definer set search_path = public as $$
+declare
+  inv public.invitations;
+  v public.opening_videos;
+begin
+  select * into inv from public.invitations where id = p_invitation for update;
+  if not found then raise exception 'not_found'; end if;
+  if inv.status <> 'live' then raise exception 'not_live'; end if;
+  if not ('opening_video' = any (inv.addon_keys)) then raise exception 'not_paid'; end if;
+
+  -- A film that never came back (machine lost) must not block the customer.
+  update public.opening_videos set status = 'failed', error = 'timeout', finished_at = now()
+  where invitation_id = inv.id and status in ('queued', 'rendering') and created_at < now() - interval '30 minutes';
+  if exists (select 1 from public.opening_videos where invitation_id = inv.id and status in ('queued', 'rendering')) then
+    raise exception 'in_progress';
+  end if;
+  -- Fair use: each film takes a few of the free minutes. Failed ones do not count against the customer, up to a limit.
+  if (select count(*) from public.opening_videos where invitation_id = inv.id and status = 'ready') >= 10
+     or (select count(*) from public.opening_videos where invitation_id = inv.id and created_at > now() - interval '1 day') >= 6 then
+    raise exception 'rate_limited';
+  end if;
+
+  insert into public.opening_videos (invitation_id, lang, version)
+  values (inv.id, p_lang, inv.published_version) returning * into v;
+  return v;
+end $$;
+
+do $$ begin
+  revoke execute on function public.request_opening_video(uuid, text) from public;
+  if exists (select 1 from pg_roles where rolname = 'anon') then
+    revoke execute on function public.request_opening_video(uuid, text) from anon;
+    revoke insert, update, delete on public.opening_videos from anon;
+  end if;
+  if exists (select 1 from pg_roles where rolname = 'authenticated') then
+    revoke execute on function public.request_opening_video(uuid, text) from authenticated;
+    revoke insert, update, delete on public.opening_videos from authenticated;
+  end if;
+  if exists (select 1 from pg_roles where rolname = 'service_role') then
+    grant execute on function public.request_opening_video(uuid, text) to service_role;
+  end if;
+  -- Private bucket: the film is uploaded and downloaded through short-lived signed links only.
+  if exists (select 1 from pg_namespace where nspname = 'storage') then
+    insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+    values ('opening-videos', 'opening-videos', false, 31457280, '{video/mp4}')
+    on conflict (id) do nothing;
+  end if;
+end $$;
+
+
+-- ===== migrations/20261223210000_sell_opening_video.sql =====
+
+-- Puts the paid option "Vidéo de l'ouverture" on sale (15 TND). Can be run again safely.
+-- Needs 20261222200000_opening_video.sql and the secret GITHUB_VIDEO_TOKEN on the site's Worker.
+update public.addons set active = true where key = 'opening_video';
+
+
 -- ===== seed-templates.sql =====
 
 -- Generated by scripts/gen-template-seed.mjs from src/lib/templates/signature.ts and catalogue.ts. Do not edit by hand.
@@ -1024,7 +1408,7 @@ begin;
 
 -- Retired codes are hidden and free their slug for the current catalogue.
 update public.templates set status = 'hidden', slug = 'old-' || lower(code)
-where code not in ('SG1', 'SG2', 'SG3', 'SG4', 'SG5', 'SG6', 'SG7', 'SG8', 'SG9', 'SG10', 'SG11', 'SG12', 'SG13', 'SG14', 'SG15', 'SG16', 'SG17', 'SG20', 'SG22', 'SG25', 'SG26', 'SG27', 'SG28', 'SG29', 'SG30', 'SG31', 'SG32', 'SG33', 'SG34', 'SG35', 'SG36', 'SG37', 'SG38', 'SG39', 'SG40', 'SG41', 'SG42', 'W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7', 'W8', 'W9', 'W10', 'W11', 'J1', 'J2', 'J3', 'J4', 'J5', 'J6', 'J7', 'P1', 'P2', 'P3', 'P4', 'P5', 'C1', 'C2', 'C3', 'C4', 'C5') and slug not like 'old-%';
+where code not in ('SG1', 'SG2', 'SG3', 'SG4', 'SG5', 'SG6', 'SG7', 'SG8', 'SG9', 'SG10', 'SG11', 'SG12', 'SG13', 'SG14', 'SG15', 'SG16', 'SG17', 'SG20', 'SG22', 'SG25', 'SG26', 'SG27', 'SG28', 'SG29', 'SG30', 'SG31', 'SG32', 'SG33', 'SG34', 'SG35', 'SG36', 'SG37', 'SG38', 'SG39', 'SG40', 'SG41', 'SG42', 'SG43', 'SG44', 'W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7', 'W8', 'W9', 'W10', 'W11', 'J1', 'J2', 'J3', 'J4', 'J5', 'J6', 'J7', 'P1', 'P2', 'P3', 'P4', 'P5', 'C1', 'C2', 'C3', 'C4', 'C5') and slug not like 'old-%';
 
 insert into public.templates (code, slug, name, theme_key, manifest, event_type_keys, has_3d, is_launch, status, sort) values
   ('SG1', 'roses-blanches', '{"fr":"Roses blanches","ar":"Roses blanches"}', 'mariage', '{"fonts":{"latin":"Cormorant Garamond","arabic":"Amiri"},"palettes":[{"name":"Ivoire & or","light":"#F7F1E6","sky":"#EFE1D2","mid":"#E6C98C","deep":"#A8834A","accent":"#B8914F","ink":"#3A3027"},{"name":"Blush & or rose","light":"#F9EFEC","sky":"#F4E1DC","mid":"#EBC6B6","deep":"#7E4E43","accent":"#B98474","ink":"#4A3236"},{"name":"Sauge & or pâle","light":"#F3F4EC","sky":"#E4E9DC","mid":"#E3D3AE","deep":"#6E5A35","accent":"#A99064","ink":"#2E3B33"}],"scene":"roses-blanches","dark":false,"layout":"signature"}', '{wedding,engagement}', true, true, 'published', 1),
@@ -1064,45 +1448,47 @@ insert into public.templates (code, slug, name, theme_key, manifest, event_type_
   ('SG40', 'rivage-au-couchant', '{"fr":"Rivage au couchant","ar":"Rivage au couchant"}', 'mariage', '{"fonts":{"latin":"Cormorant Garamond","arabic":"Amiri"},"palettes":[{"name":"Coucher de soleil","light":"#FBF4EE","sky":"#F6EDE4","mid":"#EED2AE","deep":"#8A5E3A","accent":"#C08F62","ink":"#5A3B45"}],"scene":"rivage-au-couchant","dark":false,"layout":"signature"}', '{wedding,engagement}', true, true, 'published', 35),
   ('SG41', 'rivage-de-nuit', '{"fr":"Rivage de nuit","ar":"Rivage de nuit"}', 'mariage', '{"fonts":{"latin":"Cormorant Garamond","arabic":"Amiri"},"palettes":[{"name":"Nuit d''été","light":"#1E2B29","sky":"#2A3A37","mid":"#F6E2AE","deep":"#B08A4A","accent":"#DDBB78","ink":"#F1EAD8"}],"scene":"rivage-de-nuit","dark":true,"layout":"signature"}', '{wedding,engagement}', true, true, 'published', 36),
   ('SG42', 'sceau-de-minuit', '{"fr":"Sceau de minuit","ar":"Sceau de minuit"}', 'mariage', '{"fonts":{"latin":"Cormorant Garamond","arabic":"Amiri"},"palettes":[{"name":"Minuit & or","light":"#142046","sky":"#1D2A55","mid":"#F3E2B0","deep":"#A8853F","accent":"#D9BE7E","ink":"#F4EFE4"}],"scene":"sceau-de-minuit","dark":true,"layout":"signature"}', '{wedding,engagement}', true, true, 'published', 37),
-  ('W1', 'champagne', '{"fr":"Champagne","ar":"Champagne"}', 'mariage', '{"fonts":{"latin":"Instrument Serif","arabic":"Alexandria"},"palettes":[{"name":"Champagne","light":"#FBF7EE","sky":"#F1E4C8","mid":"#E6CFA0","deep":"#A8823A","accent":"#D9B56A","ink":"#3A2E1F"},{"name":"Ivory white","light":"#FFFFFF","sky":"#F6F1E7","mid":"#EADFC8","deep":"#9C7B3C","accent":"#D7BC7E","ink":"#2E2A24"},{"name":"Blush gold","light":"#FCF6F3","sky":"#F3DFD6","mid":"#E8C3B5","deep":"#A8743F","accent":"#D9A86A","ink":"#3B2620"}],"scene":"champagne","dark":false}', '{wedding,engagement}', false, false, 'hidden', 38),
-  ('W2', 'arche-ivoire', '{"fr":"Arche ivoire","ar":"Arche ivoire"}', 'mariage', '{"fonts":{"latin":"Instrument Serif","arabic":"Alexandria"},"palettes":[{"name":"Ivory gold","light":"#FBF7EE","sky":"#F3E7CF","mid":"#E9D6B0","deep":"#A8823A","accent":"#D9B56A","ink":"#3A2E1F"},{"name":"White gold","light":"#FFFFFF","sky":"#F5EFE4","mid":"#E6DCC8","deep":"#8F7440","accent":"#CFB27A","ink":"#2E2A24"},{"name":"Sand gold","light":"#F6EFE3","sky":"#EADBC0","mid":"#D9C29A","deep":"#94733A","accent":"#C9A15A","ink":"#3A2E1F"}],"scene":"arche","dark":false}', '{wedding,engagement}', false, false, 'hidden', 39),
-  ('W3', 'lune-doree', '{"fr":"Lune dorée","ar":"Lune dorée"}', 'mariage', '{"fonts":{"latin":"Instrument Serif","arabic":"Alexandria"},"palettes":[{"name":"Beige gold","light":"#FBF6EC","sky":"#F0E2C6","mid":"#E3CDA2","deep":"#A8823A","accent":"#E2BE72","ink":"#3A2E1F"},{"name":"Pearl","light":"#FFFFFF","sky":"#EEF0F2","mid":"#D9DDE2","deep":"#8F7440","accent":"#D8BC80","ink":"#2A2C30"},{"name":"Rosé","light":"#FCF5F1","sky":"#F2DED3","mid":"#E5C7B8","deep":"#A0703F","accent":"#DDAE72","ink":"#3B2620"}],"scene":"luneDoree","dark":false}', '{wedding,engagement}', false, false, 'hidden', 40),
-  ('W4', 'sidi-bou-said-dore', '{"fr":"Sidi Bou Saïd doré","ar":"Sidi Bou Saïd doré"}', 'mariage', '{"fonts":{"latin":"Instrument Serif","arabic":"Alexandria"},"palettes":[{"name":"Golden hour","light":"#FFF8EC","sky":"#F6DDBE","mid":"#CFE6EE","deep":"#8FB6C8","accent":"#E9A6B8","ink":"#2E3A44"},{"name":"Ivory and gold","light":"#FFFDF8","sky":"#F1E4C8","mid":"#E3EEF0","deep":"#B79A5E","accent":"#E8B9A8","ink":"#3A2E1F"},{"name":"Soft sea","light":"#FBFDFE","sky":"#DCEEF4","mid":"#BFE3EA","deep":"#6FA9BD","accent":"#F0B8C6","ink":"#24363F"}],"scene":"sidiBou","dark":false}', '{wedding,engagement}', false, false, 'hidden', 41),
-  ('W5', 'satin-or', '{"fr":"Satin & or","ar":"Satin & or"}', 'mariage', '{"fonts":{"latin":"Instrument Serif","arabic":"Alexandria"},"palettes":[{"name":"White satin","light":"#FFFFFF","sky":"#F4EFE6","mid":"#D9CBB0","deep":"#A8823A","accent":"#D9B56A","ink":"#2E2A24"},{"name":"Ivory satin","light":"#FBF6EC","sky":"#EFE3CC","mid":"#D8C39A","deep":"#9C7B3C","accent":"#D2AE68","ink":"#3A2E1F"},{"name":"Pearl grey","light":"#FAFAF9","sky":"#ECECEA","mid":"#CFCFCB","deep":"#8A7448","accent":"#C8AE7A","ink":"#2A2A28"}],"scene":"satin","dark":false}', '{wedding,engagement}', false, false, 'hidden', 42),
-  ('W6', 'monogramme-dore', '{"fr":"Monogramme doré","ar":"Monogramme doré"}', 'mariage', '{"fonts":{"latin":"Instrument Serif","arabic":"Alexandria"},"palettes":[{"name":"White gold","light":"#FFFFFF","sky":"#F4ECDD","mid":"#E6D6B6","deep":"#A8823A","accent":"#D9B56A","ink":"#2E2A24"},{"name":"Beige gold","light":"#F7EFE2","sky":"#EADBC0","mid":"#DCC59C","deep":"#94733A","accent":"#C9A15A","ink":"#3A2E1F"},{"name":"Ivory rose","light":"#FCF7F2","sky":"#F1E0D6","mid":"#E3C6B6","deep":"#A0703F","accent":"#D3A26A","ink":"#3B2620"}],"scene":"monogramme","dark":false}', '{wedding,engagement}', false, false, 'hidden', 43),
-  ('W7', 'guirlandes-dorees', '{"fr":"Guirlandes dorées","ar":"Guirlandes dorées"}', 'mariage', '{"fonts":{"latin":"Instrument Serif","arabic":"Alexandria"},"palettes":[{"name":"Peach sunset","light":"#FFF9F1","sky":"#F8E2CC","mid":"#C9A86A","deep":"#A9BFA0","accent":"#E8B867","ink":"#3A2E1F"},{"name":"Ivory garden","light":"#FFFFFF","sky":"#F3EEE2","mid":"#C2A570","deep":"#B7C7AE","accent":"#DDB46A","ink":"#2E2A24"},{"name":"Blush evening","light":"#FFF8F6","sky":"#F4DDD6","mid":"#C79A72","deep":"#C7B3A6","accent":"#E3B27A","ink":"#3B2620"}],"scene":"guirlandesLight","dark":false}', '{wedding,engagement}', false, false, 'hidden', 44),
-  ('W8', 'eucalyptus', '{"fr":"Eucalyptus","ar":"Eucalyptus"}', 'mariage', '{"fonts":{"latin":"Instrument Serif","arabic":"Alexandria"},"palettes":[{"name":"Sage","light":"#FBFAF5","sky":"#EEF0E6","mid":"#A9BBA0","deep":"#7E9578","accent":"#C9A15A","ink":"#2E3A2C"},{"name":"Olive gold","light":"#FCFAF3","sky":"#F1ECDC","mid":"#B5B48C","deep":"#8A8A5E","accent":"#C9A15A","ink":"#34331F"},{"name":"Mist","light":"#FAFCFC","sky":"#E9F0F0","mid":"#A8C3C2","deep":"#7AA09F","accent":"#C8AE7A","ink":"#243434"}],"scene":"eucalyptus","dark":false}', '{wedding,engagement}', false, false, 'hidden', 45),
-  ('W9', 'voile', '{"fr":"Voile","ar":"Voile"}', 'mariage', '{"fonts":{"latin":"Instrument Serif","arabic":"Alexandria"},"palettes":[{"name":"White gold","light":"#FFFFFF","sky":"#FAF3E6","mid":"#E6D6B6","deep":"#B8944A","accent":"#E8CC8A","ink":"#2E2A24"},{"name":"Champagne","light":"#FFFBF4","sky":"#F3E6CF","mid":"#DCC49A","deep":"#A8823A","accent":"#E2BE72","ink":"#3A2E1F"},{"name":"Blush","light":"#FFF9F7","sky":"#F5E3DC","mid":"#E3C3B6","deep":"#A8743F","accent":"#E0B08A","ink":"#3B2620"}],"scene":"voile","dark":false}', '{wedding,engagement}', false, false, 'hidden', 46),
-  ('W10', 'kairouan-dore', '{"fr":"Kairouan doré","ar":"Kairouan doré"}', 'mariage', '{"fonts":{"latin":"Instrument Serif","arabic":"Alexandria"},"palettes":[{"name":"Sand gold","light":"#FFFBF4","sky":"#F6E3C4","mid":"#E8D2AE","deep":"#A8823A","accent":"#E9C27A","ink":"#3A2E1F"},{"name":"Ivory","light":"#FFFFFF","sky":"#F3EEE4","mid":"#E3D8C4","deep":"#9C7B3C","accent":"#E3C98E","ink":"#2E2A24"},{"name":"Rose sand","light":"#FFF9F6","sky":"#F5DED3","mid":"#E8CDBE","deep":"#A0703F","accent":"#E8B48A","ink":"#3B2620"}],"scene":"kairouanLight","dark":false}', '{wedding}', false, false, 'hidden', 47),
-  ('W11', 'sahara-dore', '{"fr":"Sahara doré","ar":"Sahara doré"}', 'mariage', '{"fonts":{"latin":"Outfit","arabic":"Alexandria"},"palettes":[{"name":"Cool sand","light":"#FBF8F3","sky":"#CFE4F2","mid":"#EBD9BD","deep":"#C9A983","accent":"#DCC3A0","ink":"#3A2E25"},{"name":"Golden","light":"#FFFBF3","sky":"#F7E7CB","mid":"#EFD6A8","deep":"#C9A15A","accent":"#E2C084","ink":"#3A2E1F"},{"name":"Pink dunes","light":"#FBF6F5","sky":"#D6E2F3","mid":"#F0D6CF","deep":"#C99A93","accent":"#E5BDB3","ink":"#3B2A2A"}],"scene":"sahara","dark":false}', '{wedding,engagement}', false, false, 'hidden', 48),
-  ('J1', 'lagune', '{"fr":"Lagune","ar":"Lagune"}', 'fiancailles', '{"fonts":{"latin":"Instrument Serif","arabic":"Alexandria"},"palettes":[{"name":"Turquoise","light":"#F3FBFA","sky":"#BFEFEA","mid":"#5FC9C9","deep":"#0E6E8C","accent":"#7FD1C7","ink":"#0B3D4F"},{"name":"Aqua & sand","light":"#FBF7EF","sky":"#CDEFF0","mid":"#8ED6D3","deep":"#1F7A8C","accent":"#E9D8B4","ink":"#14404D"},{"name":"Deep lagoon","light":"#EAF6F8","sky":"#9FDCE3","mid":"#2FA3B5","deep":"#0B4F6C","accent":"#56CFE1","ink":"#082F3F"}],"scene":"lagune","dark":false}', '{engagement,wedding}', false, false, 'hidden', 49),
-  ('J2', 'olivier', '{"fr":"Olivier","ar":"Olivier"}', 'fiancailles', '{"fonts":{"latin":"Instrument Serif","arabic":"Alexandria"},"palettes":[{"name":"Sage","light":"#F4F6F0","sky":"#DDE6D3","mid":"#9CB38A","deep":"#4F6B45","accent":"#2F3E2C","ink":"#1E2A1C"},{"name":"Eucalyptus","light":"#F1F6F5","sky":"#D5E7E3","mid":"#8FB9AE","deep":"#3E7068","accent":"#24443F","ink":"#163330"},{"name":"Olive & sky","light":"#F3F7FA","sky":"#D8E7F1","mid":"#A3B98C","deep":"#5B7A4C","accent":"#3D5A80","ink":"#1D2B3A"}],"scene":"olivier","dark":false}', '{engagement,wedding}', false, false, 'hidden', 50),
-  ('J3', 'jasmin-moderne', '{"fr":"Jasmin Moderne","ar":"Jasmin Moderne"}', 'fiancailles', '{"fonts":{"latin":"Instrument Serif","arabic":"Tajawal"},"palettes":[{"name":"Fresh green","light":"#F5FAF5","sky":"#E3F1E4","mid":"#B9DDBE","deep":"#4E8C5C","accent":"#CFE8D4","ink":"#1F3A26"},{"name":"Powder blue","light":"#F4F8FC","sky":"#E2ECF7","mid":"#BCD3EC","deep":"#4F78A8","accent":"#DCE8F5","ink":"#1D2E44"},{"name":"Lilac","light":"#F8F6FC","sky":"#EAE5F6","mid":"#CFC3EA","deep":"#6D5BA3","accent":"#E6DDF5","ink":"#2A2240"}],"scene":"jasminModerne","dark":false}', '{wedding,engagement}', false, false, 'hidden', 51),
-  ('J4', 'sidi-bou-said', '{"fr":"Sidi Bou Saïd","ar":"Sidi Bou Saïd"}', 'fiancailles', '{"fonts":{"latin":"Instrument Serif","arabic":"Alexandria"},"palettes":[{"name":"Classic blue","light":"#F6F9FC","sky":"#CFE6F7","mid":"#4A90C8","deep":"#1F5DA0","accent":"#E05A9B","ink":"#12263F"},{"name":"Turquoise","light":"#F3FAFA","sky":"#CBEFF0","mid":"#3FB6C6","deep":"#127A8A","accent":"#E77FB3","ink":"#0D3540"},{"name":"Soft night","light":"#EEF1F8","sky":"#AFC0E3","mid":"#3D5FA8","deep":"#1C2F66","accent":"#C77DBA","ink":"#141C3A"}],"scene":"sidiBou","dark":false}', '{engagement,wedding}', false, false, 'hidden', 52),
-  ('J5', 'djerba', '{"fr":"Djerba","ar":"Djerba"}', 'fiancailles', '{"fonts":{"latin":"Instrument Serif","arabic":"Readex Pro"},"palettes":[{"name":"Lagoon","light":"#F5FBFB","sky":"#CDEDF3","mid":"#5CC6C9","deep":"#147C8E","accent":"#F28FA6","ink":"#0E3440"},{"name":"Sky blue","light":"#F6F9FC","sky":"#D3E7F8","mid":"#5A9FD6","deep":"#1F5DA0","accent":"#F4A3B5","ink":"#12263F"},{"name":"Olive","light":"#F5F8F2","sky":"#DCEBDF","mid":"#8FBF9E","deep":"#3F7A5C","accent":"#F2A7A0","ink":"#1A2E22"}],"scene":"djerba","dark":false}', '{wedding,engagement}', false, false, 'hidden', 53),
-  ('J6', 'hammamet', '{"fr":"Hammamet","ar":"Hammamet"}', 'fiancailles', '{"fonts":{"latin":"Instrument Serif","arabic":"Readex Pro"},"palettes":[{"name":"Summer sea","light":"#F7FAFC","sky":"#D6ECF8","mid":"#3FA7D6","deep":"#16658F","accent":"#F2C1A6","ink":"#12304A"},{"name":"Mint coast","light":"#F4FBF8","sky":"#D2F0E6","mid":"#47B8A3","deep":"#17705F","accent":"#F5D5A8","ink":"#0F3A31"},{"name":"Evening","light":"#F2F1F8","sky":"#C9C7EC","mid":"#5C7BC0","deep":"#283E82","accent":"#F2B8A6","ink":"#181F3F"}],"scene":"hammamet","dark":false}', '{engagement,wedding}', false, false, 'hidden', 54),
-  ('J7', 'semaine-de-fete', '{"fr":"Semaine de Fête","ar":"Semaine de Fête"}', 'fiancailles', '{"fonts":{"latin":"Instrument Serif","arabic":"Readex Pro"},"palettes":[{"name":"Sea tones","light":"#F3F8FB","sky":"#D7E9F4","mid":"#3BAE9F","deep":"#1F5DA0","accent":"#7FB0D9","ink":"#13263A"},{"name":"Garden","light":"#F4F8F2","sky":"#DDEBD8","mid":"#5DBB8F","deep":"#2F6B4F","accent":"#A3C9E8","ink":"#1A2B1F"},{"name":"Lilac","light":"#F7F5FB","sky":"#E3DDF3","mid":"#8FB9E8","deep":"#5B4E9C","accent":"#7FD1C7","ink":"#221E3A"}],"scene":"semaine","dark":false}', '{wedding}', false, false, 'hidden', 55),
-  ('P1', 'confetti', '{"fr":"Confetti","ar":"Confetti"}', 'fetes', '{"fonts":{"latin":"Outfit","arabic":"Alexandria"},"palettes":[{"name":"Pool party","light":"#F6FBFC","sky":"#BDE6F2","mid":"#B8E6C9","deep":"#2B7BB9","accent":"#FF8F7A","ink":"#16304A"},{"name":"Pastel","light":"#FBF8FC","sky":"#D7E3FA","mid":"#F6D3E3","deep":"#7A6BC9","accent":"#7FD1C7","ink":"#2A2440"},{"name":"Mint pop","light":"#F5FBF8","sky":"#C8EEDD","mid":"#FFE6A6","deep":"#1F8A70","accent":"#5AA9E6","ink":"#173A2F"}],"scene":"confetti","dark":false}', '{birthday}', false, false, 'hidden', 56),
-  ('P2', 'ballons', '{"fr":"Ballons","ar":"Ballons"}', 'fetes', '{"fonts":{"latin":"Outfit","arabic":"Alexandria"},"palettes":[{"name":"Sky","light":"#F5F9FD","sky":"#BFE0F7","mid":"#6FB6EA","deep":"#2E6FB8","accent":"#7FD1C7","ink":"#14304A"},{"name":"Pastel","light":"#FBF8FC","sky":"#F6D3E3","mid":"#C9B8F0","deep":"#7A6BC9","accent":"#9AD7D3","ink":"#2A2440"},{"name":"Mint","light":"#F4FBF8","sky":"#C8EEDD","mid":"#6CCFA8","deep":"#1F8A70","accent":"#FFD6A5","ink":"#173A2F"}],"scene":"ballons","dark":false}', '{birthday}', false, false, 'hidden', 57),
-  ('P3', 'pop', '{"fr":"Pop","ar":"Pop"}', 'fetes', '{"fonts":{"latin":"Outfit","arabic":"Readex Pro"},"palettes":[{"name":"Cool pop","light":"#F7F9FC","sky":"#7FD1C7","mid":"#5AA9E6","deep":"#1F3C88","accent":"#FFB4A2","ink":"#14213D"},{"name":"Fresh","light":"#F8FBF6","sky":"#B8E1FF","mid":"#8CD6A8","deep":"#2A6F97","accent":"#FFD6A5","ink":"#132A1F"},{"name":"Lavender pop","light":"#FAF8FD","sky":"#C3B1E1","mid":"#9AD0EC","deep":"#3D348B","accent":"#F7B2BD","ink":"#1D1A3A"}],"scene":"pop","dark":false}', '{birthday}', false, false, 'hidden', 58),
-  ('P4', 'neon', '{"fr":"Néon","ar":"Néon"}', 'fetes', '{"fonts":{"latin":"Outfit","arabic":"Readex Pro"},"palettes":[{"name":"Pink & cyan","light":"#FFFFFF","sky":"#5FD8F0","mid":"#3FB8FF","deep":"#E0409A","accent":"#FF5FB8","ink":"#1A1F33"},{"name":"Lime & blue","light":"#FFFFFF","sky":"#8FE36A","mid":"#3FA9FF","deep":"#1F8FD6","accent":"#2ED3B0","ink":"#1A2A22"},{"name":"Coral & violet","light":"#FFFFFF","sky":"#FF9F7A","mid":"#9F8BFF","deep":"#7A5CE0","accent":"#FF6FA8","ink":"#221A33"}],"scene":"neon","dark":false}', '{birthday}', false, false, 'hidden', 59),
-  ('P5', 'aube', '{"fr":"Aube","ar":"Aube"}', 'fetes', '{"fonts":{"latin":"Instrument Serif","arabic":"Readex Pro"},"palettes":[{"name":"Lilac sky","light":"#F7F5FB","sky":"#BFD7F5","mid":"#C9B8F0","deep":"#5B4E9C","accent":"#F7C9D4","ink":"#221E3A"},{"name":"Ice mint","light":"#F3FAF9","sky":"#B8E6E1","mid":"#C2DDF5","deep":"#2E6E8E","accent":"#D9F2C9","ink":"#123142"},{"name":"Peach & blue","light":"#FBF7F4","sky":"#C6DDF3","mid":"#F3D2C1","deep":"#3E5F8A","accent":"#F8E3B6","ink":"#1B2A3D"}],"scene":"aube","dark":false}', '{birthday}', false, false, 'hidden', 60),
-  ('C1', 'agora', '{"fr":"Agora","ar":"Agora"}', 'entreprise', '{"fonts":{"latin":"Outfit","arabic":"Readex Pro"},"palettes":[{"name":"Blue","light":"#F8FAFD","sky":"#DCE8F8","mid":"#7FA6F2","deep":"#3D6FE0","accent":"#2EC4B6","ink":"#14213D"},{"name":"Teal","light":"#F6FBFA","sky":"#D6F0EC","mid":"#5FD3C6","deep":"#1E9E92","accent":"#FFB86B","ink":"#12302E"},{"name":"Warm grey","light":"#FAF9F7","sky":"#E8E5E0","mid":"#B9B3AA","deep":"#7A7268","accent":"#2EC4B6","ink":"#24221F"}],"scene":"agora","dark":false}', '{conference}', false, false, 'hidden', 61),
-  ('C2', 'summit', '{"fr":"Summit","ar":"Summit"}', 'entreprise', '{"fonts":{"latin":"Outfit","arabic":"Readex Pro"},"palettes":[{"name":"Sky","light":"#FFFFFF","sky":"#E3EEFF","mid":"#5B8DEF","deep":"#1F5FD6","accent":"#2EC4B6","ink":"#0E1B33"},{"name":"Mint","light":"#FFFFFF","sky":"#E0F6F2","mid":"#2EC4B6","deep":"#0F7C74","accent":"#5B8DEF","ink":"#0E2A2E"},{"name":"Sunrise","light":"#FFFFFF","sky":"#FFEDE0","mid":"#FFB86B","deep":"#E07A3F","accent":"#5B8DEF","ink":"#2A1D14"}],"scene":"summitLight","dark":false}', '{conference}', false, false, 'hidden', 62),
-  ('C3', 'corporate', '{"fr":"Corporate","ar":"Corporate"}', 'entreprise', '{"fonts":{"latin":"Instrument Serif","arabic":"Readex Pro"},"palettes":[{"name":"Corporate blue","light":"#FFFFFF","sky":"#E3EEFF","mid":"#5B8DEF","deep":"#1F5FD6","accent":"#2EC4B6","ink":"#1A2433"},{"name":"Green","light":"#FFFFFF","sky":"#DDF2E8","mid":"#3FA97F","deep":"#1F8A60","accent":"#1F5FD6","ink":"#10261E"},{"name":"Grey","light":"#FFFFFF","sky":"#EDEEF0","mid":"#A5ACB8","deep":"#5B6372","accent":"#1F5FD6","ink":"#20242C"}],"scene":"corporate","dark":false}', '{conference}', false, false, 'hidden', 63),
-  ('C4', 'tech', '{"fr":"Tech","ar":"Tech"}', 'entreprise', '{"fonts":{"latin":"Outfit","arabic":"Readex Pro"},"palettes":[{"name":"Electric","light":"#FFFFFF","sky":"#E3EEFF","mid":"#5B8DEF","deep":"#1F5FD6","accent":"#2EC4B6","ink":"#14213D"},{"name":"Green tech","light":"#FFFFFF","sky":"#DDF7EC","mid":"#1FBF8A","deep":"#0F8A62","accent":"#3FA9FF","ink":"#10261E"},{"name":"Coral","light":"#FFFFFF","sky":"#FFE9E2","mid":"#FF8A6B","deep":"#E0603F","accent":"#7A6BFF","ink":"#2A1A14"}],"scene":"techLight","dark":false}', '{conference}', false, false, 'hidden', 64),
-  ('C5', 'gala-dore', '{"fr":"Gala doré","ar":"Gala doré"}', 'entreprise', '{"fonts":{"latin":"Instrument Serif","arabic":"Alexandria"},"palettes":[{"name":"Ivory gold","light":"#FFFDF8","sky":"#F3E7CF","mid":"#D9C29A","deep":"#A8823A","accent":"#D9B56A","ink":"#2E2A24"},{"name":"White gold","light":"#FFFFFF","sky":"#F5EFE4","mid":"#E0D2B6","deep":"#8F7440","accent":"#CFB27A","ink":"#22201C"},{"name":"Champagne","light":"#FBF6EC","sky":"#EFE2C8","mid":"#D8C39A","deep":"#9C7B3C","accent":"#D2AE68","ink":"#3A2E1F"}],"scene":"corporate","dark":false}', '{conference}', false, false, 'hidden', 65)
+  ('SG43', 'point-de-coeur', '{"fr":"Point de cœur","ar":"Point de cœur"}', 'mariage', '{"fonts":{"latin":"Cormorant Garamond","arabic":"Amiri"},"palettes":[{"name":"Lin & or","light":"#F6EEDF","sky":"#EFE3CC","mid":"#D9B05C","deep":"#7B1C32","accent":"#B5832F","ink":"#3B2A22"}],"scene":"point-de-coeur","dark":false,"layout":"signature"}', '{wedding,engagement}', true, true, 'published', 38),
+  ('SG44', 'a-la-plume', '{"fr":"À la plume","ar":"À la plume"}', 'mariage', '{"fonts":{"latin":"Cormorant Garamond","arabic":"Amiri"},"palettes":[{"name":"Encre sépia","light":"#FCF6EA","sky":"#EADCC2","mid":"#D6B26E","deep":"#7E5A24","accent":"#A97F3C","ink":"#33231B"},{"name":"Encre grenat","light":"#FFFCF5","sky":"#EED9D3","mid":"#D6B26E","deep":"#7E5A24","accent":"#A97F3C","ink":"#5E1626"},{"name":"Encre bleue","light":"#FFFCF5","sky":"#DCE2EA","mid":"#D6B26E","deep":"#7E5A24","accent":"#A97F3C","ink":"#1D3157"}],"scene":"a-la-plume","dark":false,"layout":"signature"}', '{wedding,engagement}', true, true, 'published', 39),
+  ('W1', 'champagne', '{"fr":"Champagne","ar":"Champagne"}', 'mariage', '{"fonts":{"latin":"Instrument Serif","arabic":"Alexandria"},"palettes":[{"name":"Champagne","light":"#FBF7EE","sky":"#F1E4C8","mid":"#E6CFA0","deep":"#A8823A","accent":"#D9B56A","ink":"#3A2E1F"},{"name":"Ivory white","light":"#FFFFFF","sky":"#F6F1E7","mid":"#EADFC8","deep":"#9C7B3C","accent":"#D7BC7E","ink":"#2E2A24"},{"name":"Blush gold","light":"#FCF6F3","sky":"#F3DFD6","mid":"#E8C3B5","deep":"#A8743F","accent":"#D9A86A","ink":"#3B2620"}],"scene":"champagne","dark":false}', '{wedding,engagement}', false, false, 'hidden', 40),
+  ('W2', 'arche-ivoire', '{"fr":"Arche ivoire","ar":"Arche ivoire"}', 'mariage', '{"fonts":{"latin":"Instrument Serif","arabic":"Alexandria"},"palettes":[{"name":"Ivory gold","light":"#FBF7EE","sky":"#F3E7CF","mid":"#E9D6B0","deep":"#A8823A","accent":"#D9B56A","ink":"#3A2E1F"},{"name":"White gold","light":"#FFFFFF","sky":"#F5EFE4","mid":"#E6DCC8","deep":"#8F7440","accent":"#CFB27A","ink":"#2E2A24"},{"name":"Sand gold","light":"#F6EFE3","sky":"#EADBC0","mid":"#D9C29A","deep":"#94733A","accent":"#C9A15A","ink":"#3A2E1F"}],"scene":"arche","dark":false}', '{wedding,engagement}', false, false, 'hidden', 41),
+  ('W3', 'lune-doree', '{"fr":"Lune dorée","ar":"Lune dorée"}', 'mariage', '{"fonts":{"latin":"Instrument Serif","arabic":"Alexandria"},"palettes":[{"name":"Beige gold","light":"#FBF6EC","sky":"#F0E2C6","mid":"#E3CDA2","deep":"#A8823A","accent":"#E2BE72","ink":"#3A2E1F"},{"name":"Pearl","light":"#FFFFFF","sky":"#EEF0F2","mid":"#D9DDE2","deep":"#8F7440","accent":"#D8BC80","ink":"#2A2C30"},{"name":"Rosé","light":"#FCF5F1","sky":"#F2DED3","mid":"#E5C7B8","deep":"#A0703F","accent":"#DDAE72","ink":"#3B2620"}],"scene":"luneDoree","dark":false}', '{wedding,engagement}', false, false, 'hidden', 42),
+  ('W4', 'sidi-bou-said-dore', '{"fr":"Sidi Bou Saïd doré","ar":"Sidi Bou Saïd doré"}', 'mariage', '{"fonts":{"latin":"Instrument Serif","arabic":"Alexandria"},"palettes":[{"name":"Golden hour","light":"#FFF8EC","sky":"#F6DDBE","mid":"#CFE6EE","deep":"#8FB6C8","accent":"#E9A6B8","ink":"#2E3A44"},{"name":"Ivory and gold","light":"#FFFDF8","sky":"#F1E4C8","mid":"#E3EEF0","deep":"#B79A5E","accent":"#E8B9A8","ink":"#3A2E1F"},{"name":"Soft sea","light":"#FBFDFE","sky":"#DCEEF4","mid":"#BFE3EA","deep":"#6FA9BD","accent":"#F0B8C6","ink":"#24363F"}],"scene":"sidiBou","dark":false}', '{wedding,engagement}', false, false, 'hidden', 43),
+  ('W5', 'satin-or', '{"fr":"Satin & or","ar":"Satin & or"}', 'mariage', '{"fonts":{"latin":"Instrument Serif","arabic":"Alexandria"},"palettes":[{"name":"White satin","light":"#FFFFFF","sky":"#F4EFE6","mid":"#D9CBB0","deep":"#A8823A","accent":"#D9B56A","ink":"#2E2A24"},{"name":"Ivory satin","light":"#FBF6EC","sky":"#EFE3CC","mid":"#D8C39A","deep":"#9C7B3C","accent":"#D2AE68","ink":"#3A2E1F"},{"name":"Pearl grey","light":"#FAFAF9","sky":"#ECECEA","mid":"#CFCFCB","deep":"#8A7448","accent":"#C8AE7A","ink":"#2A2A28"}],"scene":"satin","dark":false}', '{wedding,engagement}', false, false, 'hidden', 44),
+  ('W6', 'monogramme-dore', '{"fr":"Monogramme doré","ar":"Monogramme doré"}', 'mariage', '{"fonts":{"latin":"Instrument Serif","arabic":"Alexandria"},"palettes":[{"name":"White gold","light":"#FFFFFF","sky":"#F4ECDD","mid":"#E6D6B6","deep":"#A8823A","accent":"#D9B56A","ink":"#2E2A24"},{"name":"Beige gold","light":"#F7EFE2","sky":"#EADBC0","mid":"#DCC59C","deep":"#94733A","accent":"#C9A15A","ink":"#3A2E1F"},{"name":"Ivory rose","light":"#FCF7F2","sky":"#F1E0D6","mid":"#E3C6B6","deep":"#A0703F","accent":"#D3A26A","ink":"#3B2620"}],"scene":"monogramme","dark":false}', '{wedding,engagement}', false, false, 'hidden', 45),
+  ('W7', 'guirlandes-dorees', '{"fr":"Guirlandes dorées","ar":"Guirlandes dorées"}', 'mariage', '{"fonts":{"latin":"Instrument Serif","arabic":"Alexandria"},"palettes":[{"name":"Peach sunset","light":"#FFF9F1","sky":"#F8E2CC","mid":"#C9A86A","deep":"#A9BFA0","accent":"#E8B867","ink":"#3A2E1F"},{"name":"Ivory garden","light":"#FFFFFF","sky":"#F3EEE2","mid":"#C2A570","deep":"#B7C7AE","accent":"#DDB46A","ink":"#2E2A24"},{"name":"Blush evening","light":"#FFF8F6","sky":"#F4DDD6","mid":"#C79A72","deep":"#C7B3A6","accent":"#E3B27A","ink":"#3B2620"}],"scene":"guirlandesLight","dark":false}', '{wedding,engagement}', false, false, 'hidden', 46),
+  ('W8', 'eucalyptus', '{"fr":"Eucalyptus","ar":"Eucalyptus"}', 'mariage', '{"fonts":{"latin":"Instrument Serif","arabic":"Alexandria"},"palettes":[{"name":"Sage","light":"#FBFAF5","sky":"#EEF0E6","mid":"#A9BBA0","deep":"#7E9578","accent":"#C9A15A","ink":"#2E3A2C"},{"name":"Olive gold","light":"#FCFAF3","sky":"#F1ECDC","mid":"#B5B48C","deep":"#8A8A5E","accent":"#C9A15A","ink":"#34331F"},{"name":"Mist","light":"#FAFCFC","sky":"#E9F0F0","mid":"#A8C3C2","deep":"#7AA09F","accent":"#C8AE7A","ink":"#243434"}],"scene":"eucalyptus","dark":false}', '{wedding,engagement}', false, false, 'hidden', 47),
+  ('W9', 'voile', '{"fr":"Voile","ar":"Voile"}', 'mariage', '{"fonts":{"latin":"Instrument Serif","arabic":"Alexandria"},"palettes":[{"name":"White gold","light":"#FFFFFF","sky":"#FAF3E6","mid":"#E6D6B6","deep":"#B8944A","accent":"#E8CC8A","ink":"#2E2A24"},{"name":"Champagne","light":"#FFFBF4","sky":"#F3E6CF","mid":"#DCC49A","deep":"#A8823A","accent":"#E2BE72","ink":"#3A2E1F"},{"name":"Blush","light":"#FFF9F7","sky":"#F5E3DC","mid":"#E3C3B6","deep":"#A8743F","accent":"#E0B08A","ink":"#3B2620"}],"scene":"voile","dark":false}', '{wedding,engagement}', false, false, 'hidden', 48),
+  ('W10', 'kairouan-dore', '{"fr":"Kairouan doré","ar":"Kairouan doré"}', 'mariage', '{"fonts":{"latin":"Instrument Serif","arabic":"Alexandria"},"palettes":[{"name":"Sand gold","light":"#FFFBF4","sky":"#F6E3C4","mid":"#E8D2AE","deep":"#A8823A","accent":"#E9C27A","ink":"#3A2E1F"},{"name":"Ivory","light":"#FFFFFF","sky":"#F3EEE4","mid":"#E3D8C4","deep":"#9C7B3C","accent":"#E3C98E","ink":"#2E2A24"},{"name":"Rose sand","light":"#FFF9F6","sky":"#F5DED3","mid":"#E8CDBE","deep":"#A0703F","accent":"#E8B48A","ink":"#3B2620"}],"scene":"kairouanLight","dark":false}', '{wedding}', false, false, 'hidden', 49),
+  ('W11', 'sahara-dore', '{"fr":"Sahara doré","ar":"Sahara doré"}', 'mariage', '{"fonts":{"latin":"Outfit","arabic":"Alexandria"},"palettes":[{"name":"Cool sand","light":"#FBF8F3","sky":"#CFE4F2","mid":"#EBD9BD","deep":"#C9A983","accent":"#DCC3A0","ink":"#3A2E25"},{"name":"Golden","light":"#FFFBF3","sky":"#F7E7CB","mid":"#EFD6A8","deep":"#C9A15A","accent":"#E2C084","ink":"#3A2E1F"},{"name":"Pink dunes","light":"#FBF6F5","sky":"#D6E2F3","mid":"#F0D6CF","deep":"#C99A93","accent":"#E5BDB3","ink":"#3B2A2A"}],"scene":"sahara","dark":false}', '{wedding,engagement}', false, false, 'hidden', 50),
+  ('J1', 'lagune', '{"fr":"Lagune","ar":"Lagune"}', 'fiancailles', '{"fonts":{"latin":"Instrument Serif","arabic":"Alexandria"},"palettes":[{"name":"Turquoise","light":"#F3FBFA","sky":"#BFEFEA","mid":"#5FC9C9","deep":"#0E6E8C","accent":"#7FD1C7","ink":"#0B3D4F"},{"name":"Aqua & sand","light":"#FBF7EF","sky":"#CDEFF0","mid":"#8ED6D3","deep":"#1F7A8C","accent":"#E9D8B4","ink":"#14404D"},{"name":"Deep lagoon","light":"#EAF6F8","sky":"#9FDCE3","mid":"#2FA3B5","deep":"#0B4F6C","accent":"#56CFE1","ink":"#082F3F"}],"scene":"lagune","dark":false}', '{engagement,wedding}', false, false, 'hidden', 51),
+  ('J2', 'olivier', '{"fr":"Olivier","ar":"Olivier"}', 'fiancailles', '{"fonts":{"latin":"Instrument Serif","arabic":"Alexandria"},"palettes":[{"name":"Sage","light":"#F4F6F0","sky":"#DDE6D3","mid":"#9CB38A","deep":"#4F6B45","accent":"#2F3E2C","ink":"#1E2A1C"},{"name":"Eucalyptus","light":"#F1F6F5","sky":"#D5E7E3","mid":"#8FB9AE","deep":"#3E7068","accent":"#24443F","ink":"#163330"},{"name":"Olive & sky","light":"#F3F7FA","sky":"#D8E7F1","mid":"#A3B98C","deep":"#5B7A4C","accent":"#3D5A80","ink":"#1D2B3A"}],"scene":"olivier","dark":false}', '{engagement,wedding}', false, false, 'hidden', 52),
+  ('J3', 'jasmin-moderne', '{"fr":"Jasmin Moderne","ar":"Jasmin Moderne"}', 'fiancailles', '{"fonts":{"latin":"Instrument Serif","arabic":"Tajawal"},"palettes":[{"name":"Fresh green","light":"#F5FAF5","sky":"#E3F1E4","mid":"#B9DDBE","deep":"#4E8C5C","accent":"#CFE8D4","ink":"#1F3A26"},{"name":"Powder blue","light":"#F4F8FC","sky":"#E2ECF7","mid":"#BCD3EC","deep":"#4F78A8","accent":"#DCE8F5","ink":"#1D2E44"},{"name":"Lilac","light":"#F8F6FC","sky":"#EAE5F6","mid":"#CFC3EA","deep":"#6D5BA3","accent":"#E6DDF5","ink":"#2A2240"}],"scene":"jasminModerne","dark":false}', '{wedding,engagement}', false, false, 'hidden', 53),
+  ('J4', 'sidi-bou-said', '{"fr":"Sidi Bou Saïd","ar":"Sidi Bou Saïd"}', 'fiancailles', '{"fonts":{"latin":"Instrument Serif","arabic":"Alexandria"},"palettes":[{"name":"Classic blue","light":"#F6F9FC","sky":"#CFE6F7","mid":"#4A90C8","deep":"#1F5DA0","accent":"#E05A9B","ink":"#12263F"},{"name":"Turquoise","light":"#F3FAFA","sky":"#CBEFF0","mid":"#3FB6C6","deep":"#127A8A","accent":"#E77FB3","ink":"#0D3540"},{"name":"Soft night","light":"#EEF1F8","sky":"#AFC0E3","mid":"#3D5FA8","deep":"#1C2F66","accent":"#C77DBA","ink":"#141C3A"}],"scene":"sidiBou","dark":false}', '{engagement,wedding}', false, false, 'hidden', 54),
+  ('J5', 'djerba', '{"fr":"Djerba","ar":"Djerba"}', 'fiancailles', '{"fonts":{"latin":"Instrument Serif","arabic":"Readex Pro"},"palettes":[{"name":"Lagoon","light":"#F5FBFB","sky":"#CDEDF3","mid":"#5CC6C9","deep":"#147C8E","accent":"#F28FA6","ink":"#0E3440"},{"name":"Sky blue","light":"#F6F9FC","sky":"#D3E7F8","mid":"#5A9FD6","deep":"#1F5DA0","accent":"#F4A3B5","ink":"#12263F"},{"name":"Olive","light":"#F5F8F2","sky":"#DCEBDF","mid":"#8FBF9E","deep":"#3F7A5C","accent":"#F2A7A0","ink":"#1A2E22"}],"scene":"djerba","dark":false}', '{wedding,engagement}', false, false, 'hidden', 55),
+  ('J6', 'hammamet', '{"fr":"Hammamet","ar":"Hammamet"}', 'fiancailles', '{"fonts":{"latin":"Instrument Serif","arabic":"Readex Pro"},"palettes":[{"name":"Summer sea","light":"#F7FAFC","sky":"#D6ECF8","mid":"#3FA7D6","deep":"#16658F","accent":"#F2C1A6","ink":"#12304A"},{"name":"Mint coast","light":"#F4FBF8","sky":"#D2F0E6","mid":"#47B8A3","deep":"#17705F","accent":"#F5D5A8","ink":"#0F3A31"},{"name":"Evening","light":"#F2F1F8","sky":"#C9C7EC","mid":"#5C7BC0","deep":"#283E82","accent":"#F2B8A6","ink":"#181F3F"}],"scene":"hammamet","dark":false}', '{engagement,wedding}', false, false, 'hidden', 56),
+  ('J7', 'semaine-de-fete', '{"fr":"Semaine de Fête","ar":"Semaine de Fête"}', 'fiancailles', '{"fonts":{"latin":"Instrument Serif","arabic":"Readex Pro"},"palettes":[{"name":"Sea tones","light":"#F3F8FB","sky":"#D7E9F4","mid":"#3BAE9F","deep":"#1F5DA0","accent":"#7FB0D9","ink":"#13263A"},{"name":"Garden","light":"#F4F8F2","sky":"#DDEBD8","mid":"#5DBB8F","deep":"#2F6B4F","accent":"#A3C9E8","ink":"#1A2B1F"},{"name":"Lilac","light":"#F7F5FB","sky":"#E3DDF3","mid":"#8FB9E8","deep":"#5B4E9C","accent":"#7FD1C7","ink":"#221E3A"}],"scene":"semaine","dark":false}', '{wedding}', false, false, 'hidden', 57),
+  ('P1', 'confetti', '{"fr":"Confetti","ar":"Confetti"}', 'fetes', '{"fonts":{"latin":"Outfit","arabic":"Alexandria"},"palettes":[{"name":"Pool party","light":"#F6FBFC","sky":"#BDE6F2","mid":"#B8E6C9","deep":"#2B7BB9","accent":"#FF8F7A","ink":"#16304A"},{"name":"Pastel","light":"#FBF8FC","sky":"#D7E3FA","mid":"#F6D3E3","deep":"#7A6BC9","accent":"#7FD1C7","ink":"#2A2440"},{"name":"Mint pop","light":"#F5FBF8","sky":"#C8EEDD","mid":"#FFE6A6","deep":"#1F8A70","accent":"#5AA9E6","ink":"#173A2F"}],"scene":"confetti","dark":false}', '{birthday}', false, false, 'hidden', 58),
+  ('P2', 'ballons', '{"fr":"Ballons","ar":"Ballons"}', 'fetes', '{"fonts":{"latin":"Outfit","arabic":"Alexandria"},"palettes":[{"name":"Sky","light":"#F5F9FD","sky":"#BFE0F7","mid":"#6FB6EA","deep":"#2E6FB8","accent":"#7FD1C7","ink":"#14304A"},{"name":"Pastel","light":"#FBF8FC","sky":"#F6D3E3","mid":"#C9B8F0","deep":"#7A6BC9","accent":"#9AD7D3","ink":"#2A2440"},{"name":"Mint","light":"#F4FBF8","sky":"#C8EEDD","mid":"#6CCFA8","deep":"#1F8A70","accent":"#FFD6A5","ink":"#173A2F"}],"scene":"ballons","dark":false}', '{birthday}', false, false, 'hidden', 59),
+  ('P3', 'pop', '{"fr":"Pop","ar":"Pop"}', 'fetes', '{"fonts":{"latin":"Outfit","arabic":"Readex Pro"},"palettes":[{"name":"Cool pop","light":"#F7F9FC","sky":"#7FD1C7","mid":"#5AA9E6","deep":"#1F3C88","accent":"#FFB4A2","ink":"#14213D"},{"name":"Fresh","light":"#F8FBF6","sky":"#B8E1FF","mid":"#8CD6A8","deep":"#2A6F97","accent":"#FFD6A5","ink":"#132A1F"},{"name":"Lavender pop","light":"#FAF8FD","sky":"#C3B1E1","mid":"#9AD0EC","deep":"#3D348B","accent":"#F7B2BD","ink":"#1D1A3A"}],"scene":"pop","dark":false}', '{birthday}', false, false, 'hidden', 60),
+  ('P4', 'neon', '{"fr":"Néon","ar":"Néon"}', 'fetes', '{"fonts":{"latin":"Outfit","arabic":"Readex Pro"},"palettes":[{"name":"Pink & cyan","light":"#FFFFFF","sky":"#5FD8F0","mid":"#3FB8FF","deep":"#E0409A","accent":"#FF5FB8","ink":"#1A1F33"},{"name":"Lime & blue","light":"#FFFFFF","sky":"#8FE36A","mid":"#3FA9FF","deep":"#1F8FD6","accent":"#2ED3B0","ink":"#1A2A22"},{"name":"Coral & violet","light":"#FFFFFF","sky":"#FF9F7A","mid":"#9F8BFF","deep":"#7A5CE0","accent":"#FF6FA8","ink":"#221A33"}],"scene":"neon","dark":false}', '{birthday}', false, false, 'hidden', 61),
+  ('P5', 'aube', '{"fr":"Aube","ar":"Aube"}', 'fetes', '{"fonts":{"latin":"Instrument Serif","arabic":"Readex Pro"},"palettes":[{"name":"Lilac sky","light":"#F7F5FB","sky":"#BFD7F5","mid":"#C9B8F0","deep":"#5B4E9C","accent":"#F7C9D4","ink":"#221E3A"},{"name":"Ice mint","light":"#F3FAF9","sky":"#B8E6E1","mid":"#C2DDF5","deep":"#2E6E8E","accent":"#D9F2C9","ink":"#123142"},{"name":"Peach & blue","light":"#FBF7F4","sky":"#C6DDF3","mid":"#F3D2C1","deep":"#3E5F8A","accent":"#F8E3B6","ink":"#1B2A3D"}],"scene":"aube","dark":false}', '{birthday}', false, false, 'hidden', 62),
+  ('C1', 'agora', '{"fr":"Agora","ar":"Agora"}', 'entreprise', '{"fonts":{"latin":"Outfit","arabic":"Readex Pro"},"palettes":[{"name":"Blue","light":"#F8FAFD","sky":"#DCE8F8","mid":"#7FA6F2","deep":"#3D6FE0","accent":"#2EC4B6","ink":"#14213D"},{"name":"Teal","light":"#F6FBFA","sky":"#D6F0EC","mid":"#5FD3C6","deep":"#1E9E92","accent":"#FFB86B","ink":"#12302E"},{"name":"Warm grey","light":"#FAF9F7","sky":"#E8E5E0","mid":"#B9B3AA","deep":"#7A7268","accent":"#2EC4B6","ink":"#24221F"}],"scene":"agora","dark":false}', '{conference}', false, false, 'hidden', 63),
+  ('C2', 'summit', '{"fr":"Summit","ar":"Summit"}', 'entreprise', '{"fonts":{"latin":"Outfit","arabic":"Readex Pro"},"palettes":[{"name":"Sky","light":"#FFFFFF","sky":"#E3EEFF","mid":"#5B8DEF","deep":"#1F5FD6","accent":"#2EC4B6","ink":"#0E1B33"},{"name":"Mint","light":"#FFFFFF","sky":"#E0F6F2","mid":"#2EC4B6","deep":"#0F7C74","accent":"#5B8DEF","ink":"#0E2A2E"},{"name":"Sunrise","light":"#FFFFFF","sky":"#FFEDE0","mid":"#FFB86B","deep":"#E07A3F","accent":"#5B8DEF","ink":"#2A1D14"}],"scene":"summitLight","dark":false}', '{conference}', false, false, 'hidden', 64),
+  ('C3', 'corporate', '{"fr":"Corporate","ar":"Corporate"}', 'entreprise', '{"fonts":{"latin":"Instrument Serif","arabic":"Readex Pro"},"palettes":[{"name":"Corporate blue","light":"#FFFFFF","sky":"#E3EEFF","mid":"#5B8DEF","deep":"#1F5FD6","accent":"#2EC4B6","ink":"#1A2433"},{"name":"Green","light":"#FFFFFF","sky":"#DDF2E8","mid":"#3FA97F","deep":"#1F8A60","accent":"#1F5FD6","ink":"#10261E"},{"name":"Grey","light":"#FFFFFF","sky":"#EDEEF0","mid":"#A5ACB8","deep":"#5B6372","accent":"#1F5FD6","ink":"#20242C"}],"scene":"corporate","dark":false}', '{conference}', false, false, 'hidden', 65),
+  ('C4', 'tech', '{"fr":"Tech","ar":"Tech"}', 'entreprise', '{"fonts":{"latin":"Outfit","arabic":"Readex Pro"},"palettes":[{"name":"Electric","light":"#FFFFFF","sky":"#E3EEFF","mid":"#5B8DEF","deep":"#1F5FD6","accent":"#2EC4B6","ink":"#14213D"},{"name":"Green tech","light":"#FFFFFF","sky":"#DDF7EC","mid":"#1FBF8A","deep":"#0F8A62","accent":"#3FA9FF","ink":"#10261E"},{"name":"Coral","light":"#FFFFFF","sky":"#FFE9E2","mid":"#FF8A6B","deep":"#E0603F","accent":"#7A6BFF","ink":"#2A1A14"}],"scene":"techLight","dark":false}', '{conference}', false, false, 'hidden', 66),
+  ('C5', 'gala-dore', '{"fr":"Gala doré","ar":"Gala doré"}', 'entreprise', '{"fonts":{"latin":"Instrument Serif","arabic":"Alexandria"},"palettes":[{"name":"Ivory gold","light":"#FFFDF8","sky":"#F3E7CF","mid":"#D9C29A","deep":"#A8823A","accent":"#D9B56A","ink":"#2E2A24"},{"name":"White gold","light":"#FFFFFF","sky":"#F5EFE4","mid":"#E0D2B6","deep":"#8F7440","accent":"#CFB27A","ink":"#22201C"},{"name":"Champagne","light":"#FBF6EC","sky":"#EFE2C8","mid":"#D8C39A","deep":"#9C7B3C","accent":"#D2AE68","ink":"#3A2E1F"}],"scene":"corporate","dark":false}', '{conference}', false, false, 'hidden', 67)
 on conflict (code) do update set slug = excluded.slug, name = excluded.name, theme_key = excluded.theme_key,
   manifest = excluded.manifest, event_type_keys = excluded.event_type_keys, has_3d = excluded.has_3d,
   is_launch = excluded.is_launch, status = excluded.status, sort = excluded.sort;
 
 -- Invitations and favourites on a retired code move to its closest current template.
 update public.invitations set template_code = case template_code when 'S1' then 'J1' when 'S2' then 'J1' when 'N1' then 'J2' when 'N3' then 'J3' when 'T1' then 'J4' when 'T4' then 'J4' when 'T5' then 'J5' when 'T2' then 'J6' when 'F1' then 'J7' when 'F2' then 'P1' when 'K1' then 'P5' when 'K2' then 'P2' when 'M2' then 'W2' when 'M3' then 'W6' else 'J1' end, template_id = null
-where template_code is not null and template_code not in ('SG1', 'SG2', 'SG3', 'SG4', 'SG5', 'SG6', 'SG7', 'SG8', 'SG9', 'SG10', 'SG11', 'SG12', 'SG13', 'SG14', 'SG15', 'SG16', 'SG17', 'SG20', 'SG22', 'SG25', 'SG26', 'SG27', 'SG28', 'SG29', 'SG30', 'SG31', 'SG32', 'SG33', 'SG34', 'SG35', 'SG36', 'SG37', 'SG38', 'SG39', 'SG40', 'SG41', 'SG42', 'W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7', 'W8', 'W9', 'W10', 'W11', 'J1', 'J2', 'J3', 'J4', 'J5', 'J6', 'J7', 'P1', 'P2', 'P3', 'P4', 'P5', 'C1', 'C2', 'C3', 'C4', 'C5');
+where template_code is not null and template_code not in ('SG1', 'SG2', 'SG3', 'SG4', 'SG5', 'SG6', 'SG7', 'SG8', 'SG9', 'SG10', 'SG11', 'SG12', 'SG13', 'SG14', 'SG15', 'SG16', 'SG17', 'SG20', 'SG22', 'SG25', 'SG26', 'SG27', 'SG28', 'SG29', 'SG30', 'SG31', 'SG32', 'SG33', 'SG34', 'SG35', 'SG36', 'SG37', 'SG38', 'SG39', 'SG40', 'SG41', 'SG42', 'SG43', 'SG44', 'W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7', 'W8', 'W9', 'W10', 'W11', 'J1', 'J2', 'J3', 'J4', 'J5', 'J6', 'J7', 'P1', 'P2', 'P3', 'P4', 'P5', 'C1', 'C2', 'C3', 'C4', 'C5');
 insert into public.favourites (user_id, template_code, created_at)
-select user_id, case template_code when 'S1' then 'J1' when 'S2' then 'J1' when 'N1' then 'J2' when 'N3' then 'J3' when 'T1' then 'J4' when 'T4' then 'J4' when 'T5' then 'J5' when 'T2' then 'J6' when 'F1' then 'J7' when 'F2' then 'P1' when 'K1' then 'P5' when 'K2' then 'P2' when 'M2' then 'W2' when 'M3' then 'W6' else 'J1' end, created_at from public.favourites where template_code not in ('SG1', 'SG2', 'SG3', 'SG4', 'SG5', 'SG6', 'SG7', 'SG8', 'SG9', 'SG10', 'SG11', 'SG12', 'SG13', 'SG14', 'SG15', 'SG16', 'SG17', 'SG20', 'SG22', 'SG25', 'SG26', 'SG27', 'SG28', 'SG29', 'SG30', 'SG31', 'SG32', 'SG33', 'SG34', 'SG35', 'SG36', 'SG37', 'SG38', 'SG39', 'SG40', 'SG41', 'SG42', 'W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7', 'W8', 'W9', 'W10', 'W11', 'J1', 'J2', 'J3', 'J4', 'J5', 'J6', 'J7', 'P1', 'P2', 'P3', 'P4', 'P5', 'C1', 'C2', 'C3', 'C4', 'C5')
+select user_id, case template_code when 'S1' then 'J1' when 'S2' then 'J1' when 'N1' then 'J2' when 'N3' then 'J3' when 'T1' then 'J4' when 'T4' then 'J4' when 'T5' then 'J5' when 'T2' then 'J6' when 'F1' then 'J7' when 'F2' then 'P1' when 'K1' then 'P5' when 'K2' then 'P2' when 'M2' then 'W2' when 'M3' then 'W6' else 'J1' end, created_at from public.favourites where template_code not in ('SG1', 'SG2', 'SG3', 'SG4', 'SG5', 'SG6', 'SG7', 'SG8', 'SG9', 'SG10', 'SG11', 'SG12', 'SG13', 'SG14', 'SG15', 'SG16', 'SG17', 'SG20', 'SG22', 'SG25', 'SG26', 'SG27', 'SG28', 'SG29', 'SG30', 'SG31', 'SG32', 'SG33', 'SG34', 'SG35', 'SG36', 'SG37', 'SG38', 'SG39', 'SG40', 'SG41', 'SG42', 'SG43', 'SG44', 'W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7', 'W8', 'W9', 'W10', 'W11', 'J1', 'J2', 'J3', 'J4', 'J5', 'J6', 'J7', 'P1', 'P2', 'P3', 'P4', 'P5', 'C1', 'C2', 'C3', 'C4', 'C5')
 on conflict do nothing;
-delete from public.favourites where template_code not in ('SG1', 'SG2', 'SG3', 'SG4', 'SG5', 'SG6', 'SG7', 'SG8', 'SG9', 'SG10', 'SG11', 'SG12', 'SG13', 'SG14', 'SG15', 'SG16', 'SG17', 'SG20', 'SG22', 'SG25', 'SG26', 'SG27', 'SG28', 'SG29', 'SG30', 'SG31', 'SG32', 'SG33', 'SG34', 'SG35', 'SG36', 'SG37', 'SG38', 'SG39', 'SG40', 'SG41', 'SG42', 'W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7', 'W8', 'W9', 'W10', 'W11', 'J1', 'J2', 'J3', 'J4', 'J5', 'J6', 'J7', 'P1', 'P2', 'P3', 'P4', 'P5', 'C1', 'C2', 'C3', 'C4', 'C5');
+delete from public.favourites where template_code not in ('SG1', 'SG2', 'SG3', 'SG4', 'SG5', 'SG6', 'SG7', 'SG8', 'SG9', 'SG10', 'SG11', 'SG12', 'SG13', 'SG14', 'SG15', 'SG16', 'SG17', 'SG20', 'SG22', 'SG25', 'SG26', 'SG27', 'SG28', 'SG29', 'SG30', 'SG31', 'SG32', 'SG33', 'SG34', 'SG35', 'SG36', 'SG37', 'SG38', 'SG39', 'SG40', 'SG41', 'SG42', 'SG43', 'SG44', 'W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7', 'W8', 'W9', 'W10', 'W11', 'J1', 'J2', 'J3', 'J4', 'J5', 'J6', 'J7', 'P1', 'P2', 'P3', 'P4', 'P5', 'C1', 'C2', 'C3', 'C4', 'C5');
 
 commit;
 

@@ -31,7 +31,7 @@ export interface CardContent {
   url: string;
 }
 
-const EYEBROW: Record<InvitationContent["eventType"], Record<Locale, string>> = {
+export const EYEBROW: Record<InvitationContent["eventType"], Record<Locale, string>> = {
   wedding: { fr: "Invitation au mariage", ar: "دعوة زفاف" },
   engagement: { fr: "Invitation aux fiançailles", ar: "دعوة خطوبة" },
   birthday: { fr: "Invitation à l'anniversaire", ar: "دعوة عيد ميلاد" },
@@ -56,7 +56,7 @@ function texts(t: { fr?: string; ar?: string } | undefined, locales: Locale[], f
   return any ? [any] : [];
 }
 
-function namesOf(c: InvitationContent, l: Locale): string {
+export function namesOf(c: InvitationContent, l: Locale): string {
   const pick = (t: { fr?: string; ar?: string }) => t[l] || t.fr || t.ar || "";
   if (c.eventType === "birthday") return pick(c.celebrant);
   if (c.eventType === "conference") return pick(c.eventName);

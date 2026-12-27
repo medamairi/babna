@@ -1,7 +1,9 @@
 "use client";
 
 import type { SignatureStyle } from "@/lib/templates";
+import { useScrollLock } from "@/lib/useScrollLock";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { usePageLoaded } from "../usePageLoaded";
 import { REPLAY_EVENT } from "./ReplayOpening";
 import { RitualStage } from "./RitualGates";
 import { VelvetScene } from "./VelvetScene";
@@ -11,6 +13,8 @@ import { Bottle, Candles, PortalBalloons } from "./ObjectGates";
 import { Brocade } from "./BrocadeGate";
 import { Painted } from "./PaintedGate";
 import { Sealed } from "./SealedGate";
+import { Stitched, type StitchedWords } from "./StitchedGate";
+import { Pen, type PenWords } from "./PenGate";
 import { Ambient } from "./Ambient";
 import s from "./signature.module.css";
 
@@ -59,6 +63,10 @@ interface Props {
   paintedInside?: string;
   /** Sealed gate (Sceau de minuit): folder of the envelope layers and the framed card. */
   sealed?: string;
+  /** Stitched gate (Point de coeur): the words of the embroidered card. */
+  stitched?: StitchedWords;
+  /** Pen gate (À la plume): the words the pen writes. */
+  pen?: PenWords;
   sealSrc: string;
   sealLabel: string;
   hint: string;
@@ -111,6 +119,8 @@ export function SignatureGate({
   painted,
   paintedInside,
   sealed,
+  stitched,
+  pen,
   sealSrc,
   sealLabel,
   hint,
@@ -125,6 +135,7 @@ export function SignatureGate({
   children,
 }: Props) {
   const [state, setState] = useState<State>(bypass ? "open" : "closed");
+  const loaded = usePageLoaded();
   // The film templates (L'écrin) open on a Blender film, played like the palace one.
   const film = kind === "palace" || kind === "film";
   const ritual = kind === "trace";
@@ -140,7 +151,9 @@ export function SignatureGate({
     kind === "vellum" ||
     kind === "brocade" ||
     kind === "painted" ||
-    kind === "sealed";
+    kind === "sealed" ||
+    kind === "stitched" ||
+    kind === "pen";
   const audio = useRef<HTMLAudioElement>(null);
   const [fading, setFading] = useState(false);
   // The photo openings (velvet, frame, vellum) end on the page's first screen: nothing left to fade, open at once.
@@ -153,7 +166,9 @@ export function SignatureGate({
       kind === "vellum" ||
       kind === "brocade" ||
       kind === "painted" ||
-      kind === "sealed"
+      kind === "sealed" ||
+      kind === "stitched" ||
+      kind === "pen"
     ) {
       setState("open");
       return;
@@ -174,15 +189,7 @@ export function SignatureGate({
   }, [bypass]);
 
   // The page stays still under the closed card.
-  useEffect(() => {
-    if (contained || state === "open") return;
-    const html = document.documentElement;
-    const before = html.style.overflow;
-    html.style.overflow = "hidden";
-    return () => {
-      html.style.overflow = before;
-    };
-  }, [contained, state]);
+  useScrollLock(!contained && state !== "open");
 
   useEffect(() => {
     if (state !== "opening") return;
@@ -232,12 +239,16 @@ export function SignatureGate({
         className={s.under}
         data-asleep={
           (state === "closed" ||
-            (state === "opening" && (kind === "brocade" || kind === "painted" || kind === "sealed"))) &&
+            (state === "opening" &&
+              (kind === "brocade" || kind === "painted" || kind === "sealed" || kind === "stitched" || kind === "pen"))) &&
           !contained &&
           !bypass
             ? ""
             : undefined
         }
+        // Until the opening itself has loaded, nothing of the page under it is fetched (its pictures, papers and fonts
+        // used to delay the code that answers the tap by several seconds on a phone).
+        data-cold={!loaded && state === "closed" && !contained && !bypass ? "" : undefined}
       >
         {children}
       </div>
@@ -317,6 +328,10 @@ export function SignatureGate({
               />
             ) : kind === "sealed" && sealed ? (
               <Sealed folder={sealed} playing={state === "opening"} onEnd={finish} card={brocadeCard} />
+            ) : kind === "stitched" && stitched ? (
+              <Stitched words={stitched} playing={state === "opening"} onEnd={finish} />
+            ) : kind === "pen" && pen ? (
+              <Pen words={pen} playing={state === "opening"} onEnd={finish} />
             ) : kind === "candles" && portal ? (
               <Candles folder={portal} flames={flames ?? []} playing={state === "opening"} onEnd={finish} />
             ) : kind === "bottle" && portal ? (
@@ -468,7 +483,9 @@ export function SignatureGate({
               objectGate ||
               kind === "brocade" ||
               kind === "painted" ||
-              kind === "sealed" ? (
+              kind === "sealed" ||
+              kind === "stitched" ||
+              kind === "pen" ? (
               <div className={`${s.gateTop} ${s.portalTop}`}>{top}</div>
             ) : (
               <div className={s.gateTop}>{top}</div>
@@ -491,6 +508,8 @@ export function SignatureGate({
                 kind === "brocade" ||
                 kind === "painted" ||
                 kind === "sealed" ||
+                kind === "stitched" ||
+                kind === "pen" ||
                 ((film || kind === "door") && bare) ? null : kind === "door" || film ? (
                   <Bow />
                 ) : (
@@ -556,9 +575,10 @@ function Velvet({
     const id = window.setTimeout(onEnd, 8200);
     return () => window.clearTimeout(id);
   }, [playing, onEnd]);
+  const loaded = usePageLoaded();
   return (
     <div className={s.velGate} onClick={playing ? undefined : onTap}>
-      <VelvetScene folder={folder} phase={playing ? "opening" : "closed"} card={card} />
+      <VelvetScene folder={folder} phase={playing ? "opening" : "closed"} card={card} inside={loaded || playing} />
     </div>
   );
 }
@@ -795,10 +815,11 @@ function Portal({
     const id = window.setTimeout(onEnd, reduced ? 50 : light ? 8000 : 5500);
     return () => window.clearTimeout(id);
   }, [playing, onEnd, light]);
+  const loaded = usePageLoaded();
   /* eslint-disable @next/next/no-img-element -- pre-rendered stills of the door, above the fold */
   return (
     <div className={s.portalStage} aria-hidden>
-      <img className={s.portalView} src={`${folder}/view.webp`} alt="" />
+      {(loaded || playing) && <img className={s.portalView} src={`${folder}/view.webp`} alt="" />}
       <div className={s.portalMove}>
         <img className={s.portalFacade} src={`${folder}/facade.webp`} alt="" fetchPriority="high" />
         <img className={`${s.portalLeaf} ${s.portalLeafL}`} src={`${folder}/door-l.webp`} alt="" fetchPriority="high" />

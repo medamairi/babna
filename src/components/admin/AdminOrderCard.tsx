@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { ChatThread } from "@/components/chat/ChatThread";
 import { adminPostOrderMessage, confirmOrder, rejectOrder, type AdminOrder } from "@/lib/actions/orders";
-import { formatDate, formatNumber, type Locale } from "@/lib/i18n/config";
+import { formatDate, formatNumber, type Locale, SITE_TIME_ZONE } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { CONFIRMATION_ALERT_MS, formatTnd } from "@/lib/payments/order-state";
 import { fill } from "@/lib/site/url";
@@ -15,7 +15,7 @@ interface Props {
   order: AdminOrder;
   locale: Locale;
   liveUrl: string;
-  planName: string;
+  items: { key: string; name: string; detail?: string }[];
   t: Dictionary["admin"];
   tOrders: Dictionary["orders"];
 }
@@ -27,9 +27,10 @@ function whatsappText(o: AdminOrder, liveUrl: string, t: Dictionary["admin"]["ch
   return fill(t.waOtherText, { ref: o.reference });
 }
 
-export function AdminOrderCard({ order: o, locale, liveUrl, planName, t, tOrders }: Props) {
+export function AdminOrderCard({ order: o, locale, liveUrl, items, t, tOrders }: Props) {
   const router = useRouter();
   const [note, setNote] = useState("");
+  const [slug, setSlug] = useState(o.requestedSlug ?? "");
   const [reply, setReply] = useState("");
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
@@ -56,7 +57,7 @@ export function AdminOrderCard({ order: o, locale, liveUrl, planName, t, tOrders
   function act(kind: "confirm" | "reject") {
     setMsg(null);
     start(async () => {
-      const r = kind === "confirm" ? await confirmOrder({ orderId: o.id, note }) : await rejectOrder({ orderId: o.id, note });
+      const r = kind === "confirm" ? await confirmOrder({ orderId: o.id, note, slug: slug && slug !== o.requestedSlug ? slug : undefined }) : await rejectOrder({ orderId: o.id, note });
       if (r.ok) {
         setMsg({ ok: true, text: kind === "confirm" ? t.confirmed : t.rejectedDone });
         router.refresh();
@@ -65,7 +66,7 @@ export function AdminOrderCard({ order: o, locale, liveUrl, planName, t, tOrders
   }
 
   return (
-    <article className={`grid gap-5 rounded-2xl bg-white p-5 md:grid-cols-[200px_1fr] ${late ? "ring-2 ring-amber-400" : ""}`}>
+    <article className={`grid gap-5 rounded-2xl bg-surface p-5 md:grid-cols-[200px_1fr] ${late ? "ring-2 ring-amber-400" : ""}`}>
       <div>
         <p className="text-xs font-medium text-nuit/60">{t.proof}</p>
         {o.payment?.proofUrl ? (
@@ -87,7 +88,7 @@ export function AdminOrderCard({ order: o, locale, liveUrl, planName, t, tOrders
           <StatusPill status={o.status} label={tOrders.status[o.status]} />
           <span className="text-lg font-semibold">{formatTnd(o.amount, locale)}</span>
           <span className="text-sm text-nuit/60">
-            {planName}
+            {items.map((i) => i.name).join(" + ")}
             {o.kind === "upgrade" && ` · ${tOrders.kind.upgrade}`}
           </span>
           {late && <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-medium text-amber-900">{t.late}</span>}
@@ -117,20 +118,38 @@ export function AdminOrderCard({ order: o, locale, liveUrl, planName, t, tOrders
             <div>
               <dt className="inline text-nuit/60">{t.waitingFor} : </dt>
               <dd className="inline">
-                {formatDate(new Date(o.proofUploadedAt), locale, { dateStyle: "short", timeStyle: "short", hourCycle: "h23" })} (
+                {formatDate(new Date(o.proofUploadedAt), locale, { dateStyle: "short", timeStyle: "short", hourCycle: "h23", timeZone: SITE_TIME_ZONE })} (
                 {t.minutes.replace("{n}", formatNumber(Math.floor(waitedMs / 60000), locale))})
               </dd>
             </div>
           )}
         </dl>
         {o.adminNote && <p className="text-sm text-nuit/70">“{o.adminNote}”</p>}
+        {o.requestedSlug && !decidable && (
+          <p className="text-sm">
+            <span className="text-nuit/60">{t.requestedLink} : </span>
+            <span dir="ltr" className="font-mono">{o.requestedSlug}</span>
+          </p>
+        )}
         {decidable && (
           <div className="flex flex-wrap items-end gap-3">
+            {o.requestedSlug && (
+              <label className="w-full text-sm">
+                <span className="text-nuit/60">{t.requestedLinkHint}</span>
+                <input
+                  value={slug}
+                  onChange={(e) => setSlug(e.target.value.toLowerCase())}
+                  maxLength={48}
+                  dir="ltr"
+                  className="mt-1 block w-full rounded-xl border border-nuit/15 px-3 py-2 font-mono"
+                />
+              </label>
+            )}
             <label className="min-w-56 flex-1 text-sm">
               <span className="text-nuit/60">{t.note}</span>
               <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} className="mt-1 block w-full rounded-xl border border-nuit/15 px-3 py-2" />
             </label>
-            <button type="button" disabled={pending} onClick={() => act("confirm")} className="rounded-full bg-emerald-700 px-5 py-2.5 text-sm font-medium text-white disabled:opacity-60">
+            <button type="button" disabled={pending} onClick={() => act("confirm")} className="rounded-full bg-emerald-700 px-5 py-2.5 text-sm font-medium text-on-accent disabled:opacity-60">
               {t.confirm}
             </button>
             {rejectable && (
@@ -145,7 +164,7 @@ export function AdminOrderCard({ order: o, locale, liveUrl, planName, t, tOrders
             href={`https://wa.me/${normalisePhone(phone)}?text=${encodeURIComponent(whatsappText(o, liveUrl, t.chat))}`}
             target="_blank"
             rel="noopener noreferrer"
-            className={`inline-block rounded-full px-4 py-2.5 text-sm ${o.status === "paid" ? "bg-emerald-700 font-medium text-white" : "border border-nuit/15"}`}
+            className={`inline-block rounded-full px-4 py-2.5 text-sm ${o.status === "paid" ? "bg-emerald-700 font-medium text-on-accent" : "border border-nuit/15"}`}
           >
             {waLabel}
           </a>
@@ -174,10 +193,10 @@ export function AdminOrderCard({ order: o, locale, liveUrl, planName, t, tOrders
                 maxLength={2000}
                 rows={2}
                 placeholder={t.chat.reply}
-                className="block w-full rounded-xl border border-nuit/15 bg-white px-3 py-2"
+                className="block w-full rounded-xl border border-nuit/15 bg-surface px-3 py-2"
               />
             </label>
-            <button type="button" disabled={pending || !reply.trim()} onClick={send} className="rounded-full bg-bleu px-5 py-2.5 text-sm font-medium text-white disabled:opacity-50">
+            <button type="button" disabled={pending || !reply.trim()} onClick={send} className="rounded-full bg-bleu px-5 py-2.5 text-sm font-medium text-on-accent disabled:opacity-50">
               {t.chat.send}
             </button>
           </div>

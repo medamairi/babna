@@ -98,13 +98,24 @@ const COLLECTION_OF: Record<string, CollectionKey> = {
   SG40: "photo",
   SG41: "photo",
   SG42: "photo",
+  SG43: "photo",
+  SG44: "photo",
 };
 
-/** "Nos coups de cœur": the strongest templates, shown first. Order matters. */
-export const FEATURED_CODES = ["SG42", "SG39", "SG41", "SG40", "SG38", "SG25", "SG32", "SG14", "SG13", "SG27", "SG28", "SG17", "SG26", "SG1"];
+/** "Nos coups de cœur": the strongest templates, the newest first (Mohamed, Dec 23: Brocart d'or and Velours lead). */
+export const FEATURED_CODES = ["SG38", "SG25", "SG44", "SG43", "SG42", "SG39", "SG41", "SG40", "SG32", "SG14", "SG13", "SG27", "SG28", "SG17", "SG26", "SG1"];
+
+/** Place of a template in the favourites; templates outside them share the last place. */
+export function featuredRank(code: string): number {
+  const i = FEATURED_CODES.indexOf(code);
+  return i === -1 ? FEATURED_CODES.length : i;
+}
+
+/** The home page carousel: the favourites, mixed so that every kind of event and opening shows. */
+export const CAROUSEL_CODES = ["SG38", "SG25", "SG42", "SG39", "SG14", "SG32", "SG41", "SG36", "SG13", "SG27"];
 
 /** Templates added recently, marked "Nouveau". */
-const NEW_CODES = new Set(["SG22", "SG25", "SG26", "SG27", "SG28", "SG29", "SG30", "SG31", "SG32", "SG33", "SG34", "SG35", "SG36", "SG37", "SG38", "SG39", "SG40", "SG41", "SG42"]);
+const NEW_CODES = new Set(["SG22", "SG25", "SG26", "SG27", "SG28", "SG29", "SG30", "SG31", "SG32", "SG33", "SG34", "SG35", "SG36", "SG37", "SG38", "SG39", "SG40", "SG41", "SG42", "SG43", "SG44"]);
 
 export function collectionOf(t: TemplateDefinition): CollectionKey {
   if (COLLECTION_OF[t.code]) return COLLECTION_OF[t.code];
@@ -143,6 +154,8 @@ const OPENING_LABEL: Record<string, { fr: string; ar: string }> = {
   velvet: { fr: "Enveloppe de velours", ar: "ظرف مخملي" },
   brocade: { fr: "Enveloppe brodée", ar: "ظرف مطرّز" },
   painted: { fr: "Enveloppe peinte", ar: "ظرف مرسوم" },
+  stitched: { fr: "Broderie", ar: "تطريز" },
+  pen: { fr: "Plume qui écrit", ar: "قلم يكتب" },
   frame: { fr: "Cadre doré", ar: "إطار ذهبي" },
   vellum: { fr: "Papier calque", ar: "ورق شفاف" },
   candles: { fr: "Bougies à souffler", ar: "شموع تُطفأ" },
@@ -181,9 +194,17 @@ export function cardPictures(t: TemplateDefinition, paletteIndex: number, locale
   const inside = thumbUrl(t, paletteIndex, "inside", locale);
   const gate = t.signature?.gate;
   // Brocart d'or: Mohamed (Dec 19) chose the arch over the lake as its card, the envelope comes on hover
-  const insideFirst = gate === "vellum" || gate === "none" || gate === "brocade";
+  // Point de coeur: the embroidered card says more than the needle on its linen
+  const insideFirst = gate === "vellum" || gate === "none" || gate === "brocade" || gate === "stitched" || gate === "pen";
   return insideFirst ? { front: inside, back: cover } : { front: cover, back: inside };
 }
+
+/** The free paper card of a template in one of its palettes, with sample names. Pictures: scripts/thumbs/cards.mjs. */
+export const paperCardUrl = (code: string, paletteIndex = 0) =>
+  `/thumbs/cards/${code}${paletteIndex ? `-${paletteIndex + 1}` : ""}.webp`;
+
+/** Paper cards fanned out on the home page, the middle one in front. */
+export const PAPER_CARD_CODES = ["SG39", "SG38", "SG42"] as const;
 
 /** Card picture for any template: the gallery cover when it has one (Signature), else its old illustration. */
 export function cardImage(t: TemplateDefinition, locale: Locale = "fr", paletteIndex = 0): string {

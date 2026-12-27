@@ -4,15 +4,12 @@ import { isLocale, pickText } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { csvDate, rsvpCsv } from "@/lib/rsvp";
 
-/** RSVP export for Excel or Google Sheets (F-GST-02). Premium and Prestige, as on the pricing page. */
+/** RSVP export for Excel or Google Sheets (F-GST-02). */
 export async function GET(_req: Request, ctx: RouteContext<"/[locale]/compte/invitations/[id]/reponses/export">) {
   const { locale, id } = await ctx.params;
   if (!isLocale(locale)) return new Response("Not found", { status: 404 });
   const meta = await getMyInvitationMeta(id);
   if (!meta.ok) return new Response(meta.error, { status: meta.error === "unauthenticated" ? 401 : 404 });
-  if (meta.data.planKey !== "premium" && meta.data.planKey !== "prestige") {
-    return new Response("plan_limit", { status: 403 });
-  }
   const list = await listRsvps(id);
   if (!list.ok) return new Response(list.error, { status: 500 });
   const t = (await getDictionary(locale)).rsvps;

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { usePageLoaded } from "../usePageLoaded";
 import d from "./doors.module.css";
 
 /**
@@ -36,12 +37,13 @@ export function Candles({
   onEnd: () => void;
 }) {
   useEnd(playing, onEnd, 8200);
+  const loaded = usePageLoaded();
   /* eslint-disable @next/next/no-img-element -- photographed stills of the cake, above the fold */
   return (
     <div className={d.stage} data-object="candles" data-playing={playing ? "" : undefined} aria-hidden>
       <div className={d.cam}>
         <img className={d.photo} src={`${folder}/lit.webp`} alt="" fetchPriority="high" />
-        <img className={`${d.photo} ${d.out}`} src={`${folder}/out.webp`} alt="" />
+        {(loaded || playing) && <img className={`${d.photo} ${d.out}`} src={`${folder}/out.webp`} alt="" />}
         {flames.map(([x, y], i) => (
           <span
             key={i}

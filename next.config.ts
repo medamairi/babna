@@ -7,6 +7,15 @@ const PRODUCTION_HOST = "babna.tn";
 
 const nextConfig: NextConfig = {
   turbopack: {
+    // pdf-lib only runs in the browser (cards/draw.ts); on the server it is a stub so the Worker stays small.
+    resolveAlias: {
+      "pdf-lib": { browser: "./node_modules/pdf-lib/es/index.js", default: "./src/lib/cards/pdf-lib-server.ts" },
+      // Same for the WebP encoder that Safari needs for the host's photos (PhotoField.tsx).
+      "@jsquash/webp/encode.js": {
+        browser: "./node_modules/@jsquash/webp/encode.js",
+        default: "./src/lib/invitations/webp-encoder-server.ts",
+      },
+    },
     rules: {
       // Tailwind runs on the global stylesheet only, so `*.module.css` files stay CSS Modules
       // (the invitation openings use them for scoped, per-opening styles).

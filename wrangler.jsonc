@@ -8,6 +8,8 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
+  // Free plan limit: 3 MiB gzip for the whole Worker. Minifying keeps a comfortable margin.
+  "minify": true,
   "observability": { "enabled": true },
   // Pull request builds run `npx wrangler preview`, which needs this block (it can stay empty).
   "previews": {},
