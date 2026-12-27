@@ -202,3 +202,11 @@ Mohamed asked for "very HQ" images and 3D, then approved the cinematic entrance 
 - The opening lasts 12 to 15 s depending on the names, longer than the usual 8 to 10 s; "Passer l'animation" stays on screen while the pen writes.
 - Three inks (sepia, garnet, blue) on the same ivory paper. Quill: Canva AI photo; inkwell: Blender; qalam and paper: computed (`design/signature/_generator/plume`); jasmine: the photo of SG5.
 - With the date under a foil to scratch, the pen does not write it.
+
+## Automatic data clean-up (2026-12-21)
+
+- The privacy policy promises that guest answers (RSVP and Mabrouk wishes) are deleted 12 months after the event, and payment screenshots 12 months after they were sent. Migration `20261221000000_data_retention.sql` adds the SQL functions; `.github/workflows/retention.yml` runs `scripts/retention/purge.mjs` every day at 03:05 UTC.
+- The event date is the latest ceremony start or end in the invitation's content (`invitation_event_date`), else `event_end_at`, else the last edit.
+- A host who asks to keep answers longer: Babna sets `invitations.guest_data_keep_until`.
+- Screenshot files are removed through the Storage API (Supabase refuses direct deletes from storage tables), then `forget_payment_proofs` removes their rows; the payment and the chat line stay, without the file.
+- Only the service role can call these functions. The workflow cleans babna-dev with the GitHub secrets `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` and babna-prod with `SUPABASE_PROD_URL` + `SUPABASE_PROD_SERVICE_ROLE_KEY`; a step without its secrets skips. `--dry` counts without deleting.
