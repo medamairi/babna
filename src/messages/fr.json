@@ -706,7 +706,7 @@
     "draftWatermark": "BROUILLON"
   },
   "video": {
-    "title": "Vidéo de l'ouverture",
+    "title": "Vidéo Save the date",
     "subtitle": "Votre invitation qui s'ouvre, en vidéo verticale pour votre statut WhatsApp ou votre story Instagram. La vidéo est sans musique : ajoutez votre chanson au moment de publier.",
     "language": "Langue de la vidéo",
     "languages": {
@@ -762,7 +762,7 @@
         "text": "Un lien à vos prénoms, comme babna.tn/sarra-ali, à la place du lien automatique."
       },
       "opening_video": {
-        "name": "Vidéo de l'ouverture",
+        "name": "Vidéo Save the date",
         "text": "Votre invitation qui s'ouvre, en vidéo MP4 pour votre statut WhatsApp ou Instagram."
       }
     }
