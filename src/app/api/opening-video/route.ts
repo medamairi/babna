@@ -101,8 +101,8 @@ export async function POST(req: Request) {
     const ar = profile?.locale === "ar";
     const link = `${siteUrl()}/${ar ? "ar" : "fr"}/compte/invitations/${invitation}/video`;
     const [subject, line, action] = ar
-      ? ["فيديو دعوتكم جاهز", "فيديو افتتاح دعوتكم جاهز للتحميل.", "تحميل الفيديو"]
-      : ["Votre vidéo est prête", "La vidéo de l'ouverture de votre invitation est prête à télécharger.", "Télécharger la vidéo"];
+      ? ["فيديو Save the date جاهز", "فيديو Save the date الخاص بدعوتكم جاهز للتحميل.", "تحميل الفيديو"]
+      : ["Votre vidéo Save the date est prête", "La vidéo Save the date de votre invitation est prête à télécharger.", "Télécharger la vidéo"];
     await emailProvider().send({
       to,
       subject: `Babna · ${subject}`,
