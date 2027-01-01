@@ -14,7 +14,7 @@ export async function listFavourites(): Promise<ActionResult<string[]>> {
   if (!supabase) return fail("not_configured");
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) return fail("unauthenticated");
-  const { data, error } = await supabase.from("favourites").select("template_code").order("created_at");
+  const { data, error } = await supabase.from("favourites").select("template_code").eq("user_id", auth.user.id).order("created_at");
   return error ? fail("server", error.message) : ok(data.map((r) => r.template_code as string));
 }
 

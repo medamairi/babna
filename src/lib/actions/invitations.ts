@@ -50,6 +50,10 @@ function titleOf(content: InvitationContent) {
 type Supa = NonNullable<Awaited<ReturnType<typeof getSupabase>>>;
 type Authed = { ok: false; error: ActionResult<never> } | { ok: true; supabase: Supa; user: { id: string } };
 
+/*
+ * Everything here is the customer area ("Mon espace"): each query filters on `owner_id`. Row-level security
+ * alone is not enough, because it lets an admin account read and change every customer's invitation.
+ */
 async function authed(): Promise<Authed> {
   const supabase = await getSupabase();
   if (!supabase) return { ok: false, error: fail("not_configured") };
@@ -103,7 +107,8 @@ export async function saveDraft(id: string, draft: EditorDraft): Promise<ActionR
       },
       { count: "exact" },
     )
-    .eq("id", id);
+    .eq("id", id)
+    .eq("owner_id", a.user.id);
   if (error) return fail("server", error.message);
   if (!count) return fail("not_found");
   return ok({ complete: invitationContent.safeParse(draft.content).success });
@@ -115,6 +120,7 @@ export async function listMyInvitations(): Promise<ActionResult<InvitationSummar
   const { data, error } = await a.supabase
     .from("invitations")
     .select("id, slug, status, template_code, content_draft, updated_at, addon_keys")
+    .eq("owner_id", a.user.id)
     .order("updated_at", { ascending: false });
   if (error) return fail("server", error.message);
   return ok(
@@ -150,6 +156,7 @@ export async function getMyInvitation(
     .from("invitations")
     .select("*") // stays readable while the database still misses a new column
     .eq("id", id)
+    .eq("owner_id", a.user.id)
     .maybeSingle();
   if (error) return fail("server", error.message);
   if (!data) return fail("not_found");
@@ -201,6 +208,7 @@ export async function publishChanges(id: string, draft: EditorDraft): Promise<Ac
     .from("invitations")
     .select("slug, published_version")
     .eq("id", id)
+    .eq("owner_id", a.user.id)
     .maybeSingle();
   if (!inv) return fail("not_found");
   let summary: ReturnType<typeof changeSummary> = [];
@@ -252,6 +260,7 @@ export async function getMyInvitationMeta(id: string): Promise<ActionResult<Invi
     .from("invitations")
     .select("*") // stays readable while the database still misses a new column
     .eq("id", id)
+    .eq("owner_id", a.user.id)
     .maybeSingle();
   if (error) return fail("server", error.message);
   if (!data) return fail("not_found");

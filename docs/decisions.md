@@ -221,3 +221,8 @@ Mohamed asked for "very HQ" images and 3D, then approved the cinematic entrance 
 - Invitations say `noindex` twice: in the page and in a header set by `proxy.ts`. Calendar files (`/api/ics`) hold the event's details and had nothing: they get the header too.
 - The link preview of the site is a fixed picture per language, `public/brand/partage-<fr|ar>.jpg`, made by `scripts/seo/share-image.mjs`.
 - No FAQ or price data for Google: its results no longer show the first, and the second is for shops.
+
+## Mon espace shows your own data only (2027-01-01)
+
+- The database rules (RLS) let an admin account read and change every customer's rows; the admin pages need it. So RLS alone does not make a list "mine": Mohamed's admin account saw a customer's invitation in Mon espace, could edit it, and his data export held everyone's.
+- Every server action of the customer area now filters on the signed-in person (`owner_id` / `user_id`) as well. Admins work on customers' orders from `/admin` only. `tests/sql/own-data.test.ts` runs the actions as a customer and as an admin on the real migrations.

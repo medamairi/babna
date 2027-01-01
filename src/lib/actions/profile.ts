@@ -104,9 +104,9 @@ export async function exportMyData(): Promise<ActionResult<Record<string, unknow
   if (!auth.user) return fail("unauthenticated");
   const [profile, invitations, favourites, orders] = await Promise.all([
     supabase.from("profiles").select("*").eq("user_id", auth.user.id).maybeSingle(),
-    supabase.from("invitations").select("*"),
-    supabase.from("favourites").select("*"),
-    supabase.from("orders").select("*"),
+    supabase.from("invitations").select("*").eq("owner_id", auth.user.id),
+    supabase.from("favourites").select("*").eq("user_id", auth.user.id),
+    supabase.from("orders").select("*").eq("user_id", auth.user.id),
   ]);
   return ok({
     exportedAt: new Date().toISOString(),
