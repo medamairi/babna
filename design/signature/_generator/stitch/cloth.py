@@ -104,17 +104,17 @@ def needle(L=1500, R=26):
     return im.resize((L, H), Image.LANCZOS)
 
 
-def silk(colours, S=288, pitch=6.0):
+def silk(colours, S=288, pitch=4.6):
     """Slanted satin stitches in rows, seamless; shown at a third of its size inside the letters."""
     y, x = np.mgrid[0:S, 0:S].astype(np.float32)
     # threads rise to the right; a whole number of them fits the tile both ways
-    a, b = round(S / pitch * 0.42), round(S / pitch * 0.9)
+    a, b = round(S / pitch * 0.2), round(S / pitch * 0.98)
     f = (a * x + b * y) / S
     k = np.floor(f).astype(int)
     d = (f - k - 0.5) * 2
-    tone = rng.standard_normal(997)[(k * 7) % (a + b)] * 0.07
+    tone = rng.standard_normal(997)[(k * 7) % (a + b)] * 0.012
     body = np.sqrt(np.clip(1 - d * d * 0.96, 0, 1))
-    v = 0.30 + 0.36 * body + tone - 0.12 * d + 0.025 * smooth((S, S), 14) + 0.02 * smooth((S, S), 0.8)
+    v = 0.22 + 0.46 * body + tone - 0.12 * d + 0.01 * smooth((S, S), 14)
     stops = np.array([[int(c[i:i + 2], 16) for i in (1, 3, 5)] for c in colours], float)
     rgb = np.stack([np.interp(np.clip(v, 0, 1), (0.05, 0.42, 0.74, 1), stops[:, c]) for c in range(3)], -1)
     return Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8))

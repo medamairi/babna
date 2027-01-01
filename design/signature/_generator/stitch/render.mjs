@@ -23,7 +23,7 @@ const browser = await chromium.launch();
 const page = await browser.newPage();
 await page.addScriptTag({ content: code });
 const draw = (K) => {
-  const { flatten, satinFill, backStitch, satinLine, drawStitch, drawStitchShadow, heartShape, GOLD, BURGUNDY } = S;
+  const { flatten, satinFill, backStitch, satinLine, tatami, drawStitch, drawStitchShadow, heartShape, GOLD, BURGUNDY } = S;
   const SEA = ["#1F3A4A", "#4B7387", "#86AABA", "#DCEBF0"];
 
   /** Shadows on a coarse layer (enlarging it blurs them), then the stitches. */
@@ -51,8 +51,8 @@ const draw = (K) => {
     const lower = upper.map(([a, b]) => [a, -b]);
     const deg = (angle * 180) / Math.PI;
     return [
-      ...satinFill(turn(upper, angle, x, y), deg - 38, 0.62),
-      ...satinFill(turn(lower, angle, x, y), deg + 38, 0.62),
+      ...satinFill(turn(upper, angle, x, y), deg - 52, 0.44, 0.6),
+      ...satinFill(turn(lower, angle, x, y), deg + 52, 0.44, 0.6),
     ];
   }
 
@@ -64,7 +64,7 @@ const draw = (K) => {
   for (const side of [-1, 1]) {
     const at = (t) => [C + side * Math.sin(t) * R, C + Math.cos(t) * R];
     const stem = Array.from({ length: 60 }, (_, i) => at(0.1 + (i / 59) * 2.62));
-    wreath.push(...backStitch(stem, 3.2, 1));
+    wreath.push(...satinLine(stem, 1.5, 1.5));
     for (let i = 0; i < 12; i++) {
       const t = 0.24 + i * 0.212;
       const [x, y] = at(t);
@@ -76,12 +76,12 @@ const draw = (K) => {
         const o = grow - side * 1.25;
         const [bx, by] = [x + Math.cos(o) * 7, y + Math.sin(o) * 7];
         const ring = Array.from({ length: 18 }, (_, k) => [bx + Math.cos(k * 0.349) * 1.5, by + Math.sin(k * 0.349) * 1.5]);
-        berries.push(...satinFill(ring, 30, 0.6));
+        berries.push(...satinFill(ring, 30, 0.44));
       }
     }
     wreath.push(...leaf(...at(2.72), Math.atan2(-Math.sin(2.72), side * Math.cos(2.72)), 11, 2.8));
   }
-  const knot = [...satinFill(heartShape(C, C + R + 1, 5.4), 24, 0.6)];
+  const knot = [...tatami(heartShape(C, C + R + 1, 5.4), -18, 0.44, 2.4), ...satinLine(heartShape(C, C + R + 1, 5.2), 1.3, 1.3)];
 
   /* corner: two sprays that follow the border from a small heart */
   const corner = [];
@@ -89,7 +89,7 @@ const draw = (K) => {
   for (const flip of [0, 1]) {
     const m = (pts) => (flip ? pts.map(([x, y]) => [y, x]) : pts);
     const vine = flatten("M20 13 C30 6 40 20 51 12 C58 7 64 9 66 13 C67 17 61 18 60.5 14.5")[0];
-    corner.push(...backStitch(m(vine), 2.6, 1.05));
+    corner.push(...satinLine(m(vine), 1.5, 1.5));
     for (const [x, y, a, l] of [
       [27, 10.6, -0.95, 9],
       [31, 11.6, 0.95, 9.5],
@@ -112,7 +112,7 @@ const draw = (K) => {
     star.push({ a: [80 + Math.cos(a) * 0.7, 8 + Math.sin(a) * 0.7], b: [80 + Math.cos(a) * r, 8 + Math.sin(a) * r], w: 1.25, dome: 0.6 });
   }
   for (const side of [-1, 1]) {
-    star.push(...backStitch([[80 + side * 12, 8], [80 + side * 72, 8]], 4.2, 0.95));
+    star.push(...satinLine([[80 + side * 12, 8], [80 + side * 72, 8]], 1.7, 1.7));
     const t = 80 + side * 75.5;
     star.push(...satinFill([[t - 2, 8], [t, 6], [t + 2, 8], [t, 10]], 90, 0.6));
   }
@@ -126,8 +126,8 @@ const draw = (K) => {
   const door = [];
   const sea = [];
   const pink = [];
-  const L = (d) => V.push(...line(d));
-  const T = (d) => thin.push(...line(d, 2, 0.62));
+  const L = (d) => V.push(...flatten(d).flatMap((l) => l.slice(1).length > 20 ? satinLine(l, 1.5, 1.5) : l.slice(1).flatMap((q, i) => satinLine([l[i], q], 1.5, 1.5))));
+  const T = (d) => thin.push(...line(d, 1.5, 0.66));
   // ground
   L("M4 128 L336 128");
   // left: terraces climbing the hill
@@ -178,19 +178,16 @@ const draw = (K) => {
   for (const [x, y, r] of [[161, 78, 2.1], [156, 76.4, 1.9], [150, 77.6, 2], [144, 76, 1.8], [138, 77.6, 1.9], [131, 75.4, 1.8], [128.4, 82, 1.7], [130, 88.6, 1.6], [160.6, 85, 2], [158, 91, 1.9], [158, 98, 1.7], [166, 84, 1.9], [167.4, 91, 1.8], [168.6, 98, 1.6], [170.6, 104, 1.4], [165, 76, 1.7]])
     bloom(x, y, r);
 
-  /* the seam of a linen panel: running stitch, as a nine-slice (corner 24, sides 6 stitches of 8) */
+  /* the seam of a linen panel: a machine's double topstitching, as a nine-slice (corner 24, sides 12 stitches of 4) */
   const seam = [];
   const P = 96;
-  const run = (x0, y0, dx, dy) => {
-    for (let i = 0; i < 6; i++) {
-      const s = 24 + i * 8;
-      seam.push({ a: [x0 + dx * (s + 1.7), y0 + dy * (s + 1.7)], b: [x0 + dx * (s + 6.3), y0 + dy * (s + 6.3)], w: 1.35, dome: 0.5 });
-    }
-  };
-  run(0, 8, 1, 0); run(0, P - 8, 1, 0); run(8, 0, 0, 1); run(P - 8, 0, 0, 1);
-  for (const [x, y, sx, sy] of [[0, 0, 1, 1], [P, 0, -1, 1], [0, P, 1, -1], [P, P, -1, -1]]) {
-    const q = (a, b) => [x + sx * a, y + sy * b];
-    seam.push({ a: q(17.7, 8), b: q(22.3, 8), w: 1.35, dome: 0.5 }, { a: q(8, 17.7), b: q(8, 22.3), w: 1.35, dome: 0.5 }, { a: q(9, 14.4), b: q(14.4, 9), w: 1.35, dome: 0.5 });
+  for (const o of [7, 10.6]) {
+    const st = (a, b) => seam.push({ a, b, w: 1.15, dome: 0.5 });
+    const marks = [o, ...Array.from({ length: 25 }, (_, i) => i * 4).filter((m) => m > o + 2.4 && m < P - o - 2.4), P - o];
+    marks.slice(1).forEach((m, i) => {
+      const [p, q] = [marks[i] + 0.45, m - 0.45];
+      st([p, o], [q, o]); st([p, P - o], [q, P - o]); st([o, p], [o, q]); st([P - o, p], [P - o, q]);
+    });
   }
 
   return {

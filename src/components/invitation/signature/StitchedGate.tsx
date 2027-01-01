@@ -176,7 +176,7 @@ function tailOf(line: Pt[], length: number, n: number): Pt[] {
 function pathOf(list: Stitch[]): Pt[] {
   const mid = list.map((st): Pt => [(st.a[0] + st.b[0]) / 2, (st.a[1] + st.b[1]) / 2]);
   return mid.map((_, i) => {
-    const near = mid.slice(Math.max(0, i - 9), i + 10);
+    const near = mid.slice(Math.max(0, i - 14), i + 15);
     return [near.reduce((x, p) => x + p[0], 0) / near.length, near.reduce((x, p) => x + p[1], 0) / near.length];
   });
 }
