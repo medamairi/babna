@@ -213,3 +213,11 @@ Mohamed asked for "very HQ" images and 3D, then approved the cinematic entrance 
 - A host who asks to keep answers longer: Babna sets `invitations.guest_data_keep_until`.
 - Screenshot files are removed through the Storage API (Supabase refuses direct deletes from storage tables), then `forget_payment_proofs` removes their rows; the payment and the chat line stay, without the file.
 - Only the service role can call these functions. The workflow cleans babna-dev with the GitHub secrets `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` and babna-prod with `SUPABASE_PROD_URL` + `SUPABASE_PROD_SERVICE_ROLE_KEY`; a step without its secrets skips. `--dry` counts without deleting.
+
+## Found on Google (2027-01-01)
+
+- Each public page has its own title and description (`seo` in the dictionaries), a canonical address and its own translation as `hreflang`; before, every page pointed to the two home pages. `pageMetadata` in `src/lib/site/seo.ts` writes them; a new public page calls it and is added to `INDEXED_PATHS` (the sitemap).
+- `robots.txt` blocks nothing, on purpose: invitations, account pages and staging answer `noindex`, which a search engine only reads on a page it may open.
+- Invitations say `noindex` twice: in the page and in a header set by `proxy.ts`. Calendar files (`/api/ics`) hold the event's details and had nothing: they get the header too.
+- The link preview of the site is a fixed picture per language, `public/brand/partage-<fr|ar>.jpg`, made by `scripts/seo/share-image.mjs`.
+- No FAQ or price data for Google: its results no longer show the first, and the second is for shops.

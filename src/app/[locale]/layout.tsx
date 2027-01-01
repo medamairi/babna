@@ -22,7 +22,6 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
     metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
     title: t.meta.title,
     description: t.meta.description,
-    alternates: { languages: { fr: "/fr", ar: "/ar" } },
     icons: { icon: "/favicon.svg", apple: "/apple-touch-icon.png" },
   };
 }

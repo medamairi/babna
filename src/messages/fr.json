@@ -3,6 +3,28 @@
     "title": "Babna · L'invitation qu'on ouvre",
     "description": "Créez une invitation digitale bilingue, avec une ouverture animée, la musique de votre choix, les confirmations de présence et des modifications en direct."
   },
+  "seo": {
+    "home": {
+      "title": "Invitation digitale de mariage en Tunisie · Babna",
+      "description": "Créez votre invitation digitale de mariage, fiançailles ou fête en Tunisie : ouverture animée, français et arabe, votre chanson, réponses des invités. {price}."
+    },
+    "catalogue": {
+      "title": "Modèles d'invitation digitale : mariage, fête · Babna",
+      "description": "{n} modèles d'invitation digitale pour mariage, fiançailles, anniversaire et conférence. Essayez l'ouverture en démo et créez votre brouillon gratuitement."
+    },
+    "pricing": {
+      "title": "Prix d'une invitation digitale en Tunisie · Babna",
+      "description": "Une invitation digitale à {price}, le même prix pour tous les modèles. Un seul paiement, par virement, modifications illimitées et carte à imprimer offerte."
+    },
+    "privacy": {
+      "title": "Politique de confidentialité · Babna",
+      "description": "Quelles données Babna collecte, pourquoi, combien de temps nous les gardons et comment exercer vos droits."
+    },
+    "credits": {
+      "title": "Crédits photos · Babna",
+      "description": "Les photos des modèles viennent de Wikimedia Commons, sous licences libres (CC0, domaine public, CC BY, CC BY-SA). Merci à leurs auteurs. Les photos sont recadrées et éclaircies pour chaque palette."
+    }
+  },
   "nav": {
     "templates": "Modèles",
     "pricing": "Tarifs",
@@ -49,7 +71,7 @@
       }
     ],
     "eyebrowBadge": "Nouveau",
-    "eyebrow": "Modèles pour mariage, fiançailles, fête et conférence",
+    "eyebrow": "Invitations digitales en Tunisie : mariage, fête, conférence",
     "titleStart": "Ouvrez la porte à vos ",
     "titleAccent": "invités",
     "titleEnd": ", d'un seul lien.",
@@ -183,7 +205,7 @@
     ]
   },
   "catalogue": {
-    "title": "Nos modèles",
+    "title": "Nos modèles d'invitation digitale",
     "lead": "Choisissez l'ouverture que vos invités vont découvrir : une porte de Sidi Bou Saïd, une enveloppe de velours, un cadre doré… Passez la souris sur une carte pour voir l'invitation ouverte, ou touchez-la pour vivre la démo.",
     "try": "Voir la démo",
     "card": "Voir la carte",

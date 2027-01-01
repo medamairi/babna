@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
+import { pageMetadata } from "@/lib/site/seo";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/confidentialite">): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   const t = await getDictionary(locale);
-  return { title: t.privacy.title, description: t.privacy.intro };
+  return pageMetadata(locale, "/confidentialite", t.seo.privacy);
 }
 
 /** Privacy policy: Tunisian law 2004-63 (INPDP) first, GDPR-compatible for France later. Text lives in the dictionaries. */

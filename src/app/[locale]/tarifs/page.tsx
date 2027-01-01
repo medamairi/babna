@@ -11,6 +11,7 @@ import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getDemoInvitation } from "@/lib/invitations/demo";
 import { formatTnd } from "@/lib/payments/order-state";
 import { ADDONS, PLAN } from "@/lib/payments/plans";
+import { pageMetadata } from "@/lib/site/seo";
 import { invitationUrl } from "@/lib/site/url";
 import { getTemplate } from "@/lib/templates";
 
@@ -18,7 +19,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/tarifs">
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   const t = await getDictionary(locale);
-  return { title: t.pricing.title, description: t.pricing.subtitle };
+  return pageMetadata(locale, "/tarifs", t.seo.pricing, { price: formatTnd(PLAN.price, locale) });
 }
 
 export default async function PricingPage({ params }: PageProps<"/[locale]/tarifs">) {

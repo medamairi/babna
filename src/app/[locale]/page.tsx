@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PlayInView } from "@/components/site/PlayInView";
@@ -8,6 +9,7 @@ import { formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { formatTnd } from "@/lib/payments/order-state";
 import { ADDONS, PLAN } from "@/lib/payments/plans";
+import { pageMetadata, siteJsonLd } from "@/lib/site/seo";
 import { fill } from "@/lib/site/url";
 import { getTemplate, isAvailable, TEMPLATES, type TemplateDefinition } from "@/lib/templates";
 import {
@@ -67,6 +69,13 @@ const Arrow = () => (
 /** Step card that lists the paid options (order and pay). */
 const ORDER_STEP = 2;
 
+export async function generateMetadata({ params }: PageProps<"/[locale]">): Promise<Metadata> {
+  const { locale } = await params;
+  if (!isLocale(locale)) return {};
+  const t = await getDictionary(locale);
+  return pageMetadata(locale, "", t.seo.home, { price: formatTnd(PLAN.price, locale) });
+}
+
 export default async function Home({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
@@ -121,6 +130,8 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
 
   return (
     <>
+      {/* Tells Google the site's name and logo. Our own constants only, no visitor text. */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(siteJsonLd()) }} />
       {/* Hero */}
       <section className="relative -mt-20 overflow-hidden pt-20">
         <div aria-hidden className="aurora">
