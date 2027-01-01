@@ -13,43 +13,25 @@ import type { InvitationContent } from "@/lib/content/schemas";
 export const TRACK_LICENCE = { name: "CC BY 4.0", url: "https://creativecommons.org/licenses/by/4.0/" };
 export const TRACK_AUTHOR = "Kevin MacLeod (incompetech.com)";
 
-export const MOODS = ["romantic", "oriental", "party", "pro"] as const;
+export const MOODS = ["wedding", "party"] as const;
 
 const SOURCE = "https://incompetech.com/music/royalty-free/index.html?isrc=";
 const list = [
-  { id: "canon-in-d", title: "Canon in D Major", mood: "romantic", isrc: "USUAN1100301" },
-  { id: "gymnopedie-1", title: "Gymnopédie No. 1", mood: "romantic", isrc: "USUAN1100787" },
-  {
-    id: "there-is-romance",
-    title: "There is Romance",
-    mood: "romantic",
-    isrc: "USUAN1100044",
-  },
-  {
-    id: "bridal-chorus",
-    title: "Wagner Bridal Chorus",
-    mood: "romantic",
-    isrc: "USUAN1100022",
-  },
-  { id: "desert-city", title: "Desert City", mood: "oriental", isrc: "USUAN1100564" },
-  { id: "mystery-bazaar", title: "Mystery Bazaar", mood: "oriental", isrc: "USUAN1700005" },
-  { id: "tabuk", title: "Tabuk", mood: "oriental", isrc: "USUAN1100818" },
+  { id: "canon-in-d", title: "Canon in D Major", mood: "wedding", isrc: "USUAN1100301" },
+  { id: "canon-harps", title: "Canon in D for Two Renaissance Harps", mood: "wedding", isrc: "USUAN2000014" },
+  { id: "bridal-chorus", title: "Wagner Bridal Chorus - piano", mood: "wedding", isrc: "USUAN1100022" },
+  { id: "bridal-chorus-organ", title: "Wagner Bridal Chorus", mood: "wedding", isrc: "USUAN1100021" },
+  { id: "there-is-romance", title: "There is Romance", mood: "wedding", isrc: "USUAN1100044" },
+  { id: "heartwarming", title: "Heartwarming", mood: "wedding", isrc: "USUAN1100207" },
+  { id: "reunited", title: "Reunited", mood: "wedding", isrc: "USUAN1200068" },
+  { id: "two-together", title: "Two Together", mood: "wedding", isrc: "USUAN1100031" },
+  { id: "eternal-hope", title: "Eternal Hope", mood: "wedding", isrc: "USUAN1100238" },
+  { id: "enchanted-journey", title: "Enchanted Journey", mood: "wedding", isrc: "USUAN1100799" },
+  { id: "gymnopedie-1", title: "Gymnopédie No. 1", mood: "wedding", isrc: "USUAN1100787" },
+  { id: "prelude-in-c", title: "Prelude in C (BWV 846)", mood: "wedding", isrc: "USUAN1100689" },
   { id: "life-of-riley", title: "Life of Riley", mood: "party", isrc: "USUAN1400054" },
   { id: "carefree", title: "Carefree", mood: "party", isrc: "USUAN1400037" },
-  {
-    id: "beachfront-celebration",
-    title: "Beachfront Celebration",
-    mood: "party",
-    isrc: "USUAN1200022",
-  },
-  { id: "clear-air", title: "Clear Air", mood: "pro", isrc: "USUAN1100626" },
-  {
-    id: "somewhere-sunny",
-    title: "Somewhere Sunny",
-    mood: "pro",
-    isrc: "USUAN1100567",
-  },
-  { id: "groundwork", title: "Groundwork", mood: "pro", isrc: "USUAN1500072" },
+  { id: "beachfront-celebration", title: "Beachfront Celebration", mood: "party", isrc: "USUAN1200022" },
 ] as const satisfies readonly { id: string; title: string; mood: (typeof MOODS)[number]; isrc: string }[];
 
 export type TrackId = (typeof list)[number]["id"];

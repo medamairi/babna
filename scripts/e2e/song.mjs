@@ -137,7 +137,7 @@ function tone(seconds, rate = 8000) {
     wav.writeInt16LE(Math.sin((i / rate) * 2 * Math.PI * 440) * 9000, 44 + i * 2);
   return wav;
 }
-const songs = ["canon-in-d", "tabuk", "life-of-riley", "clear-air"];
+const songs = ["canon-in-d", "reunited", "life-of-riley", "canon-harps"];
 const queue = CODES.map((c, i) => [c, i % 2 ? "ar" : "fr", songs[i % songs.length]]);
 await Promise.all(
   [1, 2, 3, 4].map(async () => {

@@ -725,25 +725,25 @@
       "failed": "La musique n'a pas pu être lue. Réessayez.",
       "oldLink": "Cette invitation garde son ancien lien YouTube, que l'invité doit toucher pour écouter. Choisissez une musique ci-dessous pour la faire démarrer avec l'ouverture.",
       "moods": {
-        "romantic": "Romantique",
-        "oriental": "Orientale",
-        "party": "Fête et anniversaire",
-        "pro": "Événement professionnel"
+        "wedding": "Mariage",
+        "party": "Fête et anniversaire"
       },
       "tracks": {
         "canon-in-d": "Pachelbel, violons et harpe",
-        "gymnopedie-1": "Erik Satie, piano doux",
+        "canon-harps": "Le canon de Pachelbel, à la harpe",
+        "bridal-chorus": "La marche nuptiale, au piano",
+        "bridal-chorus-organ": "La marche nuptiale, à l'orgue",
         "there-is-romance": "Piano tendre et lent",
-        "bridal-chorus": "La marche nuptiale de Wagner, au piano",
-        "desert-city": "Cordes frappées et percussions, calme",
-        "mystery-bazaar": "Santour, cordes et percussions, lent",
-        "tabuk": "Flûte, cordes et percussions",
+        "heartwarming": "Piano vif et lumineux",
+        "reunited": "Piano, violons et violoncelles, émouvant",
+        "two-together": "Piano calme et clair",
+        "eternal-hope": "Piano, cordes et chœur, qui monte",
+        "enchanted-journey": "Harpe seule, féerique",
+        "gymnopedie-1": "Erik Satie, piano doux",
+        "prelude-in-c": "Bach, piano paisible",
         "life-of-riley": "Ukulélé et guitare, joyeux",
         "carefree": "Ukulélé, léger et gai",
-        "beachfront-celebration": "Cuivres et steel drums, dansant",
-        "clear-air": "Guitare et piano, serein",
-        "somewhere-sunny": "Guitare lumineuse",
-        "groundwork": "Guitare, piano et batterie, dynamique"
+        "beachfront-celebration": "Cuivres et steel drums, dansant"
       }
     }
   },
