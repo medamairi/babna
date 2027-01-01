@@ -360,6 +360,7 @@
       "closingConference": "Au plaisir de vous accueillir",
       "songEyebrow": "Notre chanson",
       "songPlay": "Écouter la chanson",
+      "songStop": "Arrêter la chanson",
       "giftsEyebrow": "Cadeaux",
       "contactEyebrow": "Contact",
       "contact": "Une question ?",
@@ -688,7 +689,7 @@
       "text": "Écrivez le texte plus bas pour l'afficher.",
       "registration": "Votre lien d'inscription remplace la réponse RSVP."
     },
-    "songHint": "Un bouton « Écouter la chanson » apparaît dans l'invitation. Le lecteur s'ouvre quand l'invité le touche.",
+    "songHint": "Un bouton « Écouter la chanson » apparaît dès que l'invitation est ouverte. La chanson démarre quand l'invité le touche, pas avant.",
     "songInvalid": "Ce lien ne mène pas à une chanson. Copiez le lien complet d'une vidéo YouTube ou d'un titre SoundCloud.",
     "paid": {
       "title": "Options payantes",

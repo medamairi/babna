@@ -1,5 +1,6 @@
 "use client";
 
+import type { SongEmbed } from "@/lib/song";
 import type { SignatureStyle } from "@/lib/templates";
 import { useScrollLock } from "@/lib/useScrollLock";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
@@ -16,6 +17,7 @@ import { Sealed } from "./SealedGate";
 import { Stitched, type StitchedWords } from "./StitchedGate";
 import { Pen, type PenWords } from "./PenGate";
 import { Ambient } from "./Ambient";
+import { SongProvider, type SongLabels } from "./SongPlayer";
 import s from "./signature.module.css";
 
 interface Props {
@@ -75,6 +77,9 @@ interface Props {
   languageLabel: string;
   songUrl?: string;
   songStart: number;
+  /** The host's song by link (YouTube, SoundCloud): a button once the card is open, never a hidden player. */
+  song?: SongEmbed | null;
+  songLabels?: SongLabels;
   /** Petal colours for the burst when the card opens (none: no petals). */
   petals?: string[];
   /** Editor preview without the card. */
@@ -129,6 +134,8 @@ export function SignatureGate({
   languageLabel,
   songUrl,
   songStart,
+  song,
+  songLabels,
   bypass = false,
   contained = false,
   petals,
@@ -250,7 +257,13 @@ export function SignatureGate({
         // used to delay the code that answers the tap by several seconds on a phone).
         data-cold={!loaded && state === "closed" && !contained && !bypass ? "" : undefined}
       >
-        {children}
+        {song && songLabels ? (
+          <SongProvider key={song.src} song={song} labels={songLabels} gateOpen={state === "open"}>
+            {children}
+          </SongProvider>
+        ) : (
+          children
+        )}
       </div>
       {petals && petals.length > 0 && state !== "closed" && !contained && !bypass && <Petals colors={petals} />}
       {state !== "open" && (

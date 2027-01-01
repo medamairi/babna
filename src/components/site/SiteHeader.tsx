@@ -1,11 +1,12 @@
 import Link from "next/link";
 import type { Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
+import { HeaderMenu } from "./HeaderMenu";
 import { SiteLogo } from "./SiteLogo";
 import { ThemeToggle } from "./ThemeToggle";
 
 /**
- * Floating glass header. On phones the links fold into a native <details> menu (no client JS). No "create" button:
+ * Floating glass header. On phones the links fold into HeaderMenu. No "create" button:
  * Mohamed (Dec 23) found the menu too crowded, and "Modèles" leads to the same page.
  */
 export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary["nav"] }) {
@@ -41,24 +42,7 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary["nav"]
           >
             {t.switchLang}
           </Link>
-          <details className="group relative md:hidden">
-            <summary
-              aria-label={t.menu}
-              className="flex size-11 cursor-pointer list-none items-center justify-center rounded-full bg-nuit text-on-accent [&::-webkit-details-marker]:hidden"
-            >
-              <svg
-                aria-hidden
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
-                <path d="M4 7h16M4 12h16M4 17h10" className="group-open:hidden" />
-                <path d="M6 6l12 12M18 6L6 18" className="hidden group-open:block" />
-              </svg>
-            </summary>
+          <HeaderMenu label={t.menu}>
             <div className="card-soft absolute end-0 top-14 w-64 p-3">
               <ul className="flex flex-col">
                 {links.map((l) => (
@@ -83,7 +67,7 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary["nav"]
                 </li>
               </ul>
             </div>
-          </details>
+          </HeaderMenu>
         </div>
       </nav>
     </header>

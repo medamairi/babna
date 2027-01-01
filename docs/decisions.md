@@ -226,3 +226,8 @@ Mohamed asked for "very HQ" images and 3D, then approved the cinematic entrance 
 
 - Next refuses Server Action bodies over 1 MB by default, so a phone screenshot sent as a proof ended on "This page couldn't load" and nothing was saved. `bodySizeLimit` in `next.config.ts` now follows `PROOF_MAX_BYTES` (5 MB).
 - Heavy pictures are reduced on the device first (`proof-image.ts`), so a 10 MB photo passes too. A request that fails before reaching the action shows a message in the chat instead of Next's error page.
+
+## Mon espace shows your own data only (2027-01-01)
+
+- The database rules (RLS) let an admin account read and change every customer's rows; the admin pages need it. So RLS alone does not make a list "mine": Mohamed's admin account saw a customer's invitation in Mon espace, could edit it, and his data export held everyone's.
+- Every server action of the customer area now filters on the signed-in person (`owner_id` / `user_id`) as well. Admins work on customers' orders from `/admin` only. `tests/sql/own-data.test.ts` runs the actions as a customer and as an admin on the real migrations.

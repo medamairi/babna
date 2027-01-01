@@ -3052,15 +3052,83 @@
   padding-top: 56px;
   padding-bottom: 6px;
 }
-.songBox {
-  width: min(100%, 356px);
-  margin: 14px auto 0;
+.songBtn {
+  margin-top: 14px;
 }
-.songBox iframe {
+/* The song's button, then its player, in the bottom corner of the screen. Sticky and not fixed: the editor's phone
+   frame scrolls by itself. The other bottom corner belongs to the editor's own buttons. */
+.songDock {
+  position: sticky;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 40;
+  width: 100%;
+  max-width: 480px;
+  height: 0;
+  margin: 0 auto;
+}
+.songPill,
+.songCard {
+  position: absolute;
+  bottom: 0;
+  inset-inline-start: 12px;
+  background: var(--sg-ink);
+  color: var(--sg-paper);
+  box-shadow: 0 8px 24px rgb(20 15 5 / 0.28);
+}
+.songPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 18px 8px 15px;
+  border: 1px solid color-mix(in srgb, var(--sg-gold-2) 70%, transparent);
+  border-radius: 999px;
+  font-size: 15px;
+  line-height: 1.2;
+}
+.songPill svg {
+  width: 18px;
+  height: 18px;
+}
+.songCard {
+  width: 240px;
+  padding: 0 6px 6px;
+  border-radius: 16px;
+}
+/* waiting for the tap (iPhone): laid out at its real size, but unseen */
+.songCard[inert] {
+  visibility: hidden;
+}
+.songBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline-start: 8px;
+  font-size: 14px;
+}
+.songBar button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-inline-end: -6px;
+}
+.songBar svg {
+  width: 16px;
+  height: 16px;
+}
+/* YouTube asks for at least 200 x 200 px */
+.songCard iframe {
   display: block;
   width: 100%;
+  height: 200px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 11px;
+}
+@media print {
+  .songDock {
+    display: none;
+  }
 }
 .contact {
   padding-top: 56px;
@@ -5101,14 +5169,15 @@
 }
 .root[data-sealed] .page {
   padding: 0 6px 18px;
-  background:
-    radial-gradient(120% 60% at 50% 0%, rgb(40 62 120 / 0.35), transparent 70%),
-    #0b1330;
+  background: radial-gradient(120% 60% at 50% 0%, rgb(40 62 120 / 0.35), transparent 70%), #0b1330;
 }
 .root[data-sealed] .page > .sldHero {
   margin-inline: -6px;
 }
-:is(.root[data-sealed] .page > :is(.section:not(.sldHero), section:not(.section)), .root[data-sealed] .page > .answer > section) {
+:is(
+  .root[data-sealed] .page > :is(.section:not(.sldHero), section:not(.section)),
+  .root[data-sealed] .page > .answer > section
+) {
   position: relative;
   max-width: 520px;
   min-height: 0;
@@ -5125,7 +5194,10 @@
   margin: 0;
   padding: 0;
 }
-:is(.root[data-sealed] .page > :is(.section:not(.sldHero), section:not(.section)), .root[data-sealed] .page > .answer > section)::before {
+:is(
+  .root[data-sealed] .page > :is(.section:not(.sldHero), section:not(.section)),
+  .root[data-sealed] .page > .answer > section
+)::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -5135,7 +5207,11 @@
   border-image: var(--sld-paper) 140 fill / 68px / 0 stretch;
   pointer-events: none;
 }
-:is(.root[data-sealed] .page > :is(.section:not(.sldHero), section:not(.section)), .root[data-sealed] .page > .answer > section) > * {
+:is(
+    .root[data-sealed] .page > :is(.section:not(.sldHero), section:not(.section)),
+    .root[data-sealed] .page > .answer > section
+  )
+  > * {
   position: relative;
   z-index: 1;
   max-width: none;
@@ -5173,7 +5249,9 @@
   place-content: center;
   padding: 8px 30px 34px;
   background: #fbf8f1;
-  clip-path: path("M110 196C96 182 8 126 8 62 8 30 32 6 62 6c22 0 38 12 48 30C120 18 136 6 158 6c30 0 54 24 54 56 0 64-88 120-102 134z");
+  clip-path: path(
+    "M110 196C96 182 8 126 8 62 8 30 32 6 62 6c22 0 38 12 48 30C120 18 136 6 158 6c30 0 54 24 54 56 0 64-88 120-102 134z"
+  );
   color: #1d2a4a;
   text-align: center;
 }
@@ -5366,7 +5444,10 @@
   font-size: calc(17px * var(--sg-text, 1));
   font-weight: 600;
   letter-spacing: 0.06em;
-  text-shadow: 0 0 8px #f6eedf, 0 0 14px #f6eedf, 0 0 3px #f6eedf;
+  text-shadow:
+    0 0 8px #f6eedf,
+    0 0 14px #f6eedf,
+    0 0 3px #f6eedf;
   pointer-events: none;
 }
 .root[data-lang="ar"] .gate[data-kind="stitched"] .gateHint {
@@ -5766,7 +5847,9 @@
   padding: 58px 30px 52px;
   border: 0;
   border-radius: 3px;
-  background: linear-gradient(rgb(253 249 240 / 0.86), rgb(253 249 240 / 0.86)), url(/signature/stitch/linen-s.webp) 0 0 / 150px;
+  background:
+    linear-gradient(rgb(253 249 240 / 0.86), rgb(253 249 240 / 0.86)),
+    url(/signature/stitch/linen-s.webp) 0 0 / 150px;
   box-shadow:
     0 0 0 0.5px rgb(120 86 40 / 0.3),
     0 2px 3px rgb(80 50 20 / 0.2),
@@ -5776,7 +5859,10 @@
   margin: 0;
   padding: 0;
 }
-:is(.root[data-stitched] .page > :is(.section, section:not(.section)), .root[data-stitched] .page > .answer > section)::before {
+:is(
+  .root[data-stitched] .page > :is(.section, section:not(.section)),
+  .root[data-stitched] .page > .answer > section
+)::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -5787,7 +5873,8 @@
   background: none;
   pointer-events: none;
 }
-:is(.root[data-stitched] .page > :is(.section, section:not(.section)), .root[data-stitched] .page > .answer > section) > * {
+:is(.root[data-stitched] .page > :is(.section, section:not(.section)), .root[data-stitched] .page > .answer > section)
+  > * {
   position: relative;
   z-index: 1;
   max-width: none;
