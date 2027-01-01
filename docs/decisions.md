@@ -186,11 +186,13 @@ Mohamed asked for "very HQ" images and 3D, then approved the cinematic entrance 
 
 - SG43 `point-de-coeur` follows the save-the-date video Mohamed made in another chat. The brief also came with another designer's video as inspiration: none of its names, monogram or skyline is used.
 - The date is the host's own, so it cannot be a film: `stitch.ts` turns the figures 0-9 into satin stitches and draws them one by one on a canvas; `StitchedGate.tsx` moves the needle, the thread and the camera. The page prints the same stitches (`SewnDate`), so the opening ends exactly on the first screen. No library, no 3D.
-- The fixed ornaments (wreath, corners, Sidi Bou Saïd, star, panel seam) are sewn by the same code offline (`design/signature/_generator/stitch/render.mjs`); linen, needle and silk are computed by `cloth.py`. No photo and no licence to keep.
+- The fixed ornaments (wreath, corners, Sidi Bou Saïd, star, panel seam) are sewn by the same code offline (`design/signature/_generator/stitch/render.mjs`); linen and silk are computed by `cloth.py`. No photo and no licence to keep.
 - Names and initials are ordinary text filled with a silk texture (`background-clip: text`), so any name works in both scripts. Up to 18 letters in all they share a line, otherwise each takes its own.
-- The opening lasts 10.3 s and its clock starts when the pictures are ready. The card in HTML stays hidden until the camera steps back, so that Safari does not keep it enlarged in memory.
+- The opening lasts 11.1 s and its clock starts when the pictures are ready. The card in HTML stays hidden until the camera steps back, so that Safari does not keep it enlarged in memory.
 - With the date under a foil to scratch, the needle sews a large heart instead and the card shows no date.
 - Weddings and engagements only. The MP4 of the opening is the existing paid option, nothing specific to this template.
+- Machine embroidery (2027-01-01, Mohamed: "only machine stitches", then a sewing machine doing the writing, after a screenshot he sent): even satin columns, filled hearts with a satin border, a double topstitched seam. The machine is our own Blender model (`machine.py`, `pip install bpy`) in three pictures: what stays, what goes up and down, the shadow. They are made for one angle (`TILT`, the same in `machine.py` and `StitchedGate.tsx`), and the cloth lies back with a CSS perspective: changing that angle means rendering them again.
+- The camera starts far and inclined, comes closer in one move while the first figures are sewn (`FAR`, `NEAR`) and the date turns straight as it goes (`SLANT`). The machine's pictures are tall because the far view shows more of it.
 
 ## À la plume, the invitation written by a pen (2026-12-25)
 

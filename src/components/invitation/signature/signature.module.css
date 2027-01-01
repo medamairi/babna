@@ -5334,7 +5334,7 @@
   filter: contrast(1.02) saturate(0.95) sepia(0.04);
 }
 
-/* ---------- Point de coeur (SG43, Dec 24 2026, after a save-the-date video Mohamed made): a gold needle sews the date
+/* ---------- Point de coeur (SG43, Dec 24 2026, after a save-the-date video Mohamed made): a machine sews the date in gold
    on cream linen, then the camera steps back to the whole embroidered card (StitchedGate.tsx). The stage is one canvas
    and the card in HTML moved by the same camera; the card is hidden until the camera steps back (iPhone memory). ---- */
 .gate[data-kind="stitched"][data-state="opening"] {
