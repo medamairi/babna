@@ -54,7 +54,7 @@ jobs:
             python design/signature/_generator/$(jq -r '.script // "palais_film.py"' $req) out $(jq -r .scale $req) $a $b | grep -E "Saved|Error"
           fi
           ls out
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: palais-${{ strategy.job-index }}
           path: out/
