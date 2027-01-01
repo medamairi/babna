@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import credits from "../../../../public/templates-hq/credits.json";
 import { formatNumber, isLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
+import { pageMetadata } from "@/lib/site/seo";
 
 type Credit = { code: string; palette: number; author: string; source: string; licence: string; page: string };
 
@@ -10,7 +11,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/credits"
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   const t = await getDictionary(locale);
-  return { title: t.photoCredits.title };
+  return pageMetadata(locale, "/credits", t.seo.credits);
 }
 
 // CC BY and CC BY-SA ask for the author, the licence and a link: this page carries them for every template photo.

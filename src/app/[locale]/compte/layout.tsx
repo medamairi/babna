@@ -6,6 +6,8 @@ import { isLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getUser } from "@/lib/supabase/server";
 
+export const metadata = { robots: { index: false } };
+
 // Always per request: depends on the session cookie.
 export const dynamic = "force-dynamic";
 

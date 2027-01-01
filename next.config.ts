@@ -27,7 +27,8 @@ const nextConfig: NextConfig = {
   },
   poweredByHeader: false,
   // Only babna.tn is indexed: staging (workers.dev) and any other host send noindex.
-  // Invitation pages are noindex everywhere through their own metadata.
+  // Invitation pages are noindex everywhere: their own metadata, and a header from proxy.ts.
+  // robots.txt must not block any of them: a search engine has to open a page to read its noindex.
   headers() {
     return [
       {
@@ -35,6 +36,9 @@ const nextConfig: NextConfig = {
         missing: [{ type: "host", value: PRODUCTION_HOST }],
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },
+      // Calendar files hold the names, dates and places of an event.
+      { source: "/api/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
+      { source: "/i/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
     ];
   },
   // www.babna.tn is an alias: one address for links, sign-in cookies and search engines.

@@ -28,7 +28,10 @@ export async function proxy(request: NextRequest) {
 
   const url = request.nextUrl.clone();
   url.pathname = `/i/${first}${rest.length ? `/${rest.join("/")}` : ""}`;
-  return NextResponse.rewrite(url);
+  const response = NextResponse.rewrite(url);
+  // Private page: never in a search engine. The page also says it in its own metadata.
+  response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  return response;
 }
 
 export const config = {

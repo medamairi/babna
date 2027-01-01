@@ -1,11 +1,20 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { TemplateGallery, type GalleryCard } from "@/components/site/TemplateGallery";
 import { formatNumber, isLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
+import { pageMetadata } from "@/lib/site/seo";
 import { isAvailable, TEMPLATES } from "@/lib/templates";
 import { cardPictures, COLLECTIONS, collectionOf, FEATURED_CODES, featuredRank, isNew, occasionOf, openingLabel, paperCardUrl } from "@/lib/templates/gallery";
 import { templateName } from "@/lib/templates/names";
 import { listFavourites } from "@/lib/actions/favourites";
+
+export async function generateMetadata({ params }: PageProps<"/[locale]/modeles">): Promise<Metadata> {
+  const { locale } = await params;
+  if (!isLocale(locale)) return {};
+  const t = await getDictionary(locale);
+  return pageMetadata(locale, "/modeles", t.seo.catalogue, { n: formatNumber(TEMPLATES.filter(isAvailable).length, locale) });
+}
 
 export default async function Catalogue({ params }: PageProps<"/[locale]/modeles">) {
   const { locale } = await params;
