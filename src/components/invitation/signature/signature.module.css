@@ -5644,13 +5644,22 @@
   width: min(80%, 290px);
   aspect-ratio: 232 / 72;
 }
+/* no date yet, or a date to scratch: the names are sewn there, in the font they would be printed in */
+.stcDate[data-names] {
+  width: min(100%, 330px);
+  margin-top: auto;
+  font-family: var(--sg-fr-display);
+  font-weight: 400;
+}
+.root[data-lang="ar"] .stcDate[data-names] {
+  font-family: var(--sg-ar-display);
+  font-weight: 700;
+}
 .stcSewn {
   position: absolute;
-  /* the embroidery has 4 of its 232 units of room on each side */
+  /* the embroidery has 4 of its 232 units of room on each side; top and height are set by StitchedGate.tsx */
   left: calc(-4 / 232 * 100%);
-  top: calc(-4 / 72 * 100%);
   width: calc(240 / 232 * 100%);
-  height: calc(80 / 72 * 100%);
 }
 .stcStar {
   flex: none;

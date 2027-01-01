@@ -14,6 +14,8 @@ export interface Stitch {
   b: Pt;
   w: number;
   dome: number;
+  /** Where the needle is meanwhile, when it glides over the shape instead of going from stitch to stitch. */
+  at?: Pt;
 }
 
 /** Thread colours from shade to glint. */
@@ -176,7 +178,8 @@ export function tatami(shape: Pt[], angle: number, pitch = PITCH, length = 3.4):
     // measured across the whole cloth, so that the rows line up
     const t = (angle * Math.PI) / 180;
     const from = st.a[0] * Math.cos(t) + st.a[1] * Math.sin(t);
-    for (let x = length * (Math.ceil(from / length) + (k % 4) / 4) - from; x < l; x += length) if (x > 0.5 && l - x > 0.5) cuts.push(x);
+    for (let x = length * (Math.ceil(from / length) + (k % 4) / 4) - from; x < l; x += length)
+      if (x > 0.5 && l - x > 0.5) cuts.push(x);
     cuts.push(l);
     return cuts.slice(1).map((x, i) => ({ a: at(cuts[i] + 0.1), b: at(x - 0.1), w: pitch, dome: 0.3 }));
   });
@@ -249,6 +252,67 @@ export function drawStitchShadow(ctx: CanvasRenderingContext2D, st: Stitch) {
   ctx.stroke();
 }
 
+/**
+ * Puts stitches in order from one side to the other, while the needle glides once over them along `mid`: a needle that
+ * ran after every row and every curve shook the whole machine (Mohamed, Jan 1 2027).
+ */
+function gliding(list: Stitch[], mid: number, back = false): Stitch[] {
+  const x = (st: Stitch) => (st.a[0] + st.b[0]) / 2;
+  const way = back ? -1 : 1;
+  const sorted = [...list].sort((p, q) => way * (x(p) - x(q)));
+  if (!sorted.length) return [];
+  const [from, to] = [x(sorted[0]), x(sorted[sorted.length - 1])];
+  return sorted.map((st, i) => ({ ...st, at: [from + ((to - from) * i) / sorted.length, mid] as Pt }));
+}
+
+/** Lean of the stitches that fill letters, in degrees from the line of writing. */
+const LEAN = -72;
+
+/**
+ * Fills any lettering with satin: close stitches across the letters, in the order one reads. `ink` says whether there
+ * is ink at x, y, over a box of w by h; the needle glides along `mid`.
+ */
+export function sewInk(
+  ink: (x: number, y: number) => boolean,
+  w: number,
+  h: number,
+  mid: number,
+  rtl = false,
+): Stitch[] {
+  const t = (LEAN * Math.PI) / 180;
+  const d: Pt = [Math.cos(t), Math.sin(t)];
+  const slope = d[0] / d[1];
+  const out: Stitch[] = [];
+  const reach = Math.abs(slope * h);
+  const columns = Math.ceil((w + 2 * reach) / PITCH);
+  const step = 0.16;
+  for (let c = 0; c < columns; c++) {
+    const k = rtl ? columns - 1 - c : c;
+    // the foot of this column on the line `mid`
+    const x0 = k * PITCH - reach;
+    const at: Pt = [Math.max(0, Math.min(w, x0)), mid];
+    let from: number | undefined;
+    for (let y = 0; y <= h + step; y += step) {
+      const on = y <= h && ink(x0 + (y - mid) * slope, y);
+      if (on) from ??= y;
+      else if (from !== undefined) {
+        const to = y - step;
+        // a very long stitch would hang loose: it is held down on the way, higher in one column than in the next
+        const cuts = [from];
+        for (let q = from + 7 + (k % 3) * 1.6; q < to - 3; q += 8) cuts.push(q);
+        cuts.push(to);
+        if (to - from > 0.3)
+          cuts.slice(1).forEach((z, i) => {
+            const point = (v: number): Pt => [x0 + (v - mid) * slope, v];
+            out.push({ a: point(cuts[i]), b: point(z), w: PITCH, dome: 0.6, at });
+          });
+        from = undefined;
+      }
+    }
+  }
+  return out;
+}
+
 /* ---------- the date and its heart ---------- */
 
 /** Centre lines of the figures in a 20 x 32 box. */
@@ -293,23 +357,31 @@ export function sewDate(date: string | undefined): { date: Stitch[]; heart: Stit
           const t = (i / 28) * Math.PI * 2;
           return [cx + Math.cos(t) * r, 27.8 + Math.sin(t) * r];
         });
-        out.push(...satinFill(ring, 0));
+        out.push(...gliding(satinFill(ring, 0), BLOCK.dateH * 0.6));
         x += DOT_ADVANCE;
       } else {
-        for (const line of flatten(FIGURES[c]).flatMap((l) => joined(corners(l))))
-          out.push(
-            ...satinLine(
+        const figure = flatten(FIGURES[c])
+          .flatMap((l) => joined(corners(l)))
+          .flatMap((line) =>
+            satinLine(
               line.map(([a, b]) => [a + x, b]),
               4.3,
               4.9,
             ),
           );
+        out.push(...gliding(figure, BLOCK.dateH * 0.55));
         x += ADVANCE;
       }
     }
   }
-  const { x, y, r } = date ? BLOCK.heart : { x: BLOCK.w / 2, y: 34, r: 26 };
+  return { date: out, heart: sewHeart(date ? BLOCK.heart : { x: BLOCK.w / 2, y: 34, r: 26 }) };
+}
+
+/** A filled heart with its border: as a machine fills a shape, even rows, then a satin border all around. */
+export function sewHeart({ x, y, r }: { x: number; y: number; r: number }): Stitch[] {
   const shape = heartShape(x, y, r);
-  // as a machine fills a shape: even rows, then a satin border all around
-  return { date: out, heart: [...tatami(shape, -18), ...satinLine(heartShape(x, y, r * 0.97), r * 0.2, r * 0.2)] };
+  return [
+    ...gliding(tatami(shape, LEAN), y - r * 0.1),
+    ...gliding(satinLine(heartShape(x, y, r * 0.97), r * 0.2, r * 0.2), y - r * 0.1, true),
+  ];
 }
