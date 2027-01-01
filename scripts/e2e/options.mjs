@@ -125,7 +125,7 @@ async function check(code, locale) {
     await song.fill("https://youtu.be/dQw4w9WgXcQ");
     await page.waitForTimeout(80);
     note("song", (await snap()) !== before);
-    await frame.locator("[data-song] button").click();
+    await frame.locator("[data-song] > button").click();
     note("song player", /youtube-nocookie\.com\/embed\/dQw4w9WgXcQ/.test(await frame.locator("iframe").getAttribute("src")));
     for (const key of SECTIONS) {
       const box = page.getByRole("checkbox", { name: t.sectionNames[key], exact: true });

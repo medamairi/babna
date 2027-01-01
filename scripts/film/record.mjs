@@ -32,7 +32,7 @@ const LAST = 3.5;
 const LONGEST = 29;
 
 /** Buttons and hints mean nothing in a film. */
-const HIDE = `nextjs-portal,[class*='langs'],[class*='gateHint'],[class*='skip'],[class*='langSwitch'],button[class*='seal'][data-bare],[data-dock]{visibility:hidden!important}
+const HIDE = `nextjs-portal,[class*='langs'],[class*='gateHint'],[class*='skip'],[class*='langSwitch'],button[class*='seal'][data-bare],[data-dock],[class*='songDock']{visibility:hidden!important}
 html{scrollbar-width:none}*{scroll-behavior:auto!important;caret-color:transparent!important}`;
 
 const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || undefined, args: ["--hide-scrollbars"] });

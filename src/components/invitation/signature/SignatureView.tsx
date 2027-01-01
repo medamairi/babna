@@ -30,7 +30,7 @@ import { PaintedScene } from "./PaintedGate";
 import { SealedScene } from "./SealedGate";
 import { StitchedScene } from "./StitchedGate";
 import { PenScene } from "./PenGate";
-import { SongPlayer } from "./SongPlayer";
+import { SongButton } from "./SongPlayer";
 import s from "./signature.module.css";
 import d from "./doors.module.css";
 
@@ -410,6 +410,8 @@ export function SignatureView({
         languageLabel={t.openingLabels.language}
         songUrl={c.song?.kind === "upload" ? c.song.url : undefined}
         songStart={c.song?.startAt ?? 0}
+        song={songSrc}
+        songLabels={{ title: L.songEyebrow, play: L.songPlay, stop: L.songStop }}
       >
         {sg.ambient && !preview && <Ambient kind={sg.ambient} colors={sg.petals} folder={sg.portal} />}
         <StoryMotion className={s.page} idle={!preview}>
@@ -972,7 +974,7 @@ export function SignatureView({
           {songSrc && (
             <section data-rv className={`${s.section} ${s.song}`}>
               <p className={s.eyebrow}>{L.songEyebrow}</p>
-              <SongPlayer key={songSrc.src} {...songSrc} playLabel={L.songPlay} title={L.songEyebrow} />
+              <SongButton label={L.songPlay} />
             </section>
           )}
 
