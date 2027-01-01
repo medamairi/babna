@@ -87,6 +87,7 @@ export function SongProvider({
   useEffect(() => {
     const heard = (e: MessageEvent) => {
       if (e.origin !== playerOrigin || e.source !== frame.current?.contentWindow || !wanted.current) return;
+      if (!String(e.data).includes('"onReady"')) return;
       wanted.current = false;
       tellPlay();
     };

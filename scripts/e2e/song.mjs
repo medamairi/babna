@@ -38,7 +38,8 @@ async function run(code, locale, iphone) {
     const frame = dialog.locator("iframe");
     ok("nothing before the opening", (await dock.count()) === 0 && (await frame.count()) === 0);
     await page.waitForTimeout(1500);
-    await page.touchscreen.tap(195, 330);
+    const { width, height } = page.viewportSize();
+    await page.touchscreen.tap(width / 2, height / 2);
     await dock.locator("> button").waitFor();
     await page.waitForTimeout(1500);
     const pill = dock.locator("> button");
@@ -50,7 +51,10 @@ async function run(code, locale, iphone) {
     await pill.tap();
     await page.waitForTimeout(900);
     const src = new URL(await frame.getAttribute("src"));
-    ok("the song of the link", src.pathname === "/embed/dQw4w9WgXcQ" && src.searchParams.get("autoplay") === (iphone ? "0" : "1"));
+    ok(
+      "the song of the link",
+      src.pathname === "/embed/dQw4w9WgXcQ" && src.searchParams.get("autoplay") === (iphone ? "0" : "1"),
+    );
     ok("told to play", (await frame.contentFrame().locator("body").getAttribute("data-asked")) === "playVideo");
     await dialog.evaluate((el) => el.scrollTo(0, 1500));
     await page.waitForTimeout(300);
@@ -58,9 +62,12 @@ async function run(code, locale, iphone) {
     ok("player in sight while reading", f.width >= 200 && f.height >= 200 && f.y >= 0 && f.y + f.height <= high);
     const on = await frame.evaluate((el) => {
       const r = el.getBoundingClientRect();
-      return [[2, 20], [r.width - 2, 20], [r.width - 2, r.height - 20], [20, r.height - 20]].every(
-        ([x, y]) => document.elementFromPoint(r.x + x, r.y + y) === el,
-      );
+      return [
+        [2, 20],
+        [r.width - 2, 20],
+        [r.width - 2, r.height - 20],
+        [20, r.height - 20],
+      ].every(([x, y]) => document.elementFromPoint(r.x + x, r.y + y) === el);
     });
     ok("nothing over the player", on);
     if (shots) await page.screenshot({ path: `${shots}/${code}-${locale}-2.png` });
