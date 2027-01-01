@@ -239,7 +239,8 @@ try {
     check(res.status() === 404, `status ${res.status()}`);
   });
   const sendProof = async () => {
-    const shot = await host.screenshot({ type: "png" });
+    // As heavy as a phone screenshot (3 MB): zeros after the end of a PNG are ignored.
+    const shot = Buffer.concat([await host.screenshot({ type: "png" }), Buffer.alloc(3 * 1024 * 1024)]);
     await host.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => {});
     await host.locator('input[type="file"]').setInputFiles({ name: "recu-test.png", mimeType: "image/png", buffer: shot });
     await host.getByLabel("Numéro de transaction (facultatif)").fill("TEST-E2E");

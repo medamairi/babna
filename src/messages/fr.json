@@ -882,6 +882,7 @@
     "errors": {
       "proof_required": "Ajoutez le numéro de transaction ou une capture.",
       "file_too_large": "Le fichier dépasse 5 Mo.",
+      "send_failed": "L'envoi n'a pas abouti. Rechargez la page, puis réessayez.",
       "file_type": "Format accepté : JPG, PNG, WebP ou PDF.",
       "invalid_status": "Cette commande n'attend plus de paiement.",
       "server": "Une erreur est survenue. Réessayez.",

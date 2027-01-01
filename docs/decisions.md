@@ -221,3 +221,8 @@ Mohamed asked for "very HQ" images and 3D, then approved the cinematic entrance 
 - Invitations say `noindex` twice: in the page and in a header set by `proxy.ts`. Calendar files (`/api/ics`) hold the event's details and had nothing: they get the header too.
 - The link preview of the site is a fixed picture per language, `public/brand/partage-<fr|ar>.jpg`, made by `scripts/seo/share-image.mjs`.
 - No FAQ or price data for Google: its results no longer show the first, and the second is for shops.
+
+## Payment proofs over 1 MB (2027-01-01)
+
+- Next refuses Server Action bodies over 1 MB by default, so a phone screenshot sent as a proof ended on "This page couldn't load" and nothing was saved. `bodySizeLimit` in `next.config.ts` now follows `PROOF_MAX_BYTES` (5 MB).
+- Heavy pictures are reduced on the device first (`proof-image.ts`), so a 10 MB photo passes too. A request that fails before reaching the action shows a message in the chat instead of Next's error page.
