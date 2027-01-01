@@ -36,13 +36,13 @@ import { defaultOpening, resolveOpening } from "@/lib/openings";
 import { DRAFT, moveWanted, readWanted, writeWanted } from "@/lib/payments/wanted";
 import { siteUrl } from "@/lib/site/url";
 import { slugify } from "@/lib/slug";
-import { songEmbed } from "@/lib/song";
 import { getTemplate, TEMPLATES } from "@/lib/templates";
 import { templateName } from "@/lib/templates/names";
 import { useScrollLock } from "@/lib/useScrollLock";
 import { OpeningPicker } from "./OpeningPicker";
 import { PaidOptions } from "./PaidOptions";
 import { PhotoField } from "./PhotoField";
+import { SongField } from "./SongField";
 import { shownPhotos, usePhotoResolver } from "./usePhotoUrls";
 
 // The invitation itself is heavy: a phone fetches it when the host asks for the preview.
@@ -651,6 +651,11 @@ export function InvitationEditor({ locale, t, tInvitation, tPricing, initial, mo
 
             {step === "options" && (
               <>
+                <SongField
+                  song={c.song?.kind === "link" ? c.song : undefined}
+                  t={t}
+                  onChange={(song) => update((o) => ({ ...o, song }))}
+                />
                 <Field label={c.eventType === "conference" ? t.hostWhatsappConference : t.hostWhatsapp}>
                   <input
                     type="tel"
@@ -662,7 +667,6 @@ export function InvitationEditor({ locale, t, tInvitation, tPricing, initial, mo
                     onChange={(e) => update((o) => ({ ...o, hostWhatsapp: e.target.value || undefined }))}
                   />
                 </Field>
-                <SongFields content={c} t={t} update={update} />
                 <fieldset>
                   <legend className="text-sm font-medium">{t.sections}</legend>
                   <p className="mt-1 text-xs text-nuit/60">{t.sectionsHint}</p>
@@ -1075,69 +1079,6 @@ function CeremonyFields({
           />
         </Field>
       </div>
-    </div>
-  );
-}
-
-function SongFields({
-  content: c,
-  t,
-  update,
-}: {
-  content: InvitationContent;
-  t: Dictionary["editor"];
-  update: (fn: (c: InvitationContent) => InvitationContent) => void;
-}) {
-  const song = c.song?.kind === "link" ? c.song : undefined;
-  const embed = song && songEmbed(song.url);
-  const set = (patch: Partial<{ url: string; startAt: number; rightsConfirmed: boolean }>) =>
-    update((o) => {
-      const cur =
-        o.song?.kind === "link" ? o.song : { kind: "link" as const, url: "", startAt: 0, rightsConfirmed: false };
-      const next = { ...cur, ...patch };
-      if (!next.url) return { ...o, song: undefined };
-      return { ...o, song: next as InvitationContent["song"] };
-    });
-  return (
-    <div className="space-y-3">
-      <Field label={t.songLink}>
-        <input
-          type="url"
-          dir="ltr"
-          placeholder="https://youtu.be/…"
-          className={inputCls}
-          value={song?.url ?? ""}
-          onChange={(e) => set({ url: e.target.value.trim() })}
-        />
-      </Field>
-      <p className={`-mt-2 text-xs ${song && !embed ? "text-red-700" : "text-nuit/60"}`} role="status">
-        {song && !embed ? t.songInvalid : t.songHint}
-      </p>
-      {song && (
-        <div className="flex flex-wrap items-center gap-4">
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={Boolean(song.rightsConfirmed)}
-              onChange={(e) => set({ rightsConfirmed: e.target.checked })}
-            />
-            {t.songRights}
-          </label>
-          {embed?.kind !== "soundcloud" && (
-            <label className="flex items-center gap-2 text-sm">
-              {t.songStart}
-              <input
-                type="number"
-                min={0}
-                inputMode="numeric"
-                className="w-20 rounded-lg border border-nuit/15 px-2 py-1"
-                value={song.startAt ?? 0}
-                onChange={(e) => set({ startAt: Math.max(0, Number(e.target.value) || 0) })}
-              />
-            </label>
-          )}
-        </div>
-      )}
     </div>
   );
 }

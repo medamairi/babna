@@ -24,6 +24,9 @@ async function check(code, locale) {
   const t = messages[locale];
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   await ctx.route(/\.(webp|png|jpg|woff2|mp4)/, (r) => r.abort());
+  // YouTube stays out of the test: its player throws its own errors, and its answers change
+  await ctx.route(/youtube-nocookie\.com/, (r) => r.fulfill({ contentType: "text/html", body: "" }));
+  await ctx.route(/youtube\.com\/oembed/, (r) => r.fulfill({ json: { title: "Une chanson" } }));
   const page = await ctx.newPage();
   const row = { code, locale, ok: [], bad: [] };
   const errors = [];

@@ -56,7 +56,9 @@ export const song = z.discriminatedUnion("kind", [
     kind: z.literal("link"),
     url: z.url().refine((u) => songEmbed(u) !== null, "unsupported_audio_link"),
     startAt: z.number().min(0).default(0),
-    rightsConfirmed: z.literal(true),
+    // No longer asked (Jan 1 2027, Mohamed: "add only youtube link easly"): YouTube's own player plays the song, under
+    // YouTube's licence. Older drafts still hold it.
+    rightsConfirmed: z.boolean().optional(),
   }),
 ]);
 

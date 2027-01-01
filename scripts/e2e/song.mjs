@@ -22,6 +22,11 @@ async function run(code, locale, iphone) {
   const t = JSON.parse(readFileSync(`src/messages/${locale}.json`, "utf8"));
   const ctx = await browser.newContext({ ...devices[iphone ? "iPhone 13" : "Pixel 7"], defaultBrowserType: undefined });
   await ctx.route(/youtube-nocookie\.com/, (r) => r.fulfill({ contentType: "text/html", body: PLAYER }));
+  await ctx.route(/youtube\.com\/oembed/, (r) =>
+    /PRIVATE/.test(r.request().url())
+      ? r.fulfill({ status: 401, body: "Unauthorized" })
+      : r.fulfill({ json: { title: "Une chanson" } }),
+  );
   const page = await ctx.newPage();
   const fails = [];
   const ok = (name, pass) => pass || fails.push(name);
@@ -30,7 +35,27 @@ async function run(code, locale, iphone) {
   try {
     await page.goto(`${BASE}/${locale}/creer?modele=${code}`);
     await page.getByRole("button", { name: t.editor.steps.options }).click();
-    await page.getByLabel(t.editor.songLink).fill("https://youtu.be/dQw4w9WgXcQ?si=abc");
+    // a wrong link, a video YouTube keeps to itself, then what a phone really shares
+    const field = page.locator("[data-song-field]");
+    const link = page.getByLabel(t.editor.songLink);
+    const says = (words) =>
+      field
+        .getByText(words)
+        .waitFor({ timeout: 5000 })
+        .then(
+          () => true,
+          () => false,
+        );
+    await link.fill("https://www.youtube.com/@artist");
+    ok("a wrong link is refused", await says(t.editor.songInvalid));
+    await link.fill("https://youtu.be/PRIVATEvide");
+    ok("a private video is refused", await says(t.editor.songBlocked));
+    await field.getByRole("button", { name: t.editor.songRemove }).click();
+    ok("link removed", (await link.inputValue()) === "");
+    await link.fill("Notre chanson https://youtu.be/dQw4w9WgXcQ?si=abc&t=1m5s");
+    ok("link cleaned", (await link.inputValue()) === "https://youtu.be/dQw4w9WgXcQ");
+    ok("title shown", await says("Une chanson"));
+    if (shots) await page.screenshot({ path: `${shots}/${code}-${locale}-0.png` });
     await page.getByRole("button", { name: t.editor.showPreview, exact: true }).click();
     const dialog = page.getByRole("dialog");
     await dialog.locator("[data-kind][data-state=closed]").waitFor();
@@ -53,7 +78,9 @@ async function run(code, locale, iphone) {
     const src = new URL(await frame.getAttribute("src"));
     ok(
       "the song of the link",
-      src.pathname === "/embed/dQw4w9WgXcQ" && src.searchParams.get("autoplay") === (iphone ? "0" : "1"),
+      src.pathname === "/embed/dQw4w9WgXcQ" &&
+        src.searchParams.get("start") === "65" &&
+        src.searchParams.get("autoplay") === (iphone ? "0" : "1"),
     );
     ok("told to play", (await frame.contentFrame().locator("body").getAttribute("data-asked")) === "playVideo");
     await dialog.evaluate((el) => el.scrollTo(0, 1500));
