@@ -4,6 +4,7 @@ import { invitationTitle, type Ceremony, type InvitationContent } from "@/lib/co
 import { dirFor, formatDate, formatNumber, pickText, type Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { PublishedInvitation } from "@/lib/invitations/demo";
+import { mapsUrl, venuesOf } from "@/lib/invitations/venues";
 import { entranceFor } from "@/lib/entrances";
 import { has3D, monogramOf, resolveOpening, type OpeningKey } from "@/lib/openings";
 import { paletteVars, sceneLayers, type SignatureStyle, type TemplateDefinition } from "@/lib/templates";
@@ -115,6 +116,7 @@ export function InvitationView({
     ? c.ceremonies.map((cer) => pickText(cer.dressCode, locale)).filter(Boolean)
     : [];
   const ceremonies = [...c.ceremonies].sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+  const venues = venuesOf(ceremonies.filter((cer) => !Number.isNaN(new Date(cer.startsAt).getTime())));
   const marquee = [title, shortDate, mainPlace].filter(Boolean) as string[];
 
   return (
@@ -293,6 +295,35 @@ export function InvitationView({
                 <Chapter key={cer.id} ceremony={cer} index={i} locale={locale} t={t} title={title} />
               ))}
 
+            {/* 5b. Several places: one list with the directions to each; the floating button leads here */}
+            {venues.length > 1 && (
+              <section id="lieux" className="inv-scene" aria-labelledby="venues">
+                <h2 id="venues" data-rv className="inv-h2">
+                  {t.signature.venuesEyebrow}
+                </h2>
+                <ul className="mt-10 space-y-10">
+                  {venues.map(({ place, ceremonies: held }) => (
+                    <li key={held[0].id} data-rv>
+                      <p className="opacity-70">
+                        {[...new Set(held.map((cer) => pickText(cer.title, locale)))].filter(Boolean).join(" · ")}
+                      </p>
+                      <p className="mt-1 text-2xl [font-family:var(--inv-heading)]">{place.venueName}</p>
+                      {place.address && <p className="opacity-70">{place.address}</p>}
+                      <a
+                        className="inv-pill inv-pill-solid mt-4"
+                        href={mapsUrl(place)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${t.directions} · ${place.venueName}`}
+                      >
+                        {t.directions}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
             {isConference && c.agenda.length > 0 && (
               <section className="inv-scene" aria-labelledby="agenda">
                 <p data-rv className="inv-eyebrow">
@@ -457,9 +488,8 @@ export function InvitationView({
                 )}
                 {big && (
                   <a
-                    href={mapsUrl(big)}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    href={venues.length > 1 ? "#lieux" : mapsUrl(venues[0]?.place ?? big)}
+                    {...(venues.length > 1 ? {} : { target: "_blank", rel: "noopener noreferrer" })}
                     className="flex-1 rounded-full py-3.5 text-center text-sm font-semibold"
                   >
                     {t.directions}
@@ -524,11 +554,6 @@ function numericDate(cer: Ceremony): string {
       .map((p) => [p.type, p.value]),
   );
   return `${parts.day}.${parts.month}.${parts.year}`;
-}
-
-function mapsUrl(c: Ceremony): string {
-  const where = c.lat !== undefined && c.lng !== undefined ? `${c.lat},${c.lng}` : `${c.venueName} ${c.address ?? ""}`;
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(where)}`;
 }
 
 function Words({ text }: { text: string }) {
