@@ -5,6 +5,7 @@
 Writes three pictures of one camera, all seen from the angle at which the opening tilts the cloth:
   needle.png   what goes up and down: needle bar, clamp, needle, thread
   arm.png      what stays: presser bar and its arm
+               (both tall: the opening starts from further away, where more of the machine shows)
   shade.png    the shadow of it all on the cloth
 and prints where the needle's point falls, in parts of the picture.
 """
@@ -28,7 +29,7 @@ sc.cycles.samples = SAMPLES
 sc.cycles.use_denoising = True
 sc.cycles.max_bounces = 8
 sc.render.film_transparent = True
-sc.render.resolution_x, sc.render.resolution_y = int(1000 * SCALE), int(1400 * SCALE)
+TALL, SHORT = (1.2, 2200), (1, 1400)  # width in units of 1000, height in pixels: the machine, its shadow
 sc.view_settings.view_transform = "AgX"
 sc.view_settings.look = "AgX - Medium High Contrast"
 sc.view_settings.exposure = 0.35
@@ -189,22 +190,22 @@ for i in range(36):
     cyl(0.016, rot(0.64, dy, L + 0.5 + dz), rot(0.86, dy, L + 0.5 + dz), BRASS, moving, verts=8)
 cyl(0.1, rot(0.88, 0, L + 0.5), rot(0.93, 0, L + 0.5), BRASS, moving, 0.02, 40)
 # the bar, with its slot
-bar = cyl(0.36, (0, 0.02, L + 0.9), (0, 0.02, 16), BAR, moving)
+bar = cyl(0.36, (0, 0.02, L + 0.9), (0, 0.02, 20), BAR, moving)
 cyl(0.43, (0, 0.02, L + 0.88), (0, 0.02, L + 1.06), BRIGHT, moving, 0.03)
 slot = box((0.15, 0.4, 0.95), (0.13, -0.3, L + 1.95), DARK, moving, 0.05)
 cut(bar, slot)
 # thread guide under the clamp, and the thread: down from the tension arm, through the guide, into the eye
 wire([(0.0, -0.3, L + 0.05), (0.02, -0.42, L - 0.02), (0.1, -0.46, L - 0.12), (0.16, -0.38, L - 0.16), (0.12, -0.3, L - 0.08)], 0.022, BRIGHT, moving)
-wire([(2.3, -0.2, 13), (1.5, -0.34, 9), (0.82, -0.52, L + 1.2), (0.5, -0.56, L + 0.2), (0.2, -0.3, 1.5), (0.0, -0.07, 0.58)], 0.017, SILK, moving)
+wire([(4.0, 0.0, 20), (2.3, -0.2, 13), (1.5, -0.34, 9), (0.82, -0.52, L + 1.2), (0.5, -0.56, L + 0.2), (0.2, -0.3, 1.5), (0.0, -0.07, 0.58)], 0.017, SILK, moving)
 wire([(0.0, 0.02, 0.58), (-0.1, -0.02, 1.1), (-0.17, -0.1, 1.9), (-0.2, -0.16, L)], 0.015, SILK, moving)
 
 # ---------- the presser bar behind, its collar, and the arm with the big screw
-cyl(0.3, (-1.35, 0.75, 4.0), (-1.35, 0.75, 16), BAR, still)
+cyl(0.3, (-1.35, 0.75, 4.0), (-1.35, 0.75, 20), BAR, still)
 box((0.95, 0.85, 1.25), (-1.35, 0.72, 3.95), CAST, still, 0.08, math.radians(-10))
 cyl(0.15, (-1.75, 0.3, 4.9), (-1.05, 0.05, 4.9), BRIGHT, still, 0.03)
 cyl(0.24, (-1.72, 0.5, 5.9), (-2.2, 0.28, 5.9), BRIGHT, still, 0.04)
 arm = plate(
-    [(-0.62, 13), (-0.62, 4.6), (-0.5, 3.9), (-0.1, 3.0), (0.12, 2.72), (0.95, 2.72), (1.12, 2.88), (1.12, 3.2), (0.98, 3.32), (0.66, 3.3), (0.52, 3.5), (0.5, 4.2), (0.5, 13)],
+    [(-0.62, 20), (-0.62, 4.6), (-0.5, 3.9), (-0.1, 3.0), (0.12, 2.72), (0.95, 2.72), (1.12, 2.88), (1.12, 3.2), (0.98, 3.32), (0.66, 3.3), (0.52, 3.5), (0.5, 4.2), (0.5, 20)],
     0.42, (-2.35, 0.1, 0), CAST, still, math.radians(24), 0.07,
 )
 t2 = math.radians(24)
@@ -254,16 +255,27 @@ el = math.radians(90 - TILT)
 co.location = (0, -far * math.cos(el), far * math.sin(el))
 co.rotation_euler = (math.radians(TILT), 0, 0)
 cam.lens, cam.sensor_width, cam.sensor_fit = 70, 36, "HORIZONTAL"
-cam.shift_y, cam.shift_x = 0.56, -0.06
 cam.dof.use_dof = True
 cam.dof.focus_distance = far - 0.8
 cam.dof.aperture_fstop = 0.16
-bpy.context.view_layer.update()
+
+
+def frame(size):
+    """The needle's point stays 0.14 of the width above the bottom, whatever the size of the picture."""
+    wide, height = size
+    sc.render.resolution_x, sc.render.resolution_y = int(1000 * wide * SCALE), int(height * SCALE)
+    cam.sensor_width = 36 * wide
+    cam.shift_x, cam.shift_y = -0.06 / wide, (height / 2000 - 0.14) / wide
+    bpy.context.view_layer.update()
+
+
+frame(TALL)
 p = world_to_camera_view(sc, co, Vector((0, 0, 0)))
 q = world_to_camera_view(sc, co, Vector((0, 0, 1)))
 print("POINT", round(p.x, 4), round(1 - p.y, 4), "one unit up", round(q.y - p.y, 4))
 
 for name in ONLY:
+    frame(SHORT if name == "shade" else TALL)
     for o in moving:
         o.visible_camera = name == "needle"
     for o in still:

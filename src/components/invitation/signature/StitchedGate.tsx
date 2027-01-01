@@ -132,8 +132,15 @@ function SewnDate({ date, label }: { date?: string; label?: string }) {
 const T = { sew: 900, dateEnd: 6500, heartEnd: 7900, back: 7900, card: 10500, end: 11100 };
 /** How far the cloth lies back under the machine, in degrees: the angle machine.py photographs it from. */
 const TILT = 46;
-/** The pictures of the machine: where the needle's point is in them, and their sizes in the units of machine.py. */
-const SHOT = { x: 0.56, y: 0.9, ratio: 1.4, units: 9.77, far: 19, up: 0.0546, eye: 0.56 };
+/**
+ * The pictures of the machine, in parts of their width: where the needle's point is, how much of them one unit of
+ * machine.py takes upwards; then sizes in those units.
+ */
+const SHOT = { x: 0.56, y: 2.06, up: 0.0764, units: 9.77, far: 19, eye: 0.56 };
+/** How small everything is at the start: the camera comes closer while the first figures are sewn (Mohamed, Jan 1 2027). */
+const FAR = 0.56;
+/** When it is there, in milliseconds. */
+const NEAR = 4300;
 /** The cloth's turn at the start, in radians. */
 const SLANT = -0.44;
 /** Turns of the machine in a second. */
@@ -146,6 +153,9 @@ const ease = (x: number) => {
 };
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const mixPt = (a: Pt, b: Pt, t: number): Pt => [mix(a[0], b[0], t), mix(a[1], b[1], t)];
+
+/** How far into its move the camera is on the first picture. */
+const SET = ease(600 / (NEAR + 600));
 
 /** One beat of the sewing: where the needle is, how many stitches are done, whether it only travels to the next figure. */
 interface Beat {
@@ -239,7 +249,9 @@ export function Stitched({ words, playing, onEnd }: { words: StitchedWords; play
           const [vw, vh] = [gate.clientWidth, gate.clientHeight];
           /** Where the needle works on the screen. */
           const at: Pt = [vw * 0.5 + Math.min(vw, 520) * 0.04, vh * 0.6];
-          const size = Math.max(1.16 * Math.min(vw, 520), at[1] / (SHOT.y * SHOT.ratio) + 30);
+          const size = Math.max(1.16 * Math.min(vw, 520), at[1] / 1.26 + 30);
+          // from too far, the top of the machine would show
+          const start = Math.max(FAR, (at[1] + 12) / (SHOT.y * size));
           const depth = (size * SHOT.far) / SHOT.units;
           // the cloth laid back must still fill the screen, up to where it is lost in the shade
           const top = Math.min(900, (at[1] * depth) / Math.max(1, depth * cos - at[1] * sin));
@@ -259,6 +271,7 @@ export function Stitched({ words, playing, onEnd }: { words: StitchedWords; play
             vh,
             dpr,
             at,
+            start,
             size,
             depth,
             left,
@@ -300,11 +313,13 @@ export function Stitched({ words, playing, onEnd }: { words: StitchedWords; play
           const ground = along(glide, i);
           const back = clamp((t - T.back) / (T.card - T.back));
           const b = back < 0.5 ? 4 * back ** 3 : 1 - (2 - 2 * back) ** 3 / 2;
-          const z = Math.exp(mix(Math.log(mix(ZOOM * 0.86, ZOOM, ease((t + 500) / 1900))), 0, b));
+          // already moving on the first picture, and even to the eye: it grows by the same part each time
+          const close = g.start ** (1 - clamp((ease((t + 600) / (NEAR + 600)) - SET) / (1 - SET)));
+          const z = Math.exp(mix(Math.log(ZOOM * close), 0, b));
           const w0 = mixPt([g.x + ground[0] * g.u, g.y + ground[1] * g.u], [g.w / 2, g.vh / 2], b);
           const to = mixPt(at, [vw / 2, vh / 2], b);
           // the date starts on a slant across the screen and comes straight while it is sewn (Mohamed, Jan 1 2027)
-          const r = SLANT * (1 - ease((t - T.sew) / (T.dateEnd - 500 - T.sew)));
+          const r = SLANT * (1 - ease((t - T.sew - 600) / (T.dateEnd - 1100 - T.sew)));
           const lean = 1 - ease(b * 1.05);
           table.current!.style.transform = lean > 0 ? `perspective(${g.depth}px) rotateX(${TILT * lean}deg)` : "none";
 
@@ -353,12 +368,12 @@ export function Stitched({ words, playing, onEnd }: { words: StitchedWords; play
             const [dx, dy] = [(needle[0] - ground[0]) * k, (needle[1] - ground[1]) * k];
             const [fx, fy] = [dx * Math.cos(r) - dy * Math.sin(r), dx * Math.sin(r) + dy * Math.cos(r)];
             const s0 = g.depth / (g.depth - fy * sin);
-            const unit = SHOT.up * SHOT.ratio * g.size;
+            const unit = SHOT.up * g.size;
             const turning = ease((t - T.sew + 250) / 250) * (1 - ease((t - T.heartEnd) / 150));
             const wave = 0.5 + 0.5 * Math.cos(((t - T.sew) / 1000) * Math.PI * 2 * BEAT);
             const up = mix(0.8, mix(mix(-0.4, 0.8, wave), 0.9, beat.hop), turning);
             const [px, py] = [at[0] + fx * s0, at[1] + fy * cos * s0 - away * away * vh * 1.1];
-            head.style.transform = `translate(${px - SHOT.x * g.size}px, ${py - SHOT.y * SHOT.ratio * g.size}px)`;
+            head.style.transform = `translate(${px - SHOT.x * g.size * close}px, ${py - SHOT.y * g.size * close}px) scale(${close})`;
             bar.style.transform = `translateY(${-up * unit}px)`;
             cast.style.opacity = String((1 - away) * (1 - away));
             arm.style.transform = `translateY(${beat.hop * -2}px)`;

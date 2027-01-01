@@ -5419,13 +5419,15 @@
 .stcCanvas {
   position: absolute;
 }
-/* the machine: three pictures of the same size, the needle's point at 56% 90% */
+/* the machine, the needle's point at 56% 93.64%: its two pictures are wider than the box by a tenth on each side, its
+   shadow is as wide as the box and stands at the bottom */
 .stcMachine {
   position: absolute;
   left: 0;
   top: 0;
-  aspect-ratio: 1 / 1.4;
+  aspect-ratio: 1 / 2.2;
   visibility: hidden;
+  transform-origin: 0 0;
   pointer-events: none;
   direction: ltr;
 }
@@ -5438,15 +5440,24 @@
   max-width: none;
   height: auto;
 }
+.stcMachine > img:first-child {
+  top: auto;
+  bottom: 0;
+}
+.stcMachine > img + img,
+.stcMachine > span > img {
+  left: -10%;
+  width: 120%;
+}
 .stcMachine > span {
-  height: 90%;
+  height: 93.64%;
   /* open at the top and the sides: only the cloth hides the needle */
   clip-path: inset(-100% -50% 0 -50%);
 }
 .stcMachine > i {
   left: 56%;
   top: auto;
-  bottom: 10%;
+  bottom: 6.36%;
   width: 1px;
   height: 1px;
   background: #a87626;
