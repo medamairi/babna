@@ -5394,7 +5394,7 @@
 }
 /* gone before the card is whole: it would cover the village */
 .gate[data-kind="stitched"][data-state="opening"] .skip {
-  animation: stcHide 0.5s linear 8.3s both;
+  animation: stcHide 0.5s linear 9.2s both;
 }
 @keyframes stcHide {
   to {
@@ -5411,11 +5411,47 @@
   overflow: hidden;
   background: #eee2cb url(/signature/stitch/linen-s.webp) 50% 50% / 400px;
 }
-.stcCanvas {
+.stcTable {
   position: absolute;
   inset: 0;
+}
+/* placed and sized by StitchedGate.tsx: larger than the screen, since it lies back */
+.stcCanvas {
+  position: absolute;
+}
+/* the machine: three pictures of the same size, the needle's point at 56% 90% */
+.stcMachine {
+  position: absolute;
+  left: 0;
+  top: 0;
+  aspect-ratio: 1 / 1.4;
+  visibility: hidden;
+  pointer-events: none;
+  direction: ltr;
+}
+.stcMachine > *,
+.stcMachine > span > img {
+  position: absolute;
+  left: 0;
+  top: 0;
   width: 100%;
-  height: 100%;
+  max-width: none;
+  height: auto;
+}
+.stcMachine > span {
+  height: 90%;
+  /* open at the top and the sides: only the cloth hides the needle */
+  clip-path: inset(-100% -50% 0 -50%);
+}
+.stcMachine > i {
+  left: 56%;
+  top: auto;
+  bottom: 10%;
+  width: 1px;
+  height: 1px;
+  background: #a87626;
+  transform: scaleY(0);
+  transform-origin: 50% 100%;
 }
 /* the light of a window at the upper left; the corners fall into shade while the camera is close */
 .stcLight,
@@ -5430,7 +5466,9 @@
     linear-gradient(155deg, transparent 55%, rgb(96 62 24 / 0.13));
 }
 .stcShade {
-  background: radial-gradient(85% 62% at 50% 46%, transparent 45%, rgb(70 42 14 / 0.34));
+  background:
+    linear-gradient(rgb(66 50 36), rgb(84 64 46 / 0.86) 12%, rgb(110 84 58 / 0.34) 34%, transparent 56%),
+    radial-gradient(95% 62% at 46% 62%, transparent 40%, rgb(70 42 14 / 0.4));
 }
 .stcFlying {
   position: absolute;
@@ -5643,26 +5681,26 @@
   animation: stcShow 1s ease-out both;
 }
 .stcStage[data-playing] .stcStar {
-  animation-delay: 7s !important;
-}
-.stcStage[data-playing] .stcTagline {
-  animation-delay: 7.25s !important;
-}
-.stcStage[data-playing] .stcNames {
-  animation-delay: 7.6s !important;
-}
-.stcStage[data-playing] .stcSave {
   animation-delay: 7.9s !important;
 }
+.stcStage[data-playing] .stcTagline {
+  animation-delay: 8.15s !important;
+}
+.stcStage[data-playing] .stcNames {
+  animation-delay: 8.5s !important;
+}
+.stcStage[data-playing] .stcSave {
+  animation-delay: 8.8s !important;
+}
 .stcStage[data-playing] .stcWreath {
-  animation-delay: 8.1s !important;
+  animation-delay: 9s !important;
 }
 .stcStage[data-playing] .stcVillage {
-  animation-delay: 8s !important;
+  animation-delay: 8.9s !important;
   animation-duration: 1.7s !important;
 }
 .stcStage[data-playing] :is(.stcCorner, .stcBorder) {
-  animation-delay: 8.6s !important;
+  animation-delay: 9.5s !important;
 }
 @keyframes stcSew {
   from {

@@ -1,6 +1,6 @@
 /**
  * Embroidery drawn stitch by stitch on a canvas (Point de cœur, SG43): satin-stitched figures for the date, a padded
- * heart, leaves, and back-stitched lines. Every stitch is a short gold thread with its own sheen, so the same code
+ * heart and the lines of the ornaments. Every stitch is a short gold thread with its own sheen, so the same code
  * sews the date live in the opening, prints it on the card of the page, and rendered the fixed ornaments offline
  * (design/signature/_generator/stitch/render.mjs). Nothing here reads the clock or `Math.random`: the same words always
  * give the same stitches, so the opening ends exactly on the picture the page shows.
@@ -63,7 +63,7 @@ export function flatten(path: string): Pt[][] {
 }
 
 /** Points every `step` along a polyline, with the direction there and the position 0..1. */
-export function walk(line: Pt[], step: number): { p: Pt; d: Pt; at: number }[] {
+function walk(line: Pt[], step: number): { p: Pt; d: Pt; at: number }[] {
   const seg = line.slice(1).map((q, i) => Math.hypot(q[0] - line[i][0], q[1] - line[i][1]));
   const total = seg.reduce((x, y) => x + y, 0);
   const count = Math.max(1, Math.round(total / step));
@@ -92,14 +92,12 @@ const PITCH = 0.44;
 /** A satin column along a line, thicker where the line goes down than across, like a broad pen. */
 export function satinLine(line: Pt[], thin: number, thick: number, pitch = PITCH): Stitch[] {
   const pts = walk(line, pitch);
-  const closed = Math.hypot(line[0][0] - line[line.length - 1][0], line[0][1] - line[line.length - 1][1]) < 0.01;
   return pts.map(({ p }, k) => {
     // direction over a few stitches, so that corners fan out instead of crossing
     const from = pts[Math.max(0, k - 2)].p;
     const to = pts[Math.min(pts.length - 1, k + 2)].p;
     const l = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1;
     const d: Pt = [(to[0] - from[0]) / l, (to[1] - from[1]) / l];
-    void closed;
     const w = thin + (thick - thin) * Math.abs(d[1]) ** 1.4;
     // a machine's zigzag: straight across the column, every stitch alike
     const n: Pt = [-d[1], d[0]];
@@ -249,58 +247,6 @@ export function drawStitchShadow(ctx: CanvasRenderingContext2D, st: Stitch) {
   ctx.moveTo(st.a[0] + 0.7, st.a[1] + 1);
   ctx.lineTo(st.b[0] + 0.7, st.b[1] + 1);
   ctx.stroke();
-}
-
-/** A loose twisted thread lying along a polyline (points in px, `w` its thickness). */
-export function drawThread(ctx: CanvasRenderingContext2D, line: Pt[], w: number, thread: Thread, lift = 1) {
-  if (line.length < 2) return;
-  const trace = (dx = 0, dy = 0) => {
-    ctx.beginPath();
-    line.forEach((p, i) => (i ? ctx.lineTo(p[0] + dx, p[1] + dy) : ctx.moveTo(p[0] + dx, p[1] + dy)));
-  };
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-  for (const [k, alpha] of [
-    [2.6, 0.08],
-    [1.8, 0.12],
-    [1.2, 0.16],
-  ]) {
-    ctx.strokeStyle = `rgb(58 36 8 / ${alpha})`;
-    ctx.lineWidth = w * k;
-    trace(w * 0.55 * lift, w * 0.85 * lift);
-    ctx.stroke();
-  }
-  ctx.strokeStyle = shade(thread, 0.08);
-  ctx.lineWidth = w * 1.12;
-  trace();
-  ctx.stroke();
-  ctx.strokeStyle = shade(thread, 0.42);
-  ctx.lineWidth = w * 0.86;
-  trace();
-  ctx.stroke();
-  // the two plies: slanted strokes, lit on one side
-  const pts = walk(line, w * 0.62);
-  ctx.lineWidth = w * 0.3;
-  for (const [shift, tone] of [
-    [0, 0.8],
-    [0.31, 0.16],
-  ]) {
-    ctx.strokeStyle = shade(thread, tone);
-    ctx.beginPath();
-    for (const { p, d } of pts) {
-      const c: Pt = [p[0] + d[0] * w * shift, p[1] + d[1] * w * shift];
-      const v: Pt = [d[0] * 0.42 + d[1] * 0.36, d[1] * 0.42 - d[0] * 0.36];
-      ctx.moveTo(c[0] - v[0] * w, c[1] - v[1] * w);
-      ctx.lineTo(c[0] + v[0] * w, c[1] + v[1] * w);
-    }
-    ctx.stroke();
-  }
-  ctx.strokeStyle = shade(thread, 0.98);
-  ctx.globalAlpha = 0.35;
-  ctx.lineWidth = w * 0.16;
-  trace(-w * 0.16, -w * 0.2);
-  ctx.stroke();
-  ctx.globalAlpha = 1;
 }
 
 /* ---------- the date and its heart ---------- */
