@@ -13,9 +13,24 @@ const BASE = (process.argv[2] ?? "http://localhost:3000").replace(/\/$/, "");
 const only = process.argv[3]?.split(",");
 // the templates on sale are the ones with a printed card (tests/unit/card.test.ts keeps the two lists equal)
 const CODES = only ?? [...new Set(readdirSync("public/signature/card").map((f) => f.split("-")[0].toUpperCase()))];
-const messages = Object.fromEntries(["fr", "ar"].map((l) => [l, JSON.parse(readFileSync(`src/messages/${l}.json`, "utf8")).editor]));
-messages.pricing = Object.fromEntries(["fr", "ar"].map((l) => [l, JSON.parse(readFileSync(`src/messages/${l}.json`, "utf8")).pricing]));
-const SECTIONS = ["countdown", "programme", "map", "gallery", "dressCode", "gifts", "contact", "rsvp", "mabrouk", "scratchDate"];
+const messages = Object.fromEntries(
+  ["fr", "ar"].map((l) => [l, JSON.parse(readFileSync(`src/messages/${l}.json`, "utf8")).editor]),
+);
+messages.pricing = Object.fromEntries(
+  ["fr", "ar"].map((l) => [l, JSON.parse(readFileSync(`src/messages/${l}.json`, "utf8")).pricing]),
+);
+const SECTIONS = [
+  "countdown",
+  "programme",
+  "map",
+  "gallery",
+  "dressCode",
+  "gifts",
+  "contact",
+  "rsvp",
+  "mabrouk",
+  "scratchDate",
+];
 
 const browser = await chromium.launch();
 const results = [];
@@ -24,9 +39,6 @@ async function check(code, locale) {
   const t = messages[locale];
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   await ctx.route(/\.(webp|png|jpg|woff2|mp4)/, (r) => r.abort());
-  // YouTube stays out of the test: its player throws its own errors, and its answers change
-  await ctx.route(/youtube-nocookie\.com/, (r) => r.fulfill({ contentType: "text/html", body: "" }));
-  await ctx.route(/youtube\.com\/oembed/, (r) => r.fulfill({ json: { title: "Une chanson" } }));
   const page = await ctx.newPage();
   const row = { code, locale, ok: [], bad: [] };
   const errors = [];
@@ -123,13 +135,12 @@ async function check(code, locale) {
 
     await step("options");
     await page.locator("input[type=tel]").fill("+216 20 000 000");
-    const song = page.getByLabel(t.songLink);
     const before = await snap();
-    await song.fill("https://youtu.be/dQw4w9WgXcQ");
+    await page.getByRole("button", { name: t.songList.open }).click();
+    await page.locator("[data-track=canon-in-d]").getByRole("button", { name: t.songList.choose }).click();
     await page.waitForTimeout(80);
     note("song", (await snap()) !== before);
-    await frame.locator("[data-song] > button").click();
-    note("song player", /youtube-nocookie\.com\/embed\/dQw4w9WgXcQ/.test(await frame.locator("iframe").getAttribute("src")));
+    note("song file", /\/api\/songs\/canon-in-d$/.test(await frame.locator("audio").getAttribute("src")));
     for (const key of SECTIONS) {
       const box = page.getByRole("checkbox", { name: t.sectionNames[key], exact: true });
       if (!(await box.count()) || (await box.isDisabled())) continue;

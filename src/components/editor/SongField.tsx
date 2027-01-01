@@ -3,142 +3,172 @@
 import { useEffect, useRef, useState } from "react";
 import type { InvitationContent } from "@/lib/content/schemas";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
-import { readSongLink, songEmbed } from "@/lib/song";
+import { MOODS, TRACKS, trackUrl } from "@/lib/songs";
+import { SongFileField } from "./SongFileField";
 
-type Link = Extract<NonNullable<InvitationContent["song"]>, { kind: "link" }>;
-type Check = { url: string; state: "ok" | "gone" | "blocked" | "unknown"; title?: string; picture?: string };
+type Song = InvitationContent["song"];
 
 /**
- * What YouTube says of the video: its title, so the host sees it is the right song, or that it cannot be played here.
- * No answer (offline, YouTube busy) says nothing against the link.
+ * The music of the invitation (Mohamed, Jan 1 2027: "remove the youtube link [...] a list of songs and if they want
+ * their own they need to upload a mp3"): a suggested song to hear and choose, or the host's own file. Both play from the
+ * opening. One song at a time: choosing one replaces the other.
  */
-async function askYouTube(url: string, signal: AbortSignal): Promise<Check> {
-  const res = await fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(url)}`, { signal });
-  if (res.status === 400 || res.status === 404) return { url, state: "gone" };
-  if (res.status === 401 || res.status === 403) return { url, state: "blocked" };
-  if (!res.ok) return { url, state: "unknown" };
-  const { title, thumbnail_url } = (await res.json()) as { title?: string; thumbnail_url?: string };
-  return {
-    url,
-    state: "ok",
-    title,
-    picture: thumbnail_url?.startsWith("https://i.ytimg.com/") ? thumbnail_url : undefined,
-  };
-}
-
-/** The host's song: one YouTube link to paste, nothing else to fill in (a SoundCloud link works too). */
 export function SongField({
   song,
+  invitationId,
   t,
   onChange,
 }: {
-  song?: Link;
+  song: Song;
+  invitationId?: string;
   t: Dictionary["editor"];
-  onChange: (song: Link | undefined) => void;
+  onChange: (song: Song) => void;
 }) {
-  const input = useRef<HTMLInputElement>(null);
-  const [check, setCheck] = useState<Check>();
-  const embed = song && songEmbed(song.url);
-  const asked = embed?.kind === "youtube" ? song!.url : undefined;
-  const answer = check?.url === asked ? check : undefined;
+  const s = t.songList;
+  const audio = useRef<HTMLAudioElement>(null);
+  /** The suggested song being heard. */
+  const [heard, setHeard] = useState<string>();
+  const [failed, setFailed] = useState(false);
+  const chosen = song?.kind === "library" ? song.track : undefined;
+  const picked = TRACKS.find(({ id }) => id === chosen);
+  const [unfolded, setUnfolded] = useState(false);
 
   useEffect(() => {
-    if (!asked) return;
-    const stop = new AbortController();
-    askYouTube(asked, stop.signal)
-      .catch((): Check => ({ url: asked, state: "unknown" }))
-      .then((c) => !stop.signal.aborted && setCheck(c));
-    return () => stop.abort();
-  }, [asked]);
+    const a = audio.current;
+    return () => a?.pause();
+  }, []);
 
-  const take = (text: string) => {
-    if (!text.trim()) return onChange(undefined);
-    onChange({ kind: "link", ...(readSongLink(text) ?? { url: text.trim(), startAt: 0 }) });
-  };
-
-  async function paste() {
-    try {
-      const text = await navigator.clipboard.readText();
-      if (text.trim()) return take(text);
-    } catch {
-      // the browser said no: the field is ready for a long press instead
-    }
-    input.current?.focus();
+  function listen(id: string) {
+    const a = audio.current;
+    if (!a) return;
+    if (heard === id) return a.pause();
+    setFailed(false);
+    a.src = trackUrl(id);
+    setHeard(id);
+    void a.play().catch((e: Error) => {
+      // another song asked for meanwhile
+      if (e.name === "AbortError") return;
+      setHeard(undefined);
+      setFailed(true);
+    });
   }
 
-  const problem =
-    song && !embed
-      ? t.songInvalid
-      : answer?.state === "gone"
-        ? t.songGone
-        : answer?.state === "blocked"
-          ? t.songBlocked
-          : undefined;
-  const side = "min-h-11 shrink-0 rounded-full border border-nuit/15 px-4 text-sm font-medium";
   return (
-    <div className="space-y-2 text-sm" data-song-field>
-      <label htmlFor="song-link" className="font-medium">
-        {t.songLink}
-      </label>
-      <div className="flex items-center gap-2">
-        <input
-          id="song-link"
-          ref={input}
-          type="text"
-          inputMode="url"
-          autoCapitalize="none"
-          autoCorrect="off"
-          spellCheck={false}
-          dir="ltr"
-          placeholder="https://youtu.be/…"
-          aria-describedby="song-link-help"
-          aria-invalid={Boolean(problem)}
-          className="field min-w-0"
-          value={song?.url ?? ""}
-          onChange={(e) => take(e.target.value)}
-        />
-        {song ? (
-          <button type="button" className={side} onClick={() => onChange(undefined)}>
-            {t.songRemove}
-          </button>
-        ) : (
-          <button type="button" className={side} onClick={paste}>
-            {t.songPaste}
-          </button>
-        )}
+    <section className="space-y-4 rounded-xl border border-nuit/10 p-4 text-sm" data-song-field>
+      <div>
+        <h3 className="font-medium">{s.title}</h3>
+        <p className="mt-1 text-xs text-nuit/60">{s.hint}</p>
       </div>
-      {embed && !problem && (answer?.title || embed.kind === "soundcloud") && (
-        <div className="flex items-center gap-3 rounded-xl bg-ecume/60 p-2">
-          {answer?.picture && (
-            // eslint-disable-next-line @next/next/no-img-element -- YouTube's own picture of the video
-            <img src={answer.picture} alt="" className="aspect-video w-20 shrink-0 rounded-md object-cover" />
-          )}
-          <p className="min-w-0">
-            <span className="block text-xs text-nuit/60">✓ {t.songReady}</span>
-            <bdi className="line-clamp-2 font-medium">{answer?.title ?? song.url.replace("https://", "")}</bdi>
-          </p>
+      {song?.kind === "link" && (
+        <p className="rounded-lg bg-ecume/60 p-3 text-xs">
+          {s.oldLink}{" "}
+          <button type="button" className="min-h-11 underline" onClick={() => onChange(undefined)}>
+            {s.remove}
+          </button>
+        </p>
+      )}
+      <audio
+        ref={audio}
+        preload="none"
+        onEnded={() => setHeard(undefined)}
+        onPause={(e) => e.currentTarget.src.endsWith(`/${heard}`) && setHeard(undefined)}
+      />
+      <div className="overflow-hidden rounded-xl border border-nuit/15">
+        <div className="flex items-center">
+          {picked && <Listen on={heard === picked.id} label={picked.title} t={s} onClick={() => listen(picked.id)} />}
+          <button
+            type="button"
+            aria-expanded={unfolded}
+            aria-controls="song-list"
+            className="flex min-h-12 min-w-0 flex-1 items-center gap-2 px-3 text-start font-medium"
+            onClick={() => setUnfolded(!unfolded)}
+          >
+            <span className="min-w-0 flex-1 truncate">{picked ? <bdi>{picked.title}</bdi> : s.open}</span>
+            <svg
+              viewBox="0 0 24 24"
+              className={`size-5 shrink-0 transition-transform ${unfolded ? "rotate-180" : ""}`}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-hidden
+            >
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </button>
         </div>
-      )}
-      <p
-        id="song-link-help"
-        className={`text-xs ${problem ? "text-red-700" : "text-nuit/60"}`}
-        role={problem ? "alert" : "status"}
-      >
-        {problem ?? (asked && !answer ? t.songChecking : t.songHint)}
+        <div id="song-list" hidden={!unfolded} className="max-h-80 overflow-y-auto border-t border-nuit/10">
+          {MOODS.map((mood) => (
+            <div key={mood} role="group" aria-label={s.moods[mood]}>
+              <p className="sticky top-0 z-10 bg-ecume px-3 py-1.5 text-xs font-medium text-nuit/70">{s.moods[mood]}</p>
+              <ul className="divide-y divide-nuit/8">
+                {TRACKS.filter((track) => track.mood === mood).map(({ id, title }) => (
+                  <li key={id} data-track={id} className={`flex items-center ${chosen === id ? "bg-ecume/60" : ""}`}>
+                    <Listen on={heard === id} label={title} t={s} onClick={() => listen(id)} />
+                    <button
+                      type="button"
+                      aria-pressed={chosen === id}
+                      aria-label={`${chosen === id ? s.chosen : s.choose} : ${title}`}
+                      className="flex min-h-12 min-w-0 flex-1 items-center gap-2 pe-3 text-start"
+                      onClick={() => onChange(chosen === id ? undefined : { kind: "library", track: id })}
+                    >
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-medium">
+                          <bdi>{title}</bdi>
+                        </span>
+                        <span className="block truncate text-xs text-nuit/60">{s.tracks[id]}</span>
+                      </span>
+                      <span
+                        aria-hidden
+                        className={`grid size-6 shrink-0 place-items-center rounded-full border text-xs ${
+                          chosen === id ? "border-nuit bg-nuit text-on-accent" : "border-nuit/30"
+                        }`}
+                      >
+                        {chosen === id && "✓"}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+      <p role="status" className="text-xs text-red-700 empty:hidden">
+        {failed && s.failed}
       </p>
-      {embed?.kind === "youtube" && !problem && (
-        <label className="flex items-center gap-2">
-          {t.songStart}
-          <input
-            type="number"
-            min={0}
-            inputMode="numeric"
-            className="w-20 rounded-lg border border-nuit/15 px-2 py-1"
-            value={song!.startAt ?? 0}
-            onChange={(e) => onChange({ ...song!, startAt: Math.max(0, Number(e.target.value) || 0) })}
-          />
-        </label>
-      )}
-    </div>
+      <div className="border-t border-nuit/10 pt-4">
+        <SongFileField
+          song={song?.kind === "upload" ? song : undefined}
+          invitationId={invitationId}
+          t={t}
+          onChange={onChange}
+        />
+      </div>
+    </section>
+  );
+}
+
+function Listen({
+  on,
+  label,
+  t,
+  onClick,
+}: {
+  on: boolean;
+  label: string;
+  t: Dictionary["editor"]["songList"];
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className="grid size-12 shrink-0 place-items-center"
+      aria-label={`${on ? t.pause : t.listen} : ${label}`}
+      onClick={onClick}
+    >
+      <svg viewBox="0 0 24 24" className="size-6" fill="currentColor" aria-hidden>
+        <path d={on ? "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" : "M8 5v14l11-7z"} />
+      </svg>
+    </button>
   );
 }

@@ -1,7 +1,11 @@
+import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { newContent } from "@/lib/invitations/draft";
 import { listIssues } from "@/lib/invitations/editor-logic";
-import { readSongLink, songEmbed } from "@/lib/song";
+import { isSongUrl, newSongPath, songEmbed, songPath } from "@/lib/song";
+import { songFile, TRACKS } from "@/lib/songs";
+import ar from "@/messages/ar.json";
+import fr from "@/messages/fr.json";
 
 const player = "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&playsinline=1&rel=0";
 
@@ -38,54 +42,49 @@ describe("song link", () => {
   });
 });
 
-describe("pasted song link", () => {
-  const clean = { url: "https://youtu.be/dQw4w9WgXcQ", startAt: 0 };
-  it("finds the video in every usual paste", () => {
-    for (const text of [
-      "https://youtu.be/dQw4w9WgXcQ?si=Ab_c-1",
-      "  https://youtu.be/dQw4w9WgXcQ?feature=shared\n",
-      "https://youtube.com/watch?v=dQw4w9WgXcQ&feature=shared",
-      "https://www.youtube.com/watch?app=desktop&v=dQw4w9WgXcQ&list=RD1&index=2",
-      "https://m.youtube.com/watch?v=dQw4w9WgXcQ&pp=ygUE",
-      "https://music.youtube.com/watch?v=dQw4w9WgXcQ&si=x",
-      "https://youtube.com/shorts/dQw4w9WgXcQ?si=x",
-      "https://www.youtube.com/live/dQw4w9WgXcQ?si=x",
-      "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ",
-      "http://youtu.be/dQw4w9WgXcQ",
-      "youtu.be/dQw4w9WgXcQ",
-      "www.youtube.com/watch?v=dQw4w9WgXcQ",
-      "HTTPS://YouTu.be/dQw4w9WgXcQ",
-      "Écoute « Notre chanson » sur YouTube https://youtu.be/dQw4w9WgXcQ?si=x merci",
-      "(https://youtu.be/dQw4w9WgXcQ).",
-      "https://www.youtube.com/@artist https://youtu.be/dQw4w9WgXcQ",
-    ])
-      expect(readSongLink(text), text).toEqual(clean);
+describe("suggested songs", () => {
+  const song = { kind: "library" as const, track: TRACKS[0].id };
+  it("has a file, a source page and its words in both languages for each", () => {
+    for (const { id, page } of TRACKS) {
+      expect(existsSync(`public/songs/${id}.mp3`), id).toBe(true);
+      expect(page).toMatch(/^https:\/\/incompetech\.com\/.+isrc=USUAN\d+$/);
+      for (const words of [fr, ar]) expect(words.editor.songList.tracks[id], id).toBeTruthy();
+    }
+    expect(new Set(TRACKS.map(({ id }) => id)).size).toBe(TRACKS.length);
   });
-  it("starts where the link says", () => {
-    for (const [mark, startAt] of [
-      ["t=42", 42],
-      ["t=42s", 42],
-      ["t=1m10s", 70],
-      ["t=1h2m3s", 3723],
-      ["start=5", 5],
-      ["t=abc", 0],
-    ] as const)
-      expect(readSongLink(`https://youtu.be/dQw4w9WgXcQ?${mark}`), mark).toEqual({ ...clean, startAt });
+  it("plays from our own site, and is enough by itself", () => {
+    expect(songFile(song)).toEqual({ url: `/api/songs/${song.track}`, startAt: 0 });
+    expect(listIssues({ ...newContent("wedding"), song })).not.toContain("song");
   });
-  it("refuses what is not one video", () => {
-    for (const text of [
-      "",
-      "notre chanson",
-      "https://www.youtube.com/playlist?list=PL1",
-      "https://youtube.com/@artist",
-      "https://open.spotify.com/track/1",
-      "https://evil.example/?u=youtu.be",
-    ])
-      expect(readSongLink(text), text).toBeNull();
+  it("leaves an invitation online without music when its song left the list", () => {
+    expect(songFile({ ...song, track: "gone" }).url).toBeUndefined();
+    expect(listIssues({ ...newContent("wedding"), song: { ...song, track: "../x" } })).toContain("song");
   });
-  it("is enough by itself", () => {
-    const draft = { ...newContent("wedding"), song: { kind: "link" as const, ...clean } };
-    expect(listIssues(draft)).not.toContain("song");
-    expect(listIssues({ ...draft, song: { ...draft.song, url: "notre chanson" } })).toContain("song");
+});
+
+describe("old song link", () => {
+  it("still opens its player", () => {
+    const old = { kind: "link" as const, url: "https://youtu.be/dQw4w9WgXcQ", startAt: 0 };
+    expect(listIssues({ ...newContent("wedding"), song: old })).not.toContain("song");
+  });
+});
+
+describe("song file", () => {
+  const id = "11111111-2222-4333-8444-555555555555";
+  const url = (bucket: string) => `https://x.supabase.co/storage/v1/object/public/${bucket}/${newSongPath(id, id, id)}`;
+  it("only plays from our own bucket", () => {
+    expect(isSongUrl(url("invitation-songs"))).toBe(true);
+    expect(songPath(url("invitation-songs"))).toBe(`${id}/${id}/${id}.mp3`);
+    for (const bad of [url("invitation-photos"), "https://x.example/song.mp3", `local:${id}`])
+      expect(isSongUrl(bad), bad).toBe(false);
+  });
+  it("does not block checkout while it waits on this device", () => {
+    const base = newContent("wedding");
+    const song = (u: string) => ({
+      ...base,
+      song: { kind: "upload" as const, name: "a.mp3", url: u, startAt: 0, rightsConfirmed: true as const },
+    });
+    expect(listIssues(song(`local:${id}`))).not.toContain("song");
+    expect(listIssues(song("https://x.example/song.mp3"))).toContain("song");
   });
 });

@@ -6,6 +6,8 @@ export interface SongEmbed {
 const YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/;
 
 /**
+ * Links are no longer offered (Mohamed, Jan 1 2027); an invitation that already has one keeps its player.
+ *
  * Player address for the host's song link, or null when the link is not one video or track. SoundCloud's short links
  * (on.soundcloud.com) only work in a browser, not in its player, so they are refused.
  */
@@ -44,29 +46,25 @@ export function songEmbed(link: string, startAt = 0): SongEmbed | null {
   return null;
 }
 
-/** Seconds of a YouTube start mark: "42", "42s", "1m10s", "1h2m3s". */
-function startMark(mark: string | null): number {
-  const m = /^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/.exec(mark ?? "");
-  return m ? Number(m[1] ?? 0) * 3600 + Number(m[2] ?? 0) * 60 + Number(m[3] ?? 0) : 0;
-}
-
 /**
- * The song link in whatever the host pastes: with or without https, from the app, the site or YouTube Music, or in the
- * middle of a shared message ("Title https://youtu.be/..."). Comes back short and clean, with the moment to start at.
+ * The host's own song as a file (Jan 1 2027): only a file can start with the opening, YouTube and SoundCloud do not
+ * allow a hidden player. The device keeps one passage and turns it into a small MP3 (src/lib/invitations/cut-song.ts),
+ * so the free storage and traffic hold many invitations. Stored like the photos, in `invitation-songs`.
  */
-export function readSongLink(text: string): { url: string; startAt: number } | null {
-  const found = /(?:https?:\/\/)?(?:[\w-]+\.)*(?:youtube(?:-nocookie)?\.com|youtu\.be|soundcloud\.com)\/[^\s<>"']+/gi;
-  for (const [match] of text.matchAll(found)) {
-    const link = (/^https?:/i.test(match) ? match : `https://${match}`).replace(/[).,;:!?\]»]+$/, "");
-    const embed = songEmbed(link);
-    if (!embed) continue;
-    const url = new URL(link);
-    if (embed.kind === "soundcloud") return { url: `https://soundcloud.com${url.pathname}`, startAt: 0 };
-    const id = new URL(embed.src).pathname.split("/").pop();
-    return {
-      url: `https://youtu.be/${id}`,
-      startAt: startMark(url.searchParams.get("t") ?? url.searchParams.get("start")),
-    };
-  }
-  return null;
-}
+export const SONG_BUCKET = "invitation-songs";
+/** Longest passage kept, in seconds; it plays in a loop. */
+export const SONG_SECONDS = 90;
+/** Largest and longest file the host can pick (a phone holds the whole song in memory to cut it). */
+export const SONG_MAX_PICK_BYTES = 80_000_000;
+export const SONG_MAX_PICK_SECONDS = 600;
+
+const SONG_URL =
+  /^https:\/\/[a-z0-9.-]+(?::[0-9]+)?\/storage\/v1\/object\/public\/invitation-songs\/([0-9a-f-]{36}\/[0-9a-f-]{36}\/[a-z0-9-]{1,64}\.mp3)$/;
+
+/** Only songs from our own bucket play on an invitation. */
+export const isSongUrl = (url: string) => SONG_URL.test(url);
+/** Path inside the bucket, for deleting a song the host removed. */
+export const songPath = (url: string) => SONG_URL.exec(url)?.[1];
+/** The first folder must be the uploader's id (storage policy). */
+export const newSongPath = (userId: string, invitationId: string, random: string) =>
+  `${userId}/${invitationId}/${random}.mp3`;

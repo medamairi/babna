@@ -17,7 +17,7 @@ import { Sealed } from "./SealedGate";
 import { Stitched, type StitchedWords } from "./StitchedGate";
 import { Pen, type PenWords } from "./PenGate";
 import { Ambient } from "./Ambient";
-import { SongProvider, type SongLabels } from "./SongPlayer";
+import { SongProvider, SongToggle, type SongLabels } from "./SongPlayer";
 import s from "./signature.module.css";
 
 interface Props {
@@ -162,6 +162,8 @@ export function SignatureGate({
     kind === "stitched" ||
     kind === "pen";
   const audio = useRef<HTMLAudioElement>(null);
+  /** The guest turned the sound off. */
+  const quietRef = useRef(false);
   const [fading, setFading] = useState(false);
   // The photo openings (velvet, frame, vellum) end on the page's first screen: nothing left to fade, open at once.
   // The films and the Sidi Bou door fade out, and the gate's animationend opens the page as soon as the fade ends;
@@ -188,6 +190,7 @@ export function SignatureGate({
   useEffect(() => {
     if (bypass) return;
     const replay = () => {
+      audio.current?.pause();
       setFading(false);
       setState("closed");
     };
@@ -230,10 +233,17 @@ export function SignatureGate({
   const open = useCallback(() => {
     if (audio.current) {
       audio.current.currentTime = songStart;
-      void audio.current.play().catch(() => {});
+      if (!quietRef.current) void audio.current.play().catch(() => {});
     }
     setState((st) => (st === "closed" ? "opening" : st));
   }, [songStart]);
+
+  // A template without an opening: the first tap anywhere on the page starts the song file.
+  useEffect(() => {
+    if (!songUrl || !bypass || contained) return;
+    document.addEventListener("click", open, { once: true });
+    return () => document.removeEventListener("click", open);
+  }, [songUrl, bypass, contained, open]);
 
   return (
     <>
@@ -265,6 +275,7 @@ export function SignatureGate({
           children
         )}
       </div>
+      {songUrl && songLabels && state !== "closed" && <SongToggle audio={audio} quietRef={quietRef} labels={songLabels} />}
       {petals && petals.length > 0 && state !== "closed" && !contained && !bypass && <Petals colors={petals} />}
       {state !== "open" && (
         <div

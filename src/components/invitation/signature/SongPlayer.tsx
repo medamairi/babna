@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import type { SongEmbed } from "@/lib/song";
 import s from "./signature.module.css";
 
@@ -8,6 +8,8 @@ export interface SongLabels {
   title: string;
   play: string;
   stop: string;
+  mute: string;
+  unmute: string;
 }
 
 const PlaySong = createContext<(() => void) | null>(null);
@@ -144,6 +146,67 @@ export function SongProvider({
         </div>
       )}
     </PlaySong.Provider>
+  );
+}
+
+/**
+ * The sound of a song file, started by the tap that opens the invitation (SignatureGate): a speaker in the corner from
+ * the opening to the end of the page, so a guest who does not want the music taps it away and can bring it back
+ * (Mohamed, Jan 1 2027: "we need an option to mute the sound"). It also starts a song the phone refused. The song waits
+ * while the guest is in another app.
+ */
+export function SongToggle({
+  audio,
+  quietRef,
+  labels,
+}: {
+  audio: RefObject<HTMLAudioElement | null>;
+  /** The guest silenced it: replaying the opening keeps it so. */
+  quietRef: RefObject<boolean>;
+  labels: SongLabels;
+}) {
+  const [playing, setPlaying] = useState(false);
+  useEffect(() => {
+    const a = audio.current;
+    if (!a) return;
+    let away = false;
+    const read = () => setPlaying(!a.paused);
+    const seen = () => {
+      if (document.hidden && !a.paused) {
+        away = true;
+        a.pause();
+      } else if (!document.hidden && away) {
+        away = false;
+        void a.play().catch(() => {});
+      }
+    };
+    read();
+    a.addEventListener("play", read);
+    a.addEventListener("pause", read);
+    document.addEventListener("visibilitychange", seen);
+    return () => {
+      a.removeEventListener("play", read);
+      a.removeEventListener("pause", read);
+      document.removeEventListener("visibilitychange", seen);
+    };
+  }, [audio]);
+  const tap = () => {
+    const a = audio.current;
+    if (!a) return;
+    quietRef.current = !a.paused;
+    if (a.paused) void a.play().catch(() => {});
+    else a.pause();
+  };
+  const label = playing ? labels.mute : labels.unmute;
+  return (
+    <div className={s.songDock} data-song="file" data-on={playing ? "" : undefined}>
+      <button type="button" className={s.soundBtn} onClick={tap} aria-label={label} title={label}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden>
+          <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor" strokeLinejoin="round" />
+          <path d={playing ? "M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" : "M16 9.5l5 5M21 9.5l-5 5"} />
+        </svg>
+      </button>
+    </div>
   );
 }
 

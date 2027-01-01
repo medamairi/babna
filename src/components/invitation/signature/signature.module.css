@@ -932,6 +932,16 @@
   padding-top: 60px;
   padding-bottom: 300px;
 }
+.songCredit {
+  position: relative;
+  margin-top: 22px;
+  font-size: 11px;
+  line-height: 1.6;
+  opacity: 0.75;
+}
+.songCredit a {
+  text-decoration: underline;
+}
 /* flowers live on the edges of the page: on phones the text keeps a gutter of its own so a corner flower never
    reaches a title, the verse or the closing words (Dec 19, Mohamed: "take care of the overlapping on all templates") */
 @media (max-width: 440px) {
@@ -3085,6 +3095,33 @@
   border-radius: 999px;
   font-size: 15px;
   line-height: 1.2;
+}
+/* over the opening too (.gate): the music starts with it */
+.songDock[data-song="file"] {
+  z-index: 60;
+}
+.soundBtn {
+  position: absolute;
+  bottom: 0;
+  inset-inline-start: 12px;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1.5px solid var(--sg-gold-2);
+  border-radius: 50%;
+  background: var(--sg-ink);
+  color: var(--sg-paper);
+  box-shadow: 0 6px 20px rgb(20 15 5 / 0.28);
+}
+/* silent: the colours turn over, so it reads at a glance */
+.songDock:not([data-on]) .soundBtn {
+  background: var(--sg-paper);
+  color: var(--sg-ink);
+}
+.soundBtn svg {
+  width: 25px;
+  height: 25px;
 }
 .songPill svg {
   width: 18px;
