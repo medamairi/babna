@@ -15,6 +15,7 @@ import { RsvpForm } from "./RsvpForm";
 import { SignatureView } from "./signature/SignatureView";
 import { StoryMotion } from "./StoryMotion";
 import { VersionWatcher } from "./VersionWatcher";
+import { songFile } from "@/lib/songs";
 
 interface Props {
   invitation: PublishedInvitation;
@@ -171,8 +172,8 @@ export function InvitationView({
           allow3D={has3D(opening) || !!entrance}
           entrance={entrance}
           particles={template.theme === "fetes" ? "confetti" : "dust"}
-          songUrl={c.song?.kind === "upload" ? c.song.url : undefined}
-          songStart={c.song?.startAt ?? 0}
+          songUrl={songFile(c.song).url}
+          songStart={songFile(c.song).startAt}
         >
           <article className="relative z-10">
             {/* 1. Hero: names over the illustration */}

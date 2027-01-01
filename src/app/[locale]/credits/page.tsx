@@ -4,6 +4,7 @@ import credits from "../../../../public/templates-hq/credits.json";
 import { formatNumber, isLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { pageMetadata } from "@/lib/site/seo";
+import { TRACK_AUTHOR, TRACK_LICENCE, TRACKS } from "@/lib/songs";
 
 type Credit = { code: string; palette: number; author: string; source: string; licence: string; page: string };
 
@@ -37,6 +38,34 @@ export default async function CreditsPage({ params }: PageProps<"/[locale]/credi
             </span>
             <a href={c.page} className="text-bleu underline-offset-2 hover:underline" rel="noopener" target="_blank">
               {t.source}: {c.source}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <h2 className="mt-12 font-display text-2xl text-nuit">{t.songs}</h2>
+      <p className="mt-3 max-w-2xl text-sm text-nuit/70">{t.songsIntro}</p>
+      <ul className="mt-6 divide-y divide-nuit/8 text-sm">
+        {TRACKS.map((track) => (
+          <li key={track.id} className="flex flex-wrap gap-x-4 gap-y-1 py-3">
+            <bdi className="font-medium text-nuit">{track.title}</bdi>
+            <span className="text-nuit/70">
+              {t.author}: <bdi>{TRACK_AUTHOR}</bdi>
+            </span>
+            <a
+              href={TRACK_LICENCE.url}
+              className="text-bleu underline-offset-2 hover:underline"
+              rel="noopener"
+              target="_blank"
+            >
+              {t.licence}: <bdi>{TRACK_LICENCE.name}</bdi>
+            </a>
+            <a
+              href={track.page}
+              className="text-bleu underline-offset-2 hover:underline"
+              rel="noopener"
+              target="_blank"
+            >
+              {t.source}: Wikimedia Commons
             </a>
           </li>
         ))}

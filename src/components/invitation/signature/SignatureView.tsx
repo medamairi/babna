@@ -10,6 +10,7 @@ import { monogramOf } from "@/lib/openings";
 import { paletteVars, type FloraPiece, type SignatureStyle, type TemplateDefinition } from "@/lib/templates";
 import { BISMILLAH, VERSES, verseReference } from "@/lib/verses";
 import { songEmbed } from "@/lib/song";
+import { findTrack, songFile, TRACK_AUTHOR, TRACK_LICENCE } from "@/lib/songs";
 import { mabroukLink, normalisePhone } from "@/lib/whatsapp";
 import { MabroukBox } from "../MabroukBox";
 import { RsvpForm } from "../RsvpForm";
@@ -133,6 +134,7 @@ export function SignatureView({
     : [];
   const gifts = c.sections.gifts && c.eventType !== "conference" ? pickText(c.gifts, locale) : "";
   // A YouTube or SoundCloud link gets its own player: those sites do not allow a hidden one behind the opening.
+  const track = c.song?.kind === "library" ? findTrack(c.song.track) : undefined;
   const songSrc = c.song?.kind === "link" ? songEmbed(c.song.url, c.song.startAt) : null;
   // Conferences answer through the organiser's registration link when there is one, otherwise with the RSVP form.
   const rsvpOn = c.sections.rsvp && !(c.eventType === "conference" && c.registrationUrl);
@@ -408,8 +410,8 @@ export function SignatureView({
         skipLabel={t.skip}
         languages={languages}
         languageLabel={t.openingLabels.language}
-        songUrl={c.song?.kind === "upload" ? c.song.url : undefined}
-        songStart={c.song?.startAt ?? 0}
+        songUrl={songFile(c.song).url}
+        songStart={songFile(c.song).startAt}
         song={songSrc}
         songLabels={{ title: L.songEyebrow, play: L.songPlay, stop: L.songStop }}
       >
@@ -1072,6 +1074,13 @@ export function SignatureView({
               )}
             </p>
             {!preview && sg.gate !== "none" && <ReplayOpening label={L.replay} />}
+            {track && (
+              // the licence of the suggested songs asks for the author's name beside the music
+              <p className={s.songCredit} dir="ltr">
+                ♪ <a href={track.page}>{track.title}</a>, {TRACK_AUTHOR},{" "}
+                <a href={TRACK_LICENCE.url}>{TRACK_LICENCE.name}</a>
+              </p>
+            )}
             <Flora pieces={sg.flora.closing} />
           </footer>
         </StoryMotion>

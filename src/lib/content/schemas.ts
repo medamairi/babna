@@ -43,8 +43,13 @@ export const ceremony = z.object({
 });
 export type Ceremony = z.infer<typeof ceremony>;
 
-/** Host's own song only (we never produce or host a music library). */
+/** A suggested song (src/lib/songs.ts) or the host's own file. Links are only read: see `songEmbed`. */
 export const song = z.discriminatedUnion("kind", [
+  z.object({
+    kind: z.literal("library"),
+    /** Not checked against the list, so an invitation online survives a song we take out of it. */
+    track: z.string().regex(/^[a-z0-9-]{1,40}$/),
+  }),
   z.object({
     kind: z.literal("upload"),
     /** Name of the file the host picked, shown in the editor. */
@@ -57,8 +62,6 @@ export const song = z.discriminatedUnion("kind", [
     kind: z.literal("link"),
     url: z.url().refine((u) => songEmbed(u) !== null, "unsupported_audio_link"),
     startAt: z.number().min(0).default(0),
-    // No longer asked (Jan 1 2027, Mohamed: "add only youtube link easly"): YouTube's own player plays the song, under
-    // YouTube's licence. Older drafts still hold it.
     rightsConfirmed: z.boolean().optional(),
   }),
 ]);
@@ -155,7 +158,10 @@ export const birthdayContent = z.object({
 export const logoUrl = z
   .string()
   .max(200_000)
-  .refine((u) => /^https:\/\//.test(u) || /^data:image\/(png|webp|jpeg);base64,[A-Za-z0-9+/=]+$/.test(u), "invalid_logo");
+  .refine(
+    (u) => /^https:\/\//.test(u) || /^data:image\/(png|webp|jpeg);base64,[A-Za-z0-9+/=]+$/.test(u),
+    "invalid_logo",
+  );
 
 export const agendaItem = z.object({
   id: z.string().min(1),

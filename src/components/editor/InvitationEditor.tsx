@@ -43,7 +43,6 @@ import { OpeningPicker } from "./OpeningPicker";
 import { PaidOptions } from "./PaidOptions";
 import { PhotoField } from "./PhotoField";
 import { SongField } from "./SongField";
-import { SongFileField } from "./SongFileField";
 import { shownPhotos, usePhotoResolver } from "./usePhotoUrls";
 
 // The invitation itself is heavy: a phone fetches it when the host asks for the preview.
@@ -658,14 +657,9 @@ export function InvitationEditor({ locale, t, tInvitation, tPricing, initial, mo
 
             {step === "options" && (
               <>
-                <SongFileField
-                  song={songFile}
-                  invitationId={mode.kind === "cloud" ? mode.id : undefined}
-                  t={t}
-                  onChange={(song) => update((o) => ({ ...o, song }))}
-                />
                 <SongField
-                  song={c.song?.kind === "link" ? c.song : undefined}
+                  song={c.song}
+                  invitationId={mode.kind === "cloud" ? mode.id : undefined}
                   t={t}
                   onChange={(song) => update((o) => ({ ...o, song }))}
                 />

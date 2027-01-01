@@ -549,8 +549,6 @@
     "palette": "Couleurs",
     "hostWhatsapp": "Votre numéro WhatsApp (réponses, Mabrouk et contact)",
     "hostWhatsappConference": "Numéro WhatsApp de contact (facultatif)",
-    "songLink": "Pas de fichier ? Collez un lien YouTube",
-    "songStart": "Démarrer à (secondes)",
     "sections": "Sections affichées",
     "sectionNames": {
       "countdown": "Compte à rebours",
@@ -580,7 +578,7 @@
       "names": "les prénoms",
       "venue": "le lieu de chaque cérémonie",
       "date": "la date de chaque cérémonie",
-      "song": "un lien YouTube valide pour la chanson",
+      "song": "une chanson valide : choisissez-en une dans la liste ou ajoutez votre fichier",
       "phone": "un numéro WhatsApp valide",
       "other": "quelques champs",
       "agenda": "l'heure et le titre de chaque point du programme",
@@ -689,7 +687,7 @@
       "registration": "Votre lien d'inscription remplace la réponse RSVP."
     },
     "songFile": {
-      "title": "Votre chanson",
+      "title": "Ou votre propre chanson (MP3)",
       "hint": "Choisissez un fichier MP3 ou M4A, ou une vidéo de votre téléphone dont nous gardons le son. La musique démarre avec l'ouverture, sans lecteur vidéo. Nous gardons {n} secondes au plus, jouées en boucle.",
       "ready": "La musique démarrera avec l'ouverture. Écoutez-la dans l'aperçu.",
       "pick": "Choisir ma chanson",
@@ -705,14 +703,6 @@
       "error": "La chanson n'a pas pu être ajoutée. Réessayez."
     },
     "songRights": "Je confirme avoir le droit d'utiliser cette musique.",
-    "songHint": "Avec un lien, le petit lecteur YouTube s'affiche et la chanson démarre quand l'invité le touche. Dans YouTube, touchez Partager puis Copier le lien.",
-    "songPaste": "Coller",
-    "songRemove": "Retirer",
-    "songChecking": "Vérification de la vidéo…",
-    "songReady": "Chanson ajoutée",
-    "songGone": "YouTube ne trouve pas cette vidéo. Copiez à nouveau le lien depuis YouTube.",
-    "songBlocked": "Cette vidéo est privée ou ne peut pas être lue hors de YouTube. Choisissez une autre vidéo de la même chanson.",
-    "songInvalid": "Ce lien ne mène pas à une vidéo. Dans YouTube, ouvrez la chanson, touchez Partager puis Copier le lien.",
     "paid": {
       "title": "Options payantes",
       "text": "Rien à payer maintenant : vous confirmez ces options au moment de commander.",
@@ -723,6 +713,38 @@
       "owned": "Déjà ajouté",
       "total": "Total à la commande",
       "order": "Commander cette option"
+    },
+    "songList": {
+      "title": "La musique",
+      "hint": "Elle démarre avec l'ouverture de l'invitation. Écoutez, puis choisissez une musique, ou ajoutez la vôtre plus bas.",
+      "listen": "Écouter",
+      "pause": "Pause",
+      "choose": "Choisir",
+      "chosen": "Choisie",
+      "remove": "Retirer",
+      "failed": "La musique n'a pas pu être lue. Réessayez.",
+      "oldLink": "Cette invitation garde son ancien lien YouTube, que l'invité doit toucher pour écouter. Choisissez une musique ci-dessous pour la faire démarrer avec l'ouverture.",
+      "moods": {
+        "romantic": "Romantique",
+        "oriental": "Orientale",
+        "party": "Fête et anniversaire",
+        "pro": "Événement professionnel"
+      },
+      "tracks": {
+        "canon-in-d": "Pachelbel, violons et harpe",
+        "gymnopedie-1": "Erik Satie, piano doux",
+        "there-is-romance": "Piano tendre et lent",
+        "bridal-chorus": "La marche nuptiale de Wagner, au piano",
+        "desert-city": "Cordes frappées et percussions, calme",
+        "mystery-bazaar": "Santour, cordes et percussions, lent",
+        "tabuk": "Flûte, cordes et percussions",
+        "life-of-riley": "Ukulélé et guitare, joyeux",
+        "carefree": "Ukulélé, léger et gai",
+        "beachfront-celebration": "Cuivres et steel drums, dansant",
+        "clear-air": "Guitare et piano, serein",
+        "somewhere-sunny": "Guitare lumineuse",
+        "groundwork": "Guitare, piano et batterie, dynamique"
+      }
     }
   },
   "card": {
@@ -1043,13 +1065,15 @@
     "privacy": "Confidentialité"
   },
   "photoCredits": {
-    "title": "Crédits photos",
+    "title": "Crédits photos et musiques",
     "intro": "Les photos des modèles viennent de Wikimedia Commons, sous licences libres (CC0, domaine public, CC BY, CC BY-SA). Merci à leurs auteurs. Les photos sont recadrées et éclaircies pour chaque palette.",
     "template": "Modèle",
     "palette": "Palette",
     "author": "Auteur",
     "licence": "Licence",
-    "source": "Source"
+    "source": "Source",
+    "songs": "Musiques proposées",
+    "songsIntro": "Les musiques proposées dans l'éditeur viennent de Wikimedia Commons, sous licence CC BY 3.0. Merci à leur auteur. Nous en gardons 90 secondes au plus, avec un fondu et un volume égal."
   },
   "privacy": {
     "title": "Politique de confidentialité",

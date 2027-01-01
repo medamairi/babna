@@ -184,7 +184,7 @@ export function SongToggle({ audio, labels }: { audio: RefObject<HTMLAudioElemen
     else a.pause();
   };
   return (
-    <div className={s.songDock} data-song="upload" data-on={playing ? "" : undefined}>
+    <div className={s.songDock} data-song="file" data-on={playing ? "" : undefined}>
       <button
         type="button"
         className={s.songPill}

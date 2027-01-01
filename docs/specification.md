@@ -5,7 +5,7 @@ Version 3 (merged) · 29 November 2026 · Single source of truth
 This document replaces the two earlier specs ("Product and Technical Specification" v1 of 14 Nov and "Technical Specification" v2 of 28 Nov) and the decision table of the Development Plan. Where they disagreed, the choice made here wins, and section 2 lists every such choice. The code repository keeps a copy at `docs/specification.md`.
 
 Market: Tunisia first (French and Arabic, TND), then North Africa and France (EUR, GDPR).
-Tool rule: only 100% free tools and free tiers, plus Claude and Gemini Pro (Gemini for image work). No Canva. UI UX Pro Max for the design system, Three.js for 3D. We never produce audio: the host attaches their own song.
+Tool rule: only 100% free tools and free tiers, plus Claude and Gemini Pro (Gemini for image work). No Canva. UI UX Pro Max for the design system, Three.js for 3D. We never produce audio: the host chooses a suggested free-licence song or adds their own file.
 
 ---
 
@@ -26,7 +26,7 @@ A host picks a template, fills in a form adapted to the event type, sees a water
 | Payment at launch | Konnect at launch (v1, dev plan) vs manual only (v2) | **Manual only**: bank transfer at launch (Mohamed, 2026-12-22: no D17; Flouci added once his Flouci account exists), the host uploads a screenshot or reference, an admin confirms. Konnect and others plug in later behind the same `PaymentProvider` interface. | No business registration at start (business study v3). Manual works from day one. |
 | Live updates for open pages | Supabase Realtime for every guest (v2) vs polling every 60 s (v1) | **Poll a tiny cached version endpoint every 10 s while the page is visible**, plus on tab focus. Realtime only inside the editor (co-editors, V2). | Meets the 10 s target; the Supabase free tier allows only ~200 concurrent realtime connections for the whole project. |
 | Email | Resend (v1) vs Brevo (v2) | **Resend first, Brevo as backup**, behind one `EmailProvider` interface. | Simpler API; switching is a setting. |
-| Song | Upload, link, or a "free library" | **Host's own song only**: upload (MP3/M4A, max 8 MB) or YouTube/SoundCloud link, with a start time. No library. | We produce no audio and host no catalogue (rights). |
+| Song | Upload, link, or a "free library" | **A short list of suggested songs, or the host's own file** (cut to 90 s). No YouTube link. Plays from the opening. | Mohamed, Jan 1 2027. Suggested songs only under a licence that allows commercial use, author named (`src/lib/songs.ts`). |
 | Invitation URL | `/i/[slug]` (dev plan) vs `/[slug]` (v2, business study) | **`babna.tn/<slug>`** for invitations, `babna.tn/<slug>/g/<code>` for personal guest links. Site pages live under `/fr/…` and `/ar/…`, and slugs are checked against a reserved-word list. | Short, shareable link as promised to customers, with no clash with site pages. |
 | Custom slug | Any plan (v1) vs Prestige (v2) | **Auto slug by default** (for example `amira-youssef-7k2`); the **chosen slug `babna.tn/<names>` is a paid option, 10 TND**, bought with the invitation or later. The former link then redirects to the new one. | Mohamed, 2026-12-22. |
 | Sign-up and sign-in | Passwordless email code / magic link only (v3) | **Classic account: prénom, nom, e-mail, téléphone, mot de passe**, created from "Mon espace" or when the host saves the draft to order. **Sign-in by password or by a one-time e-mail code**, the host chooses. Forgotten password = e-mail code, then a new password in the profile. | Mohamed, 2026-12-21: simple and familiar; the phone is needed for WhatsApp follow-up. |
@@ -103,7 +103,7 @@ Priority: **M** = MVP (launch), **V2** = before summer 2027, **V3** = later.
 | F-EDT-03 | Every text field in French, Arabic or both; missing language falls back to the other | M |
 | F-EDT-04 | Venue picker with OpenStreetMap search (Photon/Nominatim), "Open in Google Maps" button for guests (no Waze: not used in Tunisia, Mohamed Dec 20) | M |
 | F-EDT-05 | Photos (cover, couple, gallery) with in-browser crop and compression, max 1600 px, WebP | M |
-| F-EDT-06 | Host's own song: upload MP3/M4A (max 8 MB) or YouTube/SoundCloud link, start time, rights confirmation checkbox | M |
+| F-EDT-06 | A suggested song (listen, choose) or the host's own file (MP3, M4A or a video), start time, rights confirmation checkbox | M |
 | F-EDT-07 | Side-by-side live preview (toggle on mobile), update under 100 ms after typing | M |
 | F-EDT-08 | Autosave; version history of published versions with restore | M |
 | F-EDT-09 | Sections switched on or off: countdown, programme, map, gallery, dress code, gifts (RIB, D17 or "your presence is our gift"), FAQ, contact (call, WhatsApp), Mabrouk box | M |

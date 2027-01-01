@@ -232,3 +232,11 @@ Mohamed asked for "very HQ" images and 3D, then approved the cinematic entrance 
 
 - The database rules (RLS) let an admin account read and change every customer's rows; the admin pages need it. So RLS alone does not make a list "mine": Mohamed's admin account saw a customer's invitation in Mon espace, could edit it, and his data export held everyone's.
 - Every server action of the customer area now filters on the signed-in person (`owner_id` / `user_id`) as well. Admins work on customers' orders from `/admin` only. `tests/sql/own-data.test.ts` runs the actions as a customer and as an admin on the real migrations.
+
+## Music: a list of songs or the host's own file (Jan 1 2027)
+
+- Mohamed: "remove the youtube link [...] we add a list of songs and if they want their own they need to upload a mp3 song". YouTube allows no hidden player, so a link could never start with the opening.
+- Suggested songs: 13 recordings by Kevin MacLeod from Wikimedia Commons, CC BY 3.0 (commercial use allowed, author named). The name is at the end of the invitation and on `/credits`. List, source pages and rule in `src/lib/songs.ts`, files made by `scripts/songs/build.sh` (90 s at most, about 1 MB each).
+- They are served by `/api/songs/<id>`, which answers byte ranges: Cloudflare's static assets ignore `Range`, and iPhones ask for audio that way.
+- Own file: cut and turned into a 90 s MP3 on the device (`cut-song.ts`), stored in the public bucket `invitation-songs` (migration `20270101000000_invitation_songs.sql`).
+- An invitation that already has a link keeps its player until the host chooses a song; the editor offers no way to add one.
