@@ -856,6 +856,22 @@
   font-size: calc(14.5px * var(--sg-text, 1));
   color: var(--sg-ink-soft);
 }
+/* several places: one stop each, parted by a short gold line */
+.venueStop {
+  margin-top: 20px;
+}
+.venueStop + .venueStop {
+  margin-top: 30px;
+  padding-top: 26px;
+  background: linear-gradient(var(--sg-gold-2), var(--sg-gold-2)) top center / 56px 1px no-repeat;
+}
+.venueFor {
+  font-size: calc(15px * var(--sg-text, 1));
+  color: var(--sg-ink-soft);
+}
+.venueStop .venueName {
+  margin-top: 2px;
+}
 .buttons {
   display: flex;
   flex-wrap: wrap;

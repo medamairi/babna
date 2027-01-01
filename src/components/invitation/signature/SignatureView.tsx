@@ -6,6 +6,7 @@ import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { PublishedInvitation } from "@/lib/invitations/demo";
 import { buildIcs } from "@/lib/ics";
 import { couplePhoto, galleryPhotos } from "@/lib/invitations/photos";
+import { mapsUrl, venuesOf } from "@/lib/invitations/venues";
 import { monogramOf } from "@/lib/openings";
 import { paletteVars, type FloraPiece, type SignatureStyle, type TemplateDefinition } from "@/lib/templates";
 import { BISMILLAH, VERSES, verseReference } from "@/lib/verses";
@@ -123,6 +124,8 @@ export function SignatureView({
     .filter((cer) => !Number.isNaN(new Date(cer.startsAt).getTime()))
     .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
   const big = ceremonies[ceremonies.length - 1];
+  // Each place has its own directions: the henna, the contract and the party are often in different halls.
+  const venues = venuesOf(ceremonies);
   const verse: VerseChoice = (couple?.verse as VerseChoice | undefined) ?? sg.verse;
   const famA = couple?.familyA && pickText(couple.familyA, locale);
   const famB = couple?.familyB && pickText(couple.familyB, locale);
@@ -881,24 +884,39 @@ export function SignatureView({
             </section>
           )}
 
-          {/* 4. Venue of the big day */}
-          {big && c.sections.map && (
+          {/* 4. Every place of the programme, each with its own directions */}
+          {venues.length > 0 && c.sections.map && (
             <section data-rv className={`${s.section} ${s.venue}`}>
               {painting && <span className={s.pntFrame} aria-hidden />}
               <Ornament diamond harqus={sg.ornament === "harqus"} />
-              <p className={s.eyebrow}>{L.venueEyebrow}</p>
+              <p className={s.eyebrow}>{venues.length > 1 ? L.venuesEyebrow : L.venueEyebrow}</p>
               <h2 className={s.title}>{L.venue}</h2>
-              <p className={s.venueName}>{big.venueName}</p>
-              {big.address && <p className={s.venueAddress}>{big.address}</p>}
-              <div className={s.buttons}>
-                <a className={`${s.btn} ${s.btnSolid}`} href={mapsUrl(big)} target="_blank" rel="noopener noreferrer">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
-                    <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" />
-                    <circle cx="12" cy="9.5" r="2.5" />
-                  </svg>
-                  {t.directions}
-                </a>
-              </div>
+              {venues.map(({ place, ceremonies: held }) => (
+                <div key={held[0].id} className={venues.length > 1 ? s.venueStop : undefined}>
+                  {venues.length > 1 && (
+                    <p className={s.venueFor}>
+                      {[...new Set(held.map((cer) => pickText(cer.title, locale)))].filter(Boolean).join(" · ")}
+                    </p>
+                  )}
+                  <p className={s.venueName}>{place.venueName}</p>
+                  {place.address && <p className={s.venueAddress}>{place.address}</p>}
+                  <div className={s.buttons}>
+                    <a
+                      className={`${s.btn} ${s.btnSolid}`}
+                      href={mapsUrl(place)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={venues.length > 1 ? `${t.directions} · ${place.venueName}` : undefined}
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
+                        <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" />
+                        <circle cx="12" cy="9.5" r="2.5" />
+                      </svg>
+                      {t.directions}
+                    </a>
+                  </div>
+                </div>
+              ))}
             </section>
           )}
 
@@ -1596,11 +1614,6 @@ function CalendarIcon() {
       <path d="M3.5 10h17M8 3v4M16 3v4M12 13v4M10 15h4" strokeLinecap="round" />
     </svg>
   );
-}
-
-function mapsUrl(c: Ceremony): string {
-  const where = c.lat !== undefined && c.lng !== undefined ? `${c.lat},${c.lng}` : `${c.venueName} ${c.address ?? ""}`;
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(where)}`;
 }
 
 function calendarUrl(c: Ceremony, locale: Locale, title: string): string {
