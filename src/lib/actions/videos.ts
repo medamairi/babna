@@ -27,7 +27,7 @@ export interface VideoPage {
   video: OpeningVideo | null;
 }
 
-/** The customer's film page: reads only through their own access rights. */
+/** The customer's film page: only for the owner (row-level security would also let an admin in). */
 export async function getOpeningVideo(invitationId: string): Promise<ActionResult<VideoPage>> {
   if (!z.uuid().safeParse(invitationId).success) return fail("invalid");
   const supabase = await getSupabase();
@@ -38,6 +38,7 @@ export async function getOpeningVideo(invitationId: string): Promise<ActionResul
     .from("invitations")
     .select("slug, status, addon_keys, published_version, content_draft")
     .eq("id", invitationId)
+    .eq("owner_id", auth.user.id)
     .maybeSingle();
   if (error) return fail("server", error.message);
   if (!inv) return fail("not_found");

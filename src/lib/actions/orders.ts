@@ -351,12 +351,16 @@ async function toMessages(rows: MessageRow[]): Promise<ChatMessage[]> {
   return out;
 }
 
-/** The customer's own order chat (row-level security limits it to their orders). Opening it marks Babna's messages read. */
+/** The customer's own order chat (the join limits it to their own orders, also for an admin account). Opening it marks Babna's messages read. */
 export async function getMyOrderChat(orderId: string): Promise<ActionResult<ChatMessage[]>> {
   if (!z.uuid().safeParse(orderId).success) return fail("invalid");
   const a = await authed();
   if (!a.ok) return a.error;
-  const { data, error } = await a.supabase.from("order_messages").select(MESSAGE_FIELDS).eq("order_id", orderId);
+  const { data, error } = await a.supabase
+    .from("order_messages")
+    .select(`${MESSAGE_FIELDS}, orders!inner ( user_id )`)
+    .eq("order_id", orderId)
+    .eq("orders.user_id", a.user.id);
   if (error) return fail("server", error.message);
   await a.supabase.rpc("mark_order_seen", { p_order: orderId });
   return ok(await toMessages(data as unknown as MessageRow[]));

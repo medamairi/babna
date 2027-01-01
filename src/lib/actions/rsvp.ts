@@ -108,7 +108,7 @@ export async function submitRsvp(
   return ok({ id: data.id as string, key: await rsvpEditKey(data.id as string) });
 }
 
-/** Replies of one of the host's invitations (RLS: owners and admins only). */
+/** Replies of one of the host's own invitations (the join keeps an admin account out of other hosts' replies). */
 export async function listRsvps(invitationId: string): Promise<ActionResult<RsvpRow[]>> {
   if (!z.uuid().safeParse(invitationId).success) return fail("invalid");
   const supabase = await getSupabase();
@@ -117,8 +117,9 @@ export async function listRsvps(invitationId: string): Promise<ActionResult<Rsvp
   if (!auth.user) return fail("unauthenticated");
   const { data, error } = await supabase
     .from("rsvps")
-    .select("id, name, status, seats, ceremony_ids, message, created_at, updated_at")
+    .select("id, name, status, seats, ceremony_ids, message, created_at, updated_at, invitations!inner ( owner_id )")
     .eq("invitation_id", invitationId)
+    .eq("invitations.owner_id", auth.user.id)
     .order("created_at", { ascending: false })
     .limit(2000);
   if (error) return fail("server", error.message);
