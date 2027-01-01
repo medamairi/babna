@@ -19,11 +19,11 @@ export function songEmbed(link: string, startAt = 0): SongEmbed | null {
   if (!/^https?:$/.test(url.protocol)) return null;
   const host = url.hostname.replace(/^(www|m|music)\./, "");
   const parts = url.pathname.split("/").filter(Boolean);
-  if (host === "youtu.be" || host === "youtube.com") {
+  if (host === "youtu.be" || host === "youtube.com" || host === "youtube-nocookie.com") {
     const id =
       host === "youtu.be"
         ? parts[0]
-        : ["shorts", "embed", "live"].includes(parts[0])
+        : ["shorts", "embed", "live", "v", "e"].includes(parts[0])
           ? parts[1]
           : url.searchParams.get("v");
     if (!id || !YOUTUBE_ID.test(id)) return null;
@@ -36,7 +36,37 @@ export function songEmbed(link: string, startAt = 0): SongEmbed | null {
   if (host === "soundcloud.com" && parts.length >= 2) {
     // without the query, which only holds sharing marks
     const track = `https://soundcloud.com/${parts.join("/")}`;
-    return { kind: "soundcloud", src: `https://w.soundcloud.com/player/?url=${encodeURIComponent(track)}&auto_play=true` };
+    return {
+      kind: "soundcloud",
+      src: `https://w.soundcloud.com/player/?url=${encodeURIComponent(track)}&auto_play=true`,
+    };
+  }
+  return null;
+}
+
+/** Seconds of a YouTube start mark: "42", "42s", "1m10s", "1h2m3s". */
+function startMark(mark: string | null): number {
+  const m = /^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/.exec(mark ?? "");
+  return m ? Number(m[1] ?? 0) * 3600 + Number(m[2] ?? 0) * 60 + Number(m[3] ?? 0) : 0;
+}
+
+/**
+ * The song link in whatever the host pastes: with or without https, from the app, the site or YouTube Music, or in the
+ * middle of a shared message ("Title https://youtu.be/..."). Comes back short and clean, with the moment to start at.
+ */
+export function readSongLink(text: string): { url: string; startAt: number } | null {
+  const found = /(?:https?:\/\/)?(?:[\w-]+\.)*(?:youtube(?:-nocookie)?\.com|youtu\.be|soundcloud\.com)\/[^\s<>"']+/gi;
+  for (const [match] of text.matchAll(found)) {
+    const link = (/^https?:/i.test(match) ? match : `https://${match}`).replace(/[).,;:!?\]»]+$/, "");
+    const embed = songEmbed(link);
+    if (!embed) continue;
+    const url = new URL(link);
+    if (embed.kind === "soundcloud") return { url: `https://soundcloud.com${url.pathname}`, startAt: 0 };
+    const id = new URL(embed.src).pathname.split("/").pop();
+    return {
+      url: `https://youtu.be/${id}`,
+      startAt: startMark(url.searchParams.get("t") ?? url.searchParams.get("start")),
+    };
   }
   return null;
 }
