@@ -2,7 +2,7 @@ import type { SignatureStyle, TemplateDefinition } from "./types";
 
 /**
  * SG43 Point de coeur (Dec 24 2026), after a save-the-date video Mohamed made in another chat: close on cream linen, a
- * needle threaded with gold sews the date and a small padded heart, then the camera steps back to the whole card:
+ * machine (Jan 1 2027) sews the date in gold and a small padded heart, then the camera steps back to the whole card:
  * initials in a laurel wreath, "Save the date", the names in gold silk, the date, a line of welcome and Sidi Bou Said
  * in back stitch, inside a thin burgundy border. Everything is embroidery of our own (stitch.ts, cloth.py, render.mjs):
  * no photo, no flower. The page goes on as linen panels held by a burgundy running stitch.
@@ -49,9 +49,9 @@ export const STITCHED_TEMPLATES: TemplateDefinition[] = [
     event: "wedding",
     fonts: { latin: "Cormorant Garamond", arabic: "Amiri" },
     eventTypes: ["wedding", "engagement"],
-    idea: "A save-the-date embroidered on cream linen: a gold needle sews the couple's own date, then the card appears with their initials in a laurel wreath and Sidi Bou Saïd in gold thread.",
+    idea: "A save-the-date embroidered on cream linen: an embroidery machine sews the couple's own date in gold, then the card appears with their initials in a laurel wreath and Sidi Bou Saïd in gold thread.",
     opening:
-      "Close on linen, a needle is pinned through a heart of loose gold thread. It comes out, sews the date stitch by stitch, then a small padded heart, and the camera steps back to the whole embroidered card.",
+      "Cream linen on a slant under an embroidery machine. The camera moves in while it sews the date in gold, stitch by stitch, and the cloth turns straight; then a small heart, the machine lifts away and the camera steps back to the whole embroidered card.",
     fit: "Weddings and engagements announced early, handmade, tender and Tunisian",
     sort: 43,
     hq: [0],

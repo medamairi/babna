@@ -1,6 +1,6 @@
 /**
  * Embroidery drawn stitch by stitch on a canvas (Point de cœur, SG43): satin-stitched figures for the date, a padded
- * heart, leaves, and back-stitched lines. Every stitch is a short gold thread with its own sheen, so the same code
+ * heart and the lines of the ornaments. Every stitch is a short gold thread with its own sheen, so the same code
  * sews the date live in the opening, prints it on the card of the page, and rendered the fixed ornaments offline
  * (design/signature/_generator/stitch/render.mjs). Nothing here reads the clock or `Math.random`: the same words always
  * give the same stitches, so the opening ends exactly on the picture the page shows.
@@ -63,7 +63,7 @@ export function flatten(path: string): Pt[][] {
 }
 
 /** Points every `step` along a polyline, with the direction there and the position 0..1. */
-export function walk(line: Pt[], step: number): { p: Pt; d: Pt; at: number }[] {
+function walk(line: Pt[], step: number): { p: Pt; d: Pt; at: number }[] {
   const seg = line.slice(1).map((q, i) => Math.hypot(q[0] - line[i][0], q[1] - line[i][1]));
   const total = seg.reduce((x, y) => x + y, 0);
   const count = Math.max(1, Math.round(total / step));
@@ -87,24 +87,22 @@ export function walk(line: Pt[], step: number): { p: Pt; d: Pt; at: number }[] {
 
 /* ---------- stitches ---------- */
 
-const PITCH = 0.66;
+const PITCH = 0.44;
 
 /** A satin column along a line, thicker where the line goes down than across, like a broad pen. */
 export function satinLine(line: Pt[], thin: number, thick: number, pitch = PITCH): Stitch[] {
   const pts = walk(line, pitch);
-  const closed = Math.hypot(line[0][0] - line[line.length - 1][0], line[0][1] - line[line.length - 1][1]) < 0.01;
   return pts.map(({ p }, k) => {
     // direction over a few stitches, so that corners fan out instead of crossing
     const from = pts[Math.max(0, k - 2)].p;
     const to = pts[Math.min(pts.length - 1, k + 2)].p;
     const l = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1;
     const d: Pt = [(to[0] - from[0]) / l, (to[1] - from[1]) / l];
-    let w = thin + (thick - thin) * Math.abs(d[1]) ** 1.4;
-    if (!closed) w *= Math.min(1, 0.6 + 0.4 * Math.min(k, pts.length - 1 - k) * 0.4);
-    // stitches lean a little, and none is exactly as long as the next
-    const n: Pt = [-d[1] + d[0] * 0.22, d[0] + d[1] * 0.22];
-    const h = (w / 2) * (0.97 + noise(k + p[0]) * 0.07);
-    return { a: [p[0] + n[0] * h, p[1] + n[1] * h], b: [p[0] - n[0] * h, p[1] - n[1] * h], w: pitch, dome: 0.9 };
+    const w = thin + (thick - thin) * Math.abs(d[1]) ** 1.4;
+    // a machine's zigzag: straight across the column, every stitch alike
+    const n: Pt = [-d[1], d[0]];
+    const h = w / 2;
+    return { a: [p[0] + n[0] * h, p[1] + n[1] * h], b: [p[0] - n[0] * h, p[1] - n[1] * h], w: pitch, dome: 0.62 };
   });
 }
 
@@ -117,6 +115,27 @@ function corners(line: Pt[]): Pt[][] {
     const [a, b, c] = [line[i - 1], line[i], line[i + 1]];
     const turn = Math.atan2(c[1] - b[1], c[0] - b[0]) - Math.atan2(b[1] - a[1], b[0] - a[0]);
     if (Math.cos(turn) < 0.75) out.push([b]);
+  }
+  return out;
+}
+
+/** Where two columns meet at a corner, the flatter one runs on to the outer edge and the other stops under it. */
+function joined(cols: Pt[][]): Pt[][] {
+  const out = cols.map((c) => c.slice());
+  const toward = (p: Pt, q: Pt): Pt => {
+    const l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1;
+    return [(q[0] - p[0]) / l, (q[1] - p[1]) / l];
+  };
+  for (let i = 0; i + 1 < out.length; i++) {
+    const [u, v] = [out[i], out[i + 1]];
+    const du = toward(u[u.length - 2], u[u.length - 1]);
+    const dv = toward(v[0], v[1]);
+    const first = Math.max(Math.abs(du[0]), Math.abs(du[1])) >= Math.max(Math.abs(dv[0]), Math.abs(dv[1]));
+    const end = u[u.length - 1];
+    const on = 1.9;
+    const off = -1.3;
+    u[u.length - 1] = [end[0] + du[0] * (first ? on : off), end[1] + du[1] * (first ? on : off)];
+    v[0] = [end[0] - dv[0] * (first ? off : on), end[1] - dv[1] * (first ? off : on)];
   }
   return out;
 }
@@ -140,12 +159,27 @@ export function satinFill(shape: Pt[], angle: number, pitch = PITCH, dome = 1): 
     });
     cuts.sort((x, z) => x - z);
     for (let i = 0; i + 1 < cuts.length; i += 2) {
-      const j = (noise(k * 3 + i) - 0.5) * pitch * 0.5;
+      const j = 0;
       const at = (x: number): Pt => [x * d[0] + y * n[0], x * d[1] + y * n[1]];
       if (cuts[i + 1] - cuts[i] > 0.4) out.push({ a: at(cuts[i] + j), b: at(cuts[i + 1] + j), w: pitch, dome });
     }
   }
   return out;
+}
+
+/** A machine's fill (tatami): close rows of equal stitches, each row shifted, so that the needle points draw bricks. */
+export function tatami(shape: Pt[], angle: number, pitch = PITCH, length = 3.4): Stitch[] {
+  return satinFill(shape, angle, pitch, 0.25).flatMap((st, k) => {
+    const l = Math.hypot(st.b[0] - st.a[0], st.b[1] - st.a[1]);
+    const at = (x: number): Pt => [st.a[0] + ((st.b[0] - st.a[0]) * x) / l, st.a[1] + ((st.b[1] - st.a[1]) * x) / l];
+    const cuts = [0];
+    // measured across the whole cloth, so that the rows line up
+    const t = (angle * Math.PI) / 180;
+    const from = st.a[0] * Math.cos(t) + st.a[1] * Math.sin(t);
+    for (let x = length * (Math.ceil(from / length) + (k % 4) / 4) - from; x < l; x += length) if (x > 0.5 && l - x > 0.5) cuts.push(x);
+    cuts.push(l);
+    return cuts.slice(1).map((x, i) => ({ a: at(cuts[i] + 0.1), b: at(x - 0.1), w: pitch, dome: 0.3 }));
+  });
 }
 
 /** Back stitch: short stitches end to end along a line. */
@@ -177,7 +211,7 @@ export function drawStitch(ctx: CanvasRenderingContext2D, st: Stitch, thread: Th
   const d: Pt = [(b[0] - a[0]) / l, (b[1] - a[1]) / l];
   // silk shines across its length: brightest when the thread runs across the light
   const along = d[0] * LIGHT[0] + d[1] * LIGHT[1];
-  const sheen = 0.34 + 0.3 * (1 - along * along) + (noise(n) - 0.5) * 0.14;
+  const sheen = 0.34 + 0.3 * (1 - along * along) + (noise(n) - 0.5) * 0.03;
   // the padding under the stitch turns one end to the light and the other away
   const side = along * dome * 0.34;
   const g = ctx.createLinearGradient(a[0], a[1], b[0], b[1]);
@@ -213,58 +247,6 @@ export function drawStitchShadow(ctx: CanvasRenderingContext2D, st: Stitch) {
   ctx.moveTo(st.a[0] + 0.7, st.a[1] + 1);
   ctx.lineTo(st.b[0] + 0.7, st.b[1] + 1);
   ctx.stroke();
-}
-
-/** A loose twisted thread lying along a polyline (points in px, `w` its thickness). */
-export function drawThread(ctx: CanvasRenderingContext2D, line: Pt[], w: number, thread: Thread, lift = 1) {
-  if (line.length < 2) return;
-  const trace = (dx = 0, dy = 0) => {
-    ctx.beginPath();
-    line.forEach((p, i) => (i ? ctx.lineTo(p[0] + dx, p[1] + dy) : ctx.moveTo(p[0] + dx, p[1] + dy)));
-  };
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-  for (const [k, alpha] of [
-    [2.6, 0.08],
-    [1.8, 0.12],
-    [1.2, 0.16],
-  ]) {
-    ctx.strokeStyle = `rgb(58 36 8 / ${alpha})`;
-    ctx.lineWidth = w * k;
-    trace(w * 0.55 * lift, w * 0.85 * lift);
-    ctx.stroke();
-  }
-  ctx.strokeStyle = shade(thread, 0.08);
-  ctx.lineWidth = w * 1.12;
-  trace();
-  ctx.stroke();
-  ctx.strokeStyle = shade(thread, 0.42);
-  ctx.lineWidth = w * 0.86;
-  trace();
-  ctx.stroke();
-  // the two plies: slanted strokes, lit on one side
-  const pts = walk(line, w * 0.62);
-  ctx.lineWidth = w * 0.3;
-  for (const [shift, tone] of [
-    [0, 0.8],
-    [0.31, 0.16],
-  ]) {
-    ctx.strokeStyle = shade(thread, tone);
-    ctx.beginPath();
-    for (const { p, d } of pts) {
-      const c: Pt = [p[0] + d[0] * w * shift, p[1] + d[1] * w * shift];
-      const v: Pt = [d[0] * 0.42 + d[1] * 0.36, d[1] * 0.42 - d[0] * 0.36];
-      ctx.moveTo(c[0] - v[0] * w, c[1] - v[1] * w);
-      ctx.lineTo(c[0] + v[0] * w, c[1] + v[1] * w);
-    }
-    ctx.stroke();
-  }
-  ctx.strokeStyle = shade(thread, 0.98);
-  ctx.globalAlpha = 0.35;
-  ctx.lineWidth = w * 0.16;
-  trace(-w * 0.16, -w * 0.2);
-  ctx.stroke();
-  ctx.globalAlpha = 1;
 }
 
 /* ---------- the date and its heart ---------- */
@@ -311,15 +293,15 @@ export function sewDate(date: string | undefined): { date: Stitch[]; heart: Stit
           const t = (i / 28) * Math.PI * 2;
           return [cx + Math.cos(t) * r, 27.8 + Math.sin(t) * r];
         });
-        out.push(...satinFill(ring, 18, 0.62));
+        out.push(...satinFill(ring, 0));
         x += DOT_ADVANCE;
       } else {
-        for (const line of flatten(FIGURES[c]).flatMap(corners))
+        for (const line of flatten(FIGURES[c]).flatMap((l) => joined(corners(l))))
           out.push(
             ...satinLine(
               line.map(([a, b]) => [a + x, b]),
-              2.8,
-              5,
+              4.3,
+              4.9,
             ),
           );
         x += ADVANCE;
@@ -328,8 +310,6 @@ export function sewDate(date: string | undefined): { date: Stitch[]; heart: Stit
   }
   const { x, y, r } = date ? BLOCK.heart : { x: BLOCK.w / 2, y: 34, r: 26 };
   const shape = heartShape(x, y, r);
-  // two halves whose stitches slope towards the middle, like a hand-padded heart
-  const left = shape.map(([a, b]): Pt => [Math.min(a, x), b]);
-  const right = shape.map(([a, b]): Pt => [Math.max(a, x), b]);
-  return { date: out, heart: [...satinFill(left, 28), ...satinFill(right, -28)] };
+  // as a machine fills a shape: even rows, then a satin border all around
+  return { date: out, heart: [...tatami(shape, -18), ...satinLine(heartShape(x, y, r * 0.97), r * 0.2, r * 0.2)] };
 }
