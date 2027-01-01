@@ -134,6 +134,8 @@ const T = { sew: 900, dateEnd: 6500, heartEnd: 7900, back: 7900, card: 10500, en
 const TILT = 46;
 /** The pictures of the machine: where the needle's point is in them, and their sizes in the units of machine.py. */
 const SHOT = { x: 0.56, y: 0.9, ratio: 1.4, units: 9.77, far: 19, up: 0.0546, eye: 0.56 };
+/** The cloth's turn at the start, in radians. */
+const SLANT = -0.44;
 /** Turns of the machine in a second. */
 const BEAT = 6.5;
 const ZOOM = 2.3;
@@ -301,7 +303,8 @@ export function Stitched({ words, playing, onEnd }: { words: StitchedWords; play
           const z = Math.exp(mix(Math.log(mix(ZOOM * 0.86, ZOOM, ease((t + 500) / 1900))), 0, b));
           const w0 = mixPt([g.x + ground[0] * g.u, g.y + ground[1] * g.u], [g.w / 2, g.vh / 2], b);
           const to = mixPt(at, [vw / 2, vh / 2], b);
-          const r = -0.1 * (1 - b);
+          // the date starts on a slant across the screen and comes straight while it is sewn (Mohamed, Jan 1 2027)
+          const r = SLANT * (1 - ease((t - T.sew) / (T.dateEnd - 500 - T.sew)));
           const lean = 1 - ease(b * 1.05);
           table.current!.style.transform = lean > 0 ? `perspective(${g.depth}px) rotateX(${TILT * lean}deg)` : "none";
 
