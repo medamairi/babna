@@ -257,7 +257,8 @@ function Row({ previous, next, children }: { previous: string; next: string; chi
   const [more, setMore] = useState({ before: false, after: true });
   // scrollLeft counts down from 0 in Arabic
   const look = () => {
-    const el = list.current!;
+    const el = list.current;
+    if (!el) return; // a last scroll event can arrive once the page has changed
     const at = Math.abs(el.scrollLeft);
     const before = at > 8;
     const after = at + el.clientWidth < el.scrollWidth - 8;
