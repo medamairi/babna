@@ -3086,6 +3086,11 @@
   font-size: 15px;
   line-height: 1.2;
 }
+.songDock[data-song="upload"][data-on] .songPill {
+  justify-content: center;
+  width: 44px;
+  padding: 0;
+}
 .songPill svg {
   width: 18px;
   height: 18px;

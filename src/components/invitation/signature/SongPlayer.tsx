@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import type { SongEmbed } from "@/lib/song";
 import s from "./signature.module.css";
 
@@ -144,6 +144,66 @@ export function SongProvider({
         </div>
       )}
     </PlaySong.Provider>
+  );
+}
+
+/**
+ * The host's song as a file: the tap that opens the invitation started it (SignatureGate). A round button silences it;
+ * it also starts the song when the phone refused it. The song waits while the guest is in another app.
+ */
+export function SongToggle({ audio, labels }: { audio: RefObject<HTMLAudioElement | null>; labels: SongLabels }) {
+  const [playing, setPlaying] = useState(false);
+  useEffect(() => {
+    const a = audio.current;
+    if (!a) return;
+    let away = false;
+    const read = () => setPlaying(!a.paused);
+    const seen = () => {
+      if (document.hidden && !a.paused) {
+        away = true;
+        a.pause();
+      } else if (!document.hidden && away) {
+        away = false;
+        void a.play().catch(() => {});
+      }
+    };
+    read();
+    a.addEventListener("play", read);
+    a.addEventListener("pause", read);
+    document.addEventListener("visibilitychange", seen);
+    return () => {
+      a.removeEventListener("play", read);
+      a.removeEventListener("pause", read);
+      document.removeEventListener("visibilitychange", seen);
+    };
+  }, [audio]);
+  const tap = () => {
+    const a = audio.current;
+    if (!a) return;
+    if (a.paused) void a.play().catch(() => {});
+    else a.pause();
+  };
+  return (
+    <div className={s.songDock} data-song="upload" data-on={playing ? "" : undefined}>
+      <button
+        type="button"
+        className={s.songPill}
+        onClick={tap}
+        aria-label={playing ? labels.stop : labels.play}
+        title={playing ? labels.stop : labels.play}
+      >
+        {playing ? (
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+            <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" />
+          </svg>
+        ) : (
+          <>
+            <Note />
+            {labels.play}
+          </>
+        )}
+      </button>
+    </div>
   );
 }
 

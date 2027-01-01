@@ -3,6 +3,9 @@
  * the opening, taps the song button of the first screen, scrolls, stops. YouTube itself is replaced by a stand-in that
  * writes down what it is asked (so this proves the button and the order of things, not YouTube's own playback).
  *
+ * Then the same with a song file, which must play from the tap that opens the invitation (FILE_ONLY=1: only this part).
+ * SONG=/path/to/file tries another file, 110 s or longer.
+ *
  *   node scripts/e2e/song.mjs [http://localhost:3000] [SG43,SG1] [folder for pictures]
  */
 import { readFileSync } from "node:fs";
@@ -108,6 +111,85 @@ async function run(code, locale, iphone) {
   console.log(code, locale, iphone ? "iPhone" : "Android", fails.length ? `FAIL ${fails.join(" | ")}` : "ok");
   await ctx.close();
 }
-await Promise.all(CODES.flatMap((c, i) => [run(c, i % 2 ? "ar" : "fr", true), ...(i ? [] : [run(c, "ar", false)])]));
+/** The song as a file: picked, cut, kept in the browser, playing from the tap that opens the invitation. */
+async function file(code, locale) {
+  const t = JSON.parse(readFileSync(`src/messages/${locale}.json`, "utf8"));
+  const ctx = await browser.newContext({ ...devices["iPhone 13"], defaultBrowserType: undefined });
+  const page = await ctx.newPage();
+  const fails = [];
+  const ok = (name, pass) => pass || fails.push(name);
+  page.on("pageerror", (e) => fails.push(e.message));
+  page.setDefaultTimeout(25000);
+  try {
+    await page.goto(`${BASE}/${locale}/creer?modele=${code}`);
+    await page.getByRole("button", { name: t.editor.steps.options }).click();
+    const field = page.locator("[data-song-file]");
+    await field
+      .locator("input[type=file]")
+      .setInputFiles(process.env.SONG ?? { name: "chanson.wav", mimeType: "audio/wav", buffer: tone(120) });
+    await field.locator("input[type=range]").fill("20");
+    ok("rights come first", await field.getByRole("button", { name: t.editor.songFile.keep }).isDisabled());
+    await field.getByRole("checkbox").check();
+    if (shots) await field.screenshot({ path: `${shots}/${code}-${locale}-pick.png` });
+    await field.getByRole("button", { name: t.editor.songFile.keep }).click();
+    await field.getByText(t.editor.songFile.ready).waitFor();
+    if (shots) await field.screenshot({ path: `${shots}/${code}-${locale}-kept.png` });
+    await page.getByRole("button", { name: t.editor.showPreview, exact: true }).click();
+    const dialog = page.getByRole("dialog");
+    const audio = dialog.locator("audio");
+    await audio.waitFor({ state: "attached" });
+    const read = () => audio.evaluate((a) => ({ paused: a.paused, at: a.currentTime, long: a.duration }));
+    await page.waitForTimeout(1500);
+    ok("silent before the tap", (await read()).paused);
+    const { width, height } = page.viewportSize();
+    await page.touchscreen.tap(width / 2, height / 2);
+    await page.waitForTimeout(700);
+    const now = await read();
+    ok(`plays with the opening ${JSON.stringify(now)}`, !now.paused && now.at > 0);
+    ok(`about 90 s (${now.long})`, Math.abs(now.long - 90) < 0.5);
+    const button = dialog.locator("[data-song=upload] button");
+    await button.waitFor();
+    if (shots) await page.screenshot({ path: `${shots}/${code}-${locale}-file.png` });
+    await button.tap();
+    ok("silenced", (await read()).paused);
+    await button.tap();
+    ok("starts again", !(await read()).paused);
+  } catch (e) {
+    fails.push(e.message.split("\n").slice(0, 3).join(" "));
+    if (shots) await page.screenshot({ path: `${shots}/${code}-${locale}-failed.png` });
+  }
+  bad += fails.length;
+  console.log(code, locale, "file", fails.length ? `FAIL ${fails.join(" | ")}` : "ok");
+  await ctx.close();
+}
+/** A mono WAV that rises in pitch, so no song is needed in the repository. */
+function tone(seconds, rate = 8000) {
+  const wav = Buffer.alloc(44 + seconds * rate * 2);
+  wav.write("RIFF", 0);
+  wav.writeUInt32LE(wav.length - 8, 4);
+  wav.write("WAVEfmt ", 8);
+  [
+    [16, 16, 4],
+    [1, 20, 2],
+    [1, 22, 2],
+    [rate, 24, 4],
+    [rate * 2, 28, 4],
+    [2, 32, 2],
+    [16, 34, 2],
+  ].forEach(([v, at, n]) => wav.writeUIntLE(v, at, n));
+  wav.write("data", 36);
+  wav.writeUInt32LE(wav.length - 44, 40);
+  for (let i = 0; i < seconds * rate; i++)
+    wav.writeInt16LE(Math.sin((i / rate) * 2 * Math.PI * 440) * 9000, 44 + i * 2);
+  return wav;
+}
+if (!process.env.FILE_ONLY)
+  await Promise.all(CODES.flatMap((c, i) => [run(c, i % 2 ? "ar" : "fr", true), ...(i ? [] : [run(c, "ar", false)])]));
+const queue = CODES.map((c, i) => [c, i % 2 ? "ar" : "fr"]);
+await Promise.all(
+  [1, 2, 3, 4].map(async () => {
+    for (let j; (j = queue.shift());) await file(...j);
+  }),
+);
 await browser.close();
 process.exit(bad ? 1 : 0);

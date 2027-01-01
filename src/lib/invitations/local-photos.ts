@@ -11,11 +11,13 @@ import {
   PHOTO_BUCKET,
   uploadedPhotos,
 } from "@/lib/invitations/photos";
+import { newSongPath, SONG_BUCKET } from "@/lib/song";
 import { getBrowserSupabase } from "@/lib/supabase/browser";
 
 /**
  * Photos picked before sign-in stay in this browser (IndexedDB keeps Blobs, on iPhone too) until the draft moves
  * to the account: then they are uploaded like any other photo and the `local:` refs are swapped for their URLs.
+ * The host's song file waits in the same place.
  */
 const DB = "babna";
 const STORE = "photos";
@@ -60,18 +62,31 @@ export async function dropLocalPhoto(ref: string): Promise<void> {
 }
 
 /** Uploads one reduced photo into the invitation's folder and returns its public URL. */
-export async function uploadPhoto(blob: Blob, invitationId: string): Promise<string> {
+export const uploadPhoto = (blob: Blob, invitationId: string) =>
+  upload(blob, invitationId, PHOTO_BUCKET, newPhotoPath, "image/webp");
+
+/** Uploads the cut song into the invitation's folder and returns its public URL. */
+export const uploadSong = (blob: Blob, invitationId: string) =>
+  upload(blob, invitationId, SONG_BUCKET, newSongPath, "audio/mpeg");
+
+async function upload(
+  blob: Blob,
+  invitationId: string,
+  bucket: string,
+  newPath: (userId: string, invitationId: string, random: string) => string,
+  contentType: string,
+): Promise<string> {
   const supabase = getBrowserSupabase();
   if (!supabase) throw new Error("no_supabase");
   const { data } = await supabase.auth.getUser();
   const uid = data.user?.id;
   if (!uid) throw new Error("signed_out");
-  const path = newPhotoPath(uid, invitationId, crypto.randomUUID());
+  const path = newPath(uid, invitationId, crypto.randomUUID());
   const up = await supabase.storage
-    .from(PHOTO_BUCKET)
-    .upload(path, blob, { contentType: "image/webp", cacheControl: "31536000", upsert: false });
+    .from(bucket)
+    .upload(path, blob, { contentType, cacheControl: "31536000", upsert: false });
   if (up.error) throw up.error;
-  return supabase.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
+  return supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl;
 }
 
 /**
@@ -81,10 +96,15 @@ export async function uploadPhoto(blob: Blob, invitationId: string): Promise<str
  */
 export async function importLocalDraft(draft: EditorDraft): Promise<ActionResult<{ id: string; draft: EditorDraft }>> {
   const gallery = draft.content.gallery;
-  const created = await createInvitation({ ...draft, content: { ...draft.content, gallery: uploadedPhotos(gallery) } });
+  const song = draft.content.song;
+  const localSong = song?.kind === "upload" && isLocalPhoto(song.url) ? song : undefined;
+  const created = await createInvitation({
+    ...draft,
+    content: { ...draft.content, gallery: uploadedPhotos(gallery), song: localSong ? undefined : song },
+  });
   if (!created.ok) return created;
   const id = created.data.id;
-  if (!gallery.some(isLocalPhoto)) return { ok: true, data: { id, draft } };
+  if (!localSong && !gallery.some(isLocalPhoto)) return { ok: true, data: { id, draft } };
 
   const done: string[] = [];
   const next: string[] = [];
@@ -102,8 +122,20 @@ export async function importLocalDraft(draft: EditorDraft): Promise<ActionResult
       // left out: the host can add it again from the editor
     }
   }
-  const saved: EditorDraft = { ...draft, content: { ...draft.content, gallery: next } };
-  if (next.length) await saveDraft(id, saved);
+  let keptSong = localSong ? undefined : song;
+  if (localSong) {
+    try {
+      const blob = await readLocalPhoto(localSong.url);
+      if (blob) {
+        keptSong = { ...localSong, url: await uploadSong(blob, id) };
+        done.push(localSong.url);
+      }
+    } catch {
+      // left out, like a photo
+    }
+  }
+  const saved: EditorDraft = { ...draft, content: { ...draft.content, gallery: next, song: keptSong } };
+  if (next.length || keptSong) await saveDraft(id, saved);
   await Promise.all(done.map(dropLocalPhoto));
   return { ok: true, data: { id, draft: saved } };
 }

@@ -1,5 +1,5 @@
 import { invitationContent, type EventTypeKey, type InvitationContent } from "@/lib/content/schemas";
-import { uploadedPhotos } from "@/lib/invitations/photos";
+import { isLocalPhoto, uploadedPhotos } from "@/lib/invitations/photos";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { newContent } from "./draft";
 
@@ -53,7 +53,9 @@ export type IssueKey = keyof Dictionary["editor"]["issues"];
 /** Human-sized list of what still blocks checkout, from the Zod errors. */
 export function listIssues(content: InvitationContent): IssueKey[] {
   // Photos still waiting on this device are uploaded when the draft moves to the account: not an issue.
-  const res = invitationContent.safeParse({ ...content, gallery: uploadedPhotos(content.gallery) });
+  // A song file waiting on this device neither.
+  const song = content.song?.kind === "upload" && isLocalPhoto(content.song.url) ? undefined : content.song;
+  const res = invitationContent.safeParse({ ...content, song, gallery: uploadedPhotos(content.gallery) });
   if (res.success) return [];
   const found = new Set<IssueKey>();
   for (const issue of res.error.issues) {

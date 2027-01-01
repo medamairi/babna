@@ -43,6 +43,7 @@ import { OpeningPicker } from "./OpeningPicker";
 import { PaidOptions } from "./PaidOptions";
 import { PhotoField } from "./PhotoField";
 import { SongField } from "./SongField";
+import { SongFileField } from "./SongFileField";
 import { shownPhotos, usePhotoResolver } from "./usePhotoUrls";
 
 // The invitation itself is heavy: a phone fetches it when the host asks for the preview.
@@ -149,7 +150,9 @@ export function InvitationEditor({ locale, t, tInvitation, tPricing, initial, mo
   const template = getTemplate(draft.templateCode) ?? TEMPLATES[0];
   const c = draft.content;
   const issues = useMemo(() => listIssues(c), [c]);
-  const resolvePhoto = usePhotoResolver(c.gallery);
+  const songFile = c.song?.kind === "upload" ? c.song : undefined;
+  const resolvePhoto = usePhotoResolver(songFile ? [...c.gallery, songFile.url] : c.gallery);
+  const songFileUrl = songFile && resolvePhoto(songFile.url);
 
   // Autosave: browser first, account when the invitation exists there.
   useEffect(() => {
@@ -184,9 +187,9 @@ export function InvitationEditor({ locale, t, tInvitation, tPricing, initial, mo
       try {
         localStorage.removeItem(LOCAL_DRAFT_KEY);
       } catch {}
-      // The photos kept on this device are now uploaded: their URLs replace the local refs.
-      const gallery = res.data.draft.content.gallery;
-      setDraft((d) => ({ ...d, content: { ...d.content, gallery } }));
+      // The photos and the song kept on this device are now uploaded: their URLs replace the local refs.
+      const { gallery, song } = res.data.draft.content;
+      setDraft((d) => ({ ...d, content: { ...d.content, gallery, song } }));
       moveWanted(DRAFT, res.data.id);
       setMode({ kind: "cloud", id: res.data.id });
       window.history.replaceState(null, "", `/${locale}/compte/invitations/${res.data.id}`);
@@ -230,8 +233,12 @@ export function InvitationEditor({ locale, t, tInvitation, tPricing, initial, mo
     paletteIndex: draft.paletteIndex,
     status: "draft" as const,
     version: 0,
-    // Photos still on this device show through object URLs.
-    content: { ...c, gallery: shownPhotos(c.gallery, resolvePhoto) },
+    // Photos and song still on this device show through object URLs.
+    content: {
+      ...c,
+      gallery: shownPhotos(c.gallery, resolvePhoto),
+      song: songFile ? (songFileUrl ? { ...songFile, url: songFileUrl } : undefined) : c.song,
+    },
   };
   const previewLocale =
     previewLang && langs.includes(previewLang) ? previewLang : langs.includes(locale) ? locale : langs[0];
@@ -651,6 +658,12 @@ export function InvitationEditor({ locale, t, tInvitation, tPricing, initial, mo
 
             {step === "options" && (
               <>
+                <SongFileField
+                  song={songFile}
+                  invitationId={mode.kind === "cloud" ? mode.id : undefined}
+                  t={t}
+                  onChange={(song) => update((o) => ({ ...o, song }))}
+                />
                 <SongField
                   song={c.song?.kind === "link" ? c.song : undefined}
                   t={t}

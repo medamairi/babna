@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { OPENING_KEYS } from "@/lib/openings";
-import { songEmbed } from "@/lib/song";
+import { isSongUrl, songEmbed } from "@/lib/song";
 import { isPhotoUrl, MAX_PHOTOS } from "@/lib/invitations/photos";
 import { VERSE_KEYS } from "@/lib/verses";
 
@@ -47,8 +47,9 @@ export type Ceremony = z.infer<typeof ceremony>;
 export const song = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal("upload"),
-    assetId: z.string().min(1),
-    url: z.url(),
+    /** Name of the file the host picked, shown in the editor. */
+    name: z.string().max(120).default(""),
+    url: z.url().refine(isSongUrl, "invalid_song"),
     startAt: z.number().min(0).default(0),
     rightsConfirmed: z.literal(true),
   }),

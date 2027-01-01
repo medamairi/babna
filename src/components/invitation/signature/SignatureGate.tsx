@@ -17,7 +17,7 @@ import { Sealed } from "./SealedGate";
 import { Stitched, type StitchedWords } from "./StitchedGate";
 import { Pen, type PenWords } from "./PenGate";
 import { Ambient } from "./Ambient";
-import { SongProvider, type SongLabels } from "./SongPlayer";
+import { SongProvider, SongToggle, type SongLabels } from "./SongPlayer";
 import s from "./signature.module.css";
 
 interface Props {
@@ -188,6 +188,7 @@ export function SignatureGate({
   useEffect(() => {
     if (bypass) return;
     const replay = () => {
+      audio.current?.pause();
       setFading(false);
       setState("closed");
     };
@@ -235,6 +236,13 @@ export function SignatureGate({
     setState((st) => (st === "closed" ? "opening" : st));
   }, [songStart]);
 
+  // A template without an opening: the first tap anywhere on the page starts the song file.
+  useEffect(() => {
+    if (!songUrl || !bypass || contained) return;
+    document.addEventListener("click", open, { once: true });
+    return () => document.removeEventListener("click", open);
+  }, [songUrl, bypass, contained, open]);
+
   return (
     <>
       {songUrl && <audio ref={audio} src={songUrl} preload="none" loop />}
@@ -264,6 +272,7 @@ export function SignatureGate({
         ) : (
           children
         )}
+        {songUrl && songLabels && state === "open" && <SongToggle audio={audio} labels={songLabels} />}
       </div>
       {petals && petals.length > 0 && state !== "closed" && !contained && !bypass && <Petals colors={petals} />}
       {state !== "open" && (

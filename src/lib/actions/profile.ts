@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getServiceSupabase, getSupabase } from "@/lib/supabase/server";
 import { PHOTO_BUCKET } from "@/lib/invitations/photos";
+import { SONG_BUCKET } from "@/lib/song";
 import { fail, ok, type ActionResult } from "./result";
 
 const profileInput = z.object({
@@ -37,10 +38,11 @@ type Service = NonNullable<ReturnType<typeof getServiceSupabase>>;
  * for the accounts. Returns an error message, or null.
  */
 async function removeOrdersAndFiles(admin: Service, userId: string): Promise<string | null> {
-  const [orders, files, folders] = await Promise.all([
+  const [orders, files, photoFolders, songFolders] = await Promise.all([
     admin.from("orders").select("id, reference, amount, currency, status, paid_at").eq("user_id", userId),
     admin.from("media_assets").select("storage_key").eq("owner_id", userId).like("storage_key", "payment-proofs/%"),
     admin.storage.from(PHOTO_BUCKET).list(userId, { limit: 1000 }),
+    admin.storage.from(SONG_BUCKET).list(userId, { limit: 1000 }),
   ]);
   if (orders.error) return orders.error.message;
   if (files.error) return files.error.message;
@@ -64,12 +66,17 @@ async function removeOrdersAndFiles(admin: Service, userId: string): Promise<str
     if (error) return error.message;
   }
   // One folder per invitation. No bucket yet (photos not switched on): nothing to remove.
-  for (const folder of folders.data ?? []) {
-    const bucket = admin.storage.from(PHOTO_BUCKET);
-    const { data: photos } = await bucket.list(`${userId}/${folder.name}`, { limit: 1000 });
-    if (!photos?.length) continue;
-    const { error } = await bucket.remove(photos.map((p) => `${userId}/${folder.name}/${p.name}`));
-    if (error) return error.message;
+  for (const [name, folders] of [
+    [PHOTO_BUCKET, photoFolders],
+    [SONG_BUCKET, songFolders],
+  ] as const) {
+    const bucket = admin.storage.from(name);
+    for (const folder of folders.data ?? []) {
+      const { data: kept } = await bucket.list(`${userId}/${folder.name}`, { limit: 1000 });
+      if (!kept?.length) continue;
+      const { error } = await bucket.remove(kept.map((f) => `${userId}/${folder.name}/${f.name}`));
+      if (error) return error.message;
+    }
   }
 
   // Payments and messages go with their order. The invitations go before the account, not with it: a version the

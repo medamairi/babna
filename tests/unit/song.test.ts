@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { newContent } from "@/lib/invitations/draft";
 import { listIssues } from "@/lib/invitations/editor-logic";
-import { readSongLink, songEmbed } from "@/lib/song";
+import { isSongUrl, newSongPath, readSongLink, songEmbed, songPath } from "@/lib/song";
 
 const player = "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&playsinline=1&rel=0";
 
@@ -87,5 +87,25 @@ describe("pasted song link", () => {
     const draft = { ...newContent("wedding"), song: { kind: "link" as const, ...clean } };
     expect(listIssues(draft)).not.toContain("song");
     expect(listIssues({ ...draft, song: { ...draft.song, url: "notre chanson" } })).toContain("song");
+  });
+});
+
+describe("song file", () => {
+  const id = "11111111-2222-4333-8444-555555555555";
+  const url = (bucket: string) => `https://x.supabase.co/storage/v1/object/public/${bucket}/${newSongPath(id, id, id)}`;
+  it("only plays from our own bucket", () => {
+    expect(isSongUrl(url("invitation-songs"))).toBe(true);
+    expect(songPath(url("invitation-songs"))).toBe(`${id}/${id}/${id}.mp3`);
+    for (const bad of [url("invitation-photos"), "https://x.example/song.mp3", `local:${id}`])
+      expect(isSongUrl(bad), bad).toBe(false);
+  });
+  it("does not block checkout while it waits on this device", () => {
+    const base = newContent("wedding");
+    const song = (u: string) => ({
+      ...base,
+      song: { kind: "upload" as const, name: "a.mp3", url: u, startAt: 0, rightsConfirmed: true as const },
+    });
+    expect(listIssues(song(`local:${id}`))).not.toContain("song");
+    expect(listIssues(song("https://x.example/song.mp3"))).toContain("song");
   });
 });

@@ -70,3 +70,26 @@ export function readSongLink(text: string): { url: string; startAt: number } | n
   }
   return null;
 }
+
+/**
+ * The host's own song as a file (Jan 1 2027): only a file can start with the opening, YouTube and SoundCloud do not
+ * allow a hidden player. The device keeps one passage and turns it into a small MP3 (src/lib/invitations/cut-song.ts),
+ * so the free storage and traffic hold many invitations. Stored like the photos, in `invitation-songs`.
+ */
+export const SONG_BUCKET = "invitation-songs";
+/** Longest passage kept, in seconds; it plays in a loop. */
+export const SONG_SECONDS = 90;
+/** Largest and longest file the host can pick (a phone holds the whole song in memory to cut it). */
+export const SONG_MAX_PICK_BYTES = 80_000_000;
+export const SONG_MAX_PICK_SECONDS = 600;
+
+const SONG_URL =
+  /^https:\/\/[a-z0-9.-]+(?::[0-9]+)?\/storage\/v1\/object\/public\/invitation-songs\/([0-9a-f-]{36}\/[0-9a-f-]{36}\/[a-z0-9-]{1,64}\.mp3)$/;
+
+/** Only songs from our own bucket play on an invitation. */
+export const isSongUrl = (url: string) => SONG_URL.test(url);
+/** Path inside the bucket, for deleting a song the host removed. */
+export const songPath = (url: string) => SONG_URL.exec(url)?.[1];
+/** The first folder must be the uploader's id (storage policy). */
+export const newSongPath = (userId: string, invitationId: string, random: string) =>
+  `${userId}/${invitationId}/${random}.mp3`;
