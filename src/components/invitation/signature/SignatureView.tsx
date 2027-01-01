@@ -413,7 +413,7 @@ export function SignatureView({
         songUrl={songFile(c.song).url}
         songStart={songFile(c.song).startAt}
         song={songSrc}
-        songLabels={{ title: L.songEyebrow, play: L.songPlay, stop: L.songStop }}
+        songLabels={{ title: L.songEyebrow, play: L.songPlay, stop: L.songStop, mute: L.songMute, unmute: L.songUnmute }}
       >
         {sg.ambient && !preview && <Ambient kind={sg.ambient} colors={sg.petals} folder={sg.portal} />}
         <StoryMotion className={s.page} idle={!preview}>

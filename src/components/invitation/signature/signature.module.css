@@ -3096,10 +3096,32 @@
   font-size: 15px;
   line-height: 1.2;
 }
-.songDock[data-song="upload"][data-on] .songPill {
-  justify-content: center;
-  width: 44px;
-  padding: 0;
+/* over the opening too (.gate): the music starts with it */
+.songDock[data-song="file"] {
+  z-index: 60;
+}
+.soundBtn {
+  position: absolute;
+  bottom: 0;
+  inset-inline-start: 12px;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1.5px solid var(--sg-gold-2);
+  border-radius: 50%;
+  background: var(--sg-ink);
+  color: var(--sg-paper);
+  box-shadow: 0 6px 20px rgb(20 15 5 / 0.28);
+}
+/* silent: the colours turn over, so it reads at a glance */
+.songDock:not([data-on]) .soundBtn {
+  background: var(--sg-paper);
+  color: var(--sg-ink);
+}
+.soundBtn svg {
+  width: 25px;
+  height: 25px;
 }
 .songPill svg {
   width: 18px;

@@ -162,6 +162,8 @@ export function SignatureGate({
     kind === "stitched" ||
     kind === "pen";
   const audio = useRef<HTMLAudioElement>(null);
+  /** The guest turned the sound off. */
+  const quietRef = useRef(false);
   const [fading, setFading] = useState(false);
   // The photo openings (velvet, frame, vellum) end on the page's first screen: nothing left to fade, open at once.
   // The films and the Sidi Bou door fade out, and the gate's animationend opens the page as soon as the fade ends;
@@ -231,7 +233,7 @@ export function SignatureGate({
   const open = useCallback(() => {
     if (audio.current) {
       audio.current.currentTime = songStart;
-      void audio.current.play().catch(() => {});
+      if (!quietRef.current) void audio.current.play().catch(() => {});
     }
     setState((st) => (st === "closed" ? "opening" : st));
   }, [songStart]);
@@ -272,8 +274,8 @@ export function SignatureGate({
         ) : (
           children
         )}
-        {songUrl && songLabels && state === "open" && <SongToggle audio={audio} labels={songLabels} />}
       </div>
+      {songUrl && songLabels && state !== "closed" && <SongToggle audio={audio} quietRef={quietRef} labels={songLabels} />}
       {petals && petals.length > 0 && state !== "closed" && !contained && !bypass && <Petals colors={petals} />}
       {state !== "open" && (
         <div

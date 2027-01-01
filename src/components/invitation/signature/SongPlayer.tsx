@@ -8,6 +8,8 @@ export interface SongLabels {
   title: string;
   play: string;
   stop: string;
+  mute: string;
+  unmute: string;
 }
 
 const PlaySong = createContext<(() => void) | null>(null);
@@ -148,10 +150,21 @@ export function SongProvider({
 }
 
 /**
- * The host's song as a file: the tap that opens the invitation started it (SignatureGate). A round button silences it;
- * it also starts the song when the phone refused it. The song waits while the guest is in another app.
+ * The sound of a song file, started by the tap that opens the invitation (SignatureGate): a speaker in the corner from
+ * the opening to the end of the page, so a guest who does not want the music taps it away and can bring it back
+ * (Mohamed, Jan 1 2027: "we need an option to mute the sound"). It also starts a song the phone refused. The song waits
+ * while the guest is in another app.
  */
-export function SongToggle({ audio, labels }: { audio: RefObject<HTMLAudioElement | null>; labels: SongLabels }) {
+export function SongToggle({
+  audio,
+  quietRef,
+  labels,
+}: {
+  audio: RefObject<HTMLAudioElement | null>;
+  /** The guest silenced it: replaying the opening keeps it so. */
+  quietRef: RefObject<boolean>;
+  labels: SongLabels;
+}) {
   const [playing, setPlaying] = useState(false);
   useEffect(() => {
     const a = audio.current;
@@ -180,28 +193,18 @@ export function SongToggle({ audio, labels }: { audio: RefObject<HTMLAudioElemen
   const tap = () => {
     const a = audio.current;
     if (!a) return;
+    quietRef.current = !a.paused;
     if (a.paused) void a.play().catch(() => {});
     else a.pause();
   };
+  const label = playing ? labels.mute : labels.unmute;
   return (
     <div className={s.songDock} data-song="file" data-on={playing ? "" : undefined}>
-      <button
-        type="button"
-        className={s.songPill}
-        onClick={tap}
-        aria-label={playing ? labels.stop : labels.play}
-        title={playing ? labels.stop : labels.play}
-      >
-        {playing ? (
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-            <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" />
-          </svg>
-        ) : (
-          <>
-            <Note />
-            {labels.play}
-          </>
-        )}
+      <button type="button" className={s.soundBtn} onClick={tap} aria-label={label} title={label}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden>
+          <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor" strokeLinejoin="round" />
+          <path d={playing ? "M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" : "M16 9.5l5 5M21 9.5l-5 5"} />
+        </svg>
       </button>
     </div>
   );

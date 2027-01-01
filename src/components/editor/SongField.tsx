@@ -30,6 +30,8 @@ export function SongField({
   const [heard, setHeard] = useState<string>();
   const [failed, setFailed] = useState(false);
   const chosen = song?.kind === "library" ? song.track : undefined;
+  const picked = TRACKS.find(({ id }) => id === chosen);
+  const [unfolded, setUnfolded] = useState(false);
 
   useEffect(() => {
     const a = audio.current;
@@ -71,44 +73,66 @@ export function SongField({
         onEnded={() => setHeard(undefined)}
         onPause={(e) => e.currentTarget.src.endsWith(`/${heard}`) && setHeard(undefined)}
       />
-      {MOODS.map((mood) => (
-        <div key={mood}>
-          <h4 className="text-xs font-medium text-nuit/60">{s.moods[mood]}</h4>
-          <ul className="mt-1 divide-y divide-nuit/8">
-            {TRACKS.filter((track) => track.mood === mood).map(({ id, title }) => (
-              <li key={id} className="flex items-center gap-3 py-2" data-track={id}>
-                <button
-                  type="button"
-                  className="grid size-11 shrink-0 place-items-center rounded-full border border-nuit/15"
-                  aria-label={`${heard === id ? s.pause : s.listen} : ${title}`}
-                  onClick={() => listen(id)}
-                >
-                  <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden>
-                    <path d={heard === id ? "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" : "M8 5v14l11-7z"} />
-                  </svg>
-                </button>
-                <span className="min-w-0 flex-1">
-                  <span className="block font-medium">
-                    <bdi>{title}</bdi>
-                  </span>
-                  <span className="text-xs text-nuit/60">{s.tracks[id]}</span>
-                </span>
-                <button
-                  type="button"
-                  aria-pressed={chosen === id}
-                  aria-label={`${chosen === id ? s.chosen : s.choose} : ${title}`}
-                  className={`min-h-11 rounded-full border px-4 text-sm font-medium ${
-                    chosen === id ? "border-nuit bg-nuit text-white" : "border-nuit/15"
-                  }`}
-                  onClick={() => onChange(chosen === id ? undefined : { kind: "library", track: id })}
-                >
-                  {chosen === id ? `✓ ${s.chosen}` : s.choose}
-                </button>
-              </li>
-            ))}
-          </ul>
+      <div className="overflow-hidden rounded-xl border border-nuit/15">
+        <div className="flex items-center">
+          {picked && <Listen on={heard === picked.id} label={picked.title} t={s} onClick={() => listen(picked.id)} />}
+          <button
+            type="button"
+            aria-expanded={unfolded}
+            aria-controls="song-list"
+            className="flex min-h-12 min-w-0 flex-1 items-center gap-2 px-3 text-start font-medium"
+            onClick={() => setUnfolded(!unfolded)}
+          >
+            <span className="min-w-0 flex-1 truncate">{picked ? <bdi>{picked.title}</bdi> : s.open}</span>
+            <svg
+              viewBox="0 0 24 24"
+              className={`size-5 shrink-0 transition-transform ${unfolded ? "rotate-180" : ""}`}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-hidden
+            >
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </button>
         </div>
-      ))}
+        <div id="song-list" hidden={!unfolded} className="max-h-80 overflow-y-auto border-t border-nuit/10">
+          {MOODS.map((mood) => (
+            <div key={mood} role="group" aria-label={s.moods[mood]}>
+              <p className="sticky top-0 z-10 bg-ecume px-3 py-1.5 text-xs font-medium text-nuit/70">{s.moods[mood]}</p>
+              <ul className="divide-y divide-nuit/8">
+                {TRACKS.filter((track) => track.mood === mood).map(({ id, title }) => (
+                  <li key={id} data-track={id} className={`flex items-center ${chosen === id ? "bg-ecume/60" : ""}`}>
+                    <Listen on={heard === id} label={title} t={s} onClick={() => listen(id)} />
+                    <button
+                      type="button"
+                      aria-pressed={chosen === id}
+                      aria-label={`${chosen === id ? s.chosen : s.choose} : ${title}`}
+                      className="flex min-h-12 min-w-0 flex-1 items-center gap-2 pe-3 text-start"
+                      onClick={() => onChange(chosen === id ? undefined : { kind: "library", track: id })}
+                    >
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-medium">
+                          <bdi>{title}</bdi>
+                        </span>
+                        <span className="block truncate text-xs text-nuit/60">{s.tracks[id]}</span>
+                      </span>
+                      <span
+                        aria-hidden
+                        className={`grid size-6 shrink-0 place-items-center rounded-full border text-xs ${
+                          chosen === id ? "border-nuit bg-nuit text-on-accent" : "border-nuit/30"
+                        }`}
+                      >
+                        {chosen === id && "✓"}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
       <p role="status" className="text-xs text-red-700 empty:hidden">
         {failed && s.failed}
       </p>
@@ -121,5 +145,30 @@ export function SongField({
         />
       </div>
     </section>
+  );
+}
+
+function Listen({
+  on,
+  label,
+  t,
+  onClick,
+}: {
+  on: boolean;
+  label: string;
+  t: Dictionary["editor"]["songList"];
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className="grid size-12 shrink-0 place-items-center"
+      aria-label={`${on ? t.pause : t.listen} : ${label}`}
+      onClick={onClick}
+    >
+      <svg viewBox="0 0 24 24" className="size-6" fill="currentColor" aria-hidden>
+        <path d={on ? "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" : "M8 5v14l11-7z"} />
+      </svg>
+    </button>
   );
 }

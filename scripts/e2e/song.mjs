@@ -29,13 +29,25 @@ async function plays(page, ok, long, shot) {
   ok(`plays with the opening ${JSON.stringify(now)}`, !now.paused && now.at > 0);
   ok(`length (${now.long})`, now.long > long - 1 && now.long < 90.5);
   const button = dialog.locator("[data-song=file] button");
-  await button.waitFor();
+  await button.waitFor({ timeout: 1000 }); // over the opening already
+  const top = () =>
+    button.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+    });
+  ok("speaker over the opening", await top());
+  if (shot) await page.screenshot({ path: shot.replace(".png", "-opening.png") });
   ok("no player window", (await dialog.locator("iframe[src*=youtube]").count()) === 0);
   if (shot) await page.screenshot({ path: shot });
   await button.tap();
   ok("silenced", (await read()).paused);
+  if (shot) await page.screenshot({ path: shot.replace(".png", "-muted.png") });
   await button.tap();
   ok("starts again", !(await read()).paused);
+  await dialog.locator("[class*=gateInner]").waitFor({ state: "detached" });
+  await dialog.evaluate((el) => el.scrollTo(0, 1800));
+  await page.waitForTimeout(300);
+  ok("speaker while scrolling", await top());
 }
 /** A suggested song: heard in the editor, chosen, playing from the opening, its author named at the end. */
 async function list(code, locale, track) {
@@ -57,13 +69,15 @@ async function list(code, locale, track) {
         .locator("audio")
         .first()
         .evaluate((a) => [!a.paused, a.src.split("/").pop()].join());
+    ok("list closed", !(await row("carefree").isVisible()));
+    await field.getByRole("button", { name: t.songList.open }).tap();
     await row("carefree").getByRole("button", { name: t.songList.listen }).tap();
     await page.waitForTimeout(600);
     ok("heard", (await heard()) === "true,carefree");
     await row(track).getByRole("button", { name: t.songList.listen }).tap();
     await page.waitForTimeout(600);
     ok("only the last one is heard", (await heard()) === `true,${track}`);
-    ok("one pause button", (await field.getByRole("button", { name: t.songList.pause }).count()) === 1);
+    ok("one pause button", (await field.locator("li").getByRole("button", { name: t.songList.pause }).count()) === 1);
     await row(track).getByRole("button", { name: t.songList.pause }).tap();
     ok("paused", (await heard()).startsWith("false"));
     await row(track).getByRole("button", { name: t.songList.choose }).tap();

@@ -136,6 +136,7 @@ async function check(code, locale) {
     await step("options");
     await page.locator("input[type=tel]").fill("+216 20 000 000");
     const before = await snap();
+    await page.getByRole("button", { name: t.songList.open }).click();
     await page.locator("[data-track=canon-in-d]").getByRole("button", { name: t.songList.choose }).click();
     await page.waitForTimeout(80);
     note("song", (await snap()) !== before);
