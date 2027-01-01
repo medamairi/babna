@@ -7,6 +7,7 @@ import { postOrderMessage, type ChatMessage } from "@/lib/actions/orders";
 import type { Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { PROOF_MAX_BYTES } from "@/lib/payments/proof";
+import { lightenProof } from "@/lib/payments/proof-image";
 import type { ManualMethod } from "@/lib/payments/types";
 
 interface Props {
@@ -39,14 +40,19 @@ export function OrderChat({ reference, amount, liveUrl, messages, canPay, method
     e.preventDefault();
     setError(null);
     const fd = new FormData(e.currentTarget);
-    if (file) {
-      if (file.size > PROOF_MAX_BYTES) return setError(err("file_too_large"));
-      fd.set("file", file);
-    } else fd.delete("file");
+    fd.delete("file");
     if (!String(fd.get("body") ?? "").trim() && !file) return setError(err("empty_message"));
     start(async () => {
-      const r = await postOrderMessage(fd);
-      if (r.ok) {
+      if (file) {
+        const light = await lightenProof(file);
+        if (light.size > PROOF_MAX_BYTES) return setError(err("file_too_large"));
+        fd.set("file", light);
+      }
+      // A request that never reaches the action (connection lost, page older than the last release) rejects.
+      // Uncaught, it would replace the whole page with Next's "This page couldn't load".
+      const r = await postOrderMessage(fd).catch(() => null);
+      if (!r) setError(err("send_failed"));
+      else if (r.ok) {
         form.current?.reset();
         setFile(null);
         router.refresh();

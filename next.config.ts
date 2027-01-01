@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { PROOF_MAX_BYTES } from "./src/lib/payments/proof";
 
 // Cache Components and Partial Prefetching (on by default in the Next 16 template) are turned
 // off for now: the invitation renderer is cached at the Cloudflare edge instead, and the
@@ -26,6 +27,11 @@ const nextConfig: NextConfig = {
     },
   },
   poweredByHeader: false,
+  experimental: {
+    // Payment proofs go through a Server Action, and Next refuses bodies over 1 MB by default: the limit
+    // follows the one shown to the customer, with room for the other form fields.
+    serverActions: { bodySizeLimit: PROOF_MAX_BYTES + 256 * 1024 },
+  },
   // Only babna.tn is indexed: staging (workers.dev) and any other host send noindex.
   // Invitation pages are noindex everywhere: their own metadata, and a header from proxy.ts.
   // robots.txt must not block any of them: a search engine has to open a page to read its noindex.
