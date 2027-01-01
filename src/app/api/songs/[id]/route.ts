@@ -8,10 +8,8 @@ import { findTrack } from "@/lib/songs";
 export async function GET(req: Request, ctx: RouteContext<"/api/songs/[id]">) {
   const track = findTrack((await ctx.params).id);
   if (!track) return new Response(null, { status: 404 });
-  const file = new URL(`/songs/${track.id}.mp3`, req.url);
-  const res = await assets(file);
-  if (!res.ok) return new Response(null, { status: 404 });
-  const body = await res.arrayBuffer();
+  const body = await readSong(track.id, req.url);
+  if (!body) return new Response(null, { status: 404 });
   const size = body.byteLength;
   const headers: Record<string, string> = {
     "Content-Type": "audio/mpeg",
@@ -29,14 +27,22 @@ export async function GET(req: Request, ctx: RouteContext<"/api/songs/[id]">) {
   });
 }
 
-/** From the Worker's own files; `next start` and `next dev` have no such binding and serve /public themselves. */
-async function assets(file: URL): Promise<Response> {
+/**
+ * From the Worker's own files; `next start` and `next dev` only imitate it, without the files: there they are on
+ * the disk.
+ */
+async function readSong(id: string, origin: string): Promise<ArrayBuffer | null> {
+  const res = await workerFiles()?.fetch(new URL(`/songs/${id}.mp3`, origin));
+  if (res?.ok) return res.arrayBuffer();
+  const { readFile } = await import("node:fs/promises");
+  const file = await readFile(`${process.cwd()}/public/songs/${id}.mp3`).catch(() => null);
+  return file && new Uint8Array(file).buffer;
+}
+
+function workerFiles() {
   try {
-    const { env } = await getCloudflareContext({ async: true });
-    const own = (env as { ASSETS?: { fetch(url: URL): Promise<Response> } }).ASSETS;
-    if (own) return await own.fetch(file);
+    return (getCloudflareContext().env as { ASSETS?: { fetch(url: URL): Promise<Response> } }).ASSETS;
   } catch {
-    // not on Cloudflare
+    return undefined; // not on Cloudflare
   }
-  return fetch(file);
 }

@@ -65,7 +65,7 @@ export default async function CreditsPage({ params }: PageProps<"/[locale]/credi
               rel="noopener"
               target="_blank"
             >
-              {t.source}: Wikimedia Commons
+              {t.source}: <bdi>incompetech.com</bdi>
             </a>
           </li>
         ))}

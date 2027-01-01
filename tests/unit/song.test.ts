@@ -47,7 +47,7 @@ describe("suggested songs", () => {
   it("has a file, a source page and its words in both languages for each", () => {
     for (const { id, page } of TRACKS) {
       expect(existsSync(`public/songs/${id}.mp3`), id).toBe(true);
-      expect(page).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
+      expect(page).toMatch(/^https:\/\/incompetech\.com\/.+isrc=USUAN\d+$/);
       for (const words of [fr, ar]) expect(words.editor.songList.tracks[id], id).toBeTruthy();
     }
     expect(new Set(TRACKS.map(({ id }) => id)).size).toBe(TRACKS.length);
