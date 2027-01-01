@@ -60,7 +60,7 @@ jobs:
             fi
           done
           ls -la out/bg out/entrance
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: hq-${{ matrix.code }}
           path: out/
