@@ -834,10 +834,40 @@ export function SignatureView({
                 <SignatureCountdown target={big.startsAt} locale={locale} units={t.units} today={t.today} />
               )}
               <div className={`${s.buttons} ${s.calButtons}`}>
-                <a className={s.btn} href={calendarUrl(big, locale, title)} target="_blank" rel="noopener noreferrer">
-                  <CalendarIcon />
-                  {L.calendarGoogle}
-                </a>
+                {ceremonies.length > 1 ? (
+                  // a Google link adds one event only: the button unfolds one link per ceremony
+                  <details className={s.calPick}>
+                    <summary className={s.btn}>
+                      <CalendarIcon />
+                      {L.calendarGoogle}
+                    </summary>
+                    <ul>
+                      {ceremonies.map((cer) => (
+                        <li key={cer.id}>
+                          <a href={calendarUrl(cer, locale, title)} target="_blank" rel="noopener noreferrer">
+                            <span>{pickText(cer.title, locale)}</span>
+                            <small>
+                              {formatDate(new Date(cer.startsAt), locale, {
+                                timeZone: cer.timezone,
+                                weekday: "short",
+                                day: "numeric",
+                                month: "short",
+                                hour: "2-digit",
+                                minute: "2-digit",
+                                hourCycle: "h23",
+                              })}
+                            </small>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                ) : (
+                  <a className={s.btn} href={calendarUrl(big, locale, title)} target="_blank" rel="noopener noreferrer">
+                    <CalendarIcon />
+                    {L.calendarGoogle}
+                  </a>
+                )}
                 <a className={s.btn} href={icsHref} download="invitation.ics">
                   <CalendarIcon />
                   {L.calendarApple}
@@ -1624,5 +1654,5 @@ function calendarUrl(c: Ceremony, locale: Locale, title: string): string {
       .toISOString()
       .replace(/[-:]/g, "")
       .replace(/\.\d{3}/, "");
-  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(`${pickText(c.title, locale)} · ${title}`)}&dates=${fmt(start)}/${fmt(end)}&location=${encodeURIComponent(`${c.venueName}, ${c.address ?? ""}`)}`;
+  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(`${pickText(c.title, locale)} · ${title}`)}&dates=${fmt(start)}/${fmt(end)}&location=${encodeURIComponent([c.venueName, c.address].filter(Boolean).join(", "))}`;
 }
