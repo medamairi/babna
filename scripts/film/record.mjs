@@ -35,13 +35,19 @@ const LONGEST = 29;
 const HIDE = `nextjs-portal,[class*='langs'],[class*='gateHint'],[class*='skip'],[class*='langSwitch'],button[class*='seal'][data-bare],[data-dock],[class*='songDock']{visibility:hidden!important}
 html{scrollbar-width:none}*{scroll-behavior:auto!important;caret-color:transparent!important}`;
 
-const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || undefined, args: ["--hide-scrollbars"] });
+/**
+ * Pixels of the film for one of the page. Chromium is started with it, as well as the page: with the page's setting alone
+ * it hands over pictures of 405x720, and the film is those enlarged, so soft.
+ */
+const SCALE = 1080 / 405;
+
+const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || undefined, args: ["--hide-scrollbars", ...(STILLS ? [] : [`--force-device-scale-factor=${SCALE}`])] });
 const work = mkdtempSync(join(tmpdir(), "film-"));
 let encoder;
 try {
   const page = await browser.newPage({
     viewport: { width: 405, height: 720 },
-    deviceScaleFactor: STILLS ? 1 : 1080 / 405,
+    deviceScaleFactor: STILLS ? 1 : SCALE,
     isMobile: true,
     hasTouch: true,
   });
@@ -213,15 +219,37 @@ function encode(file) {
   return ff;
 }
 
-/** Chromium without H.264 (the one of the dev container) cannot read the template films: they are converted on the way. */
+/**
+ * The site sends its films whole, without byte ranges, and a browser cannot move inside such a film (every seek goes back
+ * to 0, so the opening never advances): the recorder answers for it, with ranges. Without H.264 the film is converted too.
+ */
 async function openFilms(page) {
   const h264 = await page.evaluate(() => document.createElement("video").canPlayType('video/mp4; codecs="avc1.42E01E"'));
-  if (h264) return;
+  const kept = new Map();
   await page.route(/\.mp4(\?|$)/, async (route) => {
-    const src = join(work, "in.mp4");
-    const dst = join(work, "out.webm");
-    writeFileSync(src, await (await route.fetch({ headers: {} })).body());
-    execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", src, "-an", "-c:v", "libvpx", "-b:v", "6M", "-g", "8", "-deadline", "realtime", "-cpu-used", "8", dst]);
-    await route.fulfill({ body: readFileSync(dst), contentType: "video/webm" });
+    const url = route.request().url();
+    if (!kept.has(url)) {
+      let body = await (await route.fetch({ headers: {} })).body();
+      if (!h264) {
+        const src = join(work, "in.mp4");
+        const dst = join(work, "out.webm");
+        writeFileSync(src, body);
+        execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", src, "-an", "-c:v", "libvpx", "-b:v", "6M", "-g", "8", "-deadline", "realtime", "-cpu-used", "8", dst]);
+        body = readFileSync(dst);
+      }
+      kept.set(url, body);
+    }
+    const body = kept.get(url);
+    const contentType = h264 ? "video/mp4" : "video/webm";
+    const m = /bytes=(\d+)-(\d*)/.exec(route.request().headers().range ?? "");
+    if (!m) return route.fulfill({ body, contentType, headers: { "accept-ranges": "bytes" } });
+    const from = Number(m[1]);
+    const to = Math.min(body.length - 1, m[2] ? Number(m[2]) : body.length - 1);
+    await route.fulfill({
+      status: 206,
+      body: body.subarray(from, to + 1),
+      contentType,
+      headers: { "accept-ranges": "bytes", "content-range": `bytes ${from}-${to}/${body.length}` },
+    });
   });
 }

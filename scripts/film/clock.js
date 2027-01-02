@@ -79,6 +79,7 @@
 
   // Films: autoplaying ones wait for the recorder, and once armed play() only marks a film as rolling
   const rolling = new Set();
+  const positions = new WeakMap(); // where each film should be: the film itself cannot be trusted to have moved
   document.addEventListener(
     "play",
     (e) => {
@@ -101,6 +102,7 @@
   };
   HTMLMediaElement.prototype.pause = function () {
     rolling.delete(this);
+    positions.delete(this);
     native.pause.call(this);
   };
   const seek = (v, t) =>
@@ -143,8 +145,13 @@
           rolling.delete(v);
           continue;
         }
-        const t = v.currentTime + (ms / 1000) * v.playbackRate;
-        if (t < v.duration - 0.01) await seek(v, t);
+        const t = (positions.get(v) ?? v.currentTime) + (ms / 1000) * v.playbackRate;
+        positions.set(v, t);
+        if (t < v.duration - 0.01) {
+          await seek(v, t);
+          // a film sent without byte ranges goes back to 0: better no film than an opening that stays closed
+          if (v.currentTime < t - 0.5) throw new Error(`the film of the opening does not advance (${v.currentTime.toFixed(2)} s instead of ${t.toFixed(2)} s)`);
+        }
         else {
           rolling.delete(v);
           v.dispatchEvent(new Event("ended"));
